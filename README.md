@@ -20,6 +20,7 @@ Implemented (unit tested):
 - `mrpack`: .mrpack import (files, overrides, traversal-safe)
 - `runner`: manifest -> version JSON -> loader merge -> prepare -> java pick -> launch command
 - `mods`: install a Modrinth mod plus required dependencies into an instance
+- `forge`: Forge/NeoForge modern installer (install_profile, processors, data placeholders); legacy (pre-1.13) rejected
 - `auth::ensure_fresh`: refresh expired Minecraft token via MSA refresh token
 
 ## elysium-cli
@@ -38,12 +39,13 @@ Implemented (unit tested):
 - `mrpack`: .mrpack import (files, overrides, traversal-safe)
 - `runner`: manifest -> version JSON -> loader merge -> prepare -> java pick -> launch command
 - `mods`: install a Modrinth mod plus required dependencies into an instance
+- `forge`: Forge/NeoForge modern installer (install_profile, processors, data placeholders); legacy (pre-1.13) rejected
 - `auth::ensure_fresh`: refresh expired Minecraft token via MSA refresh token
 
 ## elysium-cli
 `elysium` binary: versions, create, list, login, accounts, launch, import-mrpack, modrinth-search, add-mod.
 
-Not implemented yet: Forge/NeoForge, CurseForge,
+Not implemented yet: legacy Forge (pre-1.13), CurseForge,
 Modrinth/CurseForge, modpack import, GUI.
 
 Run tests: `cargo test`

@@ -63,6 +63,13 @@ pub fn prepare_with(v: &VersionFile, env: &Environment, dirs: &Dirs, threads: us
             if f.is_native {
                 natives.push(dest.clone());
             }
+            if f.url.is_empty() {
+                // Shipped inside a loader installer; must already be on disk.
+                if !dest.is_file() {
+                    return Err(Error::NotFound(format!("library file {} has no download url and is not on disk", f.rel_path)));
+                }
+                continue;
+            }
             jobs.push((f.url, dest, f.sha1));
         }
     }

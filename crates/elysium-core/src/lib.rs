@@ -4,6 +4,7 @@ pub mod assets;
 pub mod auth;
 pub mod download;
 pub mod install;
+pub mod forge;
 pub mod instance;
 pub mod java;
 pub mod launch;

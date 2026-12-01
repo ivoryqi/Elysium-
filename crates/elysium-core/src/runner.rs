@@ -2,6 +2,7 @@
 use crate::install::{self, Dirs};
 use crate::instance::Instance;
 use crate::launch::{self, Paths, Session};
+use crate::forge::{self, Flavor};
 use crate::loaders::{self, Loader};
 use crate::manifest::VersionManifest;
 use crate::rules::Environment;
@@ -54,13 +55,34 @@ pub fn prepare_launch(data_root: &Path, inst: &Instance, session: &Session, opts
     let version = match inst.loader() {
         None => vanilla,
         Some((name, lv)) => {
-            let l = match name {
-                "fabric" => Loader::Fabric,
-                "quilt" => Loader::Quilt,
-                other => return Err(Error::NotFound(format!("loader '{other}' is not supported yet"))),
-            };
-            let base = opts.loader_meta_base.clone().unwrap_or_else(|| l.meta_base().to_string());
-            loaders::fetch_profile(l, &base, mc, lv)?.merged_onto(&vanilla)
+            match name {
+                "fabric" | "quilt" => {
+                    let l = if name == "fabric" { Loader::Fabric } else { Loader::Quilt };
+                    let base = opts.loader_meta_base.clone().unwrap_or_else(|| l.meta_base().to_string());
+                    loaders::fetch_profile(l, &base, mc, lv)?.merged_onto(&vanilla)
+                }
+                "forge" | "neoforge" => {
+                    let flavor = Flavor::from_name(name).unwrap();
+                    let cache = data_root.join("loaders").join(format!("{name}-{mc}-{lv}.json"));
+                    if !cache.is_file() {
+                        // The installer needs the vanilla client jar and a Java that can run its tools.
+                        let env = Environment::current();
+                        install::prepare(&vanilla, &env, &dirs(data_root, inst), opts.threads)?;
+                        let java_path = pick_java(opts, &vanilla)?;
+                        let installer = data_root.join("installers").join(format!("{name}-{mc}-{lv}-installer.jar"));
+                        let url = flavor.installer_url(mc, lv);
+                        download::fetch(&url, &installer, None)?;
+                        let vjar = install::client_jar(&dirs(data_root, inst), &vanilla);
+                        let (_, raw) = forge::install(data_root, mc, &installer, &vjar, &java_path)?;
+                        if let Some(p) = cache.parent() {
+                            std::fs::create_dir_all(p)?;
+                        }
+                        std::fs::write(&cache, raw)?;
+                    }
+                    VersionFile::parse(&std::fs::read_to_string(&cache)?)?.merged_onto(&vanilla)
+                }
+                other => return Err(Error::NotFound(format!("loader '{other}' is not supported"))),
+            }
         }
     };
 
@@ -68,14 +90,7 @@ pub fn prepare_launch(data_root: &Path, inst: &Instance, session: &Session, opts
     let d = dirs(data_root, inst);
     install::prepare(&version, &env, &d, opts.threads)?;
 
-    let java_path = match &opts.java {
-        Some(j) => j.clone(),
-        None => {
-            let found = java::detect();
-            let need = version.required_java_major();
-            java::pick(&found, need).map(|(p, _)| p.clone()).ok_or_else(|| Error::NotFound(format!("a Java {need}+ installation")))?
-        }
-    };
+    let java_path = pick_java(opts, &version)?;
     let paths = Paths {
         libraries: d.libraries.clone(),
         assets: d.assets.clone(),
@@ -84,6 +99,15 @@ pub fn prepare_launch(data_root: &Path, inst: &Instance, session: &Session, opts
         client_jar: install::client_jar(&d, &version),
     };
     launch::build(&version, &inst.cfg, &env, session, &paths, &java_path)
+}
+
+fn pick_java(opts: &Options, v: &VersionFile) -> Result<PathBuf> {
+    if let Some(j) = &opts.java {
+        return Ok(j.clone());
+    }
+    let found = java::detect();
+    let need = v.required_java_major();
+    java::pick(&found, need).map(|(p, _)| p.clone()).ok_or_else(|| Error::NotFound(format!("a Java {need}+ installation")))
 }
 
 /// Spawn the game and wait for it to exit.
@@ -168,7 +192,7 @@ mod tests {
         assert!(c.args.iter().any(|a| a.contains("fabric-loader-0.15.0.jar") && a.contains("a-1.jar")));
         assert!(root.join("libraries/net/fabricmc/fabric-loader/0.15.0/fabric-loader-0.15.0.jar").is_file());
 
-        let fg = Instance::create(&root.join("instances"), "forge", "1.20.1", Some(("forge", "47.2.0"))).unwrap();
+        let fg = Instance::create(&root.join("instances"), "forge", "1.20.1", Some(("liteloader", "1"))).unwrap();
         assert!(prepare_launch(&root, &fg, &Session::offline("S"), &opts).is_err());
     }
 }

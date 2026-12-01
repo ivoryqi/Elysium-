@@ -10,7 +10,7 @@ const HELP: &str = "elysium - Minecraft launcher (early, CLI only)
 
 USAGE:
   elysium versions                         list release versions
-  elysium create <name> <mc> [fabric|quilt <loader-version>]
+  elysium create <name> <mc> [fabric|quilt|forge|neoforge <loader-version>]
   elysium list
   elysium login                            Microsoft login (needs ELYSIUM_MS_CLIENT_ID)
   elysium accounts
@@ -52,7 +52,7 @@ fn run(args: Vec<String>) -> Result<(), String> {
             let i = Instance::create(&instances, name, mc, None).map_err(e)?;
             println!("created {}", i.dir.display());
         }
-        ["create", name, mc, l @ ("fabric" | "quilt"), lv] => {
+        ["create", name, mc, l @ ("fabric" | "quilt" | "forge" | "neoforge"), lv] => {
             let i = Instance::create(&instances, name, mc, Some((l, lv))).map_err(e)?;
             println!("created {}", i.dir.display());
         }
