@@ -531,6 +531,20 @@ void MainWindow::retranslateUi()
                             int(QFile::exists(dst + "/mods/extra-only-in-target.jar")));
                 }
             }
+            // New instance dialog and About dialog
+            {
+                NewInstanceDialog nid(QString(), QString(), {}, this);
+                nid.resize(900, 640);
+                nid.show();
+                QApplication::processEvents();
+                nid.grab().save(prefix + "-newinstance.png");
+                nid.hide();
+                AboutDialog about(this);
+                about.show();
+                QApplication::processEvents();
+                about.grab().save(prefix + "-about.png");
+                about.hide();
+            }
             // Settings dialog
             if (APPLICATION->globalSettingsProvider()) {
                 PageDialog settings(APPLICATION->globalSettingsProvider(), "global-settings", this);
