@@ -661,6 +661,14 @@ void MainWindow::retranslateUi()
                     iw.show();
                     QApplication::processEvents();
                     iw.grab().save(prefix + "-instance.png");
+                    if (qEnvironmentVariableIsSet("ELYSIUM_ALL_PAGES")) {
+                        const QStringList pages = { "version", "mods", "resourcepacks", "shaderpacks", "notes", "worlds", "servers", "screenshots", "settings", "logs" };
+                        for (const auto& pg : pages) {
+                            iw.selectPage(pg);
+                            QApplication::processEvents();
+                            iw.grab().save(prefix + "-page-" + pg + ".png");
+                        }
+                    }
                 }
             }
             QApplication::quit();
