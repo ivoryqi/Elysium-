@@ -129,13 +129,16 @@ QString ElysiumTheme::renderStyleSheet(const ElysiumPalette& p)
 QWidget { font-family: "Manrope", "DejaVu Sans"; }
 * { outline: 0; }
 QWidget { color: @text@; selection-background-color: @accent@; selection-color: @accentText@; }
-QMainWindow, QDialog, QWizard, QStackedWidget { background: @bg@; }
+QMainWindow, QDialog, QWizard { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 @bgA@, stop:1 @bgB@); }
+QStackedWidget { background: transparent; }
+QScrollArea { background: transparent; border: none; }
+QScrollArea > QWidget > QWidget { background: transparent; }
 QToolTip { background: @surfaceHi@; color: @text@; border: 1px solid @border@; border-radius: 8px; padding: 6px 8px; }
 QLabel { background: transparent; }
 QLabel:disabled { color: @muted@; }
 
 /* ---- Cards / groups ---- */
-QGroupBox { background: @surface@; border: 1px solid @border@; border-radius: 14px; margin-top: 16px; padding: 14px 12px 10px 12px; }
+QGroupBox { background: @glass@; border: 1px solid @glassBorder@; border-radius: 14px; margin-top: 16px; padding: 14px 12px 10px 12px; }
 QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: 14px; padding: 0 6px; color: @accent@; font-weight: 500; }
 QFrame#elysiumCard, QFrame[card="true"] { background: @surface@; border: 1px solid @border@; border-radius: 14px; }
 
@@ -159,7 +162,7 @@ QToolBar QToolButton { background: transparent; border: 1px solid transparent; b
 QToolBar QToolButton:hover { background: @surfaceHi@; border-color: transparent; }
 QToolBar QToolButton:checked, QToolBar QToolButton:pressed { background: @accent@; color: @accentText@; }
 QToolBar#newInstanceToolBar { background: @rail@; }
-QToolBar#mainToolBar { background: @surface@; border: none; border-radius: 30px; margin: 20px 4px 20px 16px; padding: 10px 4px; spacing: 6px; }
+QToolBar#mainToolBar { background: @glass@; border: none; border-radius: 30px; margin: 20px 4px 20px 16px; padding: 10px 4px; spacing: 6px; }
 QToolBar#mainToolBar QToolButton { border-radius: 24px; padding: 10px 8px; }
 QToolBar#mainToolBar QToolButton:hover { background: @bg@; }
 QToolBar#instanceToolBar { background: @bg@; border-left: 1px solid @border@; padding: 12px; spacing: 6px; }
@@ -169,7 +172,7 @@ QToolBar#instanceToolBar QToolButton:disabled { color: @muted@; background: @bg@
 
 /* ---- Inputs ---- */
 QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QSpinBox, QDoubleSpinBox, QComboBox, QDateTimeEdit, QKeySequenceEdit {
-    background: @surface@; border: 1px solid @border@; border-radius: 10px; padding: 5px 9px; min-height: 20px; }
+    background: @glass@; border: 1px solid @glassBorder@; border-radius: 10px; padding: 5px 9px; min-height: 20px; }
 QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus { border: 1px solid @accent@; }
 QLineEdit:disabled, QSpinBox:disabled, QComboBox:disabled { color: @muted@; background: @bg@; }
 QComboBox::drop-down { border: none; width: 22px; }
@@ -177,7 +180,7 @@ QComboBox QAbstractItemView { background: @surface@; border: 1px solid @border@;
 QSpinBox::up-button, QSpinBox::down-button, QDoubleSpinBox::up-button, QDoubleSpinBox::down-button { width: 18px; border: none; background: transparent; }
 
 /* ---- Lists / tables / trees ---- */
-QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @surface@; alternate-background-color: @bg@; border: 1px solid @border@; border-radius: 12px; padding: 4px; gridline-color: @border@; }
+QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @glass@; alternate-background-color: transparent; border: 1px solid @glassBorder@; border-radius: 12px; padding: 4px; gridline-color: @border@; }
 QListView::item, QTreeView::item, QTableView::item { padding: 5px 6px; border-radius: 8px; }
 QListView::item:hover, QTreeView::item:hover, QTableView::item:hover { background: @surfaceHi@; }
 QListView::item:selected, QTreeView::item:selected, QTableView::item:selected { background: @accent@; color: @accentText@; }
@@ -243,7 +246,7 @@ QToolBar#newsToolBar { background: @bg@; border-top: 1px solid @border@; padding
 QToolBar#newsToolBar QToolButton { background: transparent; border: none; color: @muted@; padding: 2px 6px; }
 
 /* ---- Settings / instance page sidebar ---- */
-QListView#pageSidebar { background: @rail@; border: 1px solid @border@; border-radius: 16px; padding: 8px; min-width: 190px; }
+QListView#pageSidebar { background: @glass@; border: 1px solid @glassBorder@; border-radius: 16px; padding: 8px; min-width: 190px; }
 QListView#pageSidebar::item { padding: 9px 12px; margin: 2px 0; border-radius: 12px; }
 QListView#pageSidebar::item:hover { background: @surfaceHi@; }
 QListView#pageSidebar::item:selected { background: @accent@; color: @accentText@; font-weight: 500; }
@@ -253,7 +256,7 @@ QLabel#pageHeader { color: @text@; }
 QLabel#elysiumTitle { font-size: 20px; font-weight: 500; }
 QLabel#elysiumSubtitle, QLabel[muted="true"] { color: @muted@; }
 QLabel#libraryCount { font-family: "Azeret Mono", "DejaVu Sans Mono", "SF Mono", "Menlo", "Consolas", monospace; font-size: 10px; letter-spacing: 2px; color: @muted@; }
-QWidget#leftPane { background: @surface@; border: 1px solid transparent; border-top-left-radius: 30px; border-bottom-left-radius: 30px; }
+QWidget#leftPane { background: @glassStrong@; border: 1px solid @glassBorder@; border-top-left-radius: 30px; border-bottom-left-radius: 30px; }
 QLabel#logoDot { background: @accent@; border-radius: 14px; border: 1px solid transparent; }
 QLabel#monoLabel { font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 10px; letter-spacing: 2px; color: @muted@; }
 QLabel#monoAccent { font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 11px; letter-spacing: 2px; color: @accent@; }
@@ -274,25 +277,25 @@ QFrame#statCard { background: rgba(255,255,255,60); border: 1px solid rgba(255,2
 QFrame#statCard QLabel { background: transparent; color: #ffffff; }
 QLabel#statLabel { font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 9px; letter-spacing: 2px; }
 QLabel#statValue { font-family: "Crimson Pro", "Georgia", serif; font-size: 38px; font-weight: 300; }
-QFrame#glassCard { background: rgba(244,240,232,235); border: 1px solid rgba(255,255,255,160); border-radius: 26px; }
-QFrame#glassCard QLabel { background: transparent; color: #12313a; }
+QFrame#glassCard { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: 26px; }
+QFrame#glassCard QLabel { background: transparent; color: @text@; }
 QLabel#cardArt { background: rgba(18,79,92,40); border: 1px solid transparent; border-radius: 16px; }
 QLabel#cardTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 28px; font-weight: 400; }
 QToolButton#thumb { background: rgba(255,255,255,50); border: 2px solid rgba(255,255,255,90); border-radius: 18px; }
 QToolButton#thumb:hover { background: rgba(255,255,255,100); }
 QToolButton#thumb:checked { border-color: #ffffff; background: rgba(255,255,255,110); }
-QLabel#dot { background: rgba(255,255,255,120); border-radius: 4px; border: 1px solid transparent; }
-QLabel#dotActive { background: #ffffff; border-radius: 4px; border: 1px solid transparent; }
-QFrame#detailCard { background: @surface@; border: 1px solid transparent; border-radius: 28px; }
+QPushButton#dot { background: rgba(255,255,255,120); border-radius: 4px; border: 1px solid transparent; }
+QPushButton#dotActive { background: #ffffff; border-radius: 4px; border: 1px solid transparent; }
+QFrame#detailCard { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: 28px; }
 QFrame#detailCard QLabel { background: transparent; color: @text@; }
 QFrame#detailCard QLabel#pill { background: @bg@; border: 1px solid transparent; color: @muted@; border-radius: 13px; padding: 4px 12px; font-size: 10px; letter-spacing: 1px; font-family: "Azeret Mono", "DejaVu Sans Mono", "SF Mono", "Menlo", "Consolas", monospace; }
 QPushButton#pillLaunch { background: @accent@; color: @accentText@; border: 1px solid transparent; border-radius: 24px; padding: 13px 20px; font-size: 14px; font-weight: 500; }
 QPushButton#pillLaunch:hover { background: @text@; }
 QPushButton#pillLaunch:disabled { background: @border@; color: @muted@; }
-QToolButton#roundAction { background: @bg@; color: @text@; border: 1px solid transparent; border-radius: 22px; padding: 12px 4px 8px 4px; font-size: 11px; }
-QToolButton#roundAction:hover { background: @surfaceHi@; }
-QToolButton#roundAction:disabled { color: @muted@; }
-QToolButton#roundAction::menu-indicator { image: none; width: 0; }
+QPushButton#roundAction { min-width: 52px; max-width: 52px; min-height: 52px; max-height: 52px; background: @surfaceHi@; color: @text@; border: 1px solid @border@; border-radius: 26px; padding: 0; }
+QPushButton#roundAction:hover { background: @accent@; border-color: @accent@; }
+QPushButton#roundAction:disabled { color: @muted@; }
+QPushButton#roundAction::menu-indicator { image: none; width: 0; }
 QPushButton#pillSecondary { background: @bg@; color: @text@; border: 1px solid transparent; border-radius: 20px; padding: 9px 12px; }
 QPushButton#pillSecondary:hover { background: @surfaceHi@; }
 QPushButton#pillSecondary:disabled { color: @muted@; }
@@ -303,6 +306,15 @@ QLabel#elysiumBadge { background: @accent@; color: @accentText@; border-radius: 
 )QSS";
     QString s = QString::fromUtf8(tmpl);
     auto sub = [&s](const char* token, const QColor& c) { s.replace(QString("@%1@").arg(token), c.name()); };
+    auto mixc = [](const QColor& a, const QColor& b, double f) { return QColor(int(a.red() + (b.red() - a.red()) * f), int(a.green() + (b.green() - a.green()) * f), int(a.blue() + (b.blue() - a.blue()) * f)); };
+    QColor sec = QColor::fromHsl((p.accent.hslHue() + 40) % 360, p.accent.hslSaturation(), p.dark ? 90 : 190);
+    sub("bgA", mixc(p.bg, p.accent, p.dark ? 0.10 : 0.12));
+    sub("bgB", mixc(p.bg, sec, p.dark ? 0.35 : 0.45));
+    auto subs = [&s](const char* token, const QString& v) { s.replace(QString("@%1@").arg(token), v); };
+    auto rgba = [](const QColor& c, int a) { return QString("rgba(%1,%2,%3,%4)").arg(c.red()).arg(c.green()).arg(c.blue()).arg(a); };
+    subs("glassStrong", rgba(p.surface, p.dark ? 190 : 205));
+    subs("glass", rgba(p.surface, p.dark ? 120 : 150));
+    subs("glassBorder", p.dark ? QString("rgba(255,255,255,40)") : QString("rgba(255,255,255,230)"));
     sub("bg", p.bg);
     sub("rail", p.rail);
     sub("surfaceHi", p.surfaceHi);

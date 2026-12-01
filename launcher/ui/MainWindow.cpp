@@ -440,13 +440,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             auto* row = new QHBoxLayout();
             row->setSpacing(10);
             auto mk = [&](const QString& label, QAction* act) {
-                auto* b = new QToolButton(cardFrame);
+                auto* b = new QPushButton(cardFrame);
                 b->setObjectName("roundAction");
-                b->setText(label);
+                b->setText(QString());
                 b->setIcon(act->icon());
                 b->setIconSize({ 20, 20 });
                 b->setMinimumHeight(66);
-                b->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+                
                 b->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
                 b->setCursor(Qt::PointingHandCursor);
                 b->setEnabled(act->isEnabled());
@@ -454,9 +454,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 return b;
             };
             auto* edit = mk(tr("Edit"), ui->actionEditInstance);
-            connect(edit, &QToolButton::clicked, ui->actionEditInstance, &QAction::trigger);
+            connect(edit, &QPushButton::clicked, ui->actionEditInstance, &QAction::trigger);
             auto* folder = mk(tr("Folder"), ui->actionViewSelectedInstFolder);
-            connect(folder, &QToolButton::clicked, ui->actionViewSelectedInstFolder, &QAction::trigger);
+            connect(folder, &QPushButton::clicked, ui->actionViewSelectedInstFolder, &QAction::trigger);
             auto* more = mk(tr("More"), ui->actionChangeInstGroup);
             more->setIcon(QIcon::fromTheme("menu"));
             more->setEnabled(true);
@@ -470,15 +470,32 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             moreMenu->addSeparator();
             moreMenu->addAction(ui->actionDeleteInstance);
             more->setMenu(moreMenu);
-            more->setPopupMode(QToolButton::InstantPopup);
-            row->addWidget(edit);
-            row->addWidget(folder);
-            row->addWidget(more);
+            
+            auto wrapBtn = [&](QPushButton* b, const QString& label) {
+                b->setText(QString());
+                
+                b->setMinimumHeight(0);
+                b->setFixedSize(52, 52);
+                b->setToolTip(label);
+                auto* col = new QVBoxLayout();
+                col->setSpacing(6);
+                col->addWidget(b, 0, Qt::AlignHCenter);
+                auto* l = new QLabel(label, cardFrame);
+                l->setObjectName("monoLabel");
+                l->setAlignment(Qt::AlignHCenter);
+                col->addWidget(l);
+                row->addLayout(col, 1);
+            };
+            if (more->icon().isNull()) more->setIcon(QIcon::fromTheme("view-more-symbolic", edit->icon()));
+            wrapBtn(edit, tr("EDIT"));
+            wrapBtn(folder, tr("FOLDER"));
+            wrapBtn(more, tr("MORE"));
             cl->addLayout(row);
             cl->addStretch(1);
             ui->horizontalLayout->addWidget(wrap);
             // ---- Elysium: split library home (text pane + full-bleed sea pane) ----
-            auto* split = new QFrame(this);
+            auto* split = new AnimatedHero(this);
+            split->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool());
             split->setObjectName("splitFrame");
             auto* sh = new QHBoxLayout(split);
             sh->setContentsMargins(0, 0, 0, 0);
@@ -545,11 +562,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             auto* gridLink = addNav(tr("Grid view"), [] {});
             sh->addWidget(left, 5);
 
-            auto* sea = new AnimatedHero(split);
+            auto* sea = new QWidget(split);
             sea->setObjectName("seaPane");
-            sea->setSquareLeft(true);
-            sea->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool());
-            connect(APPLICATION, &Application::globalSettingsApplied, sea, [sea] { sea->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool()); });
+            connect(APPLICATION, &Application::globalSettingsApplied, split, [split] { split->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool()); });
             auto* sv = new QVBoxLayout(sea);
             sv->setContentsMargins(28, 24, 28, 24);
             sv->setSpacing(12);
@@ -614,6 +629,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             gcol->addWidget(cardLaunch, 0, Qt::AlignLeft);
             gl->addLayout(gcol, 1);
             card->setMaximumWidth(460);
+            if (!qEnvironmentVariableIsSet("ELYSIUM_NOFX")) {
+                auto* cs = new QGraphicsDropShadowEffect(card);
+                cs->setBlurRadius(40);
+                cs->setOffset(0, 12);
+                cs->setColor(QColor(0, 20, 30, 90));
+                card->setGraphicsEffect(cs);
+            }
             auto* cardRow = new QHBoxLayout();
             cardRow->addStretch(1);
             cardRow->addWidget(card);
@@ -2244,9 +2266,14 @@ void MainWindow::updateHero()
         for (int i = 0; i < rows; ++i) {
             const QModelIndex idx = proxymodel->index(i, 0);
             const bool cur = m_selectedInstance && m_selectedInstance->id() == idx.data(InstanceList::InstanceIDRole).toString();
-            auto* d = new QLabel(m_dotHost);
+            auto* d = new QPushButton(m_dotHost);
             d->setObjectName(cur ? "dotActive" : "dot");
             d->setFixedSize(cur ? 22 : 8, 8);
+            d->setFlat(true);
+            d->setCursor(Qt::PointingHandCursor);
+            d->setToolTip(idx.data(Qt::DisplayRole).toString());
+            const QString iid = idx.data(InstanceList::InstanceIDRole).toString();
+            connect(d, &QPushButton::clicked, this, [this, iid] { setSelectedInstanceById(iid); });
             m_dotLayout->addWidget(d);
         }
     }
