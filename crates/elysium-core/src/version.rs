@@ -119,6 +119,81 @@ pub struct VersionFile {
     pub java_version: Option<JavaVersionReq>,
     #[serde(rename = "type")]
     pub kind: Option<String>,
+    pub inherits_from: Option<String>,
+    pub downloads: Option<VersionDownloads>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct VersionDownloads {
+    pub client: Option<Artifact>,
+}
+
+/// One file to fetch for a library.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibFile {
+    pub rel_path: String,
+    pub url: String,
+    pub sha1: Option<String>,
+    pub is_native: bool,
+}
+
+impl Library {
+    /// Files to download for this library in `env`: the main jar and, if declared, the native jar.
+    pub fn files(&self, env: &Environment) -> Result<Vec<LibFile>> {
+        let mut v = Vec::new();
+        let base = self.url.as_deref().unwrap_or("https://libraries.minecraft.net/");
+        let base = if base.ends_with('/') { base.to_string() } else { format!("{base}/") };
+        let skip_main = self.natives.is_some() && self.downloads.artifact.is_none();
+        if !skip_main {
+            let path = self.jar_path()?;
+            let (url, sha1) = match &self.downloads.artifact {
+                Some(a) => (a.url.clone().unwrap_or_else(|| format!("{base}{path}")), a.sha1.clone()),
+                None => (format!("{base}{path}"), None),
+            };
+            v.push(LibFile { rel_path: path, url, sha1, is_native: false });
+        }
+        if let Some(cls) = self.native_classifier(env) {
+            if let Some(a) = self.downloads.classifiers.as_ref().and_then(|c| c.get(&cls)) {
+                if let Some(path) = &a.path {
+                    v.push(LibFile {
+                        rel_path: path.clone(),
+                        url: a.url.clone().unwrap_or_else(|| format!("{base}{path}")),
+                        sha1: a.sha1.clone(),
+                        is_native: true,
+                    });
+                }
+            }
+        }
+        Ok(v)
+    }
+}
+
+impl VersionFile {
+    /// Apply this version on top of its parent (`inheritsFrom`), as loader profiles require.
+    /// Child libraries come first, child mainClass wins, arguments are parent then child.
+    pub fn merged_onto(&self, parent: &VersionFile) -> VersionFile {
+        let mut m = parent.clone();
+        m.id = self.id.clone();
+        m.main_class = self.main_class.clone();
+        let mut libs = self.libraries.clone();
+        libs.retain(|l| !parent.libraries.iter().any(|p| p.name == l.name));
+        libs.extend(parent.libraries.clone());
+        m.libraries = libs;
+        if let Some(ca) = &self.arguments {
+            let mut a = parent.arguments.clone().unwrap_or_default();
+            a.game.extend(ca.game.clone());
+            a.jvm.extend(ca.jvm.clone());
+            m.arguments = Some(a);
+        }
+        if self.minecraft_arguments.is_some() {
+            m.minecraft_arguments = self.minecraft_arguments.clone();
+        }
+        if self.kind.is_some() {
+            m.kind = self.kind.clone();
+        }
+        m.inherits_from = None;
+        m
+    }
 }
 
 impl VersionFile {
@@ -235,6 +310,32 @@ mod tests {
         assert!(n[0].0.to_string_lossy().ends_with("natives-linux.jar"));
         let e = v.classpath_entries(&env()).unwrap();
         assert_eq!(e, vec!["net/fabricmc/intermediary/1.20.1/intermediary-1.20.1.jar"]);
+    }
+    #[test]
+    fn lib_files_urls() {
+        let v = VersionFile::parse(OLD).unwrap();
+        let f = v.libraries[0].files(&env()).unwrap();
+        assert_eq!(f.len(), 1);
+        assert!(f[0].is_native);
+        let f = v.libraries[1].files(&env()).unwrap();
+        assert_eq!(f[0].url, "https://maven.fabricmc.net/net/fabricmc/intermediary/1.20.1/intermediary-1.20.1.jar");
+        assert!(!f[0].is_native);
+    }
+    #[test]
+    fn merge_loader_profile() {
+        let parent = VersionFile::parse(MODERN).unwrap();
+        let child = VersionFile::parse(r#"{"id":"fabric-loader-0.15-1.20.1","inheritsFrom":"1.20.1","type":"release",
+          "mainClass":"net.fabricmc.loader.impl.launch.knot.KnotClient",
+          "arguments":{"game":[],"jvm":["-DFabricMcEmu= net.minecraft.client.main.Main "]},
+          "libraries":[{"name":"net.fabricmc:fabric-loader:0.15.0","url":"https://maven.fabricmc.net/"},{"name":"com.mojang:logging:1.1.1"}]}"#).unwrap();
+        assert_eq!(child.inherits_from.as_deref(), Some("1.20.1"));
+        let m = child.merged_onto(&parent);
+        assert_eq!(m.main_class, "net.fabricmc.loader.impl.launch.knot.KnotClient");
+        assert_eq!(m.libraries[0].name, "net.fabricmc:fabric-loader:0.15.0");
+        assert_eq!(m.libraries.iter().filter(|l| l.name == "com.mojang:logging:1.1.1").count(), 1);
+        assert_eq!(m.required_java_major(), 17);
+        assert!(m.inherits_from.is_none());
+        assert_eq!(m.arguments.unwrap().jvm.len(), 4);
     }
     #[test]
     fn classpath_string() {

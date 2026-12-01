@@ -2,10 +2,12 @@
 pub mod assets;
 pub mod auth;
 pub mod download;
+pub mod install;
 pub mod instance;
 pub mod java;
 pub mod launch;
 pub mod manifest;
+pub mod loaders;
 pub mod maven;
 pub mod natives;
 pub mod rules;
