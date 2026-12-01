@@ -846,6 +846,8 @@ SET(LAUNCHER_SOURCES
     ui/themes/FusionTheme.h
     ui/themes/CustomTheme.cpp
     ui/themes/CustomTheme.h
+    crash/CrashAnalyzer.cpp
+    crash/CrashAnalyzer.h
     sync/ModpackSync.cpp
     sync/ModpackSync.h
     ui/dialogs/SyncModpackDialog.cpp
