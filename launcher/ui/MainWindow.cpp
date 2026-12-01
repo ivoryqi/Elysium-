@@ -38,6 +38,7 @@
  *      limitations under the License.
  */
 
+#include "ui/themes/ElysiumTheme.h"
 #include "Application.h"
 #include "BuildConfig.h"
 #include "FileSystem.h"
@@ -366,7 +367,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         titles->setSpacing(0);
         auto* libTitle = new QLabel(library);
         libTitle->setTextFormat(Qt::RichText);
-        libTitle->setText(tr("Your <i style=\"font-family:'Crimson Pro','Georgia','DejaVu Serif',serif;\">library</i>"));
+        libTitle->setText(tr("Your %1").arg("<i style=\"font-family:'" + ElysiumTheme::displayFont() + "','Georgia','DejaVu Serif',serif;\">" + tr("library") + "</i>"));
         libTitle->setObjectName("libraryTitle");
         m_libraryCount = new QLabel(library);
         m_libraryCount->setObjectName("libraryCount");
@@ -2330,7 +2331,7 @@ void MainWindow::updateHero()
         {
             QString n = m_selectedInstance->name().toHtmlEscaped();
             const int sp = n.lastIndexOf(' ');
-            const QString serif = QStringLiteral("font-family:'Crimson Pro','Georgia','DejaVu Serif',serif;");
+            const QString serif = QString("font-family:'" + ElysiumTheme::displayFont() + "','Georgia','DejaVu Serif',serif;");
             m_heroTitle->setText(sp > 0 ? n.left(sp) + QStringLiteral(" <i style=\"") + serif + QStringLiteral("\">") + n.mid(sp + 1) + QStringLiteral("</i>")
                                         : QStringLiteral("<i style=\"") + serif + QStringLiteral("\">") + n + QStringLiteral("</i>"));
         }

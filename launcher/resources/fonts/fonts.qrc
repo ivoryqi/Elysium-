@@ -9,5 +9,10 @@
     <file>Manrope-Medium.ttf</file>
     <file>Manrope-Regular.ttf</file>
     <file>Manrope-SemiBold.ttf</file>
+    <file>DMSerifDisplay-Italic.ttf</file>
+    <file>DMSerifDisplay-Regular.ttf</file>
+    <file>InstrumentSerif-Italic.ttf</file>
+    <file>InstrumentSerif-Regular.ttf</file>
+    <file>JetBrainsMono-Regular.ttf</file>
   </qresource>
 </RCC>

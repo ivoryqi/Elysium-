@@ -18,6 +18,7 @@
  *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
  */
 
+#include "ui/themes/ElysiumTheme.h"
 #include "CrashAnalysisDialog.h"
 
 #include <QApplication>
@@ -36,7 +37,7 @@ CrashAnalysisDialog::CrashAnalysisDialog(const QList<CrashAnalyzer::Finding>& fi
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 22, 24, 18);
     root->setSpacing(12);
-    auto* head = new QLabel(tr("What went <i style=\"font-family:'Crimson Pro'; font-weight:400;\">wrong</i>"), this);
+    auto* head = new QLabel(tr("What went %1").arg("<i style=\"font-family:'" + ElysiumTheme::displayFont() + "'; font-weight:400;\">" + tr("wrong") + "</i>"), this);
     head->setObjectName("libraryTitle");
     head->setTextFormat(Qt::RichText);
     root->addWidget(head);

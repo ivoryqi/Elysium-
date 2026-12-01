@@ -20,6 +20,8 @@
 #pragma once
 
 #include <QColor>
+#include <QString>
+#include <QStringList>
 #include <QList>
 #include <QString>
 #include "ITheme.h"
@@ -42,6 +44,13 @@ struct ElysiumPalette {
 };
 
 class ElysiumTheme : public ITheme {
+   public:
+    // User-selectable fonts (Customize > Fonts)
+    static QString displayFont();
+    static QString monoFont();
+    static QStringList displayFontChoices() { return { "Crimson Pro", "Instrument Serif", "DM Serif Display" }; }
+    static QStringList monoFontChoices() { return { "Azeret Mono", "JetBrains Mono" }; }
+
    public:
     explicit ElysiumTheme(ElysiumPalette p);
     virtual ~ElysiumTheme() {}

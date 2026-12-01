@@ -98,6 +98,31 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
     }
 
 
+    // Elysium: font choices (Customize)
+    {
+        auto* box = new QGroupBox(tr("Fonts"), this);
+        auto* g = new QVBoxLayout(box);
+        auto addCombo = [&](const QString& label, const QStringList& choices, const char* key, const QString& current) {
+            auto* h = new QHBoxLayout();
+            h->addWidget(new QLabel(label, box));
+            auto* cb = new QComboBox(box);
+            cb->addItems(choices);
+            cb->setCurrentText(current);
+            h->addWidget(cb, 1);
+            g->addLayout(h);
+            connect(cb, &QComboBox::currentTextChanged, this, [key](const QString& t) {
+                APPLICATION->settings()->set(key, t);
+                APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+            });
+        };
+        addCombo(tr("Headline serif"), ElysiumTheme::displayFontChoices(), "FontDisplay", ElysiumTheme::displayFont());
+        addCombo(tr("Mono labels"), ElysiumTheme::monoFontChoices(), "FontMono", ElysiumTheme::monoFont());
+        auto* note = new QLabel(tr("All bundled fonts are open source (SIL OFL). Headlines refresh fully after a restart."), box);
+        note->setObjectName("monoLabel");
+        note->setWordWrap(true);
+        g->addWidget(note);
+        m_ui->verticalLayout->insertWidget(2, box);
+    }
     // Elysium: backdrop picker (Customize)
     {
         auto* box = new QGroupBox(tr("Backdrop"), this);

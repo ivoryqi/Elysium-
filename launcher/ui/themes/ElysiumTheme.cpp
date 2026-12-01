@@ -21,6 +21,8 @@
 #include "ElysiumTheme.h"
 
 #include <QObject>
+#include "Application.h"
+#include "settings/SettingsObject.h"
 #include <QPalette>
 
 namespace {
@@ -120,6 +122,17 @@ QPalette ElysiumTheme::colorScheme()
 QString ElysiumTheme::appStyleSheet()
 {
     return renderStyleSheet(m_p);
+}
+
+QString ElysiumTheme::displayFont()
+{
+    const QString f = APPLICATION ? APPLICATION->settings()->get("FontDisplay").toString() : QString();
+    return displayFontChoices().contains(f) ? f : displayFontChoices().first();
+}
+QString ElysiumTheme::monoFont()
+{
+    const QString f = APPLICATION ? APPLICATION->settings()->get("FontMono").toString() : QString();
+    return monoFontChoices().contains(f) ? f : monoFontChoices().first();
 }
 
 QString ElysiumTheme::renderStyleSheet(const ElysiumPalette& p)
@@ -284,8 +297,8 @@ QLabel#cardTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 28px
 QToolButton#thumb { background: rgba(255,255,255,50); border: 2px solid rgba(255,255,255,90); border-radius: 18px; }
 QToolButton#thumb:hover { background: rgba(255,255,255,100); }
 QToolButton#thumb:checked { border-color: #ffffff; background: rgba(255,255,255,110); }
-QPushButton#dot { background: rgba(255,255,255,120); border-radius: 4px; border: 1px solid transparent; }
-QPushButton#dotActive { background: #ffffff; border-radius: 4px; border: 1px solid transparent; }
+QPushButton#dot { padding: 0; min-width: 0; min-height: 0; background: rgba(255,255,255,120); border-radius: 4px; border: 1px solid transparent; }
+QPushButton#dotActive { padding: 0; min-width: 0; min-height: 0; background: #ffffff; border-radius: 4px; border: 1px solid transparent; }
 QFrame#detailCard { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: 28px; }
 QFrame#detailCard QLabel { background: transparent; color: @text@; }
 QFrame#detailCard QLabel#pill { background: @bg@; border: 1px solid transparent; color: @muted@; border-radius: 13px; padding: 4px 12px; font-size: 10px; letter-spacing: 1px; font-family: "Azeret Mono", "DejaVu Sans Mono", "SF Mono", "Menlo", "Consolas", monospace; }
@@ -315,6 +328,8 @@ QLabel#elysiumBadge { background: @accent@; color: @accentText@; border-radius: 
     subs("glassStrong", rgba(p.surface, p.dark ? 190 : 205));
     subs("glass", rgba(p.surface, p.dark ? 120 : 150));
     subs("glassBorder", p.dark ? QString("rgba(255,255,255,40)") : QString("rgba(255,255,255,230)"));
+    s.replace("\"Crimson Pro\"", "\"" + displayFont() + "\"");
+    s.replace("\"Azeret Mono\"", "\"" + monoFont() + "\"");
     sub("bg", p.bg);
     sub("rail", p.rail);
     sub("surfaceHi", p.surfaceHi);
