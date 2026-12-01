@@ -847,6 +847,10 @@ SET(LAUNCHER_SOURCES
     ui/themes/CustomTheme.cpp
     ui/themes/CustomTheme.h
     crash/CrashAnalyzer.cpp
+    features/StorageAnalysis.cpp
+    features/StorageAnalysis.h
+    ui/dialogs/StorageDialog.cpp
+    ui/dialogs/StorageDialog.h
     crash/CrashAnalyzer.h
     sync/ModpackSync.cpp
     sync/ModpackSync.h

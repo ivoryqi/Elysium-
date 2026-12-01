@@ -112,6 +112,7 @@
 #include "ui/dialogs/CreateShortcutDialog.h"
 #include "ui/dialogs/SyncModpackDialog.h"
 #include "ui/dialogs/CrashAnalysisDialog.h"
+#include "ui/dialogs/StorageDialog.h"
 #include "ui/pagedialog/PageDialog.h"
 #include "sync/ModpackSync.h"
 #include "ui/dialogs/CustomMessageBox.h"
@@ -468,6 +469,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             moreMenu->addAction(ui->actionKillInstance);
             moreMenu->addSeparator();
             moreMenu->addAction(ui->actionChangeInstGroup);
+            {
+                auto* storage = moreMenu->addAction(tr("Storage..."));
+                connect(storage, &QAction::triggered, this, [this] {
+                    if (!m_selectedInstance) return;
+                    StorageDialog dlg(m_selectedInstance->name(), m_selectedInstance->gameRoot(), this);
+                    dlg.exec();
+                });
+            }
             moreMenu->addAction(ui->actionExportInstance);
             moreMenu->addAction(ui->actionCopyInstance);
             moreMenu->addAction(ui->actionCreateInstanceShortcut);
@@ -873,6 +882,13 @@ void MainWindow::retranslateUi()
                 QApplication::processEvents();
                 cd.grab().save(prefix + "-crash.png");
                 cd.hide();
+            }
+            if (m_selectedInstance) {
+                StorageDialog sd(m_selectedInstance->name(), m_selectedInstance->gameRoot(), this);
+                sd.show();
+                QApplication::processEvents();
+                sd.grab().save(prefix + "-storage.png");
+                sd.hide();
             }
             // Developer aid: ELYSIUM_SYNC_TEST=1 performs a real sync (plan+apply)
             // between the first two instances and prints the result to stderr.
