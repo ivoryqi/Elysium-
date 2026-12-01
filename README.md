@@ -6,7 +6,7 @@ Elysium is derived from [Prism Launcher](https://github.com/PrismLauncher/PrismL
 Elysium is an independent project. It is not affiliated with or endorsed by Prism Launcher
 or Mojang/Microsoft, and it does not use Prism's name or logos for its own branding.
 
-Status: early. Only what is listed here exists. It is NOT at parity with upstream.
+Status: PARKED (the Rust rewrite was stopped by the owner; see the C++ base direction). Early. Only what is listed here exists. It is NOT at parity with upstream.
 
 ## elysium-core (toolkit-independent library)
 Implemented (unit tested):
