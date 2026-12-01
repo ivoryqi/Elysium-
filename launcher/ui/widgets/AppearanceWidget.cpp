@@ -35,6 +35,7 @@
  */
 
 #include "AppearanceWidget.h"
+#include <QCheckBox>
 #include "ui_AppearanceWidget.h"
 
 #include <DesktopServices.h>
@@ -55,6 +56,14 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
     m_ui->setupUi(this);
 
     connect(m_ui->enableCatCheckBox, &QCheckBox::toggled, m_ui->catSettingsBox, &QWidget::setEnabled);
+
+    // Elysium: motion preference. Applies immediately.
+    {
+        auto* reduce = new QCheckBox(tr("Reduce motion (turn off animations)"), this);
+        reduce->setChecked(APPLICATION->settings()->get("ReduceMotion").toBool());
+        connect(reduce, &QCheckBox::toggled, this, [](bool on) { APPLICATION->settings()->set("ReduceMotion", on); });
+        m_ui->verticalLayout->insertWidget(1, reduce);
+    }
 
     m_ui->catPreview->setGraphicsEffect(new QGraphicsOpacityEffect(this));
 

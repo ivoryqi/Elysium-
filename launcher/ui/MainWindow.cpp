@@ -95,6 +95,8 @@
 #include <updater/ExternalUpdater.h>
 #include "InstanceWindow.h"
 #include <QFrame>
+#include <QEventLoop>
+#include "ui/widgets/AnimatedHero.h"
 #include <QLineEdit>
 #include <QPushButton>
 #include <QVBoxLayout>
@@ -368,8 +370,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             updateHero();
         });
 
-        auto* hero = new QFrame(library);
+        auto* hero = new AnimatedHero(library);
         hero->setObjectName("heroCard");
+        hero->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool());
+        connect(APPLICATION, &Application::globalSettingsApplied, hero, [hero] { hero->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool()); });
         hero->setMinimumHeight(150);
         auto* hl = new QHBoxLayout(hero);
         hl->setContentsMargins(32, 22, 32, 22);
@@ -543,6 +547,12 @@ void MainWindow::retranslateUi()
             action->setToolTip(action->toolTip().arg(BuildConfig.LAUNCHER_DISPLAYNAME));
     }
 
+    // Elysium: no status bar and no news bar.
+    statusBar()->hide();
+    ui->newsToolBar->hide();
+    ui->actionToggleStatusBar->setVisible(false);
+    ui->newsToolBar->toggleViewAction()->setVisible(false);
+
     // Developer aid: ELYSIUM_SCREENSHOT=<prefix> grabs the window once per theme in ELYSIUM_THEMES
     // (comma separated ids; default: current theme), grabs the Sync Modpack dialog, then quits.
     if (qEnvironmentVariableIsSet("ELYSIUM_SCREENSHOT")) {
@@ -553,6 +563,14 @@ void MainWindow::retranslateUi()
                 themes << APPLICATION->settings()->get("ApplicationTheme").toString();
             if (qEnvironmentVariableIsSet("ELYSIUM_SELECT_FIRST") && proxymodel->rowCount() > 0)
                 view->setCurrentIndex(proxymodel->index(0, 0));
+            if (const int nFrames = qEnvironmentVariableIntValue("ELYSIUM_FRAMES")) {
+                for (int i = 0; i < nFrames; ++i) {
+                    QEventLoop loop;
+                    QTimer::singleShot(2500, &loop, &QEventLoop::quit);
+                    loop.exec();
+                    grab().save(prefix + QString("-frame%1.png").arg(i));
+                }
+            }
             for (const auto& id : themes) {
                 APPLICATION->settings()->set("ApplicationTheme", id);
                 APPLICATION->themeManager()->applyCurrentlySelectedTheme();
