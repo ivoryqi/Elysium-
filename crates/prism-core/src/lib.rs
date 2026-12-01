@@ -1,9 +1,12 @@
 //! Toolkit-independent core for prism-rs. No GUI code lives here.
+pub mod assets;
+pub mod download;
 pub mod instance;
 pub mod java;
 pub mod launch;
 pub mod manifest;
 pub mod maven;
+pub mod natives;
 pub mod rules;
 pub mod version;
 
@@ -19,5 +22,11 @@ pub enum Error {
     BadJavaVersion(String),
     #[error("not found: {0}")]
     NotFound(String),
+    #[error("http: {0}")]
+    Http(String),
+    #[error("sha1 mismatch for {path}: expected {expected}, got {actual}")]
+    Sha1Mismatch { path: String, expected: String, actual: String },
+    #[error("zip: {0}")]
+    Zip(String),
 }
 pub type Result<T> = std::result::Result<T, Error>;

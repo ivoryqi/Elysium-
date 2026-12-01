@@ -9,3 +9,6 @@ description = "Toolkit-independent core of a Rust rewrite of Prism Launcher (for
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "1"
+sha1 = "0.10"
+ureq = "2"
+zip = { version = "2", default-features = false, features = ["deflate"] }
