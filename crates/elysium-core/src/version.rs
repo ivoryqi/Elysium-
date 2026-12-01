@@ -343,4 +343,27 @@ mod tests {
         let cp = v.classpath(&env(), Path::new("/l"), Path::new("/c/client.jar")).unwrap();
         assert_eq!(cp, "/l/com/mojang/logging/1.1.1/logging-1.1.1.jar:/l/org/lwjgl/lwjgl/3.3.1/lwjgl-3.3.1.jar:/c/client.jar");
     }
+
+    #[test]
+    fn year_based_versions_26x() {
+        let j = r#"{"id":"26.3","type":"release","mainClass":"net.minecraft.client.main.Main",
+          "javaVersion":{"component":"java-runtime-epsilon","majorVersion":25},
+          "assetIndex":{"id":"34","sha1":"x","url":"https://x"},"assets":"34",
+          "arguments":{"game":["--version","${version_name}"],"jvm":["-cp","${classpath}"]},"libraries":[]}"#;
+        let v = VersionFile::parse(j).unwrap();
+        assert_eq!(v.id, "26.3");
+        assert_eq!(v.required_java_major(), 25);
+        assert_eq!(v.asset_index_id(), "34");
+    }
+
+    /// Set ELYSIUM_REAL_VERSION_JSON to a downloaded Mojang version JSON (e.g. 26.3) to check real data.
+    #[test]
+    fn real_version_json_if_provided() {
+        let Ok(p) = std::env::var("ELYSIUM_REAL_VERSION_JSON") else { return };
+        let v = VersionFile::parse(&std::fs::read_to_string(p).unwrap()).unwrap();
+        assert!(!v.libraries.is_empty());
+        assert!(v.required_java_major() >= 8);
+        assert!(!v.classpath_entries(&env()).unwrap().is_empty());
+        assert!(v.downloads.as_ref().and_then(|d| d.client.as_ref()).is_some());
+    }
 }

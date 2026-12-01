@@ -90,6 +90,16 @@ mod tests {
         assert_eq!(parse_version_output("openjdk version \"22-ea\" 2024-03-19").unwrap().major, 22);
     }
     #[test]
+    fn java_25_and_picking_for_26x() {
+        assert_eq!(parse_version_output("openjdk version \"25.0.1\" 2025-10-21").unwrap().major, 25);
+        assert_eq!(parse_version_output("openjdk version \"25\" 2025-09-16").unwrap().major, 25);
+        let mk = |m| (PathBuf::from(format!("/j{m}")), JavaVersion { major: m, full: m.to_string() });
+        let f = vec![mk(17), mk(21)];
+        assert!(pick(&f, 25).is_none()); // must report missing Java 25, not silently use 21
+        let f = vec![mk(17), mk(25)];
+        assert_eq!(pick(&f, 25).unwrap().1.major, 25);
+    }
+    #[test]
     fn garbage() {
         assert!(parse_version_output("command not found").is_err());
     }

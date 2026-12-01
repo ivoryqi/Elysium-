@@ -136,6 +136,14 @@ impl Instance {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn create_with_year_based_version_and_loader() {
+        let root = std::env::temp_dir().join(format!("elysium-insts26-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let i = Instance::create(&root, "New 26.3", "26.3", Some(("fabric", "0.18.0"))).unwrap();
+        assert_eq!(Instance::load(&i.dir).unwrap().mc_version(), Some("26.3"));
+        assert_eq!(i.loader(), Some(("fabric", "0.18.0")));
+    }
+    #[test]
     fn create_list_load() {
         let root = std::env::temp_dir().join(format!("elysium-insts-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);

@@ -53,4 +53,20 @@ mod tests {
         assert!(m.find("nope").is_err());
         assert_eq!(m.releases().count(), 1);
     }
+
+    #[test]
+    fn year_based_ids_and_snapshot_naming() {
+        let j = r#"{"latest":{"release":"26.3","snapshot":"26.4-pre-2"},"versions":[
+         {"id":"26.4-pre-2","type":"snapshot","url":"u1","sha1":"a","releaseTime":"2026-11-27T10:00:38+00:00"},
+         {"id":"26.3","type":"release","url":"u2","sha1":"b","releaseTime":"2026-09-15T11:23:02+00:00"},
+         {"id":"26.2","type":"release","url":"u3","sha1":"c","releaseTime":"2026-06-16T12:03:33+00:00"},
+         {"id":"1.21.11","type":"release","url":"u4","sha1":"d","releaseTime":"2025-12-09T00:00:00+00:00"}]}"#;
+        let m = VersionManifest::parse(j).unwrap();
+        assert_eq!(m.latest.release, "26.3");
+        assert_eq!(m.latest.snapshot, "26.4-pre-2");
+        assert_eq!(m.find("26.2").unwrap().kind, "release");
+        assert_eq!(m.releases().map(|v| v.id.as_str()).collect::<Vec<_>>(), vec!["26.3", "26.2", "1.21.11"]);
+        // the latest release id must be resolvable, never hardcoded
+        assert!(m.find(&m.latest.release).is_ok());
+    }
 }

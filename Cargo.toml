@@ -1,5 +1,6 @@
 [workspace]
 resolver = "2"
+exclude = ["crates/elysium-gui"]
 members = ["crates/elysium-core", "crates/elysium-cli"]
 
 [workspace.package]
