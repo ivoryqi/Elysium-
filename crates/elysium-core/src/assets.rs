@@ -32,7 +32,10 @@ impl AssetObject {
         format!("{}/{}", &self.hash[..2], self.hash)
     }
     pub fn url(&self) -> String {
-        format!("{RESOURCES_URL}/{}", self.rel_path())
+        self.url_with(RESOURCES_URL)
+    }
+    pub fn url_with(&self, base: &str) -> String {
+        format!("{base}/{}", self.rel_path())
     }
     pub fn dest(&self, assets_dir: &Path) -> PathBuf {
         assets_dir.join("objects").join(self.rel_path())

@@ -22,9 +22,10 @@ Implemented (unit tested):
 - `natives`: extract native jars (skips META-INF, rejects path traversal)
 - `auth`: Microsoft device-code login, refresh, Xbox Live, XSTS, Minecraft profile (tested against a mock server only; live endpoints unverified)
 - `loaders`: Fabric/Quilt meta URLs, profile fetch, stable loader pick; `VersionFile::merged_onto` for inheritsFrom
-- `install`: parallel SHA1-verified download of client jar, libraries, assets, plus native extraction
+- `install`: parallel SHA1-verified download of client jar, libraries, assets, plus native extraction, tested end to end against a local server
+- `instance`: also create/load/list instance directories
 
-Not implemented yet: Forge/NeoForge, instance create/list,
+Not implemented yet: Forge/NeoForge,
 Modrinth/CurseForge, modpack import, GUI.
 
 Run tests: `cargo test`

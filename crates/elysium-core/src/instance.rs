@@ -59,8 +59,102 @@ impl InstanceConfig {
     }
 }
 
+/// An instance directory: `<dir>/instance.cfg` plus `<dir>/minecraft/` as the game dir.
+#[derive(Debug, Clone)]
+pub struct Instance {
+    pub dir: std::path::PathBuf,
+    pub cfg: InstanceConfig,
+}
+
+fn slug(name: &str) -> String {
+    let s: String = name
+        .chars()
+        .map(|c| if c.is_alphanumeric() || c == '-' || c == '_' { c } else { '-' })
+        .collect();
+    let s = s.trim_matches('-').to_string();
+    if s.is_empty() { "instance".into() } else { s }
+}
+
+impl Instance {
+    pub fn game_dir(&self) -> std::path::PathBuf {
+        self.dir.join("minecraft")
+    }
+    pub fn mc_version(&self) -> Option<&str> {
+        self.cfg.get("McVersion")
+    }
+    pub fn loader(&self) -> Option<(&str, &str)> {
+        Some((self.cfg.get("Loader")?, self.cfg.get("LoaderVersion")?))
+    }
+
+    /// Create a new instance under `root`. Picks a unique directory name from `name`.
+    pub fn create(root: &Path, name: &str, mc_version: &str, loader: Option<(&str, &str)>) -> Result<Instance> {
+        std::fs::create_dir_all(root)?;
+        let base = slug(name);
+        let mut dir = root.join(&base);
+        let mut n = 2;
+        while dir.exists() {
+            dir = root.join(format!("{base}-{n}"));
+            n += 1;
+        }
+        std::fs::create_dir_all(dir.join("minecraft"))?;
+        let mut cfg = InstanceConfig::default();
+        cfg.set("name", name);
+        cfg.set("McVersion", mc_version);
+        if let Some((l, v)) = loader {
+            cfg.set("Loader", l);
+            cfg.set("LoaderVersion", v);
+        }
+        cfg.save(&dir.join("instance.cfg"))?;
+        Ok(Instance { dir, cfg })
+    }
+
+    pub fn load(dir: &Path) -> Result<Instance> {
+        Ok(Instance { dir: dir.to_path_buf(), cfg: InstanceConfig::load(&dir.join("instance.cfg"))? })
+    }
+
+    pub fn save(&self) -> Result<()> {
+        self.cfg.save(&self.dir.join("instance.cfg"))
+    }
+
+    /// All instances under `root`, sorted by name. Directories without instance.cfg are ignored.
+    pub fn list(root: &Path) -> Result<Vec<Instance>> {
+        let mut v = Vec::new();
+        if let Ok(rd) = std::fs::read_dir(root) {
+            for e in rd.flatten() {
+                if e.path().join("instance.cfg").is_file() {
+                    if let Ok(i) = Instance::load(&e.path()) {
+                        v.push(i);
+                    }
+                }
+            }
+        }
+        v.sort_by(|a, b| a.cfg.name().to_lowercase().cmp(&b.cfg.name().to_lowercase()));
+        Ok(v)
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn create_list_load() {
+        let root = std::env::temp_dir().join(format!("elysium-insts-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("junk")).unwrap();
+        let a = Instance::create(&root, "My Pack!", "1.20.1", Some(("fabric", "0.15.0"))).unwrap();
+        let b = Instance::create(&root, "My Pack!", "1.21", None).unwrap();
+        assert_ne!(a.dir, b.dir);
+        assert!(a.game_dir().is_dir());
+        assert_eq!(a.loader(), Some(("fabric", "0.15.0")));
+        assert_eq!(b.loader(), None);
+        let l = Instance::list(&root).unwrap();
+        assert_eq!(l.len(), 2);
+        assert_eq!(Instance::load(&a.dir).unwrap().mc_version(), Some("1.20.1"));
+        let mut c = Instance::load(&b.dir).unwrap();
+        c.cfg.set("name", "Zed");
+        c.save().unwrap();
+        assert_eq!(Instance::list(&root).unwrap().last().unwrap().cfg.name(), "Zed");
+    }
+
     use super::*;
     #[test]
     fn roundtrip_and_defaults() {
