@@ -1,0 +1,13 @@
+<RCC>
+  <qresource prefix="/fonts">
+    <file>AzeretMono-Regular.ttf</file>
+    <file>CrimsonPro-Italic.ttf</file>
+    <file>CrimsonPro-Light.ttf</file>
+    <file>CrimsonPro-LightItalic.ttf</file>
+    <file>CrimsonPro-Regular.ttf</file>
+    <file>Manrope-Light.ttf</file>
+    <file>Manrope-Medium.ttf</file>
+    <file>Manrope-Regular.ttf</file>
+    <file>Manrope-SemiBold.ttf</file>
+  </qresource>
+</RCC>

@@ -65,6 +65,7 @@
 #include <QLabel>
 #include <QMainWindow>
 #include <QMenu>
+#include <QFontDatabase>
 #include <QGraphicsDropShadowEffect>
 #include <QMenuBar>
 #include <QMessageBox>
@@ -160,6 +161,11 @@ QString profileInUseFilter(const QString& profile, bool used)
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWindow)
 {
+    // Elysium: bundled OFL fonts (see resources/fonts/README.md)
+    Q_INIT_RESOURCE(fonts);
+    for (const QString& f : QDir(":/fonts").entryList({ "*.ttf" }))
+        QFontDatabase::addApplicationFont(":/fonts/" + f);
+
     ui->setupUi(this);
 
     setWindowIcon(APPLICATION->logo());
@@ -356,7 +362,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         titles->setSpacing(0);
         auto* libTitle = new QLabel(library);
         libTitle->setTextFormat(Qt::RichText);
-        libTitle->setText(tr("Your <i style=\"font-family:'Georgia','DejaVu Serif',serif;\">library</i>"));
+        libTitle->setText(tr("Your <i style=\"font-family:'Crimson Pro','Georgia','DejaVu Serif',serif;\">library</i>"));
         libTitle->setObjectName("libraryTitle");
         m_libraryCount = new QLabel(library);
         m_libraryCount->setObjectName("libraryCount");
@@ -2133,7 +2139,7 @@ void MainWindow::updateHero()
         {
             QString n = m_selectedInstance->name().toHtmlEscaped();
             const int sp = n.lastIndexOf(' ');
-            const QString serif = QStringLiteral("font-family:'Georgia','DejaVu Serif',serif;");
+            const QString serif = QStringLiteral("font-family:'Crimson Pro','Georgia','DejaVu Serif',serif;");
             m_heroTitle->setText(sp > 0 ? n.left(sp) + QStringLiteral(" <i style=\"") + serif + QStringLiteral("\">") + n.mid(sp + 1) + QStringLiteral("</i>")
                                         : QStringLiteral("<i style=\"") + serif + QStringLiteral("\">") + n + QStringLiteral("</i>"));
         }

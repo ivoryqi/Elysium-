@@ -41,6 +41,7 @@
  */
 
 #include "Application.h"
+#include <QFontDatabase>
 #include "BuildConfig.h"
 
 #include "DataMigrationTask.h"
