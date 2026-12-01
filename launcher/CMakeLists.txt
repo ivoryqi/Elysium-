@@ -844,12 +844,14 @@ SET(LAUNCHER_SOURCES
     # GUI - themes
     ui/themes/FusionTheme.cpp
     ui/themes/FusionTheme.h
-    ui/themes/BrightTheme.cpp
-    ui/themes/BrightTheme.h
     ui/themes/CustomTheme.cpp
     ui/themes/CustomTheme.h
-    ui/themes/DarkTheme.cpp
-    ui/themes/DarkTheme.h
+    sync/ModpackSync.cpp
+    sync/ModpackSync.h
+    ui/dialogs/SyncModpackDialog.cpp
+    ui/dialogs/SyncModpackDialog.h
+    ui/themes/ElysiumTheme.cpp
+    ui/themes/ElysiumTheme.h
     ui/themes/ITheme.cpp
     ui/themes/ITheme.h
     ui/themes/HintOverrideProxyStyle.cpp

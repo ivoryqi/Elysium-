@@ -17,6 +17,7 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 #include "ThemeManager.h"
+#include "ElysiumTheme.h"
 
 #include <QApplication>
 #include <QDir>
@@ -26,10 +27,8 @@
 #include <QStyle>
 #include <QStyleFactory>
 #include "Result.h"
-#include "ui/themes/BrightTheme.h"
 #include "ui/themes/CatPack.h"
 #include "ui/themes/CustomTheme.h"
-#include "ui/themes/DarkTheme.h"
 #include "ui/themes/SystemTheme.h"
 
 #include "Application.h"
@@ -142,21 +141,12 @@ void ThemeManager::initializeIcons()
 void ThemeManager::initializeWidgets()
 {
     themeDebugLog() << "<> Initializing Widget Themes";
-    themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<SystemTheme>(m_defaultStyle, m_defaultPalette, true));
-    auto darkThemeId = addTheme(std::make_unique<DarkTheme>());
-    themeDebugLog() << "Loading Built-in Theme:" << darkThemeId;
-    themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<BrightTheme>());
-
-    themeDebugLog() << "<> Initializing System Widget Themes";
-    QStringList styles = QStyleFactory::keys();
-    for (auto& st : styles) {
-#ifdef Q_OS_WINDOWS
-        if (QSysInfo::productVersion() != "11" && st == "windows11") {
-            continue;
-        }
-#endif
-        themeDebugLog() << "Loading System Theme:" << addTheme(std::make_unique<SystemTheme>(st, m_defaultPalette, false));
+    // Elysium themes: every family in a dark and a light variant.
+    for (const auto& palette : ElysiumTheme::builtinPalettes()) {
+        themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<ElysiumTheme>(palette));
     }
+    // The platform default look stays available as a fallback.
+    themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<SystemTheme>(m_defaultStyle, m_defaultPalette, true));
 
     // TODO: need some way to differentiate same name themes in different subdirectories
     //  (maybe smaller grey text next to theme name in dropdown?)
@@ -284,7 +274,7 @@ void ThemeManager::applyCurrentlySelectedTheme(bool initial)
     themeDebugLog() << "<> Icon theme set.";
     auto applicationTheme = settings->get("ApplicationTheme").toString();
     if (applicationTheme == "") {
-        applicationTheme = m_defaultStyle;
+        applicationTheme = ElysiumTheme::defaultThemeId();
     }
     setApplicationTheme(applicationTheme, initial);
     themeDebugLog() << "<> Application theme set.";

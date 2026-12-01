@@ -97,6 +97,7 @@
 #include "ui/dialogs/AboutDialog.h"
 #include "ui/dialogs/CopyInstanceDialog.h"
 #include "ui/dialogs/CreateShortcutDialog.h"
+#include "ui/dialogs/SyncModpackDialog.h"
 #include "ui/dialogs/CustomMessageBox.h"
 #include "ui/dialogs/ExportInstanceDialog.h"
 #include "ui/dialogs/ExportPackDialog.h"
@@ -926,6 +927,12 @@ void MainWindow::addInstance(const QString& url, const QMap<QString, QString>& e
 void MainWindow::on_actionAddInstance_triggered()
 {
     addInstance();
+}
+
+void MainWindow::on_actionSyncModpack_triggered()
+{
+    SyncModpackDialog dialog(this, m_selectedInstance ? m_selectedInstance->id() : QString());
+    dialog.exec();
 }
 
 void MainWindow::processURLs(QList<QUrl> urls)

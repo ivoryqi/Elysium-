@@ -152,13 +152,13 @@ void VisualGroup::drawHeader(QPainter* painter, const QStyleOptionViewItem& opti
     optRect.setTop(optRect.top() + 7);
     QFont font(QApplication::font());
     font.setBold(true);
+    font.setPointSizeF(font.pointSizeF() * 1.1);
     const QFontMetrics fontMetrics = QFontMetrics(font);
     painter->setFont(font);
 
     QPen pen;
     pen.setWidth(2);
-    QColor penColor = option.palette.text().color();
-    penColor.setAlphaF(0.6f);
+    QColor penColor = option.palette.highlight().color();  // Elysium: group headers use the theme accent
     pen.setColor(penColor);
     painter->setPen(pen);
     painter->setRenderHint(QPainter::Antialiasing);

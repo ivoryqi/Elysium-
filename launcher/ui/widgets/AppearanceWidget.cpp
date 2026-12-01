@@ -40,6 +40,9 @@
 #include <DesktopServices.h>
 #include <QGraphicsOpacityEffect>
 #include "BuildConfig.h"
+#include <QPainter>
+#include <QPixmap>
+#include "ui/themes/ElysiumTheme.h"
 #include "ui/themes/ITheme.h"
 #include "ui/themes/ThemeManager.h"
 
@@ -216,7 +219,23 @@ void AppearanceWidget::loadThemeSettings()
     for (int i = 0; i < themes.count(); ++i) {
         ITheme* theme = themes[i];
 
-        m_ui->widgetStyleComboBox->addItem(theme->name(), theme->id());
+        // Elysium themes get a swatch: background with an accent dot.
+        if (auto* ely = dynamic_cast<ElysiumTheme*>(theme)) {
+            QPixmap pm(22, 22);
+            pm.fill(Qt::transparent);
+            QPainter pt(&pm);
+            pt.setRenderHint(QPainter::Antialiasing);
+            pt.setPen(QPen(ely->palette().border, 1));
+            pt.setBrush(ely->palette().bg);
+            pt.drawRoundedRect(QRectF(1, 1, 20, 20), 6, 6);
+            pt.setPen(Qt::NoPen);
+            pt.setBrush(ely->palette().accent);
+            pt.drawEllipse(QRectF(6, 6, 10, 10));
+            pt.end();
+            m_ui->widgetStyleComboBox->addItem(QIcon(pm), theme->name(), theme->id());
+        } else {
+            m_ui->widgetStyleComboBox->addItem(theme->name(), theme->id());
+        }
 
         if (!theme->tooltip().isEmpty())
             m_ui->widgetStyleComboBox->setItemData(i, theme->tooltip(), Qt::ToolTipRole);

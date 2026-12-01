@@ -1,0 +1,255 @@
+// SPDX-License-Identifier: GPL-3.0-only
+/*
+ *  Elysium Launcher - Minecraft Launcher
+ *  Copyright (C) 2026 Elysium Launcher contributors
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation, version 3.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
+ */
+
+#include "ElysiumTheme.h"
+
+#include <QObject>
+#include <QPalette>
+
+namespace {
+ElysiumPalette make(const char* family,
+                    const char* id,
+                    bool dark,
+                    const char* bg,
+                    const char* rail,
+                    const char* surface,
+                    const char* surfaceHi,
+                    const char* border,
+                    const char* text,
+                    const char* muted,
+                    const char* accent,
+                    const char* accentText)
+{
+    ElysiumPalette p;
+    p.family = family;
+    p.familyId = id;
+    p.dark = dark;
+    p.bg = QColor(bg);
+    p.rail = QColor(rail);
+    p.surface = QColor(surface);
+    p.surfaceHi = QColor(surfaceHi);
+    p.border = QColor(border);
+    p.text = QColor(text);
+    p.muted = QColor(muted);
+    p.accent = QColor(accent);
+    p.accentText = QColor(accentText);
+    p.danger = dark ? QColor("#ff6b6b") : QColor("#c92a2a");
+    return p;
+}
+}  // namespace
+
+QList<ElysiumPalette> ElysiumTheme::builtinPalettes()
+{
+    //                  family     id         dark   bg         rail       surface    surfaceHi  border     text       muted      accent     onAccent
+    return {
+        make("Ember",   "ember",   true,  "#1b1513", "#140f0e", "#271e1b", "#33271f", "#3d2e27", "#f6ece6", "#a8938a", "#ff7a45", "#1b0d06"),
+        make("Ember",   "ember",   false, "#fbf4f0", "#f3e6df", "#ffffff", "#fdeee6", "#ead7cc", "#2b1a12", "#8a6b5c", "#e8590c", "#ffffff"),
+        make("Sea",     "sea",     true,  "#0e1a20", "#0a1318", "#15262e", "#1c333d", "#24404c", "#e4f3f7", "#82a4af", "#2bb8d0", "#04181d"),
+        make("Sea",     "sea",     false, "#f0f8fa", "#e1f0f4", "#ffffff", "#e6f6fa", "#c7e0e8", "#0f2830", "#5a8794", "#0b8aa3", "#ffffff"),
+        make("Blossom", "blossom", true,  "#1c1419", "#150e12", "#291d25", "#36262f", "#42303b", "#f8e9f1", "#b496a6", "#f06fa8", "#240812"),
+        make("Blossom", "blossom", false, "#fdf3f8", "#f8e4ee", "#ffffff", "#fde9f3", "#efcfdf", "#32121f", "#98657f", "#d6336c", "#ffffff"),
+        make("Forest",  "forest",  true,  "#111a14", "#0c130f", "#1a281f", "#223428", "#2c4233", "#e5f2e8", "#8aa893", "#4fc16f", "#06180c"),
+        make("Forest",  "forest",  false, "#f2f8f3", "#e3efe6", "#ffffff", "#e7f5eb", "#cadfce", "#12281a", "#5f8469", "#2b8a3e", "#ffffff"),
+        make("Dusk",    "dusk",    true,  "#16152a", "#100f20", "#211f3b", "#2b2950", "#37345e", "#ebe9ff", "#9f9bc9", "#9b8cff", "#150f3a"),
+        make("Dusk",    "dusk",    false, "#f5f4fd", "#e9e7f8", "#ffffff", "#eeecfb", "#d4d0ef", "#1d1a40", "#7570a8", "#6741d9", "#ffffff"),
+        make("Mono",    "mono",    true,  "#151515", "#0e0e0e", "#202020", "#2b2b2b", "#343434", "#eeeeee", "#9a9a9a", "#e6e6e6", "#101010"),
+        make("Mono",    "mono",    false, "#f4f4f4", "#e8e8e8", "#ffffff", "#efefef", "#d6d6d6", "#181818", "#7a7a7a", "#222222", "#ffffff"),
+        make("Sunrise", "sunrise", true,  "#1c1710", "#15110b", "#2a2217", "#372d1c", "#443821", "#fbf1dd", "#b3a07e", "#ffb627", "#231600"),
+        make("Sunrise", "sunrise", false, "#fffaf0", "#fdf0d6", "#ffffff", "#fff3d9", "#f1dfb8", "#33250a", "#94793d", "#e08a00", "#ffffff"),
+    };
+}
+
+ElysiumTheme::ElysiumTheme(ElysiumPalette p) : m_p(std::move(p)) {}
+
+QString ElysiumTheme::id()
+{
+    return m_p.familyId + (m_p.dark ? "-dark" : "-light");
+}
+
+QString ElysiumTheme::name()
+{
+    return m_p.family + " " + (m_p.dark ? QObject::tr("Dark") : QObject::tr("Light"));
+}
+
+QString ElysiumTheme::tooltip()
+{
+    return QObject::tr("%1 theme (%2)").arg(m_p.family, m_p.dark ? QObject::tr("dark") : QObject::tr("light"));
+}
+
+QPalette ElysiumTheme::colorScheme()
+{
+    QPalette pal;
+    pal.setColor(QPalette::Window, m_p.bg);
+    pal.setColor(QPalette::WindowText, m_p.text);
+    pal.setColor(QPalette::Base, m_p.surface);
+    pal.setColor(QPalette::AlternateBase, m_p.surfaceHi);
+    pal.setColor(QPalette::ToolTipBase, m_p.surfaceHi);
+    pal.setColor(QPalette::ToolTipText, m_p.text);
+    pal.setColor(QPalette::Text, m_p.text);
+    pal.setColor(QPalette::Button, m_p.surface);
+    pal.setColor(QPalette::ButtonText, m_p.text);
+    pal.setColor(QPalette::BrightText, m_p.danger);
+    pal.setColor(QPalette::Link, m_p.accent);
+    pal.setColor(QPalette::Highlight, m_p.accent);
+    pal.setColor(QPalette::HighlightedText, m_p.accentText);
+    pal.setColor(QPalette::PlaceholderText, m_p.muted);
+    pal.setColor(QPalette::Mid, m_p.border);
+    pal.setColor(QPalette::Dark, m_p.rail);
+    return fadeInactive(pal, fadeAmount(), fadeColor());
+}
+
+QString ElysiumTheme::appStyleSheet()
+{
+    return renderStyleSheet(m_p);
+}
+
+QString ElysiumTheme::renderStyleSheet(const ElysiumPalette& p)
+{
+    // One shared sheet. Tokens in @...@ are replaced from the palette.
+    static const char* tmpl = R"QSS(
+* { outline: 0; }
+QWidget { color: @text@; selection-background-color: @accent@; selection-color: @accentText@; }
+QMainWindow, QDialog, QWizard, QStackedWidget { background: @bg@; }
+QToolTip { background: @surfaceHi@; color: @text@; border: 1px solid @border@; border-radius: 8px; padding: 6px 8px; }
+QLabel { background: transparent; }
+QLabel:disabled { color: @muted@; }
+
+/* ---- Cards / groups ---- */
+QGroupBox { background: @surface@; border: 1px solid @border@; border-radius: 14px; margin-top: 16px; padding: 14px 12px 10px 12px; }
+QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: 14px; padding: 0 6px; color: @accent@; font-weight: 600; }
+QFrame#elysiumCard, QFrame[card="true"] { background: @surface@; border: 1px solid @border@; border-radius: 14px; }
+
+/* ---- Buttons ---- */
+QPushButton, QToolButton { background: @surface@; border: 1px solid @border@; border-radius: 10px; padding: 6px 14px; min-height: 20px; }
+QPushButton:hover, QToolButton:hover { background: @surfaceHi@; border-color: @accent@; }
+QPushButton:pressed, QToolButton:pressed { background: @border@; }
+QPushButton:disabled, QToolButton:disabled { color: @muted@; background: @bg@; border-color: @border@; }
+QPushButton:default, QPushButton[primary="true"] { background: @accent@; color: @accentText@; border: 1px solid @accent@; font-weight: 600; }
+QPushButton:default:hover, QPushButton[primary="true"]:hover { background: @accent@; border-color: @text@; }
+QToolButton { padding: 6px 8px; }
+QToolButton::menu-indicator { image: none; width: 0; }
+QToolButton:checked { background: @accent@; color: @accentText@; border-color: @accent@; }
+
+/* ---- Sidebar rail (main toolbars) ---- */
+QToolBar { background: @rail@; border: none; spacing: 4px; padding: 8px; }
+QToolBar::separator { background: @border@; width: 1px; height: 1px; margin: 6px 4px; }
+QToolBar QToolButton { background: transparent; border: 1px solid transparent; border-radius: 12px; padding: 8px 10px; color: @text@; }
+QToolBar QToolButton:hover { background: @surfaceHi@; border-color: transparent; }
+QToolBar QToolButton:checked, QToolBar QToolButton:pressed { background: @accent@; color: @accentText@; }
+QToolBar#newInstanceToolBar, QToolBar#mainToolBar { background: @rail@; }
+
+/* ---- Inputs ---- */
+QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QSpinBox, QDoubleSpinBox, QComboBox, QDateTimeEdit, QKeySequenceEdit {
+    background: @surface@; border: 1px solid @border@; border-radius: 10px; padding: 5px 9px; min-height: 20px; }
+QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus { border: 1px solid @accent@; }
+QLineEdit:disabled, QSpinBox:disabled, QComboBox:disabled { color: @muted@; background: @bg@; }
+QComboBox::drop-down { border: none; width: 22px; }
+QComboBox QAbstractItemView { background: @surface@; border: 1px solid @border@; border-radius: 8px; padding: 4px; selection-background-color: @accent@; selection-color: @accentText@; outline: 0; }
+QSpinBox::up-button, QSpinBox::down-button, QDoubleSpinBox::up-button, QDoubleSpinBox::down-button { width: 18px; border: none; background: transparent; }
+
+/* ---- Lists / tables / trees ---- */
+QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @surface@; alternate-background-color: @bg@; border: 1px solid @border@; border-radius: 12px; padding: 4px; gridline-color: @border@; }
+QListView::item, QTreeView::item, QTableView::item { padding: 5px 6px; border-radius: 8px; }
+QListView::item:hover, QTreeView::item:hover, QTableView::item:hover { background: @surfaceHi@; }
+QListView::item:selected, QTreeView::item:selected, QTableView::item:selected { background: @accent@; color: @accentText@; }
+QHeaderView { background: transparent; }
+QHeaderView::section { background: @bg@; color: @muted@; border: none; border-bottom: 1px solid @border@; padding: 6px 8px; font-weight: 600; }
+QTableCornerButton::section { background: @bg@; border: none; }
+
+/* ---- Tabs ---- */
+QTabWidget::pane { border: 1px solid @border@; border-radius: 12px; top: -1px; background: @surface@; }
+QTabBar { background: transparent; }
+QTabBar::tab { background: transparent; color: @muted@; padding: 8px 16px; margin: 0 2px; border: none; border-bottom: 2px solid transparent; }
+QTabBar::tab:hover { color: @text@; }
+QTabBar::tab:selected { color: @accent@; border-bottom: 2px solid @accent@; }
+
+/* ---- Menus ---- */
+QMenuBar { background: @rail@; padding: 3px; }
+QMenuBar::item { background: transparent; padding: 5px 12px; border-radius: 8px; }
+QMenuBar::item:selected { background: @surfaceHi@; }
+QMenu { background: @surface@; border: 1px solid @border@; border-radius: 12px; padding: 6px; }
+QMenu::item { padding: 7px 24px 7px 14px; border-radius: 8px; }
+QMenu::item:selected { background: @accent@; color: @accentText@; }
+QMenu::item:disabled { color: @muted@; }
+QMenu::separator { height: 1px; background: @border@; margin: 5px 8px; }
+
+/* ---- Scrollbars ---- */
+QScrollBar:vertical { background: transparent; width: 12px; margin: 2px; }
+QScrollBar:horizontal { background: transparent; height: 12px; margin: 2px; }
+QScrollBar::handle:vertical { background: @border@; border-radius: 4px; min-height: 36px; margin: 0 2px; }
+QScrollBar::handle:horizontal { background: @border@; border-radius: 4px; min-width: 36px; margin: 2px 0; }
+QScrollBar::handle:hover { background: @accent@; }
+QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
+
+/* ---- Progress / sliders ---- */
+QProgressBar { background: @surface@; border: 1px solid @border@; border-radius: 9px; text-align: center; min-height: 18px; }
+QProgressBar::chunk { background: @accent@; border-radius: 8px; }
+QSlider::groove:horizontal { height: 6px; background: @border@; border-radius: 3px; }
+QSlider::sub-page:horizontal { background: @accent@; border-radius: 3px; }
+QSlider::handle:horizontal { background: @accent@; width: 16px; height: 16px; margin: -6px 0; border-radius: 8px; }
+
+/* ---- Misc ---- */
+QStatusBar { background: @rail@; color: @muted@; }
+QStatusBar::item { border: none; }
+QSplitter::handle { background: transparent; }
+QDialogButtonBox QPushButton { min-width: 84px; }
+QCheckBox, QRadioButton { spacing: 8px; background: transparent; }
+QCheckBox:disabled, QRadioButton:disabled { color: @muted@; }
+QAbstractScrollArea { background: transparent; }
+QScrollArea { border: none; }
+QDockWidget { titlebar-close-icon: none; }
+QDockWidget::title { background: @rail@; padding: 6px; }
+
+/* ---- Main window: detail panel on the right, news strip at the bottom ---- */
+QToolBar#instanceToolBar { background: @surface@; border-left: 1px solid @border@; padding: 12px; spacing: 6px; }
+QToolBar#instanceToolBar QToolButton { text-align: left; padding: 9px 12px; border-radius: 12px; }
+QToolBar#instanceToolBar QToolButton:disabled { color: @muted@; }
+QToolButton#changeIconButton { background: @bg@; border: 1px solid @border@; border-radius: 18px; padding: 10px; }
+QToolButton#changeIconButton:hover { border-color: @accent@; }
+QToolBar#newsToolBar { background: @bg@; border-top: 1px solid @border@; padding: 4px 10px; }
+QToolBar#newsToolBar QToolButton { background: transparent; border: none; color: @muted@; padding: 2px 6px; }
+
+/* ---- Settings / instance page sidebar ---- */
+QListView#pageSidebar { background: @rail@; border: 1px solid @border@; border-radius: 16px; padding: 8px; min-width: 190px; }
+QListView#pageSidebar::item { padding: 9px 12px; margin: 2px 0; border-radius: 12px; }
+QListView#pageSidebar::item:hover { background: @surfaceHi@; }
+QListView#pageSidebar::item:selected { background: @accent@; color: @accentText@; font-weight: 600; }
+QLabel#pageHeader { color: @text@; }
+
+/* ---- Elysium page chrome ---- */
+QLabel#elysiumTitle { font-size: 20px; font-weight: 700; }
+QLabel#elysiumSubtitle, QLabel[muted="true"] { color: @muted@; }
+QLabel#elysiumBadge { background: @accent@; color: @accentText@; border-radius: 9px; padding: 2px 10px; font-weight: 600; }
+)QSS";
+    QString s = QString::fromUtf8(tmpl);
+    auto sub = [&s](const char* token, const QColor& c) { s.replace(QString("@%1@").arg(token), c.name()); };
+    sub("bg", p.bg);
+    sub("rail", p.rail);
+    sub("surfaceHi", p.surfaceHi);
+    sub("surface", p.surface);
+    sub("border", p.border);
+    sub("text", p.text);
+    sub("muted", p.muted);
+    sub("accentText", p.accentText);
+    sub("accent", p.accent);
+    sub("danger", p.danger);
+    return s;
+}

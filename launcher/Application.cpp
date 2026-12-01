@@ -1271,12 +1271,7 @@ bool Application::createSetupWizard()
             settings()->set("IconTheme", defaultIconTheme);
         }
         if (!validWidgets) {
-#if defined(Q_OS_LINUX)
-            const QString style = "system";
-#else
-            const QString style = darkMode ? QStringLiteral("dark") : QStringLiteral("bright");
-
-#endif
+const QString style = darkMode ? QStringLiteral("ember-dark") : QStringLiteral("ember-light");
 
             settings()->set("ApplicationTheme", style);
         }

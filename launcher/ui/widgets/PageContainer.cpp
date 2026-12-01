@@ -158,19 +158,21 @@ void PageContainer::createUI()
 {
     m_pageStack = new QStackedLayout;
     m_pageList = new PageView;
+    m_pageList->setObjectName("pageSidebar");
     m_header = new QLabel();
+    m_header->setObjectName("pageHeader");
 
     QFont headerLabelFont = m_header->font();
     headerLabelFont.setBold(true);
     const int pointSize = headerLabelFont.pointSize();
     if (pointSize > 0) {
-        headerLabelFont.setPointSize(pointSize + 2);
+        headerLabelFont.setPointSize(pointSize + 6);
     }
     m_header->setFont(headerLabelFont);
 
     auto* headerHLayout = new QHBoxLayout;
     headerHLayout->addWidget(m_header);
-    headerHLayout->setContentsMargins(0, 6, 0, 0);
+    headerHLayout->setContentsMargins(4, 4, 0, 4);
 
     m_pageStack->setContentsMargins(0, 0, 0, 0);
     m_pageStack->addWidget(new QWidget(this));
@@ -180,7 +182,10 @@ void PageContainer::createUI()
     m_layout->addWidget(m_pageList, 0, 0, 3, 1);
     m_layout->addLayout(m_pageStack, 1, 1, 1, 1);
     m_layout->setColumnStretch(1, 4);
-    m_layout->setContentsMargins(0, 0, 0, 0);
+    // Elysium: roomier page layout (sidebar + content cards)
+    m_layout->setContentsMargins(16, 12, 16, 12);
+    m_layout->setHorizontalSpacing(18);
+    m_layout->setVerticalSpacing(8);
     setLayout(m_layout);
 }
 
