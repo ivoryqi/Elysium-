@@ -43,6 +43,7 @@
 #include "FileSystem.h"
 
 #include "MainWindow.h"
+#include <QTimer>
 #include "ui/GuiUtil.h"
 #include "ui_MainWindow.h"
 
@@ -474,6 +475,28 @@ void MainWindow::retranslateUi()
             action->setText(action->text().arg(BuildConfig.LAUNCHER_DISPLAYNAME));
         if (action->toolTip().contains("%1"))
             action->setToolTip(action->toolTip().arg(BuildConfig.LAUNCHER_DISPLAYNAME));
+    }
+
+    // Developer aid: ELYSIUM_SCREENSHOT=<prefix> grabs the window once per theme in ELYSIUM_THEMES
+    // (comma separated ids; default: current theme), grabs the Sync Modpack dialog, then quits.
+    if (qEnvironmentVariableIsSet("ELYSIUM_SCREENSHOT")) {
+        QTimer::singleShot(4000, this, [this] {
+            const QString prefix = qEnvironmentVariable("ELYSIUM_SCREENSHOT");
+            QStringList themes = qEnvironmentVariable("ELYSIUM_THEMES").split(',', Qt::SkipEmptyParts);
+            if (themes.isEmpty())
+                themes << APPLICATION->settings()->get("ApplicationTheme").toString();
+            for (const auto& id : themes) {
+                APPLICATION->settings()->set("ApplicationTheme", id);
+                APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+                QApplication::processEvents();
+                grab().save(prefix + "-main-" + id + ".png");
+            }
+            SyncModpackDialog dlg(this, QString());
+            dlg.show();
+            QApplication::processEvents();
+            dlg.grab().save(prefix + "-sync.png");
+            QApplication::quit();
+        });
     }
 }
 

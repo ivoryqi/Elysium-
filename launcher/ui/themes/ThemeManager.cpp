@@ -163,7 +163,7 @@ void ThemeManager::initializeWidgets()
         if (themeJson.exists()) {
             // Load "theme.json" based themes
             themeDebugLog() << "Loading JSON Theme from:" << themeJson.absoluteFilePath();
-            addTheme(std::make_unique<CustomTheme>(getTheme(darkThemeId), themeJson, true));
+            addTheme(std::make_unique<CustomTheme>(getTheme(ElysiumTheme::defaultThemeId()), themeJson, true));
         } else {
             // Load pure QSS Themes
             for (const auto& stylesheetEntry :
@@ -172,7 +172,7 @@ void ThemeManager::initializeWidgets()
                 QFile customThemeFile(stylesheetEntry.absoluteFilePath());
                 QFileInfo customThemeFileInfo(customThemeFile);
                 themeDebugLog() << "Loading QSS Theme from:" << customThemeFileInfo.absoluteFilePath();
-                addTheme(std::make_unique<CustomTheme>(getTheme(darkThemeId), customThemeFileInfo, false));
+                addTheme(std::make_unique<CustomTheme>(getTheme(ElysiumTheme::defaultThemeId()), customThemeFileInfo, false));
             }
         }
     }
