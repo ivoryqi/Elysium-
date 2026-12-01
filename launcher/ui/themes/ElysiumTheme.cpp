@@ -222,6 +222,7 @@ QDockWidget::title { background: @rail@; padding: 6px; }
 QToolBar#instanceToolBar { background: @surface@; border-left: 1px solid @border@; padding: 12px; spacing: 6px; }
 QToolBar#instanceToolBar QToolButton { text-align: left; padding: 9px 12px; border-radius: 12px; }
 QToolBar#instanceToolBar QToolButton:disabled { color: @muted@; }
+EditableLabel, EditableLabel QLabel { padding: 2px 4px; }
 QToolButton#changeIconButton { background: @bg@; border: 1px solid @border@; border-radius: 18px; padding: 10px; }
 QToolButton#changeIconButton:hover { border-color: @accent@; }
 QToolBar#newsToolBar { background: @bg@; border-top: 1px solid @border@; padding: 4px 10px; }

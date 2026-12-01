@@ -132,7 +132,11 @@ SyncModpackDialog::SyncModpackDialog(QWidget* parent, const QString& preselectSo
     m_previewButton = new QPushButton(tr("Preview"), this);
     m_syncButton = new QPushButton(tr("Sync"), this);
     m_syncButton->setProperty("primary", true);
+    m_syncButton->setAutoDefault(false);
     m_syncButton->setEnabled(false);
+    close->setAutoDefault(false);
+    close->setDefault(false);
+    m_previewButton->setAutoDefault(false);
     buttons->addWidget(close);
     buttons->addWidget(m_previewButton);
     buttons->addWidget(m_syncButton);

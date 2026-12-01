@@ -270,6 +270,16 @@ void ThemeManager::setApplicationTheme(const QString& name, bool initial)
 void ThemeManager::applyCurrentlySelectedTheme(bool initial)
 {
     auto* settings = APPLICATION->settings();
+    {
+        // Elysium: pick a matching icon set when none is chosen yet (white icons on dark themes).
+        auto themeId = settings->get("ApplicationTheme").toString();
+        if (themeId.isEmpty())
+            themeId = ElysiumTheme::defaultThemeId();
+        const auto currentIcons = settings->get("IconTheme").toString();
+        // keep the monochrome icon set in step with the theme's brightness (custom icon sets are left alone)
+        if (!isValidIconTheme(currentIcons) || currentIcons == "flat" || currentIcons == "flat_white")
+            settings->set("IconTheme", themeId.endsWith("-light") ? "flat" : "flat_white");
+    }
     setIconTheme(settings->get("IconTheme").toString());
     themeDebugLog() << "<> Icon theme set.";
     auto applicationTheme = settings->get("ApplicationTheme").toString();

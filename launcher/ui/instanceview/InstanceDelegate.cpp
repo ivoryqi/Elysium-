@@ -149,15 +149,18 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
 
     // card
     const QRectF card = QRectF(opt.rect).adjusted(3, 3, -3, -3);
-    QColor fill = opt.palette.color(cg, hovered ? QPalette::AlternateBase : QPalette::Base);
-    QColor border = opt.palette.color(cg, QPalette::Mid);
-    QColor textColor = opt.palette.color(cg, QPalette::Text);
+    // use the application palette so the card follows the active theme even when the window is inactive
+    const QPalette app = QApplication::palette();
+    const auto grp = cg == QPalette::Disabled ? QPalette::Disabled : QPalette::Active;
+    QColor fill = app.color(grp, hovered ? QPalette::AlternateBase : QPalette::Base);
+    QColor border = app.color(grp, QPalette::Mid);
+    QColor textColor = app.color(grp, QPalette::Text);
     if (selected) {
-        fill = opt.palette.color(cg, QPalette::Highlight);
+        fill = app.color(grp, QPalette::Highlight);
         border = fill;
-        textColor = opt.palette.color(cg, QPalette::HighlightedText);
+        textColor = app.color(grp, QPalette::HighlightedText);
     } else if (hovered) {
-        border = opt.palette.color(cg, QPalette::Highlight);
+        border = app.color(grp, QPalette::Highlight);
     }
     painter->setPen(QPen(border, 1.2));
     painter->setBrush(fill);
