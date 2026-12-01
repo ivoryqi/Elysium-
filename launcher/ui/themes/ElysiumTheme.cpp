@@ -135,7 +135,7 @@ QLabel:disabled { color: @muted@; }
 
 /* ---- Cards / groups ---- */
 QGroupBox { background: @surface@; border: 1px solid @border@; border-radius: 14px; margin-top: 16px; padding: 14px 12px 10px 12px; }
-QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: 14px; padding: 0 6px; color: @accent@; font-weight: 600; }
+QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: 14px; padding: 0 6px; color: @accent@; font-weight: 500; }
 QFrame#elysiumCard, QFrame[card="true"] { background: @surface@; border: 1px solid @border@; border-radius: 14px; }
 
 /* ---- Buttons ---- */
@@ -143,7 +143,7 @@ QPushButton, QToolButton { background: @surface@; border: 1px solid @border@; bo
 QPushButton:hover, QToolButton:hover { background: @surfaceHi@; border-color: @accent@; }
 QPushButton:pressed, QToolButton:pressed { background: @border@; }
 QPushButton:disabled, QToolButton:disabled { color: @muted@; background: @bg@; border-color: @border@; }
-QPushButton:default, QPushButton[primary="true"] { background: @accent@; color: @accentText@; border: 1px solid @accent@; font-weight: 600; }
+QPushButton:default, QPushButton[primary="true"] { background: @accent@; color: @accentText@; border: 1px solid @accent@; font-weight: 500; }
 QPushButton:default:hover, QPushButton[primary="true"]:hover { background: @accent@; border-color: @text@; }
 QToolButton { padding: 6px 8px; }
 QToolButton::menu-indicator { image: none; width: 0; }
@@ -178,7 +178,7 @@ QListView::item, QTreeView::item, QTableView::item { padding: 5px 6px; border-ra
 QListView::item:hover, QTreeView::item:hover, QTableView::item:hover { background: @surfaceHi@; }
 QListView::item:selected, QTreeView::item:selected, QTableView::item:selected { background: @accent@; color: @accentText@; }
 QHeaderView { background: transparent; }
-QHeaderView::section { background: @bg@; color: @muted@; border: none; border-bottom: 1px solid @border@; padding: 6px 8px; font-weight: 600; }
+QHeaderView::section { background: @bg@; color: @muted@; border: none; border-bottom: 1px solid @border@; padding: 6px 8px; font-weight: 500; }
 QTableCornerButton::section { background: @bg@; border: none; }
 
 /* ---- Tabs ---- */
@@ -240,26 +240,26 @@ QToolBar#newsToolBar QToolButton { background: transparent; border: none; color:
 QListView#pageSidebar { background: @rail@; border: 1px solid @border@; border-radius: 16px; padding: 8px; min-width: 190px; }
 QListView#pageSidebar::item { padding: 9px 12px; margin: 2px 0; border-radius: 12px; }
 QListView#pageSidebar::item:hover { background: @surfaceHi@; }
-QListView#pageSidebar::item:selected { background: @accent@; color: @accentText@; font-weight: 600; }
+QListView#pageSidebar::item:selected { background: @accent@; color: @accentText@; font-weight: 500; }
 QLabel#pageHeader { color: @text@; }
 
 /* ---- Elysium page chrome ---- */
-QLabel#elysiumTitle { font-size: 20px; font-weight: 700; }
+QLabel#elysiumTitle { font-size: 20px; font-weight: 500; }
 QLabel#elysiumSubtitle, QLabel[muted="true"] { color: @muted@; }
 QFrame#heroCard { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 @accent@, stop:1 @accent2@); border: none; border-radius: 22px; }
 QFrame#heroCard QLabel { color: @accentText@; background: transparent; }
-QLabel#heroKicker { font-size: 11px; font-weight: 700; letter-spacing: 2px; }
-QLabel#heroTitle { font-family: "Playfair Display", "Cormorant Garamond", "Georgia", "DejaVu Serif", serif; font-size: 32px; font-weight: 600; }
+QLabel#heroKicker { font-size: 11px; font-weight: 500; letter-spacing: 2px; }
+QLabel#heroTitle { font-family: "Playfair Display", "Cormorant Garamond", "Georgia", "DejaVu Serif", serif; font-size: 32px; font-weight: 400; }
 QLabel#heroSub { font-size: 13px; }
-QPushButton#heroPlay { background: @accentText@; color: @accent2@; border: none; border-radius: 16px; padding: 12px 34px; font-size: 15px; font-weight: 800; }
+QPushButton#heroPlay { background: @accentText@; color: @accent2@; border: none; border-radius: 16px; padding: 12px 34px; font-size: 15px; font-weight: 500; }
 QPushButton#heroPlay:hover { background: @bg@; color: @accent@; }
 QPushButton#heroPlay:disabled { background: rgba(255,255,255,60); color: @accentText@; }
-QPushButton#heroGhost { background: rgba(255,255,255,40); color: @accentText@; border: none; border-radius: 16px; padding: 12px 20px; font-weight: 600; }
+QPushButton#heroGhost { background: rgba(255,255,255,40); color: @accentText@; border: none; border-radius: 16px; padding: 12px 20px; font-weight: 400; }
 QPushButton#heroGhost:hover { background: rgba(255,255,255,80); }
 QPushButton#heroGhost:disabled { color: rgba(255,255,255,120); }
-QLabel#libraryTitle { font-family: "Playfair Display", "Cormorant Garamond", "Georgia", "DejaVu Serif", serif; font-size: 30px; font-weight: 600; }
+QLabel#libraryTitle { font-family: "Playfair Display", "Cormorant Garamond", "Georgia", "DejaVu Serif", serif; font-size: 30px; font-weight: 400; }
 QLineEdit#librarySearch { border-radius: 18px; padding: 8px 16px; min-width: 220px; background: @surface@; }
-QLabel#elysiumBadge { background: @accent@; color: @accentText@; border-radius: 9px; padding: 2px 10px; font-weight: 600; }
+QLabel#elysiumBadge { background: @accent@; color: @accentText@; border-radius: 9px; padding: 2px 10px; font-weight: 500; }
 )QSS";
     QString s = QString::fromUtf8(tmpl);
     auto sub = [&s](const char* token, const QColor& c) { s.replace(QString("@%1@").arg(token), c.name()); };
