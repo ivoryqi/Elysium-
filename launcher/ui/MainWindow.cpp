@@ -65,6 +65,7 @@
 #include <QLabel>
 #include <QMainWindow>
 #include <QMenu>
+#include <functional>
 #include <QFontDatabase>
 #include <QGraphicsDropShadowEffect>
 #include <QMenuBar>
@@ -383,75 +384,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             updateHero();
         });
 
-        auto* hero = new AnimatedHero(library);
-        hero->setObjectName("heroCard");
-        hero->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool());
-        connect(APPLICATION, &Application::globalSettingsApplied, hero, [hero] { hero->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool()); });
-        hero->setMinimumHeight(300);
-        { auto* hs = new QGraphicsDropShadowEffect(hero); hs->setBlurRadius(40); hs->setOffset(0, 10); hs->setColor(QColor(0, 0, 0, 55)); if (!qEnvironmentVariableIsSet("ELYSIUM_NOFX")) hero->setGraphicsEffect(hs); }
-        auto* hv = new QVBoxLayout(hero);
-        hv->setContentsMargins(32, 24, 32, 24);
-        hv->setSpacing(0);
-        // top row: kicker left, floating stat card right
-        auto* topRow = new QHBoxLayout();
-        auto* kicker = new QLabel(tr("JUMP BACK IN \u00b7 LAST SELECTED"), hero);
-        kicker->setObjectName("heroKicker");
-        topRow->addWidget(kicker, 0, Qt::AlignTop);
-        topRow->addStretch(1);
-        auto* stat = new QFrame(hero);
-        stat->setObjectName("statCard");
-        auto* sl = new QHBoxLayout(stat);
-        sl->setContentsMargins(18, 12, 18, 12);
-        sl->setSpacing(22);
-        auto mkStat = [&](const QString& label, QLabel*& value) {
-            auto* col = new QVBoxLayout();
-            col->setSpacing(0);
-            auto* l = new QLabel(label, stat);
-            l->setObjectName("statLabel");
-            value = new QLabel("-", stat);
-            value->setObjectName("statValue");
-            col->addWidget(l);
-            col->addWidget(value);
-            sl->addLayout(col);
-        };
-        mkStat(tr("RAM"), m_statRam);
-        mkStat(tr("MINECRAFT"), m_statMc);
-        topRow->addWidget(stat, 0, Qt::AlignTop);
-        hv->addLayout(topRow);
-        hv->addStretch(1);
-        // bottom row: headline + buttons left, thumbnail strip right
-        auto* bottom = new QHBoxLayout();
-        auto* htext = new QVBoxLayout();
-        htext->setSpacing(10);
-        m_heroTitle = new QLabel(hero);
-        m_heroTitle->setObjectName("heroTitle");
-        m_heroTitle->setTextFormat(Qt::RichText);
-        m_heroSub = new QLabel(hero);
-        m_heroSub->setObjectName("heroSub");
-        htext->addWidget(m_heroTitle);
-        htext->addWidget(m_heroSub);
-        auto* btns = new QHBoxLayout();
-        btns->setSpacing(10);
-        m_heroPlay = new QPushButton(tr("Play"), hero);
-        m_heroPlay->setObjectName("heroPlay");
-        m_heroPlay->setAutoDefault(false);
-        m_heroEdit = new QPushButton(tr("Edit  \u2197"), hero);
-        m_heroEdit->setObjectName("heroGhost");
-        m_heroEdit->setAutoDefault(false);
-        btns->addWidget(m_heroPlay);
-        btns->addWidget(m_heroEdit);
-        btns->addStretch(1);
-        htext->addLayout(btns);
-        bottom->addLayout(htext, 1);
-        m_thumbHost = new QWidget(hero);
-        m_thumbLayout = new QHBoxLayout(m_thumbHost);
-        m_thumbLayout->setContentsMargins(0, 0, 0, 0);
-        m_thumbLayout->setSpacing(10);
-        bottom->addWidget(m_thumbHost, 0, Qt::AlignBottom);
-        hv->addLayout(bottom);
-        connect(m_heroPlay, &QPushButton::clicked, ui->actionLaunchInstance, &QAction::trigger);
-        connect(m_heroEdit, &QPushButton::clicked, ui->actionEditInstance, &QAction::trigger);
-        lv->addWidget(hero);
         lv->addWidget(view, 1);
         ui->horizontalLayout->addWidget(library);
         // Elysium: floating detail card replaces the old instance toolbar
@@ -545,6 +477,178 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             cl->addLayout(row);
             cl->addStretch(1);
             ui->horizontalLayout->addWidget(wrap);
+            // ---- Elysium: split library home (text pane + full-bleed sea pane) ----
+            auto* split = new QFrame(this);
+            split->setObjectName("splitFrame");
+            auto* sh = new QHBoxLayout(split);
+            sh->setContentsMargins(0, 0, 0, 0);
+            sh->setSpacing(0);
+            auto* left = new QWidget(split);
+            left->setObjectName("leftPane");
+            left->setMinimumWidth(380);
+            auto* lvl = new QVBoxLayout(left);
+            lvl->setContentsMargins(40, 36, 28, 36);
+            lvl->setSpacing(14);
+            auto* dotLogo = new QLabel(left);
+            dotLogo->setObjectName("logoDot");
+            dotLogo->setFixedSize(28, 28);
+            lvl->addWidget(dotLogo, 0, Qt::AlignLeft);
+            auto* crumb = new QLabel(tr("ELYSIUM / LIBRARY"), left);
+            crumb->setObjectName("monoLabel");
+            lvl->addWidget(crumb);
+            lvl->addStretch(2);
+            m_splitKicker = new QLabel(left);
+            m_splitKicker->setObjectName("monoAccent");
+            lvl->addWidget(m_splitKicker);
+            m_heroTitle = new QLabel(left);
+            m_heroTitle->setObjectName("splitTitle");
+            m_heroTitle->setTextFormat(Qt::RichText);
+            m_heroTitle->setWordWrap(true);
+            lvl->addWidget(m_heroTitle);
+            m_heroSub = new QLabel(left);
+            m_heroSub->setObjectName("splitSub");
+            m_heroSub->setWordWrap(true);
+            lvl->addWidget(m_heroSub);
+            auto* btns = new QHBoxLayout();
+            btns->setSpacing(10);
+            m_heroPlay = new QPushButton(tr("Play"), left);
+            m_heroPlay->setObjectName("heroPlay");
+            m_heroPlay->setAutoDefault(false);
+            m_heroEdit = new QPushButton(tr("Edit"), left);
+            m_heroEdit->setObjectName("heroGhost");
+            m_heroEdit->setAutoDefault(false);
+            btns->addWidget(m_heroPlay);
+            btns->addWidget(m_heroEdit);
+            btns->addStretch(1);
+            lvl->addLayout(btns);
+            connect(m_heroPlay, &QPushButton::clicked, ui->actionLaunchInstance, &QAction::trigger);
+            connect(m_heroEdit, &QPushButton::clicked, ui->actionEditInstance, &QAction::trigger);
+            lvl->addSpacing(8);
+            lvl->addStretch(1);
+            auto addNav = [&](const QString& text, std::function<void()> fn, bool active = false) {
+                auto* b = new QPushButton((active ? QString("/ ") : QString()) + text, left);
+                b->setObjectName(active ? "navLinkActive" : "navLink");
+                b->setFlat(true);
+                b->setAutoDefault(false);
+                b->setCursor(Qt::PointingHandCursor);
+                connect(b, &QPushButton::clicked, this, [fn] { fn(); });
+                lvl->addWidget(b, 0, Qt::AlignLeft);
+                return b;
+            };
+            addNav(tr("Library"), [] {}, true);
+            addNav(tr("Add instance"), [this] { ui->actionAddInstance->trigger(); });
+            addNav(tr("Sync modpack"), [this] { ui->actionSyncModpack->trigger(); });
+            addNav(tr("Folders"), [this] { ui->foldersMenu->exec(QCursor::pos()); });
+            addNav(tr("Settings"), [this] { ui->actionSettings->trigger(); });
+            addNav(tr("Help"), [this] { ui->helpMenu->exec(QCursor::pos()); });
+            addNav(tr("Accounts"), [this] { ui->accountsMenu->exec(QCursor::pos()); });
+            auto* gridLink = addNav(tr("Grid view"), [] {});
+            sh->addWidget(left, 5);
+
+            auto* sea = new AnimatedHero(split);
+            sea->setObjectName("seaPane");
+            sea->setSquareLeft(true);
+            sea->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool());
+            connect(APPLICATION, &Application::globalSettingsApplied, sea, [sea] { sea->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool()); });
+            auto* sv = new QVBoxLayout(sea);
+            sv->setContentsMargins(28, 24, 28, 24);
+            sv->setSpacing(12);
+            auto* pillRow = new QHBoxLayout();
+            pillRow->addStretch(1);
+            auto* searchPill = new QLabel(tr("CTRL K  SEARCH"), sea);
+            searchPill->setObjectName("glassPill");
+            pillRow->addWidget(searchPill);
+            sv->addLayout(pillRow);
+            auto* stat = new QFrame(sea);
+            stat->setObjectName("statCard");
+            auto* stl = new QVBoxLayout(stat);
+            stl->setContentsMargins(18, 12, 18, 12);
+            stl->setSpacing(0);
+            auto* sl1 = new QLabel(tr("RAM"), stat);
+            sl1->setObjectName("statLabel");
+            m_statRam = new QLabel("-", stat);
+            m_statRam->setObjectName("statValue");
+            m_statMc = new QLabel(stat);
+            m_statMc->setObjectName("statLabel");
+            stl->addWidget(sl1);
+            stl->addWidget(m_statRam);
+            stl->addWidget(m_statMc);
+            auto* statRow = new QHBoxLayout();
+            statRow->addStretch(1);
+            statRow->addWidget(stat);
+            sv->addLayout(statRow);
+            sv->addStretch(1);
+            m_thumbHost = new QWidget(sea);
+            m_thumbLayout = new QHBoxLayout(m_thumbHost);
+            m_thumbLayout->setContentsMargins(0, 0, 0, 0);
+            m_thumbLayout->setSpacing(10);
+            auto* thumbRow = new QHBoxLayout();
+            thumbRow->addStretch(1);
+            thumbRow->addWidget(m_thumbHost);
+            sv->addLayout(thumbRow);
+            auto* card = new QFrame(sea);
+            card->setObjectName("glassCard");
+            auto* gl = new QHBoxLayout(card);
+            gl->setContentsMargins(14, 14, 20, 14);
+            gl->setSpacing(16);
+            m_cardIcon = new QLabel(card);
+            m_cardIcon->setObjectName("cardArt");
+            m_cardIcon->setFixedSize(112, 112);
+            m_cardIcon->setAlignment(Qt::AlignCenter);
+            gl->addWidget(m_cardIcon);
+            auto* gcol = new QVBoxLayout();
+            gcol->setSpacing(4);
+            m_cardTitle = new QLabel(card);
+            m_cardTitle->setObjectName("cardTitle");
+            m_cardTitle->setWordWrap(true);
+            m_cardMeta = new QLabel(card);
+            m_cardMeta->setObjectName("monoLabel");
+            m_cardMeta->setWordWrap(true);
+            auto* cardLaunch = new QPushButton(tr("Launch"), card);
+            cardLaunch->setObjectName("pillLaunch");
+            cardLaunch->setAutoDefault(false);
+            connect(cardLaunch, &QPushButton::clicked, ui->actionLaunchInstance, &QAction::trigger);
+            gcol->addWidget(m_cardTitle);
+            gcol->addWidget(m_cardMeta);
+            gcol->addSpacing(4);
+            gcol->addWidget(cardLaunch, 0, Qt::AlignLeft);
+            gl->addLayout(gcol, 1);
+            card->setMaximumWidth(460);
+            auto* cardRow = new QHBoxLayout();
+            cardRow->addStretch(1);
+            cardRow->addWidget(card);
+            sv->addLayout(cardRow);
+            m_dotHost = new QWidget(sea);
+            m_dotLayout = new QHBoxLayout(m_dotHost);
+            m_dotLayout->setContentsMargins(0, 0, 0, 0);
+            m_dotLayout->setSpacing(6);
+            sv->addWidget(m_dotHost, 0, Qt::AlignLeft);
+            sh->addWidget(sea, 6);
+            auto* splitShadow = new QGraphicsDropShadowEffect(split);
+            splitShadow->setBlurRadius(50);
+            splitShadow->setOffset(0, 14);
+            splitShadow->setColor(QColor(0, 0, 0, 60));
+            auto* splitWrap = new QWidget(this);
+            auto* swl = new QVBoxLayout(splitWrap);
+            swl->setContentsMargins(18, 18, 18, 22);
+            swl->addWidget(split);
+            if (!qEnvironmentVariableIsSet("ELYSIUM_NOFX")) split->setGraphicsEffect(splitShadow);
+            ui->horizontalLayout->addWidget(splitWrap, 1);
+            // view switch: hero (default) or grid
+            auto* gridBack = new QPushButton(tr("Hero view"), library);
+            gridBack->setObjectName("heroGhostSmall");
+            gridBack->setAutoDefault(false);
+            top->addWidget(gridBack, 0, Qt::AlignVCenter);
+            auto applyMode = [this, library, wrap, splitWrap](bool hero) {
+                splitWrap->setVisible(hero);
+                library->setVisible(!hero);
+                wrap->setVisible(!hero);
+                ui->mainToolBar->setVisible(!hero);
+            };
+            connect(gridLink, &QPushButton::clicked, this, [applyMode] { applyMode(false); });
+            connect(gridBack, &QPushButton::clicked, this, [applyMode] { applyMode(true); });
+            const bool startGrid = qEnvironmentVariableIsSet("ELYSIUM_GRID");
+            QTimer::singleShot(0, this, [applyMode, startGrid] { applyMode(!startGrid); });
             ui->instanceToolBar->hide();
             ui->instanceToolBar->toggleViewAction()->setEnabled(false);
         }
@@ -2130,10 +2234,34 @@ void MainWindow::updateHero()
             m_thumbLayout->addWidget(tb);
         }
     }
+    if (m_dotLayout) {
+        while (auto* it = m_dotLayout->takeAt(0)) {
+            if (auto* w = it->widget())
+                w->deleteLater();
+            delete it;
+        }
+        const int rows = proxymodel ? qMin(proxymodel->rowCount(), 8) : 0;
+        for (int i = 0; i < rows; ++i) {
+            const QModelIndex idx = proxymodel->index(i, 0);
+            const bool cur = m_selectedInstance && m_selectedInstance->id() == idx.data(InstanceList::InstanceIDRole).toString();
+            auto* d = new QLabel(m_dotHost);
+            d->setObjectName(cur ? "dotActive" : "dot");
+            d->setFixedSize(cur ? 22 : 8, 8);
+            m_dotLayout->addWidget(d);
+        }
+    }
     if (m_statRam && m_selectedInstance) {
         m_statRam->setText(QString::number(m_selectedInstance->settings()->get("MaxMemAlloc").toInt() / 1024.0, 'f', 1) + " GB");
         auto pp = m_selectedInstance->getPackProfile();
-        m_statMc->setText(pp ? pp->getComponentVersion("net.minecraft") : QString("-"));
+        const QString mcv = pp ? pp->getComponentVersion("net.minecraft") : QString();
+        m_statMc->setText(mcv.isEmpty() ? QString() : ("MINECRAFT " + mcv));
+        if (m_splitKicker)
+            m_splitKicker->setText(QString("INSTANCE %1 \u00b7 %2").arg(1 + (proxymodel ? proxymodel->mapFromSource(APPLICATION->instances()->index(APPLICATION->instances()->getInstIndex(m_selectedInstance))).row() : 0), 2, 10, QChar('0')).arg(mcv.isEmpty() ? QString("READY") : mcv));
+        if (m_cardTitle) {
+            m_cardTitle->setText(m_selectedInstance->name());
+            m_cardMeta->setText(m_selectedInstance->getStatusbarDescription().toUpper());
+            m_cardIcon->setPixmap(APPLICATION->icons()->getIcon(m_selectedInstance->iconKey()).pixmap(88, 88));
+        }
     }
     if (m_selectedInstance) {
         {

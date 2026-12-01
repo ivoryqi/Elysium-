@@ -253,23 +253,36 @@ QLabel#pageHeader { color: @text@; }
 QLabel#elysiumTitle { font-size: 20px; font-weight: 500; }
 QLabel#elysiumSubtitle, QLabel[muted="true"] { color: @muted@; }
 QLabel#libraryCount { font-family: "Azeret Mono", "DejaVu Sans Mono", "SF Mono", "Menlo", "Consolas", monospace; font-size: 10px; letter-spacing: 2px; color: @muted@; }
-QFrame#heroCard { background: transparent; border: 1px solid transparent; border-radius: 26px; }
-QFrame#heroCard QLabel { color: #ffffff; background: transparent; }
-QLabel#heroKicker { font-family: "Azeret Mono", "DejaVu Sans Mono", "Menlo", monospace; font-size: 10px; letter-spacing: 2px; color: rgba(255,255,255,190); }
-QLabel#heroTitle { font-size: 44px; font-weight: 300; }
-QLabel#heroSub { font-size: 12px; color: rgba(255,255,255,190); }
-QFrame#statCard { background: rgba(255,255,255,38); border: 1px solid rgba(255,255,255,60); border-radius: 18px; }
-QLabel#statLabel { font-family: "Azeret Mono", "DejaVu Sans Mono", "Menlo", monospace; font-size: 9px; letter-spacing: 2px; color: rgba(255,255,255,190); }
-QLabel#statValue { font-size: 20px; font-weight: 300; }
-QPushButton#heroPlay { background: #ffffff; color: #0b1a20; border: 1px solid transparent; border-radius: 22px; padding: 11px 32px; font-size: 14px; font-weight: 500; }
-QPushButton#heroPlay:hover { background: #e6f1f4; }
-QPushButton#heroPlay:disabled { background: rgba(255,255,255,70); color: rgba(255,255,255,170); }
-QPushButton#heroGhost { background: transparent; color: #ffffff; border: 1px solid rgba(255,255,255,150); border-radius: 22px; padding: 11px 22px; }
-QPushButton#heroGhost:hover { background: rgba(255,255,255,40); }
-QPushButton#heroGhost:disabled { color: rgba(255,255,255,120); border-color: rgba(255,255,255,70); }
-QToolButton#thumb { background: rgba(255,255,255,30); border: 2px solid transparent; border-radius: 16px; }
-QToolButton#thumb:hover { background: rgba(255,255,255,70); }
-QToolButton#thumb:checked { border-color: #ffffff; background: rgba(255,255,255,60); }
+QWidget#leftPane { background: @surface@; border: 1px solid transparent; border-top-left-radius: 30px; border-bottom-left-radius: 30px; }
+QLabel#logoDot { background: @accent@; border-radius: 14px; border: 1px solid transparent; }
+QLabel#monoLabel { font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 10px; letter-spacing: 2px; color: @muted@; }
+QLabel#monoAccent { font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 11px; letter-spacing: 2px; color: @accent@; }
+QLabel#splitTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 76px; font-weight: 300; color: @text@; }
+QLabel#splitSub { font-size: 14px; color: @muted@; }
+QPushButton#navLink, QPushButton#navLinkActive { background: transparent; border: 1px solid transparent; text-align: left; padding: 3px 0; font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 13px; color: @muted@; }
+QPushButton#navLinkActive { color: @text@; }
+QPushButton#navLink:hover { color: @accent@; background: transparent; }
+QPushButton#heroPlay { background: @text@; color: @surface@; border: 1px solid transparent; border-radius: 24px; padding: 13px 34px; font-size: 14px; font-weight: 500; }
+QPushButton#heroPlay:hover { background: @accent@; color: @accentText@; }
+QPushButton#heroPlay:disabled { background: @border@; color: @muted@; }
+QPushButton#heroGhost { background: transparent; color: @text@; border: 1px solid @border@; border-radius: 24px; padding: 13px 26px; }
+QPushButton#heroGhost:hover { background: @bg@; }
+QPushButton#heroGhost:disabled { color: @muted@; }
+QPushButton#heroGhostSmall { background: transparent; color: @text@; border: 1px solid @border@; border-radius: 18px; padding: 8px 18px; }
+QLabel#glassPill { background: rgba(255,255,255,70); color: #ffffff; border: 1px solid rgba(255,255,255,110); border-radius: 17px; padding: 7px 16px; font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 10px; letter-spacing: 1px; }
+QFrame#statCard { background: rgba(255,255,255,60); border: 1px solid rgba(255,255,255,100); border-radius: 18px; }
+QFrame#statCard QLabel { background: transparent; color: #ffffff; }
+QLabel#statLabel { font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 9px; letter-spacing: 2px; }
+QLabel#statValue { font-family: "Crimson Pro", "Georgia", serif; font-size: 38px; font-weight: 300; }
+QFrame#glassCard { background: rgba(244,240,232,235); border: 1px solid rgba(255,255,255,160); border-radius: 26px; }
+QFrame#glassCard QLabel { background: transparent; color: #12313a; }
+QLabel#cardArt { background: rgba(18,79,92,40); border: 1px solid transparent; border-radius: 16px; }
+QLabel#cardTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 28px; font-weight: 400; }
+QToolButton#thumb { background: rgba(255,255,255,50); border: 2px solid rgba(255,255,255,90); border-radius: 18px; }
+QToolButton#thumb:hover { background: rgba(255,255,255,100); }
+QToolButton#thumb:checked { border-color: #ffffff; background: rgba(255,255,255,110); }
+QLabel#dot { background: rgba(255,255,255,120); border-radius: 4px; border: 1px solid transparent; }
+QLabel#dotActive { background: #ffffff; border-radius: 4px; border: 1px solid transparent; }
 QFrame#detailCard { background: @surface@; border: 1px solid transparent; border-radius: 28px; }
 QFrame#detailCard QLabel { background: transparent; color: @text@; }
 QFrame#detailCard QLabel#pill { background: @bg@; border: 1px solid transparent; color: @muted@; border-radius: 13px; padding: 4px 12px; font-size: 10px; letter-spacing: 1px; font-family: "Azeret Mono", "DejaVu Sans Mono", "SF Mono", "Menlo", "Consolas", monospace; }

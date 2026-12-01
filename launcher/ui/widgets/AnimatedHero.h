@@ -9,6 +9,7 @@ class AnimatedHero : public QFrame {
    public:
     explicit AnimatedHero(QWidget* parent = nullptr);
     void setMotionEnabled(bool on);
+    void setSquareLeft(bool on) { m_squareLeft = on; update(); }
 
    protected:
     void paintEvent(QPaintEvent* e) override;
@@ -18,4 +19,5 @@ class AnimatedHero : public QFrame {
    private:
     QVariantAnimation m_phase;
     bool m_motion = true;
+    bool m_squareLeft = false;
 };
