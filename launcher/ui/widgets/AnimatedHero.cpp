@@ -53,5 +53,5 @@ void AnimatedHero::paintEvent(QPaintEvent*)
     p.setClipPath(clip);
 
     // flat solid fill, no decorative gradients
-    p.fillRect(r, accent.darker(130));
+    p.fillRect(r, accent);
 }
