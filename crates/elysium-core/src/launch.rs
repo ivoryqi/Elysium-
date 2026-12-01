@@ -70,7 +70,7 @@ pub fn build(
     vars.insert("classpath", classpath.clone());
     vars.insert("classpath_separator", if env.os_name == "windows" { ";".into() } else { ":".into() });
     vars.insert("library_directory", paths.libraries.to_string_lossy().into());
-    vars.insert("launcher_name", "prism-rs".into());
+    vars.insert("launcher_name", "elysium".into());
     vars.insert("launcher_version", env!("CARGO_PKG_VERSION").into());
 
     let mut args = vec![format!("-Xms{}m", cfg.min_mem_mb()), format!("-Xmx{}m", cfg.max_mem_mb())];

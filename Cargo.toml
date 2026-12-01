@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/prism-core"]
+members = ["crates/elysium-core"]
 
 [workspace.package]
 edition = "2021"

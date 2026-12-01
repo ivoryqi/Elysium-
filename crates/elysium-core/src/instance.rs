@@ -73,7 +73,7 @@ mod tests {
     }
     #[test]
     fn file_io() {
-        let p = std::env::temp_dir().join(format!("prism-core-test-{}.cfg", std::process::id()));
+        let p = std::env::temp_dir().join(format!("elysium-core-test-{}.cfg", std::process::id()));
         let mut c = InstanceConfig::default();
         c.set("name", "X");
         c.save(&p).unwrap();

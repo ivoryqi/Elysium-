@@ -1,14 +1,14 @@
 [package]
-name = "prism-core"
+name = "elysium-core"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
-description = "Toolkit-independent core of a Rust rewrite of Prism Launcher (fork of PrismLauncher/PrismLauncher, GPL-3.0)"
+description = "Toolkit-independent core of Elysium Launcher, a Rust launcher derived from PrismLauncher (GPL-3.0)"
 
 [dependencies]
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "1"
 sha1 = "0.10"
-ureq = "2"
+ureq = { version = "2", features = ["json"] }
 zip = { version = "2", default-features = false, features = ["deflate"] }

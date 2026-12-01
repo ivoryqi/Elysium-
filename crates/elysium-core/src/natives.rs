@@ -48,7 +48,7 @@ mod tests {
     }
     #[test]
     fn extracts_and_skips_meta_inf() {
-        let d = std::env::temp_dir().join(format!("prism-nat-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("elysium-nat-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         let jar = d.join("n.jar");
@@ -62,7 +62,7 @@ mod tests {
     }
     #[test]
     fn rejects_path_traversal() {
-        let d = std::env::temp_dir().join(format!("prism-nat2-{}", std::process::id()));
+        let d = std::env::temp_dir().join(format!("elysium-nat2-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         let jar = d.join("evil.jar");

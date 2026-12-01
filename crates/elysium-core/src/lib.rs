@@ -1,5 +1,6 @@
-//! Toolkit-independent core for prism-rs. No GUI code lives here.
+//! Toolkit-independent core for elysium. No GUI code lives here.
 pub mod assets;
+pub mod auth;
 pub mod download;
 pub mod instance;
 pub mod java;

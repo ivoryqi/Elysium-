@@ -65,7 +65,7 @@ mod tests {
     #[test]
     fn missing_detects_valid_and_absent() {
         let i = AssetIndex::parse(J).unwrap();
-        let dir = std::env::temp_dir().join(format!("prism-assets-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("elysium-assets-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         // put a correct object for "abc" under its real hash, index references a different one
         let idx = AssetIndex::parse(r#"{"objects":{"a":{"hash":"a9993e364706816aba3e25717850c26c9cd0d89d","size":3},"b":{"hash":"0000000000000000000000000000000000000000","size":1}}}"#).unwrap();
