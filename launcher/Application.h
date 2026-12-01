@@ -191,6 +191,9 @@ class Application : public QApplication {
 
     void ShowGlobalSettings(class QWidget* parent, QString openPage = QString());
 
+    // Developer aid (ELYSIUM_SCREENSHOT): non-modal access to the global settings provider.
+    GenericPageProvider* globalSettingsProvider() const { return m_globalSettingsProvider.get(); }
+
     bool updaterEnabled();
     static QString updaterBinaryName();
 

@@ -99,6 +99,7 @@
 #include "ui/dialogs/CopyInstanceDialog.h"
 #include "ui/dialogs/CreateShortcutDialog.h"
 #include "ui/dialogs/SyncModpackDialog.h"
+#include "ui/pagedialog/PageDialog.h"
 #include "ui/dialogs/CustomMessageBox.h"
 #include "ui/dialogs/ExportInstanceDialog.h"
 #include "ui/dialogs/ExportPackDialog.h"
@@ -495,6 +496,28 @@ void MainWindow::retranslateUi()
             dlg.show();
             QApplication::processEvents();
             dlg.grab().save(prefix + "-sync.png");
+            dlg.hide();
+            // Settings dialog
+            if (APPLICATION->globalSettingsProvider()) {
+                PageDialog settings(APPLICATION->globalSettingsProvider(), "global-settings", this);
+                settings.resize(960, 640);
+                settings.show();
+                QApplication::processEvents();
+                settings.grab().save(prefix + "-settings.png");
+                settings.close();
+            }
+            // Instance window for the first instance
+            BaseInstance* firstInst = APPLICATION->instances()->count() > 0 ? APPLICATION->instances()->at(0) : nullptr;
+            if (firstInst) {
+                auto inst = dynamic_cast<MinecraftInstance*>(firstInst);
+                if (inst) {
+                    InstanceWindow iw(inst, this);
+                    iw.resize(960, 640);
+                    iw.show();
+                    QApplication::processEvents();
+                    iw.grab().save(prefix + "-instance.png");
+                }
+            }
             QApplication::quit();
         });
     }
