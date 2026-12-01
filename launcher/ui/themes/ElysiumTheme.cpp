@@ -156,6 +156,10 @@ QToolBar QToolButton { background: transparent; border: 1px solid transparent; b
 QToolBar QToolButton:hover { background: @surfaceHi@; border-color: transparent; }
 QToolBar QToolButton:checked, QToolBar QToolButton:pressed { background: @accent@; color: @accentText@; }
 QToolBar#newInstanceToolBar, QToolBar#mainToolBar { background: @rail@; }
+QToolBar#instanceToolBar { background: @bg@; border-left: 1px solid @border@; padding: 12px; spacing: 6px; }
+QToolBar#instanceToolBar QToolButton { background: @surface@; border: 1px solid @border@; border-radius: 12px; padding: 9px 14px; }
+QToolBar#instanceToolBar QToolButton:hover { background: @surfaceHi@; border-color: @accent@; }
+QToolBar#instanceToolBar QToolButton:disabled { color: @muted@; background: @bg@; }
 
 /* ---- Inputs ---- */
 QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QSpinBox, QDoubleSpinBox, QComboBox, QDateTimeEdit, QKeySequenceEdit {
