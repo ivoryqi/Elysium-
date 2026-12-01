@@ -207,7 +207,7 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     painter->drawRoundedRect(card, 22, 22);
     QRectF artRect(card.left() + 8, card.top() + 8, card.width() - 16, kArtH);
     painter->setBrush(plate);
-    painter->drawRoundedRect(artRect, 16, 16);
+    painter->drawRoundedRect(artRect, 14, 14);
     if (selected) {
         painter->setPen(QPen(app.color(grp, QPalette::Highlight), 2.0));
         painter->setBrush(Qt::NoBrush);

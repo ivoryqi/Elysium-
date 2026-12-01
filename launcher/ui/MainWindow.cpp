@@ -359,6 +359,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         libTitle->setText(tr("Your <i style=\"font-family:'Georgia','DejaVu Serif',serif;\">library</i>"));
         libTitle->setObjectName("libraryTitle");
         m_libraryCount = new QLabel(library);
+        m_libraryCount->setObjectName("libraryCount");
         m_libraryCount->setProperty("muted", true);
         titles->addWidget(libTitle);
         titles->addWidget(m_libraryCount);
@@ -386,7 +387,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         hl->setContentsMargins(32, 22, 32, 22);
         auto* htext = new QVBoxLayout();
         htext->setSpacing(4);
-        auto* kicker = new QLabel(tr("JUMP BACK IN"), hero);
+        auto* kicker = new QLabel(tr("JUMP BACK IN \u00b7 LAST SELECTED"), hero);
         kicker->setObjectName("heroKicker");
         m_heroTitle = new QLabel(hero);
         m_heroTitle->setObjectName("heroTitle");
@@ -2051,7 +2052,7 @@ void MainWindow::updateHero()
     if (!m_heroTitle)
         return;
     if (m_libraryCount)
-        m_libraryCount->setText(tr("%n instance(s)", "", proxymodel ? proxymodel->rowCount() : 0));
+        m_libraryCount->setText(tr("%n instance(s)", "", proxymodel ? proxymodel->rowCount() : 0).toUpper());
     if (m_selectedInstance) {
         {
             QString n = m_selectedInstance->name().toHtmlEscaped();
@@ -2074,8 +2075,8 @@ void MainWindow::updateHero()
                 else if (!pp->getComponentVersion("net.neoforged").isEmpty()) loader = "NeoForge";
                 else if (!pp->getComponentVersion("net.minecraftforge").isEmpty()) loader = "Forge";
             }
-            m_pillVersion->setText(mc.isEmpty() ? tr("Unknown") : mc);
-            m_pillLoader->setText(loader);
+            m_pillVersion->setText(mc.isEmpty() ? tr("N/A") : mc);
+            m_pillLoader->setText(loader.toUpper());
             m_pillVersion->show();
             m_pillLoader->show();
         }

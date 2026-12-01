@@ -251,9 +251,10 @@ QLabel#pageHeader { color: @text@; }
 /* ---- Elysium page chrome ---- */
 QLabel#elysiumTitle { font-size: 20px; font-weight: 500; }
 QLabel#elysiumSubtitle, QLabel[muted="true"] { color: @muted@; }
+QLabel#libraryCount { font-family: "DejaVu Sans Mono", "SF Mono", "Menlo", "Consolas", monospace; font-size: 10px; letter-spacing: 2px; color: @muted@; }
 QFrame#heroCard { background: @surface@; border: 1px solid transparent; border-radius: 26px; }
 QFrame#heroCard QLabel { color: @text@; background: transparent; }
-QLabel#heroKicker { font-size: 10px; font-weight: 500; letter-spacing: 2px; color: @muted@; }
+QLabel#heroKicker { font-family: "DejaVu Sans Mono", "SF Mono", "Menlo", "Consolas", monospace; font-size: 10px; letter-spacing: 2px; color: @muted@; }
 QLabel#heroTitle { font-size: 28px; font-weight: 300; }
 QLabel#heroSub { font-size: 12px; color: @muted@; }
 QPushButton#heroPlay { background: @accent@; color: @accentText@; border: 1px solid transparent; border-radius: 22px; padding: 11px 32px; font-size: 14px; font-weight: 500; }
@@ -264,7 +265,7 @@ QPushButton#heroGhost:hover { background: @surfaceHi@; }
 QPushButton#heroGhost:disabled { color: @muted@; }
 QFrame#detailCard { background: @surface@; border: 1px solid transparent; border-radius: 28px; }
 QFrame#detailCard QLabel { background: transparent; color: @text@; }
-QFrame#detailCard QLabel#pill { background: @bg@; border: 1px solid transparent; color: @muted@; border-radius: 13px; padding: 4px 12px; font-size: 12px; }
+QFrame#detailCard QLabel#pill { background: @bg@; border: 1px solid transparent; color: @muted@; border-radius: 13px; padding: 4px 12px; font-size: 10px; letter-spacing: 1px; font-family: "DejaVu Sans Mono", "SF Mono", "Menlo", "Consolas", monospace; }
 QPushButton#pillLaunch { background: @accent@; color: @accentText@; border: 1px solid transparent; border-radius: 24px; padding: 13px 20px; font-size: 14px; font-weight: 500; }
 QPushButton#pillLaunch:hover { background: @text@; }
 QPushButton#pillLaunch:disabled { background: @border@; color: @muted@; }
