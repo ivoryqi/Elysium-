@@ -10,6 +10,7 @@ pub mod launch;
 pub mod manifest;
 pub mod loaders;
 pub mod modrinth;
+pub mod mods;
 pub mod mrpack;
 pub mod maven;
 pub mod natives;

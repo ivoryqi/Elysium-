@@ -3,7 +3,7 @@ use elysium_core::auth::{self, Endpoints, Poll};
 use elysium_core::instance::Instance;
 use elysium_core::launch::Session;
 use elysium_core::manifest::{VersionManifest, MANIFEST_URL};
-use elysium_core::{modrinth, mrpack, runner};
+use elysium_core::{modrinth, mods, mrpack, runner};
 use std::path::PathBuf;
 
 const HELP: &str = "elysium - Minecraft launcher (early, CLI only)
@@ -17,6 +17,7 @@ USAGE:
   elysium launch <instance-dir-name> [--offline <name>] [--java <path>] [--dry-run]
   elysium import-mrpack <file.mrpack>
   elysium modrinth-search <query> <mc> <loader>
+  elysium add-mod <instance-dir-name> <modrinth-slug>
 
 Data dir: $ELYSIUM_DATA or ~/.local/share/elysium";
 
@@ -102,6 +103,12 @@ fn run(args: Vec<String>) -> Result<(), String> {
                 println!("{}\t{}\t{}", h.slug, h.title, h.description);
             }
         }
+        ["add-mod", name, slug] => {
+            let inst = Instance::load(&instances.join(name)).map_err(e)?;
+            for f in mods::install(modrinth::API_BASE, &inst, slug).map_err(e)? {
+                println!("installed {f}");
+            }
+        }
         ["launch", name, rest @ ..] => {
             let inst = Instance::load(&instances.join(name)).map_err(e)?;
             let mut offline: Option<&str> = None;
@@ -121,9 +128,15 @@ fn run(args: Vec<String>) -> Result<(), String> {
                 None => {
                     let s = AccountStore::load(&acc_path).map_err(e)?;
                     let acc = s.selected().ok_or("no account: run `elysium login` or pass --offline <name>")?;
+                    let mut s = s.clone();
+                    let uuid = acc.uuid.clone();
                     if acc.is_expired(now()) {
-                        return Err("saved token expired; run `elysium login` again (auto-refresh not implemented yet)".into());
+                        let cid = std::env::var("ELYSIUM_MS_CLIENT_ID").map_err(|_| "token expired; set ELYSIUM_MS_CLIENT_ID to refresh, or run `elysium login`".to_string())?;
+                        if auth::ensure_fresh(&mut s, &uuid, &Endpoints::live(), &cid, now()).map_err(e)? {
+                            s.save(&acc_path).map_err(e)?;
+                        }
                     }
+                    let acc = s.accounts.iter().find(|a| a.uuid == uuid).unwrap();
                     Session { player_name: acc.name.clone(), uuid: acc.uuid.clone(), access_token: acc.mc_access_token.clone(), user_type: "msa".into() }
                 }
             };

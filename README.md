@@ -19,9 +19,11 @@ Implemented (unit tested):
 - `modrinth`: search, version lookup, best-version pick, required deps
 - `mrpack`: .mrpack import (files, overrides, traversal-safe)
 - `runner`: manifest -> version JSON -> loader merge -> prepare -> java pick -> launch command
+- `mods`: install a Modrinth mod plus required dependencies into an instance
+- `auth::ensure_fresh`: refresh expired Minecraft token via MSA refresh token
 
 ## elysium-cli
-`elysium` binary: versions, create, list, login, accounts, launch, import-mrpack, modrinth-search.
+`elysium` binary: versions, create, list, login, accounts, launch, import-mrpack, modrinth-search, add-mod.
 - `java`: `java -version` parsing and installation discovery
 - `launch`: builds the Java command line for an instance
 - `download`: blocking HTTP fetch with SHA1 verify, .part + rename, skip if valid
@@ -35,11 +37,13 @@ Implemented (unit tested):
 - `modrinth`: search, version lookup, best-version pick, required deps
 - `mrpack`: .mrpack import (files, overrides, traversal-safe)
 - `runner`: manifest -> version JSON -> loader merge -> prepare -> java pick -> launch command
+- `mods`: install a Modrinth mod plus required dependencies into an instance
+- `auth::ensure_fresh`: refresh expired Minecraft token via MSA refresh token
 
 ## elysium-cli
-`elysium` binary: versions, create, list, login, accounts, launch, import-mrpack, modrinth-search.
+`elysium` binary: versions, create, list, login, accounts, launch, import-mrpack, modrinth-search, add-mod.
 
-Not implemented yet: Forge/NeoForge, CurseForge, MSA token auto-refresh, installing Modrinth mods into an instance by name,
+Not implemented yet: Forge/NeoForge, CurseForge,
 Modrinth/CurseForge, modpack import, GUI.
 
 Run tests: `cargo test`

@@ -194,6 +194,26 @@ pub fn minecraft_login(ep: &Endpoints, msa_access_token: &str) -> Result<McAccou
     })
 }
 
+/// Refresh the account's Minecraft token if it is (about to be) expired, using its MSA refresh token.
+/// Updates `store` in place; the caller saves it. Returns true if a refresh happened.
+pub fn ensure_fresh(store: &mut crate::accounts::AccountStore, uuid: &str, ep: &Endpoints, client_id: &str, now: u64) -> Result<bool> {
+    let acc = store.accounts.iter().find(|a| a.uuid == uuid).ok_or_else(|| Error::NotFound(format!("account {uuid}")))?.clone();
+    if !acc.is_expired(now) {
+        return Ok(false);
+    }
+    let rt = acc.msa_refresh_token.as_deref().ok_or_else(|| Error::Http("token expired and no refresh token saved; log in again".into()))?;
+    let t = refresh(ep, client_id, rt)?;
+    let mc = minecraft_login(ep, &t.access_token)?;
+    store.upsert(crate::accounts::Account {
+        uuid: mc.uuid,
+        name: mc.name,
+        mc_access_token: mc.access_token,
+        mc_expires_at: now + mc.expires_in,
+        msa_refresh_token: t.refresh_token,
+    });
+    Ok(true)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -297,5 +317,29 @@ mod tests {
         ]);
         let e = minecraft_login(&Endpoints::with_base(&b), "x").unwrap_err().to_string();
         assert!(e.contains("does not own"), "{e}");
+    }
+
+    #[test]
+    fn ensure_fresh_refreshes_only_when_expired() {
+        use crate::accounts::{Account, AccountStore};
+        let (b, _) = server(vec![
+            ("/token", 200, r#"{"access_token":"AT2","refresh_token":"RT2"}"#.into()),
+            ("/xbl", 200, r#"{"Token":"X","DisplayClaims":{"xui":[{"uhs":"U"}]}}"#.into()),
+            ("/xsts", 200, r#"{"Token":"S","DisplayClaims":{"xui":[{"uhs":"U"}]}}"#.into()),
+            ("/mclogin", 200, r#"{"access_token":"NEWMC","expires_in":1000}"#.into()),
+            ("/profile", 200, r#"{"id":"u1","name":"Steve"}"#.into()),
+        ]);
+        let ep = Endpoints::with_base(&b);
+        let mut s = AccountStore::default();
+        s.upsert(Account { uuid: "u1".into(), name: "Steve".into(), mc_access_token: "OLD".into(), mc_expires_at: 5000, msa_refresh_token: Some("RT1".into()) });
+        assert!(!ensure_fresh(&mut s, "u1", &ep, "cid", 100).unwrap());
+        assert_eq!(s.accounts[0].mc_access_token, "OLD");
+        assert!(ensure_fresh(&mut s, "u1", &ep, "cid", 6000).unwrap());
+        assert_eq!(s.accounts.len(), 1);
+        assert_eq!(s.accounts[0].mc_access_token, "NEWMC");
+        assert_eq!(s.accounts[0].mc_expires_at, 7000);
+        assert_eq!(s.accounts[0].msa_refresh_token.as_deref(), Some("RT2"));
+        s.accounts[0].msa_refresh_token = None;
+        assert!(ensure_fresh(&mut s, "u1", &ep, "cid", 9000).is_err());
     }
 }
