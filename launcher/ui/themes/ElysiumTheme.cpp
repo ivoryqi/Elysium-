@@ -227,12 +227,14 @@ QDockWidget { titlebar-close-icon: none; }
 QDockWidget::title { background: @rail@; padding: 6px; }
 
 /* ---- Main window: detail panel on the right, news strip at the bottom ---- */
-QToolBar#instanceToolBar { background: @surface@; border-left: 1px solid @border@; padding: 12px; spacing: 6px; }
-QToolBar#instanceToolBar QToolButton { text-align: left; padding: 9px 12px; border-radius: 12px; }
-QToolBar#instanceToolBar QToolButton:disabled { color: @muted@; }
-EditableLabel, EditableLabel QLabel { padding: 2px 4px; }
-QToolButton#changeIconButton { background: @bg@; border: 1px solid @border@; border-radius: 18px; padding: 10px; }
-QToolButton#changeIconButton:hover { border-color: @accent@; }
+QToolBar#instanceToolBar { background: @bg@; border: none; padding: 18px 16px; spacing: 8px; }
+QToolBar#instanceToolBar QToolButton { background: transparent; border: none; text-align: left; padding: 11px 18px; border-radius: 20px; color: @text@; }
+QToolBar#instanceToolBar QToolButton:hover { background: @surface@; }
+QToolBar#instanceToolBar QToolButton:disabled { color: @muted@; background: transparent; }
+QToolBar#instanceToolBar::separator { background: transparent; height: 10px; }
+EditableLabel, EditableLabel QLabel { padding: 6px 4px; font-size: 15px; font-weight: 400; }
+QToolButton#changeIconButton { background: @surface@; border: none; border-radius: 28px; padding: 18px; }
+QToolButton#changeIconButton:hover { background: @surfaceHi@; }
 QToolBar#newsToolBar { background: @bg@; border-top: 1px solid @border@; padding: 4px 10px; }
 QToolBar#newsToolBar QToolButton { background: transparent; border: none; color: @muted@; padding: 2px 6px; }
 
@@ -246,10 +248,10 @@ QLabel#pageHeader { color: @text@; }
 /* ---- Elysium page chrome ---- */
 QLabel#elysiumTitle { font-size: 20px; font-weight: 500; }
 QLabel#elysiumSubtitle, QLabel[muted="true"] { color: @muted@; }
-QFrame#heroCard { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 @accent@, stop:1 @accent2@); border: none; border-radius: 22px; }
+QFrame#heroCard { background: @accent2@; border: none; border-radius: 22px; }
 QFrame#heroCard QLabel { color: @accentText@; background: transparent; }
 QLabel#heroKicker { font-size: 11px; font-weight: 500; letter-spacing: 2px; }
-QLabel#heroTitle { font-family: "Playfair Display", "Cormorant Garamond", "Georgia", "DejaVu Serif", serif; font-size: 32px; font-weight: 400; }
+QLabel#heroTitle { font-size: 34px; font-weight: 300; }
 QLabel#heroSub { font-size: 13px; }
 QPushButton#heroPlay { background: @accentText@; color: @accent2@; border: none; border-radius: 16px; padding: 12px 34px; font-size: 15px; font-weight: 500; }
 QPushButton#heroPlay:hover { background: @bg@; color: @accent@; }
@@ -257,7 +259,7 @@ QPushButton#heroPlay:disabled { background: rgba(255,255,255,60); color: @accent
 QPushButton#heroGhost { background: rgba(255,255,255,40); color: @accentText@; border: none; border-radius: 16px; padding: 12px 20px; font-weight: 400; }
 QPushButton#heroGhost:hover { background: rgba(255,255,255,80); }
 QPushButton#heroGhost:disabled { color: rgba(255,255,255,120); }
-QLabel#libraryTitle { font-family: "Playfair Display", "Cormorant Garamond", "Georgia", "DejaVu Serif", serif; font-size: 30px; font-weight: 400; }
+QLabel#libraryTitle { font-size: 32px; font-weight: 300; }
 QLineEdit#librarySearch { border-radius: 18px; padding: 8px 16px; min-width: 220px; background: @surface@; }
 QLabel#elysiumBadge { background: @accent@; color: @accentText@; border-radius: 9px; padding: 2px 10px; font-weight: 500; }
 )QSS";

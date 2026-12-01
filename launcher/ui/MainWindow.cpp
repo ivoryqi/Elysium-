@@ -172,18 +172,19 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         connect(ui->instanceToolBar, &QToolBar::orientationChanged, this, &MainWindow::updateInstanceToolBarOrientation);
 
         // FIXME: why doesn't this work when done in the UI file?
-        ui->instanceToolBar->setMinimumWidth(140);
+        ui->instanceToolBar->setMinimumWidth(200);
 
         // if you try to add a widget to a toolbar in a .ui file
         // qt designer will delete it when you save the file >:(
         // HACK: the toolbar interferes with the sizing for some reason
         auto* infoWidget = new QWidget(this);
         auto* infoLayout = new QVBoxLayout(infoWidget);
-        infoLayout->setContentsMargins(2, 0, 2, 0);
+        infoLayout->setContentsMargins(2, 0, 2, 10);
+        infoLayout->setSpacing(10);
 
         m_changeIconButton = new QToolButton(infoWidget);
         m_changeIconButton->setObjectName(QStringLiteral("changeIconButton"));
-        m_changeIconButton->setIconSize({ ui->instanceToolBar->minimumWidth(), 80 });
+        m_changeIconButton->setIconSize({ ui->instanceToolBar->minimumWidth(), 120 });
         m_changeIconButton->setAutoRaise(true);
         updateInstanceToolIcon("default");
         m_changeIconButton->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
@@ -352,7 +353,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         auto* top = new QHBoxLayout();
         auto* titles = new QVBoxLayout();
         titles->setSpacing(0);
-        auto* libTitle = new QLabel(tr("Library"), library);
+        auto* libTitle = new QLabel(library);
+        libTitle->setTextFormat(Qt::RichText);
+        libTitle->setText(tr("Your <i style=\"font-family:'Georgia','DejaVu Serif',serif;\">library</i>"));
         libTitle->setObjectName("libraryTitle");
         m_libraryCount = new QLabel(library);
         m_libraryCount->setProperty("muted", true);
@@ -385,6 +388,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         kicker->setObjectName("heroKicker");
         m_heroTitle = new QLabel(hero);
         m_heroTitle->setObjectName("heroTitle");
+        m_heroTitle->setTextFormat(Qt::RichText);
         m_heroSub = new QLabel(hero);
         m_heroSub->setObjectName("heroSub");
         htext->addStretch(1);
@@ -1965,7 +1969,13 @@ void MainWindow::updateHero()
     if (m_libraryCount)
         m_libraryCount->setText(tr("%n instance(s)", "", proxymodel ? proxymodel->rowCount() : 0));
     if (m_selectedInstance) {
-        m_heroTitle->setText(m_selectedInstance->name());
+        {
+            QString n = m_selectedInstance->name().toHtmlEscaped();
+            const int sp = n.lastIndexOf(' ');
+            const QString serif = QStringLiteral("font-family:'Georgia','DejaVu Serif',serif;");
+            m_heroTitle->setText(sp > 0 ? n.left(sp) + QStringLiteral(" <i style=\"") + serif + QStringLiteral("\">") + n.mid(sp + 1) + QStringLiteral("</i>")
+                                        : QStringLiteral("<i style=\"") + serif + QStringLiteral("\">") + n + QStringLiteral("</i>"));
+        }
         m_heroSub->setText(m_selectedInstance->getStatusbarDescription());
         m_heroPlay->setEnabled(m_selectedInstance->canLaunch());
         m_heroPlay->setText(m_selectedInstance->isRunning() ? tr("Running") : tr("Play"));
