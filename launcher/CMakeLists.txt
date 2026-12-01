@@ -850,6 +850,8 @@ SET(LAUNCHER_SOURCES
     crash/CrashAnalyzer.h
     sync/ModpackSync.cpp
     sync/ModpackSync.h
+    ui/dialogs/CrashAnalysisDialog.cpp
+    ui/dialogs/CrashAnalysisDialog.h
     ui/dialogs/SyncModpackDialog.cpp
     ui/dialogs/SyncModpackDialog.h
     ui/themes/ElysiumTheme.cpp

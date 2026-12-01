@@ -152,7 +152,7 @@ QList<Finding> analyze(const QString& text)
             const QString cls = m.captured(1).replace('/', '.');
             if (!cls.startsWith("net.minecraft") && !cls.startsWith("java.")) {
                 const QStringList parts = cls.split('.');
-                f.suspect = parts.size() > 2 ? parts[1] : parts.value(0);
+                f.suspect = parts.size() > 3 ? parts[2] : (parts.size() > 1 ? parts[1] : parts.value(0));
             }
         }
         if (f.suspect.isEmpty() && !suspectedMod.isEmpty())

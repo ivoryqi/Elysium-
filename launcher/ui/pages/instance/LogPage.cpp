@@ -39,6 +39,14 @@
 #include "ui_LogPage.h"
 
 #include "Application.h"
+#include "crash/CrashAnalyzer.h"
+#include "ui/dialogs/CrashAnalysisDialog.h"
+#include <QBoxLayout>
+#include <functional>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QPushButton>
 
 #include <QIdentityProxyModel>
 #include <QScrollBar>
@@ -131,6 +139,50 @@ QModelIndex LogFormatProxyModel::find(const QModelIndex& start, const QString& v
 LogPage::LogPage(BaseInstance* instance, QWidget* parent) : QWidget(parent), ui(new Ui::LogPage), m_instance(instance)
 {
     ui->setupUi(this);
+    // Elysium: "Analyze" button next to Copy
+    {
+        auto* analyze = new QPushButton(tr("Analyze"), this);
+        analyze->setToolTip(tr("Look for the likely cause of a crash in this log, the latest crash report and any JVM crash file"));
+        std::function<QBoxLayout*(QLayout*)> find = [&](QLayout* l) -> QBoxLayout* {
+            if (!l) return nullptr;
+            for (int k = 0; k < l->count(); ++k) {
+                auto* it = l->itemAt(k);
+                if (it->widget() == ui->btnCopy)
+                    return qobject_cast<QBoxLayout*>(l);
+                if (auto* r = find(it->layout()))
+                    return r;
+            }
+            return nullptr;
+        };
+        if (auto* bl = find(layout()))
+            bl->insertWidget(bl->indexOf(ui->btnCopy), analyze);
+        connect(analyze, &QPushButton::clicked, this, [this] {
+            QStringList texts, sources;
+            if (m_model)
+                texts << m_model->toPlainText(), sources << tr("this log");
+            if (m_instance) {
+                const QDir root(m_instance->gameRoot());
+                auto readTail = [](const QString& path) {
+                    QFile f(path);
+                    if (!f.open(QIODevice::ReadOnly)) return QString();
+                    if (f.size() > 4 * 1024 * 1024) f.seek(f.size() - 4 * 1024 * 1024);
+                    return QString::fromUtf8(f.readAll());
+                };
+                auto newest = [](const QDir& d, const QStringList& filters) {
+                    const auto list = d.entryInfoList(filters, QDir::Files, QDir::Time);
+                    return list.isEmpty() ? QString() : list.first().absoluteFilePath();
+                };
+                const QString crash = newest(QDir(root.filePath("crash-reports")), { "crash-*.txt" });
+                if (!crash.isEmpty()) texts << readTail(crash), sources << QFileInfo(crash).fileName();
+                const QString hs = newest(root, { "hs_err_pid*.log" });
+                if (!hs.isEmpty()) texts << readTail(hs), sources << QFileInfo(hs).fileName();
+                const QString latest = root.filePath("logs/latest.log");
+                if (QFileInfo::exists(latest)) texts << readTail(latest), sources << "latest.log";
+            }
+            CrashAnalysisDialog dlg(CrashAnalyzer::analyzeAll(texts), sources, this);
+            dlg.exec();
+        });
+    }
 
     m_proxy = new LogFormatProxyModel(this);
 

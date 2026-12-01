@@ -110,6 +110,7 @@
 #include "ui/dialogs/CopyInstanceDialog.h"
 #include "ui/dialogs/CreateShortcutDialog.h"
 #include "ui/dialogs/SyncModpackDialog.h"
+#include "ui/dialogs/CrashAnalysisDialog.h"
 #include "ui/pagedialog/PageDialog.h"
 #include "sync/ModpackSync.h"
 #include "ui/dialogs/CustomMessageBox.h"
@@ -865,6 +866,13 @@ void MainWindow::retranslateUi()
             QApplication::processEvents();
             dlg.grab().save(prefix + "-sync.png");
             dlg.hide();
+            {
+                CrashAnalysisDialog cd(CrashAnalyzer::analyzeAll({ "Caused by: java.lang.NoClassDefFoundError: com/example/coolmod/Thing\nMod 'Sodium Extra' requires mod sodium, which is missing!\njava.lang.OutOfMemoryError: Java heap space" }), { "latest.log" }, this);
+                cd.show();
+                QApplication::processEvents();
+                cd.grab().save(prefix + "-crash.png");
+                cd.hide();
+            }
             // Developer aid: ELYSIUM_SYNC_TEST=1 performs a real sync (plan+apply)
             // between the first two instances and prints the result to stderr.
             if (qEnvironmentVariableIsSet("ELYSIUM_SYNC_TEST") && APPLICATION->instances()->count() >= 2) {

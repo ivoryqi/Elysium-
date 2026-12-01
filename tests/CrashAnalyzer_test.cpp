@@ -67,7 +67,7 @@ class CrashAnalyzerTest : public QObject {
     {
         auto f = CrashAnalyzer::analyze("Caused by: java.lang.NoClassDefFoundError: com/example/coolmod/Thing");
         QCOMPARE(f[0].id, QString("mod-incompatible"));
-        QCOMPARE(f[0].suspect, QString("example"));
+        QCOMPARE(f[0].suspect, QString("coolmod"));
     }
     void nativeGpu()
     {
