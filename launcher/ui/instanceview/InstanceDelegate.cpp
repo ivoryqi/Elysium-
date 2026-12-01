@@ -156,8 +156,9 @@ static QSize viewItemTextSize(const QStyleOptionViewItem* option)
 }
 
 // Elysium: instances are drawn as rounded cards (icon on top, name below).
-static const int kCardIcon = 64;
-static const int kCardHeight = 148;
+static const int kCardIcon = 96;
+static const int kArtH = 132;
+static const int kCardHeight = 214;
 
 void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
 {
@@ -188,48 +189,43 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     }
     const double lift = -5.0 * t * (hovered ? 1.0 : 0.5);
 
-    // card
-    QRectF card = QRectF(opt.rect).adjusted(3, 3, -3, -3);
+    // card: soft shadow, flat surface, artwork plate on top
+    QRectF card = QRectF(opt.rect).adjusted(8, 8, -8, -8);
     card.translate(0, lift);
-    if (t > 0.01) {
-        // soft glow under the card
-        QColor glow = QApplication::palette().color(QPalette::Active, QPalette::Highlight);
-        for (int i = 4; i >= 1; --i) {
-            glow.setAlpha(int(14 * t));
-            painter->setPen(Qt::NoPen);
-            painter->setBrush(glow);
-            painter->drawRoundedRect(card.adjusted(-i * 1.5, -i * 1.5 + 6, i * 1.5, i * 1.5 + 6), 16 + i, 16 + i);
-        }
-    }
-    // use the application palette so the card follows the active theme even when the window is inactive
     const QPalette app = QApplication::palette();
     const auto grp = cg == QPalette::Disabled ? QPalette::Disabled : QPalette::Active;
-    QColor fill = app.color(grp, hovered ? QPalette::AlternateBase : QPalette::Base);
-    QColor border = app.color(grp, QPalette::Mid);
-    QColor textColor = app.color(grp, QPalette::Text);
-    if (selected) {
-        fill = app.color(grp, QPalette::Highlight);
-        border = fill;
-        textColor = app.color(grp, QPalette::HighlightedText);
-    } else if (hovered) {
-        border = app.color(grp, QPalette::Highlight);
+    for (int i = 6; i >= 1; --i) {
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(QColor(0, 0, 0, int((6 + 8 * t) / (1 + i * 0.35))));
+        painter->drawRoundedRect(card.adjusted(-i, -i + 4 + i, i, i + 4 + i), 22 + i, 22 + i);
     }
-    painter->setPen(QPen(border, 1.2));
+    QColor fill = app.color(grp, QPalette::Base);
+    QColor plate = app.color(grp, QPalette::AlternateBase);
+    QColor textColor = app.color(grp, QPalette::Text);
+    painter->setPen(Qt::NoPen);
     painter->setBrush(fill);
-    painter->drawRoundedRect(card, 16, 16);
+    painter->drawRoundedRect(card, 22, 22);
+    QRectF artRect(card.left() + 8, card.top() + 8, card.width() - 16, kArtH);
+    painter->setBrush(plate);
+    painter->drawRoundedRect(artRect, 16, 16);
+    if (selected) {
+        painter->setPen(QPen(app.color(grp, QPalette::Highlight), 2.0));
+        painter->setBrush(Qt::NoBrush);
+        painter->drawRoundedRect(card.adjusted(1, 1, -1, -1), 21, 21);
+    }
 
     // icon
     QIcon::Mode mode = QIcon::Normal;
     if (!(opt.state & QStyle::State_Enabled))
         mode = QIcon::Disabled;
     QIcon::State state = opt.state & QStyle::State_Open ? QIcon::On : QIcon::Off;
-    QRect iconbox(opt.rect.left(), opt.rect.top() + 16 + int(lift), opt.rect.width(), kCardIcon);
+    QRect iconbox(artRect.left(), artRect.top() + (kArtH - kCardIcon) / 2, artRect.width(), kCardIcon);
     opt.icon.paint(painter, iconbox, Qt::AlignCenter, mode, state);
 
     // name (up to two lines, elided)
-    QRect textRect = opt.rect.adjusted(12, 16 + kCardIcon + 8, -12, -10).translated(0, int(lift));
+    QRect textRect = opt.rect.adjusted(20, 8 + kArtH + 16, -20, -14).translated(0, int(lift));
     QFont f = opt.font;
-    f.setWeight(QFont::DemiBold);
+    f.setWeight(QFont::Medium);
     painter->setFont(f);
     painter->setPen(textColor);
     QFontMetrics fm(f);
@@ -244,9 +240,9 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
         line1 = text.left(cut);
         line2 = fm.elidedText(text.mid(cut), Qt::ElideRight, textRect.width());
     }
-    painter->drawText(QRect(textRect.left(), textRect.top(), textRect.width(), fm.height()), Qt::AlignHCenter | Qt::AlignTop, line1);
+    painter->drawText(QRect(textRect.left(), textRect.top(), textRect.width(), fm.height()), Qt::AlignLeft | Qt::AlignTop, line1);
     if (!line2.isEmpty())
-        painter->drawText(QRect(textRect.left(), textRect.top() + fm.height(), textRect.width(), fm.height()), Qt::AlignHCenter | Qt::AlignTop, line2);
+        painter->drawText(QRect(textRect.left(), textRect.top() + fm.height(), textRect.width(), fm.height()), Qt::AlignLeft | Qt::AlignTop, line2);
 
     // FIXME: this really has no business of being here. Make generic.
     auto instance = (BaseInstance*)index.data(InstanceList::InstancePointerRole).value<void*>();
@@ -259,7 +255,7 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
 
 QSize ListViewDelegate::sizeHint([[maybe_unused]] const QStyleOptionViewItem& option, [[maybe_unused]] const QModelIndex& index) const
 {
-    return QSize(152, kCardHeight);
+    return QSize(190, kCardHeight);
 }
 
 class NoReturnTextEdit : public QTextEdit {
@@ -295,7 +291,7 @@ void ListViewDelegate::updateEditorGeometry(QWidget* editor,
                                             const QStyleOptionViewItem& option,
                                             [[maybe_unused]] const QModelIndex& index) const
 {
-    const int iconSize = 48;
+    const int iconSize = 140;
     QRect textRect = option.rect;
     textRect.adjust(0, iconSize + 5, 0, 0);
     editor->setGeometry(textRect);

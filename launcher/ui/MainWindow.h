@@ -255,6 +255,8 @@ class MainWindow : public QMainWindow {
     EditableLabel* m_nameLabel = nullptr;
     // Elysium library header
     QLabel* m_heroTitle = nullptr;
+    QLabel* m_pillVersion = nullptr;
+    QLabel* m_pillLoader = nullptr;
     QLabel* m_heroSub = nullptr;
     QLabel* m_libraryCount = nullptr;
     class QPushButton* m_heroPlay = nullptr;

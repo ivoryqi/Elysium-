@@ -65,6 +65,7 @@
 #include <QLabel>
 #include <QMainWindow>
 #include <QMenu>
+#include <QGraphicsDropShadowEffect>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QProgressDialog>
@@ -379,7 +380,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         hero->setObjectName("heroCard");
         hero->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool());
         connect(APPLICATION, &Application::globalSettingsApplied, hero, [hero] { hero->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool()); });
-        hero->setMinimumHeight(150);
+        hero->setMinimumHeight(112);
+        { auto* hs = new QGraphicsDropShadowEffect(hero); hs->setBlurRadius(36); hs->setOffset(0, 8); hs->setColor(QColor(0, 0, 0, 45)); if (!qEnvironmentVariableIsSet("ELYSIUM_NOFX")) hero->setGraphicsEffect(hs); }
         auto* hl = new QHBoxLayout(hero);
         hl->setContentsMargins(32, 22, 32, 22);
         auto* htext = new QVBoxLayout();
@@ -410,6 +412,87 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         lv->addWidget(hero);
         lv->addWidget(view, 1);
         ui->horizontalLayout->addWidget(library);
+        // Elysium: floating detail card replaces the old instance toolbar
+        {
+            auto* wrap = new QWidget(this);
+            wrap->setFixedWidth(280);
+            auto* wl = new QVBoxLayout(wrap);
+            wl->setContentsMargins(6, 20, 22, 24);
+            auto* cardFrame = new QFrame(wrap);
+            cardFrame->setObjectName("detailCard");
+            auto* shadow = new QGraphicsDropShadowEffect(cardFrame);
+            shadow->setBlurRadius(48);
+            shadow->setOffset(0, 12);
+            shadow->setColor(QColor(0, 0, 0, 70));
+            if (!qEnvironmentVariableIsSet("ELYSIUM_NOFX")) cardFrame->setGraphicsEffect(shadow);
+            wl->addWidget(cardFrame);
+            auto* cl = new QVBoxLayout(cardFrame);
+            cl->setContentsMargins(20, 20, 20, 20);
+            cl->setSpacing(14);
+            m_changeIconButton->setParent(cardFrame);
+            m_changeIconButton->setIconSize({ 128, 128 });
+            m_changeIconButton->setMinimumHeight(176);
+            cl->addWidget(m_changeIconButton);
+            m_nameLabel->setParent(cardFrame);
+            if (auto* nl = m_nameLabel->findChild<QLabel*>())
+                nl->setWordWrap(true);
+            m_nameLabel->setMinimumHeight(40);
+            cl->addWidget(m_nameLabel);
+            auto* pills = new QHBoxLayout();
+            pills->setSpacing(8);
+            m_pillVersion = new QLabel(cardFrame);
+            m_pillVersion->setObjectName("pill");
+            m_pillLoader = new QLabel(cardFrame);
+            m_pillLoader->setObjectName("pill");
+            pills->addWidget(m_pillVersion);
+            pills->addWidget(m_pillLoader);
+            pills->addStretch(1);
+            cl->addLayout(pills);
+            cl->addSpacing(4);
+            auto* launch = new QPushButton(tr("Launch"), cardFrame);
+            launch->setObjectName("pillLaunch");
+            launch->setAutoDefault(false);
+            launch->setCursor(Qt::PointingHandCursor);
+            connect(launch, &QPushButton::clicked, ui->actionLaunchInstance, &QAction::trigger);
+            auto syncLaunch = [this, launch] {
+                const bool running = ui->actionKillInstance->isEnabled();
+                launch->setEnabled(ui->actionLaunchInstance->isEnabled());
+                launch->setText(running ? tr("Running") : tr("Launch"));
+            };
+            connect(ui->actionLaunchInstance, &QAction::changed, launch, syncLaunch);
+            connect(ui->actionKillInstance, &QAction::changed, launch, syncLaunch);
+            syncLaunch();
+            cl->addWidget(launch);
+            auto* row = new QHBoxLayout();
+            row->setSpacing(8);
+            auto* edit = new QPushButton(tr("Edit"), cardFrame);
+            edit->setObjectName("pillSecondary");
+            edit->setAutoDefault(false);
+            connect(edit, &QPushButton::clicked, ui->actionEditInstance, &QAction::trigger);
+            auto syncEdit = [this, edit] { edit->setEnabled(ui->actionEditInstance->isEnabled()); };
+            connect(ui->actionEditInstance, &QAction::changed, edit, syncEdit);
+            syncEdit();
+            auto* more = new QPushButton(tr("More"), cardFrame);
+            more->setObjectName("pillSecondary");
+            auto* moreMenu = new QMenu(more);
+            moreMenu->addAction(ui->actionKillInstance);
+            moreMenu->addSeparator();
+            moreMenu->addAction(ui->actionChangeInstGroup);
+            moreMenu->addAction(ui->actionViewSelectedInstFolder);
+            moreMenu->addAction(ui->actionExportInstance);
+            moreMenu->addAction(ui->actionCopyInstance);
+            moreMenu->addAction(ui->actionCreateInstanceShortcut);
+            moreMenu->addSeparator();
+            moreMenu->addAction(ui->actionDeleteInstance);
+            more->setMenu(moreMenu);
+            row->addWidget(edit, 1);
+            row->addWidget(more, 1);
+            cl->addLayout(row);
+            cl->addStretch(1);
+            ui->horizontalLayout->addWidget(wrap);
+            ui->instanceToolBar->hide();
+            ui->instanceToolBar->toggleViewAction()->setEnabled(false);
+        }
         updateHero();
     }
     // The cat background
@@ -665,6 +748,7 @@ void MainWindow::retranslateUi()
                     iw.show();
                     QApplication::processEvents();
                     iw.grab().save(prefix + "-instance.png");
+                    { QFile qf("/tmp/qss.txt"); if (qf.open(QIODevice::WriteOnly)) qf.write(qApp->styleSheet().toUtf8()); }
                     if (qEnvironmentVariableIsSet("ELYSIUM_ALL_PAGES")) {
                         const QStringList pages = { "version", "mods", "resourcepacks", "shaderpacks", "notes", "worlds", "servers", "screenshots", "settings", "logs" };
                         for (const auto& pg : pages) {
@@ -1980,7 +2064,23 @@ void MainWindow::updateHero()
         m_heroPlay->setEnabled(m_selectedInstance->canLaunch());
         m_heroPlay->setText(m_selectedInstance->isRunning() ? tr("Running") : tr("Play"));
         m_heroEdit->setEnabled(true);
+        if (m_pillVersion) {
+            auto pp = m_selectedInstance->getPackProfile();
+            const QString mc = pp ? pp->getComponentVersion("net.minecraft") : QString();
+            QString loader = tr("Vanilla");
+            if (pp) {
+                if (!pp->getComponentVersion("net.fabricmc.fabric-loader").isEmpty()) loader = "Fabric";
+                else if (!pp->getComponentVersion("org.quiltmc.quilt-loader").isEmpty()) loader = "Quilt";
+                else if (!pp->getComponentVersion("net.neoforged").isEmpty()) loader = "NeoForge";
+                else if (!pp->getComponentVersion("net.minecraftforge").isEmpty()) loader = "Forge";
+            }
+            m_pillVersion->setText(mc.isEmpty() ? tr("Unknown") : mc);
+            m_pillLoader->setText(loader);
+            m_pillVersion->show();
+            m_pillLoader->show();
+        }
     } else {
+        if (m_pillVersion) { m_pillVersion->hide(); m_pillLoader->hide(); }
         m_heroTitle->setText(tr("Pick an instance"));
         m_heroSub->setText(tr("Select a card below, or add a new instance from the left."));
         m_heroPlay->setEnabled(false);

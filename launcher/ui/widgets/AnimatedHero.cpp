@@ -49,9 +49,9 @@ void AnimatedHero::paintEvent(QPaintEvent*)
     p.setRenderHint(QPainter::Antialiasing, true);
     QRectF r = QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5);
     QPainterPath clip;
-    clip.addRoundedRect(r, 22, 22);
+    clip.addRoundedRect(r, 26, 26);
     p.setClipPath(clip);
 
     // flat solid fill, no decorative gradients
-    p.fillRect(r, accent);
+    p.fillRect(r, pal.color(QPalette::Active, QPalette::Base));
 }
