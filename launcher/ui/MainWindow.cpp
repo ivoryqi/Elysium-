@@ -100,6 +100,7 @@
 #include "ui/dialogs/CreateShortcutDialog.h"
 #include "ui/dialogs/SyncModpackDialog.h"
 #include "ui/pagedialog/PageDialog.h"
+#include "sync/ModpackSync.h"
 #include "ui/dialogs/CustomMessageBox.h"
 #include "ui/dialogs/ExportInstanceDialog.h"
 #include "ui/dialogs/ExportPackDialog.h"
@@ -497,6 +498,21 @@ void MainWindow::retranslateUi()
             QApplication::processEvents();
             dlg.grab().save(prefix + "-sync.png");
             dlg.hide();
+            // Developer aid: ELYSIUM_SYNC_TEST=1 performs a real sync (plan+apply)
+            // between the first two instances and prints the result to stderr.
+            if (qEnvironmentVariableIsSet("ELYSIUM_SYNC_TEST") && APPLICATION->instances()->count() >= 2) {
+                using namespace ModpackSync;
+                const QString src = APPLICATION->instances()->at(0)->gameRoot();
+                const QString dst = APPLICATION->instances()->at(1)->gameRoot();
+                Categories cats = allCategories();
+                ModpackSync::Plan p = ModpackSync::plan(src, dst, cats, ModpackSync::Mode::AddAndUpdate);
+                ModpackSync::Result r = ModpackSync::apply(src, dst, p);
+                fprintf(stderr, "ELYSIUM_SYNC_TEST: %s -> %s | plan add=%d upd=%d del=%d bytes=%lld | result added=%d updated=%d removed=%d failed=%d\n",
+                        src.toUtf8().constData(), dst.toUtf8().constData(), p.count(ActionKind::Add), p.count(ActionKind::Update),
+                        p.count(ActionKind::Remove), (long long)p.bytesToCopy(), r.added, r.updated, r.removed, r.failed);
+                for (const auto& e : r.errors)
+                    fprintf(stderr, "ELYSIUM_SYNC_TEST error: %s\n", e.toUtf8().constData());
+            }
             // Settings dialog
             if (APPLICATION->globalSettingsProvider()) {
                 PageDialog settings(APPLICATION->globalSettingsProvider(), "global-settings", this);
