@@ -256,6 +256,10 @@ class MainWindow : public QMainWindow {
     // Elysium library header
     QLabel* m_heroTitle = nullptr;
     QLabel* m_pillVersion = nullptr;
+    QLabel* m_statRam = nullptr;
+    QLabel* m_statMc = nullptr;
+    class QHBoxLayout* m_thumbLayout = nullptr;
+    QWidget* m_thumbHost = nullptr;
     QLabel* m_pillLoader = nullptr;
     QLabel* m_heroSub = nullptr;
     QLabel* m_libraryCount = nullptr;

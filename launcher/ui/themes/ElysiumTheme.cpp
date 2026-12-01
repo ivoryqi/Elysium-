@@ -252,23 +252,33 @@ QLabel#pageHeader { color: @text@; }
 QLabel#elysiumTitle { font-size: 20px; font-weight: 500; }
 QLabel#elysiumSubtitle, QLabel[muted="true"] { color: @muted@; }
 QLabel#libraryCount { font-family: "DejaVu Sans Mono", "SF Mono", "Menlo", "Consolas", monospace; font-size: 10px; letter-spacing: 2px; color: @muted@; }
-QFrame#heroCard { background: @surface@; border: 1px solid transparent; border-radius: 26px; }
-QFrame#heroCard QLabel { color: @text@; background: transparent; }
-QLabel#heroKicker { font-family: "DejaVu Sans Mono", "SF Mono", "Menlo", "Consolas", monospace; font-size: 10px; letter-spacing: 2px; color: @muted@; }
-QLabel#heroTitle { font-size: 28px; font-weight: 300; }
-QLabel#heroSub { font-size: 12px; color: @muted@; }
-QPushButton#heroPlay { background: @accent@; color: @accentText@; border: 1px solid transparent; border-radius: 22px; padding: 11px 32px; font-size: 14px; font-weight: 500; }
-QPushButton#heroPlay:hover { background: @text@; }
-QPushButton#heroPlay:disabled { background: @border@; color: @muted@; }
-QPushButton#heroGhost { background: @bg@; color: @text@; border: 1px solid transparent; border-radius: 22px; padding: 11px 22px; font-weight: 400; }
-QPushButton#heroGhost:hover { background: @surfaceHi@; }
-QPushButton#heroGhost:disabled { color: @muted@; }
+QFrame#heroCard { background: transparent; border: 1px solid transparent; border-radius: 26px; }
+QFrame#heroCard QLabel { color: #ffffff; background: transparent; }
+QLabel#heroKicker { font-family: "DejaVu Sans Mono", "Menlo", monospace; font-size: 10px; letter-spacing: 2px; color: rgba(255,255,255,190); }
+QLabel#heroTitle { font-size: 44px; font-weight: 300; }
+QLabel#heroSub { font-size: 12px; color: rgba(255,255,255,190); }
+QFrame#statCard { background: rgba(255,255,255,38); border: 1px solid rgba(255,255,255,60); border-radius: 18px; }
+QLabel#statLabel { font-family: "DejaVu Sans Mono", "Menlo", monospace; font-size: 9px; letter-spacing: 2px; color: rgba(255,255,255,190); }
+QLabel#statValue { font-size: 20px; font-weight: 300; }
+QPushButton#heroPlay { background: #ffffff; color: #0b1a20; border: 1px solid transparent; border-radius: 22px; padding: 11px 32px; font-size: 14px; font-weight: 500; }
+QPushButton#heroPlay:hover { background: #e6f1f4; }
+QPushButton#heroPlay:disabled { background: rgba(255,255,255,70); color: rgba(255,255,255,170); }
+QPushButton#heroGhost { background: transparent; color: #ffffff; border: 1px solid rgba(255,255,255,150); border-radius: 22px; padding: 11px 22px; }
+QPushButton#heroGhost:hover { background: rgba(255,255,255,40); }
+QPushButton#heroGhost:disabled { color: rgba(255,255,255,120); border-color: rgba(255,255,255,70); }
+QToolButton#thumb { background: rgba(255,255,255,30); border: 2px solid transparent; border-radius: 16px; }
+QToolButton#thumb:hover { background: rgba(255,255,255,70); }
+QToolButton#thumb:checked { border-color: #ffffff; background: rgba(255,255,255,60); }
 QFrame#detailCard { background: @surface@; border: 1px solid transparent; border-radius: 28px; }
 QFrame#detailCard QLabel { background: transparent; color: @text@; }
 QFrame#detailCard QLabel#pill { background: @bg@; border: 1px solid transparent; color: @muted@; border-radius: 13px; padding: 4px 12px; font-size: 10px; letter-spacing: 1px; font-family: "DejaVu Sans Mono", "SF Mono", "Menlo", "Consolas", monospace; }
 QPushButton#pillLaunch { background: @accent@; color: @accentText@; border: 1px solid transparent; border-radius: 24px; padding: 13px 20px; font-size: 14px; font-weight: 500; }
 QPushButton#pillLaunch:hover { background: @text@; }
 QPushButton#pillLaunch:disabled { background: @border@; color: @muted@; }
+QToolButton#roundAction { background: @bg@; color: @text@; border: 1px solid transparent; border-radius: 22px; padding: 12px 4px 8px 4px; font-size: 11px; }
+QToolButton#roundAction:hover { background: @surfaceHi@; }
+QToolButton#roundAction:disabled { color: @muted@; }
+QToolButton#roundAction::menu-indicator { image: none; width: 0; }
 QPushButton#pillSecondary { background: @bg@; color: @text@; border: 1px solid transparent; border-radius: 20px; padding: 9px 12px; }
 QPushButton#pillSecondary:hover { background: @surfaceHi@; }
 QPushButton#pillSecondary:disabled { color: @muted@; }

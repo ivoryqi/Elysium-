@@ -381,33 +381,68 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         hero->setObjectName("heroCard");
         hero->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool());
         connect(APPLICATION, &Application::globalSettingsApplied, hero, [hero] { hero->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool()); });
-        hero->setMinimumHeight(112);
-        { auto* hs = new QGraphicsDropShadowEffect(hero); hs->setBlurRadius(36); hs->setOffset(0, 8); hs->setColor(QColor(0, 0, 0, 45)); if (!qEnvironmentVariableIsSet("ELYSIUM_NOFX")) hero->setGraphicsEffect(hs); }
-        auto* hl = new QHBoxLayout(hero);
-        hl->setContentsMargins(32, 22, 32, 22);
-        auto* htext = new QVBoxLayout();
-        htext->setSpacing(4);
+        hero->setMinimumHeight(300);
+        { auto* hs = new QGraphicsDropShadowEffect(hero); hs->setBlurRadius(40); hs->setOffset(0, 10); hs->setColor(QColor(0, 0, 0, 55)); if (!qEnvironmentVariableIsSet("ELYSIUM_NOFX")) hero->setGraphicsEffect(hs); }
+        auto* hv = new QVBoxLayout(hero);
+        hv->setContentsMargins(32, 24, 32, 24);
+        hv->setSpacing(0);
+        // top row: kicker left, floating stat card right
+        auto* topRow = new QHBoxLayout();
         auto* kicker = new QLabel(tr("JUMP BACK IN \u00b7 LAST SELECTED"), hero);
         kicker->setObjectName("heroKicker");
+        topRow->addWidget(kicker, 0, Qt::AlignTop);
+        topRow->addStretch(1);
+        auto* stat = new QFrame(hero);
+        stat->setObjectName("statCard");
+        auto* sl = new QHBoxLayout(stat);
+        sl->setContentsMargins(18, 12, 18, 12);
+        sl->setSpacing(22);
+        auto mkStat = [&](const QString& label, QLabel*& value) {
+            auto* col = new QVBoxLayout();
+            col->setSpacing(0);
+            auto* l = new QLabel(label, stat);
+            l->setObjectName("statLabel");
+            value = new QLabel("-", stat);
+            value->setObjectName("statValue");
+            col->addWidget(l);
+            col->addWidget(value);
+            sl->addLayout(col);
+        };
+        mkStat(tr("RAM"), m_statRam);
+        mkStat(tr("MINECRAFT"), m_statMc);
+        topRow->addWidget(stat, 0, Qt::AlignTop);
+        hv->addLayout(topRow);
+        hv->addStretch(1);
+        // bottom row: headline + buttons left, thumbnail strip right
+        auto* bottom = new QHBoxLayout();
+        auto* htext = new QVBoxLayout();
+        htext->setSpacing(10);
         m_heroTitle = new QLabel(hero);
         m_heroTitle->setObjectName("heroTitle");
         m_heroTitle->setTextFormat(Qt::RichText);
         m_heroSub = new QLabel(hero);
         m_heroSub->setObjectName("heroSub");
-        htext->addStretch(1);
-        htext->addWidget(kicker);
         htext->addWidget(m_heroTitle);
         htext->addWidget(m_heroSub);
-        htext->addStretch(1);
-        hl->addLayout(htext, 1);
-        m_heroEdit = new QPushButton(tr("Customize"), hero);
-        m_heroEdit->setObjectName("heroGhost");
+        auto* btns = new QHBoxLayout();
+        btns->setSpacing(10);
         m_heroPlay = new QPushButton(tr("Play"), hero);
         m_heroPlay->setObjectName("heroPlay");
         m_heroPlay->setAutoDefault(false);
+        m_heroEdit = new QPushButton(tr("Edit  \u2197"), hero);
+        m_heroEdit->setObjectName("heroGhost");
         m_heroEdit->setAutoDefault(false);
-        hl->addWidget(m_heroEdit, 0, Qt::AlignVCenter);
-        hl->addWidget(m_heroPlay, 0, Qt::AlignVCenter);
+        btns->addWidget(m_heroPlay);
+        btns->addWidget(m_heroEdit);
+        btns->addStretch(1);
+        htext->addLayout(btns);
+        bottom->addLayout(htext, 1);
+        m_thumbHost = new QWidget(hero);
+        m_thumbLayout = new QHBoxLayout(m_thumbHost);
+        m_thumbLayout->setContentsMargins(0, 0, 0, 0);
+        m_thumbLayout->setSpacing(10);
+        bottom->addWidget(m_thumbHost, 0, Qt::AlignBottom);
+        hv->addLayout(bottom);
         connect(m_heroPlay, &QPushButton::clicked, ui->actionLaunchInstance, &QAction::trigger);
         connect(m_heroEdit, &QPushButton::clicked, ui->actionEditInstance, &QAction::trigger);
         lv->addWidget(hero);
@@ -465,29 +500,42 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             syncLaunch();
             cl->addWidget(launch);
             auto* row = new QHBoxLayout();
-            row->setSpacing(8);
-            auto* edit = new QPushButton(tr("Edit"), cardFrame);
-            edit->setObjectName("pillSecondary");
-            edit->setAutoDefault(false);
-            connect(edit, &QPushButton::clicked, ui->actionEditInstance, &QAction::trigger);
-            auto syncEdit = [this, edit] { edit->setEnabled(ui->actionEditInstance->isEnabled()); };
-            connect(ui->actionEditInstance, &QAction::changed, edit, syncEdit);
-            syncEdit();
-            auto* more = new QPushButton(tr("More"), cardFrame);
-            more->setObjectName("pillSecondary");
+            row->setSpacing(10);
+            auto mk = [&](const QString& label, QAction* act) {
+                auto* b = new QToolButton(cardFrame);
+                b->setObjectName("roundAction");
+                b->setText(label);
+                b->setIcon(act->icon());
+                b->setIconSize({ 20, 20 });
+                b->setMinimumHeight(66);
+                b->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+                b->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+                b->setCursor(Qt::PointingHandCursor);
+                b->setEnabled(act->isEnabled());
+                connect(act, &QAction::changed, b, [b, act] { b->setEnabled(act->isEnabled()); });
+                return b;
+            };
+            auto* edit = mk(tr("Edit"), ui->actionEditInstance);
+            connect(edit, &QToolButton::clicked, ui->actionEditInstance, &QAction::trigger);
+            auto* folder = mk(tr("Folder"), ui->actionViewSelectedInstFolder);
+            connect(folder, &QToolButton::clicked, ui->actionViewSelectedInstFolder, &QAction::trigger);
+            auto* more = mk(tr("More"), ui->actionChangeInstGroup);
+            more->setIcon(QIcon::fromTheme("menu"));
+            more->setEnabled(true);
             auto* moreMenu = new QMenu(more);
             moreMenu->addAction(ui->actionKillInstance);
             moreMenu->addSeparator();
             moreMenu->addAction(ui->actionChangeInstGroup);
-            moreMenu->addAction(ui->actionViewSelectedInstFolder);
             moreMenu->addAction(ui->actionExportInstance);
             moreMenu->addAction(ui->actionCopyInstance);
             moreMenu->addAction(ui->actionCreateInstanceShortcut);
             moreMenu->addSeparator();
             moreMenu->addAction(ui->actionDeleteInstance);
             more->setMenu(moreMenu);
-            row->addWidget(edit, 1);
-            row->addWidget(more, 1);
+            more->setPopupMode(QToolButton::InstantPopup);
+            row->addWidget(edit);
+            row->addWidget(folder);
+            row->addWidget(more);
             cl->addLayout(row);
             cl->addStretch(1);
             ui->horizontalLayout->addWidget(wrap);
@@ -2053,6 +2101,34 @@ void MainWindow::updateHero()
         return;
     if (m_libraryCount)
         m_libraryCount->setText(tr("%n instance(s)", "", proxymodel ? proxymodel->rowCount() : 0).toUpper());
+    if (m_thumbLayout) {
+        while (auto* it = m_thumbLayout->takeAt(0)) {
+            if (auto* w = it->widget())
+                w->deleteLater();
+            delete it;
+        }
+        const int rows = proxymodel ? qMin(proxymodel->rowCount(), 5) : 0;
+        for (int i = 0; i < rows; ++i) {
+            const QModelIndex idx = proxymodel->index(i, 0);
+            const QString id = idx.data(InstanceList::InstanceIDRole).toString();
+            auto* tb = new QToolButton(m_thumbHost);
+            tb->setObjectName("thumb");
+            tb->setIcon(idx.data(Qt::DecorationRole).value<QIcon>());
+            tb->setIconSize({ 44, 44 });
+            tb->setFixedSize(64, 64);
+            tb->setCheckable(true);
+            tb->setChecked(m_selectedInstance && m_selectedInstance->id() == id);
+            tb->setCursor(Qt::PointingHandCursor);
+            tb->setToolTip(idx.data().toString());
+            connect(tb, &QToolButton::clicked, this, [this, id] { setSelectedInstanceById(id); });
+            m_thumbLayout->addWidget(tb);
+        }
+    }
+    if (m_statRam && m_selectedInstance) {
+        m_statRam->setText(QString::number(m_selectedInstance->settings()->get("MaxMemAlloc").toInt() / 1024.0, 'f', 1) + " GB");
+        auto pp = m_selectedInstance->getPackProfile();
+        m_statMc->setText(pp ? pp->getComponentVersion("net.minecraft") : QString("-"));
+    }
     if (m_selectedInstance) {
         {
             QString n = m_selectedInstance->name().toHtmlEscaped();
