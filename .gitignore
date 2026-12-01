@@ -62,3 +62,7 @@ flatbuild
 
 # Snap
 *.snap
+
+# Elysium
+target/
+.elysium-sync-backup/
