@@ -73,6 +73,8 @@ QList<ElysiumPalette> ElysiumTheme::builtinPalettes()
         make("Mono",    "mono",    false, "#f4f4f4", "#e8e8e8", "#ffffff", "#efefef", "#d6d6d6", "#181818", "#7a7a7a", "#222222", "#ffffff"),
         make("Sunrise", "sunrise", true,  "#1c1710", "#15110b", "#2a2217", "#372d1c", "#443821", "#fbf1dd", "#b3a07e", "#ffb627", "#231600"),
         make("Sunrise", "sunrise", false, "#fffaf0", "#fdf0d6", "#ffffff", "#fff3d9", "#f1dfb8", "#33250a", "#94793d", "#e08a00", "#ffffff"),
+        make("Linen",   "linen",   true,  "#1c1a17", "#15130f", "#25221e", "#2e2a25", "#3a352e", "#efe9dd", "#a39b8b", "#cfaa5c", "#1a1408"),
+        make("Linen",   "linen",   false, "#f1eee8", "#e9e5dd", "#faf8f4", "#f4f0e8", "#ddd7cb", "#26211b", "#8c8476", "#a8802c", "#ffffff"),
     };
 }
 
@@ -247,7 +249,7 @@ QLabel#elysiumSubtitle, QLabel[muted="true"] { color: @muted@; }
 QFrame#heroCard { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 @accent@, stop:1 @accent2@); border: none; border-radius: 22px; }
 QFrame#heroCard QLabel { color: @accentText@; background: transparent; }
 QLabel#heroKicker { font-size: 11px; font-weight: 700; letter-spacing: 2px; }
-QLabel#heroTitle { font-size: 28px; font-weight: 800; }
+QLabel#heroTitle { font-family: "Playfair Display", "Cormorant Garamond", "Georgia", "DejaVu Serif", serif; font-size: 32px; font-weight: 600; }
 QLabel#heroSub { font-size: 13px; }
 QPushButton#heroPlay { background: @accentText@; color: @accent2@; border: none; border-radius: 16px; padding: 12px 34px; font-size: 15px; font-weight: 800; }
 QPushButton#heroPlay:hover { background: @bg@; color: @accent@; }
@@ -255,7 +257,7 @@ QPushButton#heroPlay:disabled { background: rgba(255,255,255,60); color: @accent
 QPushButton#heroGhost { background: rgba(255,255,255,40); color: @accentText@; border: none; border-radius: 16px; padding: 12px 20px; font-weight: 600; }
 QPushButton#heroGhost:hover { background: rgba(255,255,255,80); }
 QPushButton#heroGhost:disabled { color: rgba(255,255,255,120); }
-QLabel#libraryTitle { font-size: 24px; font-weight: 800; }
+QLabel#libraryTitle { font-family: "Playfair Display", "Cormorant Garamond", "Georgia", "DejaVu Serif", serif; font-size: 30px; font-weight: 600; }
 QLineEdit#librarySearch { border-radius: 18px; padding: 8px 16px; min-width: 220px; background: @surface@; }
 QLabel#elysiumBadge { background: @accent@; color: @accentText@; border-radius: 9px; padding: 2px 10px; font-weight: 600; }
 )QSS";
