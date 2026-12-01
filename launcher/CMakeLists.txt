@@ -1137,6 +1137,8 @@ SET(LAUNCHER_SOURCES
     ui/widgets/AppearanceWidget.h
     ui/widgets/AppearanceWidget.cpp
     ui/widgets/AnimatedHero.cpp
+    ui/widgets/Backdrops.cpp
+    ui/widgets/Backdrops.h
     ui/widgets/AnimatedHero.h
     ui/widgets/MinecraftSettingsWidget.h
     ui/widgets/MinecraftSettingsWidget.cpp

@@ -44,11 +44,43 @@
 #include <QPainter>
 #include <QPixmap>
 #include "ui/themes/ElysiumTheme.h"
+#include "Backdrops.h"
+#include <QComboBox>
+#include <QFileDialog>
+#include <QGroupBox>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QPainter>
+#include <QPainterPath>
+#include <QPushButton>
+#include <QSlider>
+#include <QVBoxLayout>
 #include "ui/themes/ITheme.h"
 #include "ui/themes/ThemeManager.h"
 
 #include <Application.h>
 #include "settings/SettingsObject.h"
+
+namespace {
+class BackdropPreview : public QWidget {
+   public:
+    BackdropPreview(QWidget* parent) : QWidget(parent) { setFixedHeight(130); }
+    void paintEvent(QPaintEvent*) override
+    {
+        auto* st = APPLICATION->settings();
+        const QPalette pal = QApplication::palette();
+        const bool dark = pal.color(QPalette::Active, QPalette::Window).lightness() < 128;
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing, true);
+        QPainterPath cp;
+        cp.addRoundedRect(QRectF(rect()), 18, 18);
+        p.setClipPath(cp);
+        p.fillRect(rect(), pal.color(QPalette::Active, QPalette::Base));
+        p.setOpacity(st->get("BackdropOpacity").toInt() / 100.0);
+        Backdrops::paint(p, QRectF(rect()), st->get("BackdropKind").toString(), dark, 0.0, st->get("BackdropImage").toString());
+    }
+};
+}  // namespace
 
 AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
     : QWidget(parent), m_ui(new Ui::AppearanceWidget), m_themesOnly(themesOnly)
@@ -65,6 +97,60 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
         m_ui->verticalLayout->insertWidget(1, reduce);
     }
 
+
+    // Elysium: backdrop picker (Customize)
+    {
+        auto* box = new QGroupBox(tr("Backdrop"), this);
+        auto* v = new QVBoxLayout(box);
+        auto* st = APPLICATION->settings();
+        auto* preview = new BackdropPreview(box);
+        v->addWidget(preview);
+        auto* kind = new QComboBox(box);
+        for (const auto& k : Backdrops::kinds())
+            kind->addItem(Backdrops::label(k), k);
+        kind->setCurrentIndex(qMax(0, kind->findData(st->get("BackdropKind").toString())));
+        auto* row = new QHBoxLayout();
+        row->addWidget(new QLabel(tr("Style"), box));
+        row->addWidget(kind, 1);
+        auto* pick = new QPushButton(tr("Choose image..."), box);
+        row->addWidget(pick);
+        v->addLayout(row);
+        auto addSlider = [&](const QString& name, const char* key, int maxv) {
+            auto* h = new QHBoxLayout();
+            auto* l = new QLabel(name, box);
+            l->setMinimumWidth(70);
+            auto* sl = new QSlider(Qt::Horizontal, box);
+            sl->setRange(0, maxv);
+            sl->setValue(st->get(key).toInt());
+            auto* val = new QLabel(QString::number(sl->value()), box);
+            val->setMinimumWidth(30);
+            h->addWidget(l);
+            h->addWidget(sl, 1);
+            h->addWidget(val);
+            v->addLayout(h);
+            connect(sl, &QSlider::valueChanged, this, [=](int x) {
+                val->setText(QString::number(x));
+                APPLICATION->settings()->set(key, x);
+                preview->update();
+            });
+        };
+        addSlider(tr("Opacity"), "BackdropOpacity", 100);
+        addSlider(tr("Blur"), "BackdropBlur", 30);
+        connect(kind, &QComboBox::currentIndexChanged, this, [=] {
+            APPLICATION->settings()->set("BackdropKind", kind->currentData().toString());
+            preview->update();
+        });
+        connect(pick, &QPushButton::clicked, this, [=] {
+            const QString f = QFileDialog::getOpenFileName(this, tr("Backdrop image"), QString(), tr("Images (*.png *.jpg *.jpeg *.webp)"));
+            if (f.isEmpty())
+                return;
+            APPLICATION->settings()->set("BackdropImage", f);
+            APPLICATION->settings()->set("BackdropKind", "custom");
+            kind->setCurrentIndex(kind->findData("custom"));
+            preview->update();
+        });
+        m_ui->verticalLayout->insertWidget(1, box);
+    }
     m_ui->catPreview->setGraphicsEffect(new QGraphicsOpacityEffect(this));
 
     m_defaultFormat = QTextCharFormat(m_ui->consolePreview->currentCharFormat());

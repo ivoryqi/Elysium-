@@ -649,6 +649,10 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("IconTheme", QString());
         m_settings->registerSetting("ApplicationTheme", QString());
         m_settings->registerSetting("ReduceMotion", false);
+        m_settings->registerSetting("BackdropKind", QString("sea"));
+        m_settings->registerSetting("BackdropOpacity", 100);
+        m_settings->registerSetting("BackdropBlur", 0);
+        m_settings->registerSetting("BackdropImage", QString());
         m_settings->registerSetting("BackgroundCat", QString("kitteh"));
 
         // Remembered state
