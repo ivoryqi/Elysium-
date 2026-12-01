@@ -94,6 +94,10 @@
 #include <tools/BaseProfiler.h>
 #include <updater/ExternalUpdater.h>
 #include "InstanceWindow.h"
+#include <QFrame>
+#include <QLineEdit>
+#include <QPushButton>
+#include <QVBoxLayout>
 
 #include "ui/dialogs/AboutDialog.h"
 #include "ui/dialogs/CopyInstanceDialog.h"
@@ -336,7 +340,67 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         view->setSourceOfGroupCollapseStatus(
             [](const QString& groupName) -> bool { return APPLICATION->instances()->isGroupCollapsed(groupName); });
         connect(view, &InstanceView::groupStateChanged, APPLICATION->instances(), &InstanceList::on_GroupStateChanged);
-        ui->horizontalLayout->addWidget(view);
+        // Elysium library layout: header (title, search) + hero card for the selected instance + grid.
+        auto* library = new QWidget(ui->centralWidget);
+        auto* lv = new QVBoxLayout(library);
+        lv->setContentsMargins(24, 20, 24, 0);
+        lv->setSpacing(14);
+        auto* top = new QHBoxLayout();
+        auto* titles = new QVBoxLayout();
+        titles->setSpacing(0);
+        auto* libTitle = new QLabel(tr("Library"), library);
+        libTitle->setObjectName("libraryTitle");
+        m_libraryCount = new QLabel(library);
+        m_libraryCount->setProperty("muted", true);
+        titles->addWidget(libTitle);
+        titles->addWidget(m_libraryCount);
+        top->addLayout(titles);
+        top->addStretch(1);
+        auto* search = new QLineEdit(library);
+        search->setObjectName("librarySearch");
+        search->setPlaceholderText(tr("Search instances"));
+        search->setClearButtonEnabled(true);
+        top->addWidget(search, 0, Qt::AlignVCenter);
+        lv->addLayout(top);
+        connect(search, &QLineEdit::textChanged, this, [this](const QString& t) {
+            proxymodel->setFilterCaseSensitivity(Qt::CaseInsensitive);
+            proxymodel->setFilterFixedString(t);
+            updateHero();
+        });
+
+        auto* hero = new QFrame(library);
+        hero->setObjectName("heroCard");
+        hero->setMinimumHeight(150);
+        auto* hl = new QHBoxLayout(hero);
+        hl->setContentsMargins(32, 22, 32, 22);
+        auto* htext = new QVBoxLayout();
+        htext->setSpacing(4);
+        auto* kicker = new QLabel(tr("JUMP BACK IN"), hero);
+        kicker->setObjectName("heroKicker");
+        m_heroTitle = new QLabel(hero);
+        m_heroTitle->setObjectName("heroTitle");
+        m_heroSub = new QLabel(hero);
+        m_heroSub->setObjectName("heroSub");
+        htext->addStretch(1);
+        htext->addWidget(kicker);
+        htext->addWidget(m_heroTitle);
+        htext->addWidget(m_heroSub);
+        htext->addStretch(1);
+        hl->addLayout(htext, 1);
+        m_heroEdit = new QPushButton(tr("Customize"), hero);
+        m_heroEdit->setObjectName("heroGhost");
+        m_heroPlay = new QPushButton(tr("Play"), hero);
+        m_heroPlay->setObjectName("heroPlay");
+        m_heroPlay->setAutoDefault(false);
+        m_heroEdit->setAutoDefault(false);
+        hl->addWidget(m_heroEdit, 0, Qt::AlignVCenter);
+        hl->addWidget(m_heroPlay, 0, Qt::AlignVCenter);
+        connect(m_heroPlay, &QPushButton::clicked, ui->actionLaunchInstance, &QAction::trigger);
+        connect(m_heroEdit, &QPushButton::clicked, ui->actionEditInstance, &QAction::trigger);
+        lv->addWidget(hero);
+        lv->addWidget(view, 1);
+        ui->horizontalLayout->addWidget(library);
+        updateHero();
     }
     // The cat background
     {
@@ -487,6 +551,8 @@ void MainWindow::retranslateUi()
             QStringList themes = qEnvironmentVariable("ELYSIUM_THEMES").split(',', Qt::SkipEmptyParts);
             if (themes.isEmpty())
                 themes << APPLICATION->settings()->get("ApplicationTheme").toString();
+            if (qEnvironmentVariableIsSet("ELYSIUM_SELECT_FIRST") && proxymodel->rowCount() > 0)
+                view->setCurrentIndex(proxymodel->index(0, 0));
             for (const auto& id : themes) {
                 APPLICATION->settings()->set("ApplicationTheme", id);
                 APPLICATION->themeManager()->applyCurrentlySelectedTheme();
@@ -1821,6 +1887,7 @@ void MainWindow::instanceChanged(const QModelIndex& current, [[maybe_unused]] co
         ui->actionKillInstance->setEnabled(m_selectedInstance->isRunning());
         ui->actionExportInstance->setEnabled(m_selectedInstance->canExport());
         m_nameLabel->setText(m_selectedInstance->name());
+        updateHero();
         m_statusLeft->setText(m_selectedInstance->getStatusbarDescription());
         updateStatusCenter();
         updateInstanceToolIcon(m_selectedInstance->iconKey());
@@ -1852,11 +1919,33 @@ void MainWindow::instanceDataChanged(const QModelIndex& topLeft, const QModelInd
     }
 }
 
+void MainWindow::updateHero()
+{
+    if (!m_heroTitle)
+        return;
+    if (m_libraryCount)
+        m_libraryCount->setText(tr("%n instance(s)", "", proxymodel ? proxymodel->rowCount() : 0));
+    if (m_selectedInstance) {
+        m_heroTitle->setText(m_selectedInstance->name());
+        m_heroSub->setText(m_selectedInstance->getStatusbarDescription());
+        m_heroPlay->setEnabled(m_selectedInstance->canLaunch());
+        m_heroPlay->setText(m_selectedInstance->isRunning() ? tr("Running") : tr("Play"));
+        m_heroEdit->setEnabled(true);
+    } else {
+        m_heroTitle->setText(tr("Pick an instance"));
+        m_heroSub->setText(tr("Select a card below, or add a new instance from the left."));
+        m_heroPlay->setEnabled(false);
+        m_heroPlay->setText(tr("Play"));
+        m_heroEdit->setEnabled(false);
+    }
+}
+
 void MainWindow::selectionBad()
 {
     // start by reseting everything...
     m_selectedInstance = nullptr;
     m_statusLeft->setText(tr("No instance selected"));
+    updateHero();
 
     statusBar()->clearMessage();
     ui->instanceToolBar->setEnabled(false);

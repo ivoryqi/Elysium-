@@ -253,6 +253,13 @@ class MainWindow : public QMainWindow {
     QAction* m_instanceInfoWidget = nullptr;
     QAction* m_catSeparator = nullptr;
     EditableLabel* m_nameLabel = nullptr;
+    // Elysium library header
+    QLabel* m_heroTitle = nullptr;
+    QLabel* m_heroSub = nullptr;
+    QLabel* m_libraryCount = nullptr;
+    class QPushButton* m_heroPlay = nullptr;
+    class QPushButton* m_heroEdit = nullptr;
+    void updateHero();
     QToolButton* helpMenuButton = nullptr;
     KonamiCode* secretEventFilter = nullptr;
 

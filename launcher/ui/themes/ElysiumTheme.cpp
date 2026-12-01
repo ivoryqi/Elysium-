@@ -145,6 +145,8 @@ QPushButton:default, QPushButton[primary="true"] { background: @accent@; color: 
 QPushButton:default:hover, QPushButton[primary="true"]:hover { background: @accent@; border-color: @text@; }
 QToolButton { padding: 6px 8px; }
 QToolButton::menu-indicator { image: none; width: 0; }
+QToolButton::menu-button { border: none; background: transparent; width: 18px; }
+QToolButton::menu-arrow { image: none; width: 0; }
 QToolButton:checked { background: @accent@; color: @accentText@; border-color: @accent@; }
 
 /* ---- Sidebar rail (main toolbars) ---- */
@@ -238,6 +240,19 @@ QLabel#pageHeader { color: @text@; }
 /* ---- Elysium page chrome ---- */
 QLabel#elysiumTitle { font-size: 20px; font-weight: 700; }
 QLabel#elysiumSubtitle, QLabel[muted="true"] { color: @muted@; }
+QFrame#heroCard { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 @accent@, stop:1 @accent2@); border: none; border-radius: 22px; }
+QFrame#heroCard QLabel { color: @accentText@; background: transparent; }
+QLabel#heroKicker { font-size: 11px; font-weight: 700; letter-spacing: 2px; }
+QLabel#heroTitle { font-size: 28px; font-weight: 800; }
+QLabel#heroSub { font-size: 13px; }
+QPushButton#heroPlay { background: @accentText@; color: @accent2@; border: none; border-radius: 16px; padding: 12px 34px; font-size: 15px; font-weight: 800; }
+QPushButton#heroPlay:hover { background: @bg@; color: @accent@; }
+QPushButton#heroPlay:disabled { background: rgba(255,255,255,60); color: @accentText@; }
+QPushButton#heroGhost { background: rgba(255,255,255,40); color: @accentText@; border: none; border-radius: 16px; padding: 12px 20px; font-weight: 600; }
+QPushButton#heroGhost:hover { background: rgba(255,255,255,80); }
+QPushButton#heroGhost:disabled { color: rgba(255,255,255,120); }
+QLabel#libraryTitle { font-size: 24px; font-weight: 800; }
+QLineEdit#librarySearch { border-radius: 18px; padding: 8px 16px; min-width: 220px; background: @surface@; }
 QLabel#elysiumBadge { background: @accent@; color: @accentText@; border-radius: 9px; padding: 2px 10px; font-weight: 600; }
 )QSS";
     QString s = QString::fromUtf8(tmpl);
@@ -245,6 +260,7 @@ QLabel#elysiumBadge { background: @accent@; color: @accentText@; border-radius: 
     sub("bg", p.bg);
     sub("rail", p.rail);
     sub("surfaceHi", p.surfaceHi);
+    sub("accent2", p.accent.darker(p.dark ? 170 : 150));
     sub("surface", p.surface);
     sub("border", p.border);
     sub("text", p.text);
