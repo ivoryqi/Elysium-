@@ -323,6 +323,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         // FIXME: leaks ListViewDelegate
         auto delegate = new ListViewDelegate(this);
         view->setItemDelegate(delegate);
+        view->setMouseTracking(true);
+        connect(delegate, &ListViewDelegate::animationTick, view->viewport(), qOverload<>(&QWidget::update));
         view->setFrameShape(QFrame::NoFrame);
         // do not show ugly blue border on the mac
         view->setAttribute(Qt::WA_MacShowFocusRect, false);
@@ -563,6 +565,17 @@ void MainWindow::retranslateUi()
                 themes << APPLICATION->settings()->get("ApplicationTheme").toString();
             if (qEnvironmentVariableIsSet("ELYSIUM_SELECT_FIRST") && proxymodel->rowCount() > 0)
                 view->setCurrentIndex(proxymodel->index(0, 0));
+            if (qEnvironmentVariableIsSet("ELYSIUM_HOVER") && proxymodel->rowCount() > 2) {
+                // hover the third card and grab frames of the hover-in animation
+                QRect r = view->visualRect(proxymodel->index(2, 0));
+                { QMouseEvent mv(QEvent::MouseMove, QPointF(r.center()), QPointF(view->viewport()->mapToGlobal(r.center())), Qt::NoButton, Qt::NoButton, Qt::NoModifier); QApplication::sendEvent(view->viewport(), &mv); }
+                for (int i = 0; i < 5; ++i) {
+                    QEventLoop loop;
+                    QTimer::singleShot(i == 0 ? 30 : 60, &loop, &QEventLoop::quit);
+                    loop.exec();
+                    grab().save(prefix + QString("-hover%1.png").arg(i));
+                }
+            }
             if (const int nFrames = qEnvironmentVariableIntValue("ELYSIUM_FRAMES")) {
                 for (int i = 0; i < nFrames; ++i) {
                     QEventLoop loop;

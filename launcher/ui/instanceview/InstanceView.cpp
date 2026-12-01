@@ -306,9 +306,26 @@ void InstanceView::mousePressEvent(QMouseEvent* event)
     }
 }
 
+void InstanceView::leaveEvent(QEvent* event)
+{
+    if (m_hoverIndex.isValid()) {
+        m_hoverIndex = QPersistentModelIndex();
+        viewport()->update();
+    }
+    QAbstractItemView::leaveEvent(event);
+}
+
 void InstanceView::mouseMoveEvent(QMouseEvent* event)
 {
     executeDelayedItemsLayout();
+
+    {
+        const QModelIndex hovered = indexAt(event->pos());
+        if (QModelIndex(m_hoverIndex) != hovered) {
+            m_hoverIndex = QPersistentModelIndex(hovered);
+            viewport()->update();
+        }
+    }
 
     QPoint topLeft;
     QPoint visualPos = event->pos();
@@ -527,6 +544,9 @@ void InstanceView::paintEvent([[maybe_unused]] QPaintEvent* event)
             option.state &= ~QStyle::State_Selected;
         }
         option.state |= (index == currentIndex()) ? QStyle::State_HasFocus : QStyle::State_None;
+        option.state &= ~QStyle::State_MouseOver;
+        if (m_hoverIndex.isValid() && QModelIndex(m_hoverIndex) == index)
+            option.state |= QStyle::State_MouseOver;
         if (!(flags & Qt::ItemIsEnabled)) {
             option.state &= ~QStyle::State_Enabled;
         }

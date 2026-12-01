@@ -16,6 +16,8 @@
 #pragma once
 
 #include <QCache>
+#include <QHash>
+#include <QTimer>
 #include <QStyledItemDelegate>
 
 class ListViewDelegate : public QStyledItemDelegate {
@@ -35,7 +37,15 @@ class ListViewDelegate : public QStyledItemDelegate {
 
    signals:
     void textChanged(QString before, QString after) const;
+    void animationTick() const;
 
    private slots:
     void editingDone();
+    void stepAnimation();
+
+   private:
+    // hover animation state: 0..1 per instance id, eased towards the target set during paint
+    mutable QHash<QString, double> m_level;
+    mutable QHash<QString, double> m_target;
+    mutable QTimer* m_timer = nullptr;
 };

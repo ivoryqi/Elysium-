@@ -11,7 +11,7 @@ AnimatedHero::AnimatedHero(QWidget* parent) : QFrame(parent)
 {
     m_phase.setStartValue(0.0);
     m_phase.setEndValue(1.0);
-    m_phase.setDuration(14000);
+    m_phase.setDuration(30000);
     m_phase.setLoopCount(-1);
     m_phase.setEasingCurve(QEasingCurve::Linear);
     connect(&m_phase, &QVariantAnimation::valueChanged, this, [this] { update(); });
@@ -73,12 +73,12 @@ void AnimatedHero::paintEvent(QPaintEvent*)
         g.setColorAt(1.0, col);
         p.fillRect(r, g);
     };
-    blob(QPointF(r.width() * (0.25 + 0.2 * qSin(a)), r.height() * (0.35 + 0.25 * qCos(a * 1.0))), r.width() * 0.45, glow, 120);
-    blob(QPointF(r.width() * (0.8 + 0.12 * qCos(a * 2)), r.height() * (0.7 + 0.2 * qSin(a * 2))), r.width() * 0.35, glow.lighter(110), 70);
+    blob(QPointF(r.width() * (0.25 + 0.2 * qSin(a)), r.height() * (0.35 + 0.25 * qCos(a * 1.0))), r.width() * 0.45, glow, 45);
+    blob(QPointF(r.width() * (0.8 + 0.12 * qCos(a * 2)), r.height() * (0.7 + 0.2 * qSin(a * 2))), r.width() * 0.35, glow.lighter(110), 28);
 
     // thin top highlight for a bit of volume
     QLinearGradient sheen(r.topLeft(), QPointF(r.left(), r.top() + r.height() * 0.5));
-    sheen.setColorAt(0.0, QColor(255, 255, 255, 38));
+    sheen.setColorAt(0.0, QColor(255, 255, 255, 22));
     sheen.setColorAt(1.0, QColor(255, 255, 255, 0));
     p.fillRect(r, sheen);
 }

@@ -45,6 +45,8 @@
 #include <QTextEdit>
 #include "BaseInstance.h"
 #include "InstanceList.h"
+#include "Application.h"
+#include "settings/SettingsObject.h"
 
 // Origin: Qt
 static void viewItemTextLayout(QTextLayout& textLayout, int lineWidth, qreal& height, qreal& widthUsed)
@@ -67,7 +69,30 @@ static void viewItemTextLayout(QTextLayout& textLayout, int lineWidth, qreal& he
     textLayout.endLayout();
 }
 
-ListViewDelegate::ListViewDelegate(QObject* parent) : QStyledItemDelegate(parent) {}
+ListViewDelegate::ListViewDelegate(QObject* parent) : QStyledItemDelegate(parent)
+{
+    m_timer = new QTimer(this);
+    m_timer->setInterval(16);
+    connect(m_timer, &QTimer::timeout, this, &ListViewDelegate::stepAnimation);
+}
+
+void ListViewDelegate::stepAnimation()
+{
+    bool moving = false;
+    for (auto it = m_level.begin(); it != m_level.end(); ++it) {
+        const double target = m_target.value(it.key(), 0.0);
+        double diff = target - it.value();
+        if (qAbs(diff) < 0.01) {
+            it.value() = target;
+            continue;
+        }
+        it.value() += diff * 0.22;  // exponential ease
+        moving = true;
+    }
+    emit animationTick();
+    if (!moving)
+        m_timer->stop();
+}
 
 void drawSelectionRect(QPainter* painter, const QStyleOptionViewItem& option, const QRect& rect)
 {
@@ -147,8 +172,35 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     if (cg == QPalette::Normal && !(opt.state & QStyle::State_Active))
         cg = QPalette::Inactive;
 
+    // hover animation level (0..1); jumps straight to the target when motion is reduced
+    const QString key = index.data(InstanceList::InstanceIDRole).toString();
+    const double target = (hovered || selected) ? 1.0 : 0.0;
+    double t = m_level.value(key, 0.0);
+    if (m_target.value(key, 0.0) != target)
+        m_target[key] = target;
+    if (APPLICATION->settings()->get("ReduceMotion").toBool()) {
+        t = target;
+        m_level[key] = t;
+    } else if (qAbs(t - target) > 0.01) {
+        m_level[key] = t;
+        if (!m_timer->isActive())
+            m_timer->start();
+    }
+    const double lift = -5.0 * t * (hovered ? 1.0 : 0.5);
+
     // card
-    const QRectF card = QRectF(opt.rect).adjusted(3, 3, -3, -3);
+    QRectF card = QRectF(opt.rect).adjusted(3, 3, -3, -3);
+    card.translate(0, lift);
+    if (t > 0.01) {
+        // soft glow under the card
+        QColor glow = QApplication::palette().color(QPalette::Active, QPalette::Highlight);
+        for (int i = 4; i >= 1; --i) {
+            glow.setAlpha(int(14 * t));
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(glow);
+            painter->drawRoundedRect(card.adjusted(-i * 1.5, -i * 1.5 + 6, i * 1.5, i * 1.5 + 6), 16 + i, 16 + i);
+        }
+    }
     // use the application palette so the card follows the active theme even when the window is inactive
     const QPalette app = QApplication::palette();
     const auto grp = cg == QPalette::Disabled ? QPalette::Disabled : QPalette::Active;
@@ -171,11 +223,11 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     if (!(opt.state & QStyle::State_Enabled))
         mode = QIcon::Disabled;
     QIcon::State state = opt.state & QStyle::State_Open ? QIcon::On : QIcon::Off;
-    QRect iconbox(opt.rect.left(), opt.rect.top() + 16, opt.rect.width(), kCardIcon);
+    QRect iconbox(opt.rect.left(), opt.rect.top() + 16 + int(lift), opt.rect.width(), kCardIcon);
     opt.icon.paint(painter, iconbox, Qt::AlignCenter, mode, state);
 
     // name (up to two lines, elided)
-    QRect textRect = opt.rect.adjusted(12, 16 + kCardIcon + 8, -12, -10);
+    QRect textRect = opt.rect.adjusted(12, 16 + kCardIcon + 8, -12, -10).translated(0, int(lift));
     QFont f = opt.font;
     f.setWeight(QFont::DemiBold);
     painter->setFont(f);

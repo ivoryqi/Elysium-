@@ -99,6 +99,7 @@ class InstanceView : public QAbstractItemView {
     bool isIndexHidden(const QModelIndex& index) const override;
     void mousePressEvent(QMouseEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
+    void leaveEvent(QEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;
     void mouseDoubleClickEvent(QMouseEvent* event) override;
     void paintEvent(QPaintEvent* event) override;
@@ -114,6 +115,7 @@ class InstanceView : public QAbstractItemView {
     void updateScrollbar();
 
    private:
+    QPersistentModelIndex m_hoverIndex;
     friend struct VisualGroup;
     QList<VisualGroup*> m_groups;
 
