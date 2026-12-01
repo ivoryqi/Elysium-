@@ -121,6 +121,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "elysium-cli"
+version = "0.1.0"
+dependencies = [
+ "elysium-core",
+]
+
+[[package]]
 name = "elysium-core"
 version = "0.1.0"
 dependencies = [

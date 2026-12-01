@@ -15,6 +15,13 @@ Implemented (unit tested):
 - `version`: Mojang version JSON (modern `arguments` and legacy `minecraftArguments`), libraries, natives, classpath
 - `manifest`: `version_manifest_v2.json` parsing and lookup
 - `instance`: `instance.cfg` read/write
+- `accounts`: JSON account store (PLAINTEXT tokens, 0600 on Unix)
+- `modrinth`: search, version lookup, best-version pick, required deps
+- `mrpack`: .mrpack import (files, overrides, traversal-safe)
+- `runner`: manifest -> version JSON -> loader merge -> prepare -> java pick -> launch command
+
+## elysium-cli
+`elysium` binary: versions, create, list, login, accounts, launch, import-mrpack, modrinth-search.
 - `java`: `java -version` parsing and installation discovery
 - `launch`: builds the Java command line for an instance
 - `download`: blocking HTTP fetch with SHA1 verify, .part + rename, skip if valid
@@ -24,8 +31,15 @@ Implemented (unit tested):
 - `loaders`: Fabric/Quilt meta URLs, profile fetch, stable loader pick; `VersionFile::merged_onto` for inheritsFrom
 - `install`: parallel SHA1-verified download of client jar, libraries, assets, plus native extraction, tested end to end against a local server
 - `instance`: also create/load/list instance directories
+- `accounts`: JSON account store (PLAINTEXT tokens, 0600 on Unix)
+- `modrinth`: search, version lookup, best-version pick, required deps
+- `mrpack`: .mrpack import (files, overrides, traversal-safe)
+- `runner`: manifest -> version JSON -> loader merge -> prepare -> java pick -> launch command
 
-Not implemented yet: Forge/NeoForge,
+## elysium-cli
+`elysium` binary: versions, create, list, login, accounts, launch, import-mrpack, modrinth-search.
+
+Not implemented yet: Forge/NeoForge, CurseForge, MSA token auto-refresh, installing Modrinth mods into an instance by name,
 Modrinth/CurseForge, modpack import, GUI.
 
 Run tests: `cargo test`

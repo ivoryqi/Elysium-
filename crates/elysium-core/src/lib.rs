@@ -1,4 +1,5 @@
 //! Toolkit-independent core for elysium. No GUI code lives here.
+pub mod accounts;
 pub mod assets;
 pub mod auth;
 pub mod download;
@@ -8,9 +9,12 @@ pub mod java;
 pub mod launch;
 pub mod manifest;
 pub mod loaders;
+pub mod modrinth;
+pub mod mrpack;
 pub mod maven;
 pub mod natives;
 pub mod rules;
+pub mod runner;
 pub mod version;
 
 #[derive(Debug, thiserror::Error)]
