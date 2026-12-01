@@ -44,6 +44,8 @@
 
 #include "MainWindow.h"
 #include <QTimer>
+#include <QGraphicsOpacityEffect>
+#include <QVariantAnimation>
 #include "ui/GuiUtil.h"
 #include "ui_MainWindow.h"
 
@@ -2231,6 +2233,32 @@ void MainWindow::updateHero()
 {
     if (!m_heroTitle)
         return;
+    // crossfade the instance-specific text/card when the selection changes
+    {
+        const QString curId = m_selectedInstance ? m_selectedInstance->id() : QString();
+        static QString lastId;
+        if (curId != lastId && !lastId.isEmpty() && !APPLICATION->settings()->get("ReduceMotion").toBool()) {
+            QList<QWidget*> ws = { m_heroTitle, m_splitKicker, m_heroSub, m_cardTitle, m_cardMeta, m_cardIcon };
+            auto* anim = new QVariantAnimation(this);
+            anim->setStartValue(0.0);
+            anim->setEndValue(1.0);
+            anim->setDuration(320);
+            anim->setEasingCurve(QEasingCurve::OutCubic);
+            for (auto* w : ws) {
+                if (!w) continue;
+                auto* ef = new QGraphicsOpacityEffect(w);
+                ef->setOpacity(0.0);
+                w->setGraphicsEffect(ef);
+                connect(anim, &QVariantAnimation::valueChanged, ef, [ef](const QVariant& v) { ef->setOpacity(v.toDouble()); });
+            }
+            connect(anim, &QVariantAnimation::finished, this, [ws, anim] {
+                for (auto* w : ws) if (w) w->setGraphicsEffect(nullptr);
+                anim->deleteLater();
+            });
+            anim->start();
+        }
+        lastId = curId;
+    }
     if (m_libraryCount)
         m_libraryCount->setText(tr("%n instance(s)", "", proxymodel ? proxymodel->rowCount() : 0).toUpper());
     if (m_thumbLayout) {
