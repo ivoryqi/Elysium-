@@ -124,6 +124,7 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent), ui(new Ui::AboutDia
     connect(ui->aboutQt, &QPushButton::clicked, APPLICATION, &QApplication::aboutQt);
     ui->aboutQt->setAutoDefault(false);
     ui->aboutQt->setMinimumWidth(96);
+    resize(width(), qMin(height(), 500));
 }
 
 AboutDialog::~AboutDialog()
