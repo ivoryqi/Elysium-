@@ -512,6 +512,24 @@ void MainWindow::retranslateUi()
                         p.count(ActionKind::Remove), (long long)p.bytesToCopy(), r.added, r.updated, r.removed, r.failed);
                 for (const auto& e : r.errors)
                     fprintf(stderr, "ELYSIUM_SYNC_TEST error: %s\n", e.toUtf8().constData());
+                // Edge cases: (1) changed source file -> update + backup, (2) extra target file + Mirror -> remove + backup,
+                // (3) second run -> already in sync.
+                {
+                    QFile f(src + "/options.txt");
+                    if (f.open(QIODevice::WriteOnly | QIODevice::Append)) { f.write("\nfov:90.0\n"); f.close(); }
+                    QFile x(dst + "/mods/extra-only-in-target.jar");
+                    if (x.open(QIODevice::WriteOnly)) { x.write("extra"); x.close(); }
+                    struct Case { const char* name; ModpackSync::Mode m; };
+                    const Case cases[] = { { "addonly", ModpackSync::Mode::AddOnly }, { "mirror", ModpackSync::Mode::Mirror }, { "again", ModpackSync::Mode::Mirror } };
+                    for (const auto& c : cases) {
+                        auto p2 = ModpackSync::plan(src, dst, cats, c.m);
+                        auto r2 = ModpackSync::apply(src, dst, p2);
+                        fprintf(stderr, "ELYSIUM_SYNC_EDGE %s: plan add=%d upd=%d del=%d | result added=%d updated=%d removed=%d failed=%d\n", c.name,
+                                p2.count(ActionKind::Add), p2.count(ActionKind::Update), p2.count(ActionKind::Remove), r2.added, r2.updated, r2.removed, r2.failed);
+                    }
+                    fprintf(stderr, "ELYSIUM_SYNC_EDGE backup dir exists=%d extra-still-in-mods=%d\n", int(QDir(dst + "/.elysium-sync-backup").exists()),
+                            int(QFile::exists(dst + "/mods/extra-only-in-target.jar")));
+                }
             }
             // Settings dialog
             if (APPLICATION->globalSettingsProvider()) {
