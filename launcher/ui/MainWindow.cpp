@@ -113,6 +113,8 @@
 #include "ui/dialogs/SyncModpackDialog.h"
 #include "ui/dialogs/CrashAnalysisDialog.h"
 #include "ui/dialogs/StorageDialog.h"
+#include "ui/dialogs/HealthDialog.h"
+#include "minecraft/MinecraftInstance.h"
 #include "ui/pagedialog/PageDialog.h"
 #include "sync/ModpackSync.h"
 #include "ui/dialogs/CustomMessageBox.h"
@@ -474,6 +476,15 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 connect(storage, &QAction::triggered, this, [this] {
                     if (!m_selectedInstance) return;
                     StorageDialog dlg(m_selectedInstance->name(), m_selectedInstance->gameRoot(), this);
+                    dlg.exec();
+                });
+            }
+            {
+                auto* health = moreMenu->addAction(tr("Health check..."));
+                connect(health, &QAction::triggered, this, [this] {
+                    auto* mi = m_selectedInstance;
+                    if (!mi) return;
+                    HealthDialog dlg(mi, this);
                     dlg.exec();
                 });
             }
@@ -882,6 +893,13 @@ void MainWindow::retranslateUi()
                 QApplication::processEvents();
                 cd.grab().save(prefix + "-crash.png");
                 cd.hide();
+            }
+            if (auto* mi = m_selectedInstance) {
+                HealthDialog hd(mi, this);
+                hd.show();
+                QApplication::processEvents();
+                hd.grab().save(prefix + "-health.png");
+                hd.hide();
             }
             if (m_selectedInstance) {
                 StorageDialog sd(m_selectedInstance->name(), m_selectedInstance->gameRoot(), this);

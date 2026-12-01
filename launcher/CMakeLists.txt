@@ -848,6 +848,10 @@ SET(LAUNCHER_SOURCES
     ui/themes/CustomTheme.h
     crash/CrashAnalyzer.cpp
     features/StorageAnalysis.cpp
+    features/HealthCheck.cpp
+    features/HealthCheck.h
+    ui/dialogs/HealthDialog.cpp
+    ui/dialogs/HealthDialog.h
     features/StorageAnalysis.h
     ui/dialogs/StorageDialog.cpp
     ui/dialogs/StorageDialog.h
