@@ -90,7 +90,7 @@ pub fn prepare_launch(data_root: &Path, inst: &Instance, session: &Session, opts
     let d = dirs(data_root, inst);
     install::prepare(&version, &env, &d, opts.threads)?;
 
-    let java_path = pick_java(opts, &version)?;
+    let java_path = pick_java_for(opts, Some(inst), &version)?;
     let paths = Paths {
         libraries: d.libraries.clone(),
         assets: d.assets.clone(),
@@ -102,12 +102,58 @@ pub fn prepare_launch(data_root: &Path, inst: &Instance, session: &Session, opts
 }
 
 fn pick_java(opts: &Options, v: &VersionFile) -> Result<PathBuf> {
+    pick_java_for(opts, None, v)
+}
+
+/// Java choice order: explicit option, then the instance's `JavaPath` setting, then detection.
+fn pick_java_for(opts: &Options, inst: Option<&Instance>, v: &VersionFile) -> Result<PathBuf> {
     if let Some(j) = &opts.java {
         return Ok(j.clone());
+    }
+    if let Some(j) = inst.and_then(|i| i.cfg.get("JavaPath")).filter(|j| !j.is_empty()) {
+        return Ok(PathBuf::from(j));
     }
     let found = java::detect();
     let need = v.required_java_major();
     java::pick(&found, need).map(|(p, _)| p.clone()).ok_or_else(|| Error::NotFound(format!("a Java {need}+ installation")))
+}
+
+/// Run the game, calling `on_line` for every stdout/stderr line as it arrives. Returns the exit status.
+pub fn run_streaming(cmd: &launch::Command, mut on_line: impl FnMut(&str)) -> Result<std::process::ExitStatus> {
+    use std::io::{BufRead, BufReader};
+    use std::process::Stdio;
+    let mut child = std::process::Command::new(&cmd.java)
+        .args(&cmd.args)
+        .current_dir(&cmd.cwd)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()?;
+    let (tx, rx) = std::sync::mpsc::channel::<String>();
+    let mut handles = Vec::new();
+    if let Some(o) = child.stdout.take() {
+        let tx = tx.clone();
+        handles.push(std::thread::spawn(move || {
+            for l in BufReader::new(o).lines().map_while(|l| l.ok()) {
+                let _ = tx.send(l);
+            }
+        }));
+    }
+    if let Some(e) = child.stderr.take() {
+        let tx = tx.clone();
+        handles.push(std::thread::spawn(move || {
+            for l in BufReader::new(e).lines().map_while(|l| l.ok()) {
+                let _ = tx.send(l);
+            }
+        }));
+    }
+    drop(tx);
+    for l in rx {
+        on_line(&l);
+    }
+    for h in handles {
+        let _ = h.join();
+    }
+    Ok(child.wait()?)
 }
 
 /// Spawn the game and wait for it to exit.
@@ -194,5 +240,28 @@ mod tests {
 
         let fg = Instance::create(&root.join("instances"), "forge", "1.20.1", Some(("liteloader", "1"))).unwrap();
         assert!(prepare_launch(&root, &fg, &Session::offline("S"), &opts).is_err());
+    }
+
+    #[test]
+    fn run_streaming_captures_both_streams_and_status() {
+        let cmd = launch::Command { java: "/bin/sh".into(), args: vec!["-c".into(), "echo out1; echo err1 1>&2; exit 3".into()], cwd: std::env::temp_dir() };
+        let mut lines = Vec::new();
+        let st = run_streaming(&cmd, |l| lines.push(l.to_string())).unwrap();
+        lines.sort();
+        assert_eq!(lines, vec!["err1", "out1"]);
+        assert_eq!(st.code(), Some(3));
+    }
+
+    #[test]
+    fn instance_java_path_setting_is_used() {
+        let root = std::env::temp_dir().join(format!("elysium-jp-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let mut inst = Instance::create(&root, "j", "1.20.1", None).unwrap();
+        inst.cfg.set("JavaPath", "/opt/my/java");
+        let v = VersionFile::parse(r#"{"id":"x","mainClass":"M","libraries":[]}"#).unwrap();
+        let o = Options { manifest_url: String::new(), loader_meta_base: None, java: None, threads: 1 };
+        assert_eq!(pick_java_for(&o, Some(&inst), &v).unwrap(), PathBuf::from("/opt/my/java"));
+        let o2 = Options { java: Some("/explicit".into()), ..o };
+        assert_eq!(pick_java_for(&o2, Some(&inst), &v).unwrap(), PathBuf::from("/explicit"));
     }
 }
