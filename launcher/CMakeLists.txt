@@ -849,6 +849,10 @@ SET(LAUNCHER_SOURCES
     crash/CrashAnalyzer.cpp
     features/StorageAnalysis.cpp
     features/HealthCheck.cpp
+    features/InstanceCompare.cpp
+    features/InstanceCompare.h
+    ui/dialogs/CompareDialog.cpp
+    ui/dialogs/CompareDialog.h
     features/HealthCheck.h
     ui/dialogs/HealthDialog.cpp
     ui/dialogs/HealthDialog.h

@@ -30,6 +30,7 @@ set(TEST_SOURCES
     CrashAnalyzer_test.cpp
     StorageAnalysis_test.cpp
     HealthCheck_test.cpp
+    InstanceCompare_test.cpp
 )
 
 # NOTE(@getchoo): Very funny way of aliasing the Qt generated `main` test functions to respective filenames

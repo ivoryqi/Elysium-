@@ -114,6 +114,7 @@
 #include "ui/dialogs/CrashAnalysisDialog.h"
 #include "ui/dialogs/StorageDialog.h"
 #include "ui/dialogs/HealthDialog.h"
+#include "ui/dialogs/CompareDialog.h"
 #include "minecraft/MinecraftInstance.h"
 #include "ui/pagedialog/PageDialog.h"
 #include "sync/ModpackSync.h"
@@ -485,6 +486,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                     auto* mi = m_selectedInstance;
                     if (!mi) return;
                     HealthDialog dlg(mi, this);
+                    dlg.exec();
+                });
+            }
+            {
+                auto* cmp = moreMenu->addAction(tr("Compare mods..."));
+                connect(cmp, &QAction::triggered, this, [this] {
+                    if (!m_selectedInstance) return;
+                    CompareDialog dlg(m_selectedInstance, this);
                     dlg.exec();
                 });
             }
@@ -900,6 +909,13 @@ void MainWindow::retranslateUi()
                 QApplication::processEvents();
                 hd.grab().save(prefix + "-health.png");
                 hd.hide();
+            }
+            if (m_selectedInstance) {
+                CompareDialog cdl(m_selectedInstance, this);
+                cdl.show();
+                QApplication::processEvents();
+                cdl.grab().save(prefix + "-compare.png");
+                cdl.hide();
             }
             if (m_selectedInstance) {
                 StorageDialog sd(m_selectedInstance->name(), m_selectedInstance->gameRoot(), this);
