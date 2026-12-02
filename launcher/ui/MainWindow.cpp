@@ -909,8 +909,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 m_heroMode = hero;
                 splitWrap->setVisible(hero);
                 library->parentWidget()->setVisible(!hero);
-                wrap->setVisible(!hero);
-                ui->mainToolBar->setVisible(!hero);
+                wrap->setVisible(false);  // the right detail panel is gone; the card context menu and double-click cover it
+                ui->mainToolBar->setVisible(false);  // only the sidebar and top bar remain
                 updateEmptyState();
             };
             connect(gridLink, &QPushButton::clicked, this, [this, applyMode] { applyMode(false); m_sidebar->setCurrent("instances"); });
@@ -2870,8 +2870,8 @@ void MainWindow::updateEmptyState()
     if (view)
         view->setVisible(!empty);
     // Nothing to show on the right when there is no instance to select (the hero has its own card).
-    if (m_detailWrap && !m_heroMode)
-        m_detailWrap->setVisible(!empty);
+    if (m_detailWrap)
+        m_detailWrap->setVisible(false);  // no right detail panel: sidebar and top bar only
 }
 
 void MainWindow::updateHero()

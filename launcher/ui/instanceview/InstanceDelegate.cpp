@@ -35,6 +35,10 @@
 
 #include "InstanceDelegate.h"
 #include "ui/themes/ElysiumTokens.h"
+#include <QRadialGradient>
+#include <QLinearGradient>
+#include <QPainterPath>
+#include <QHash>
 #include "ui/themes/ElysiumTheme.h"
 #include <QApplication>
 #include <QDebug>
@@ -201,22 +205,64 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
         painter->setBrush(QColor(0, 0, 0, int((6 + 8 * t) / (1 + i * 0.35))));
         painter->drawRoundedRect(card.adjusted(-i, -i + 4 + i, i, i + 4 + i), Tokens::radiusMd + i, Tokens::radiusMd + i);
     }
-    QColor fill = app.color(grp, QPalette::Base);
-    QColor plate = app.color(grp, QPalette::AlternateBase);
     QColor textColor = app.color(grp, QPalette::Text);
-    // glass: let the backdrop show through, with a hairline edge
-    fill.setAlpha(int(176 * ElysiumTheme::panelScale()));
-    plate.setAlpha(int(150 * ElysiumTheme::panelScale()));
     const bool darkApp = app.color(grp, QPalette::Window).lightness() < 128;
-    painter->setPen(QPen(darkApp ? QColor(255, 255, 255, 34) : QColor(255, 255, 255, 190), 1));
-    painter->setBrush(fill);
+    const double ps = ElysiumTheme::panelScale();
+
+    // personality: each card takes a tint from its own icon
+    static QHash<QString, QColor> tints;
+    QColor tint = tints.value(key);
+    if (!tint.isValid()) {
+        const QImage img = opt.icon.pixmap(32, 32).toImage().convertToFormat(QImage::Format_ARGB32);
+        double r = 0, g = 0, b = 0, n = 0;
+        for (int y = 0; y < img.height(); y++)
+            for (int x = 0; x < img.width(); x++) {
+                const QColor c = img.pixelColor(x, y);
+                if (c.alpha() < 128)
+                    continue;
+                const double w = 0.2 + c.hsvSaturationF();
+                r += c.red() * w; g += c.green() * w; b += c.blue() * w; n += w;
+            }
+        tint = n > 0 ? QColor(int(r / n), int(g / n), int(b / n)) : QColor(120, 160, 190);
+        tint = QColor::fromHsvF(tint.hsvHueF() < 0 ? 0.55 : tint.hsvHueF(), qMin(0.75, tint.hsvSaturationF() * 1.1 + 0.1), 0.85);
+        tints.insert(key, tint);
+    }
+
+    // frosted glass body: lighter at the top, a bright top edge, a hairline border
+    QLinearGradient body(card.topLeft(), card.bottomLeft());
+    body.setColorAt(0, QColor(255, 255, 255, int((darkApp ? 46 : 150) * ps)));
+    body.setColorAt(1, QColor(darkApp ? 20 : 255, darkApp ? 26 : 255, darkApp ? 34 : 255, int((darkApp ? 120 : 90) * ps)));
+    painter->setPen(QPen(QColor(255, 255, 255, darkApp ? int(30 + 40 * t) : 200), 1));
+    painter->setBrush(body);
     painter->drawRoundedRect(card, Tokens::radiusMd, Tokens::radiusMd);
-    painter->setPen(Qt::NoPen);
+    painter->setPen(QPen(QColor(255, 255, 255, darkApp ? 70 : 220), 1));
+    painter->drawLine(QPointF(card.left() + Tokens::radiusMd, card.top() + 0.5), QPointF(card.right() - Tokens::radiusMd, card.top() + 0.5));
+
+    // artwork area: tinted glow behind the icon
     QRectF artRect(card.left() + 8, card.top() + 8, card.width() - 16, kArtH);
-    painter->setBrush(plate);
-    painter->drawRoundedRect(artRect, 14, 14);
+    painter->save();
+    QPainterPath artClip;
+    artClip.addRoundedRect(artRect, 12, 12);
+    painter->setClipPath(artClip);
+    QColor top = tint; top.setAlpha(int((darkApp ? 90 : 110) * ps + 40 * t));
+    QColor bot = tint.darker(darkApp ? 260 : 150); bot.setAlpha(int((darkApp ? 70 : 50) * ps));
+    QLinearGradient ag(artRect.topLeft(), artRect.bottomRight());
+    ag.setColorAt(0, top);
+    ag.setColorAt(1, bot);
+    painter->fillRect(artRect, ag);
+    QRadialGradient glow(artRect.center(), artRect.width() * 0.55);
+    QColor gc = tint.lighter(140); gc.setAlpha(int(110 + 60 * t));
+    glow.setColorAt(0, gc);
+    gc.setAlpha(0);
+    glow.setColorAt(1, gc);
+    painter->fillRect(artRect, glow);
+    painter->restore();
+    painter->setPen(QPen(QColor(255, 255, 255, darkApp ? 28 : 120), 1));
+    painter->setBrush(Qt::NoBrush);
+    painter->drawRoundedRect(artRect, 12, 12);
     if (selected) {
-        painter->setPen(QPen(app.color(grp, QPalette::Highlight), 2.0));
+        QColor sel = tint.lighter(130);
+        painter->setPen(QPen(sel, 2.0));
         painter->setBrush(Qt::NoBrush);
         painter->drawRoundedRect(card.adjusted(1, 1, -1, -1), Tokens::radiusMd - 1, Tokens::radiusMd - 1);
     }
@@ -232,7 +278,9 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     // name (up to two lines, elided)
     QRect textRect = opt.rect.adjusted(20, 8 + kArtH + 16, -20, -14).translated(0, int(lift));
     QFont f = opt.font;
-    f.setWeight(QFont::Medium);
+    f.setFamily("Manrope");
+    f.setWeight(QFont::DemiBold);
+    f.setPointSizeF(10.5);
     painter->setFont(f);
     painter->setPen(textColor);
     QFontMetrics fm(f);
