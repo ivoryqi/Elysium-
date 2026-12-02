@@ -422,7 +422,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         search->setObjectName("librarySearch");
         search->setPlaceholderText(tr("Search instances"));
         search->setClearButtonEnabled(true);
-        top->addWidget(search, 0, Qt::AlignVCenter);
+        // search sits in its own frosted pane (blurred backdrop, translucent), the field itself is clear
+        auto* searchHost = new GlassPane(library, Tokens::radiusMd, true);
+        searchHost->setObjectName("searchHost");
+        auto* shl = new QHBoxLayout(searchHost);
+        shl->setContentsMargins(4, 0, 4, 0);
+        shl->addWidget(search);
+        top->addWidget(searchHost, 0, Qt::AlignVCenter);
         lv->addLayout(top);
         connect(search, &QLineEdit::textChanged, this, [this](const QString& t) {
             proxymodel->setFilterCaseSensitivity(Qt::CaseInsensitive);

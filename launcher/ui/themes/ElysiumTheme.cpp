@@ -431,7 +431,7 @@ QPushButton#pillSecondary:hover { background: @surfaceHi@; }
 QPushButton#pillSecondary:disabled { color: @muted@; }
 QPushButton#pillSecondary::menu-indicator { image: none; width: 0; }
 QLabel#libraryTitle { font-family: "Manrope", "DejaVu Sans"; font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
-QLineEdit#librarySearch { border-radius: @rMd@; padding: 8px 16px; min-width: 220px; background: @frost@; border: 1px solid @frostEdge@; }
+QLineEdit#librarySearch { border-radius: @rMd@; padding: 8px 16px; min-width: 220px; background: transparent; border: none; }
 QLabel#elysiumBadge { background: @accent@; color: @accentText@; border-radius: @rXs@; padding: 2px 10px; font-weight: 500; }
 QFrame#emptyCard { background: @glass@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
 QLabel#emptyTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 34px; font-weight: 300; }

@@ -39,7 +39,10 @@
 #include <QLinearGradient>
 #include <QPainterPath>
 #include <QHash>
+#include <cmath>
 #include "ui/themes/ElysiumTheme.h"
+#include "minecraft/MinecraftInstance.h"
+#include "minecraft/PackProfile.h"
 #include <QApplication>
 #include <QDebug>
 #include <QPainter>
@@ -195,23 +198,17 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     }
     const double lift = -9.0 * t * (hovered ? 1.0 : 0.5);
 
-    // card: soft shadow, flat surface, artwork plate on top
-    QRectF card = QRectF(opt.rect).adjusted(8, 8, -8, -8);
-    card.translate(0, lift);
+    // ---- Elysium card v2: a frosted slab with its own aurora, a floating icon, name and meta underneath ----
     const QPalette app = QApplication::palette();
     const auto grp = cg == QPalette::Disabled ? QPalette::Disabled : QPalette::Active;
-    // layered contact + ambient shadow: tight and dark underneath, wide and soft further out, both grow on hover
-    for (int i = 14; i >= 1; --i) {
-        painter->setPen(Qt::NoPen);
-        const double spread = i * (1.0 + 0.5 * t);
-        painter->setBrush(QColor(0, 0, 0, int((7 + 9 * t) / (1 + i * 0.28))));
-        painter->drawRoundedRect(card.adjusted(-spread * 0.6, -spread * 0.2 + spread, spread * 0.6, spread + spread * 0.5 + 3 + 4 * t), Tokens::radiusMd + spread * 0.6, Tokens::radiusMd + spread * 0.6);
-    }
-    QColor textColor = app.color(grp, QPalette::Text);
     const bool darkApp = app.color(grp, QPalette::Window).lightness() < 128;
     const double ps = ElysiumTheme::panelScale();
+    const QColor textColor = app.color(grp, QPalette::Text);
+    QRectF card = QRectF(opt.rect).adjusted(9, 9, -9, -9);
+    card.translate(0, lift);
+    const double rad = Tokens::radiusLg;
 
-    // personality: each card takes a tint from its own icon
+    // tint from the icon, plus a second hue so each card has its own two-colour aurora
     static QHash<QString, QColor> tints;
     QColor tint = tints.value(key);
     if (!tint.isValid()) {
@@ -225,119 +222,125 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
                 const double w = 0.2 + c.hsvSaturationF();
                 r += c.red() * w; g += c.green() * w; b += c.blue() * w; n += w;
             }
-        tint = n > 0 ? QColor(int(r / n), int(g / n), int(b / n)) : QColor(120, 160, 190);
-        tint = QColor::fromHsvF(tint.hsvHueF() < 0 ? 0.55 : tint.hsvHueF(), qMin(0.75, tint.hsvSaturationF() * 1.1 + 0.1), 0.85);
+        QColor avg = n > 0 ? QColor(int(r / n), int(g / n), int(b / n)) : QColor(120, 160, 190);
+        const double h = avg.hsvHueF() < 0 ? 0.58 : avg.hsvHueF();
+        tint = QColor::fromHsvF(h, qBound(0.35, avg.hsvSaturationF() * 1.1 + 0.1, 0.8), 0.9);
         tints.insert(key, tint);
     }
+    const QColor tint2 = QColor::fromHsvF(std::fmod(tint.hsvHueF() + 0.12, 1.0), tint.hsvSaturationF() * 0.9, 0.85);
 
-    // frosted glass body: lighter at the top, a bright top edge, a hairline border
-    QLinearGradient body(card.topLeft(), card.bottomLeft());
-    body.setColorAt(0, QColor(255, 255, 255, int((darkApp ? 46 : 150) * ps)));
-    body.setColorAt(1, QColor(darkApp ? 20 : 255, darkApp ? 26 : 255, darkApp ? 34 : 255, int((darkApp ? 120 : 90) * ps)));
-    painter->setPen(QPen(QColor(255, 255, 255, darkApp ? int(30 + 40 * t) : 200), 1));
-    painter->setBrush(body);
-    painter->drawRoundedRect(card, Tokens::radiusMd, Tokens::radiusMd);
-    painter->setPen(QPen(QColor(255, 255, 255, darkApp ? 70 : 220), 1));
-    painter->drawLine(QPointF(card.left() + Tokens::radiusMd, card.top() + 0.5), QPointF(card.right() - Tokens::radiusMd, card.top() + 0.5));
-
-    // volume: a diagonal specular sheen from the top-left and a darker lower edge, like a thick pane of glass
-    {
-        painter->save();
-        QPainterPath cp;
-        cp.addRoundedRect(card, Tokens::radiusMd, Tokens::radiusMd);
-        painter->setClipPath(cp);
-        QLinearGradient sheen(card.topLeft(), QPointF(card.left() + card.width() * 0.8, card.top() + card.height() * 0.55));
-        sheen.setColorAt(0, QColor(255, 255, 255, int((darkApp ? 52 : 120) + 40 * t)));
-        sheen.setColorAt(1, QColor(255, 255, 255, 0));
-        painter->fillRect(card, sheen);
-        QLinearGradient low(QPointF(0, card.bottom() - 46), card.bottomLeft());
-        low.setColorAt(0, QColor(0, 0, 0, 0));
-        low.setColorAt(1, QColor(0, 0, 0, darkApp ? 70 : 28));
-        painter->fillRect(card, low);
-        painter->restore();
-        // inner rim: a faint second outline just inside the edge
-        painter->setPen(QPen(QColor(255, 255, 255, darkApp ? 18 + int(24 * t) : 90), 1));
-        painter->setBrush(Qt::NoBrush);
-        painter->drawRoundedRect(card.adjusted(2, 2, -2, -2), Tokens::radiusMd - 2, Tokens::radiusMd - 2);
+    // shadows: contact + ambient, both deepen on hover
+    painter->setPen(Qt::NoPen);
+    for (int i = 12; i >= 1; --i) {
+        const double sp = i * (1.0 + 0.6 * t);
+        painter->setBrush(QColor(0, 0, 0, int((6 + 8 * t) / (1 + i * 0.25))));
+        painter->drawRoundedRect(card.adjusted(-sp * 0.5, sp * 0.6, sp * 0.5, sp * 1.1 + 2 + 5 * t), rad + sp * 0.5, rad + sp * 0.5);
     }
-
-    // artwork area: tinted glow behind the icon
-    QRectF artRect(card.left() + 8, card.top() + 8, card.width() - 16, kArtH);
+    QPainterPath shape;
+    shape.addRoundedRect(card, rad, rad);
+    // slab: dark-to-clear frost
+    QLinearGradient slab(card.topLeft(), card.bottomRight());
+    slab.setColorAt(0, QColor(255, 255, 255, int((darkApp ? 40 : 150) * ps)));
+    slab.setColorAt(1, QColor(darkApp ? 12 : 255, darkApp ? 18 : 255, darkApp ? 26 : 255, int((darkApp ? 105 : 80) * ps)));
+    painter->setBrush(slab);
+    painter->drawPath(shape);
     painter->save();
-    QPainterPath artClip;
-    artClip.addRoundedRect(artRect, 12, 12);
-    painter->setClipPath(artClip);
-    QColor top = tint; top.setAlpha(int((darkApp ? 90 : 110) * ps + 40 * t));
-    QColor bot = tint.darker(darkApp ? 260 : 150); bot.setAlpha(int((darkApp ? 70 : 50) * ps));
-    QLinearGradient ag(artRect.topLeft(), artRect.bottomRight());
-    ag.setColorAt(0, top);
-    ag.setColorAt(1, bot);
-    painter->fillRect(artRect, ag);
-    QRadialGradient glow(artRect.center(), artRect.width() * 0.55);
-    QColor gc = tint.lighter(140); gc.setAlpha(int(110 + 60 * t));
-    glow.setColorAt(0, gc);
-    gc.setAlpha(0);
-    glow.setColorAt(1, gc);
-    painter->fillRect(artRect, glow);
+    painter->setClipPath(shape);
+    // aurora: two soft colour blooms
+    QRadialGradient a1(card.topLeft() + QPointF(card.width() * 0.25, card.height() * 0.22), card.width() * 0.85);
+    QColor c1 = tint; c1.setAlpha(int((darkApp ? 120 : 130) * ps + 45 * t));
+    a1.setColorAt(0, c1);
+    c1.setAlpha(0);
+    a1.setColorAt(1, c1);
+    painter->fillPath(shape, a1);
+    QRadialGradient a2(card.bottomRight() - QPointF(card.width() * 0.1, card.height() * 0.05), card.width() * 0.7);
+    QColor c2 = tint2; c2.setAlpha(int((darkApp ? 70 : 80) * ps + 35 * t));
+    a2.setColorAt(0, c2);
+    c2.setAlpha(0);
+    a2.setColorAt(1, c2);
+    painter->fillPath(shape, a2);
+    // glass sheen across the top third
+    QLinearGradient sheen(card.topLeft(), QPointF(card.left(), card.top() + card.height() * 0.45));
+    sheen.setColorAt(0, QColor(255, 255, 255, darkApp ? 46 : 110));
+    sheen.setColorAt(1, QColor(255, 255, 255, 0));
+    painter->fillPath(shape, sheen);
     painter->restore();
-    painter->setPen(QPen(QColor(255, 255, 255, darkApp ? 28 : 120), 1));
+    // edge: bright rim on top, tinted on hover or selection
+    QColor edge = (hovered || selected) ? tint.lighter(150) : QColor(255, 255, 255, darkApp ? 52 : 210);
+    if (hovered || selected)
+        edge.setAlpha(selected ? 230 : 150);
+    painter->setPen(QPen(edge, selected ? 1.8 : 1.0));
     painter->setBrush(Qt::NoBrush);
-    painter->drawRoundedRect(artRect, 12, 12);
-    if (selected) {
-        QColor sel = tint.lighter(130);
-        painter->setPen(QPen(sel, 2.0));
-        painter->setBrush(Qt::NoBrush);
-        painter->drawRoundedRect(card.adjusted(1, 1, -1, -1), Tokens::radiusMd - 1, Tokens::radiusMd - 1);
-    }
+    painter->drawPath(shape);
+    painter->setPen(QPen(QColor(255, 255, 255, darkApp ? 80 : 230), 1));
+    painter->drawLine(QPointF(card.left() + rad, card.top() + 0.5), QPointF(card.right() - rad, card.top() + 0.5));
 
-    // icon
+    // floating icon with a glow disc and a ground shadow
     QIcon::Mode mode = QIcon::Normal;
     if (!(opt.state & QStyle::State_Enabled))
         mode = QIcon::Disabled;
     QIcon::State state = opt.state & QStyle::State_Open ? QIcon::On : QIcon::Off;
-    QRect iconbox(artRect.left(), artRect.top() + (kArtH - kCardIcon) / 2, artRect.width(), kCardIcon);
-    {
-        const double sc = 1.0 + 0.07 * t;
-        const QPointF c = iconbox.center();
-        painter->setPen(Qt::NoPen);
-        for (int i = 5; i >= 1; --i) {
-            painter->setBrush(QColor(0, 0, 0, 16 + int(8 * t)));
-            painter->drawEllipse(QPointF(c.x(), c.y() + kCardIcon * 0.42 + 4 * t), kCardIcon * 0.34 * sc + i * 3, 5 + i * 1.6);
-        }
-        const QSizeF isz(kCardIcon * sc, kCardIcon * sc);
-        QRect scaled(int(c.x() - isz.width() / 2), int(c.y() - isz.height() / 2 - 4 * t), int(isz.width()), int(isz.height()));
-        opt.icon.paint(painter, scaled, Qt::AlignCenter, mode, state);
+    const double isz = 76 * (1.0 + 0.08 * t);
+    const QPointF ic(card.center().x(), card.top() + 62 - 5 * t);
+    QRadialGradient disc(ic, 56);
+    QColor dc = tint.lighter(130); dc.setAlpha(int(90 + 50 * t));
+    disc.setColorAt(0, dc);
+    dc.setAlpha(0);
+    disc.setColorAt(1, dc);
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(disc);
+    painter->drawEllipse(ic, 56, 56);
+    for (int i = 4; i >= 1; --i) {
+        painter->setBrush(QColor(0, 0, 0, 20 + int(8 * t)));
+        painter->drawEllipse(QPointF(ic.x(), card.top() + 108 + 3 * t), 26 + i * 4 + 4 * t, 3.5 + i * 1.3);
     }
+    opt.icon.paint(painter, QRect(int(ic.x() - isz / 2), int(ic.y() - isz / 2), int(isz), int(isz)), Qt::AlignCenter, mode, state);
 
-    // name (up to two lines, elided)
-    QRect textRect = opt.rect.adjusted(20, 8 + kArtH + 16, -20, -14).translated(0, int(lift));
+    // name
     QFont f = opt.font;
     f.setFamily("Manrope");
-    f.setWeight(QFont::DemiBold);
+    f.setWeight(QFont::ExtraBold);
     f.setPointSizeF(10.5);
     painter->setFont(f);
     painter->setPen(textColor);
     QFontMetrics fm(f);
-    const QString text = index.data().toString();
-    QString line1 = fm.elidedText(text, Qt::ElideRight, textRect.width());
-    QString line2;
-    if (fm.horizontalAdvance(text) > textRect.width()) {
-        // wrap once at the width and elide the rest on the second line
-        int cut = 0;
-        while (cut < text.size() && fm.horizontalAdvance(text.left(cut + 1)) <= textRect.width())
-            cut++;
-        line1 = text.left(cut);
-        line2 = fm.elidedText(text.mid(cut), Qt::ElideRight, textRect.width());
-    }
-    painter->drawText(QRect(textRect.left(), textRect.top(), textRect.width(), fm.height()), Qt::AlignLeft | Qt::AlignTop, line1);
-    if (!line2.isEmpty())
-        painter->drawText(QRect(textRect.left(), textRect.top() + fm.height(), textRect.width(), fm.height()), Qt::AlignLeft | Qt::AlignTop, line2);
+    const QRect nameRect(int(card.left() + 14), int(card.top() + 126), int(card.width() - 28), fm.height());
+    painter->drawText(nameRect, Qt::AlignLeft | Qt::AlignVCenter, fm.elidedText(index.data().toString(), Qt::ElideRight, nameRect.width()));
 
-    // FIXME: this really has no business of being here. Make generic.
+    // meta: version and loader, small caps style
     auto instance = (BaseInstance*)index.data(InstanceList::InstancePointerRole).value<void*>();
-    if (instance) {
-        drawBadges(painter, opt, instance, mode, state);
+    QString meta;
+    bool running = false;
+    if (auto* mc = dynamic_cast<MinecraftInstance*>(instance)) {
+        running = mc->isRunning();
+        if (auto pp = mc->getPackProfile()) {
+            meta = pp->getComponentVersion("net.minecraft");
+            static const QList<QPair<QString, QString>> loaders = { { "net.fabricmc.fabric-loader", "FABRIC" }, { "org.quiltmc.quilt-loader", "QUILT" },
+                                                                    { "net.neoforged", "NEOFORGE" }, { "net.minecraftforge", "FORGE" } };
+            for (const auto& l : loaders)
+                if (!pp->getComponentVersion(l.first).isEmpty()) {
+                    meta += "  \u00b7  " + l.second;
+                    break;
+                }
+        }
     }
+    QFont mf = f;
+    mf.setWeight(QFont::DemiBold);
+    mf.setPointSizeF(8);
+    mf.setLetterSpacing(QFont::AbsoluteSpacing, 1.2);
+    painter->setFont(mf);
+    QColor muted = textColor;
+    muted.setAlpha(150);
+    painter->setPen(muted);
+    painter->drawText(QRect(nameRect.left(), nameRect.bottom() + 2, nameRect.width(), 16), Qt::AlignLeft | Qt::AlignVCenter, meta.toUpper());
+
+    // status dot (ready / running / needs attention)
+    QColor dot = running ? QColor(110, 220, 150) : QColor(255, 255, 255, 90);
+    if (instance && (instance->hasCrashed() || instance->hasVersionBroken()))
+        dot = QColor(240, 120, 110);
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(dot);
+    painter->drawEllipse(QPointF(card.right() - 16, card.top() + 16), 3.5, 3.5);
 
     painter->restore();
 }
