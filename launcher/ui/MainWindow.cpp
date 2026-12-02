@@ -393,6 +393,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         top->addLayout(titles);
         top->addStretch(1);
         auto* search = new QLineEdit(library);
+        m_librarySearch = search;
         search->setObjectName("librarySearch");
         search->setPlaceholderText(tr("Search instances"));
         search->setClearButtonEnabled(true);
@@ -446,6 +447,40 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             ev->addStretch(1);
             lv->addWidget(m_emptyState, 1);
             m_emptyState->hide();
+            // Second card: a search that matches nothing.
+            m_noMatchCard = new QFrame(m_emptyState);
+            m_noMatchCard->setObjectName("emptyCard");
+            m_noMatchCard->setMaximumWidth(560);
+            auto* nv = new QVBoxLayout(m_noMatchCard);
+            nv->setContentsMargins(32, 30, 32, 28);
+            nv->setSpacing(10);
+            auto* nkick = new QLabel(tr("NO MATCHES"), m_noMatchCard);
+            nkick->setObjectName("monoAccent");
+            nv->addWidget(nkick);
+            auto* nbig = new QLabel(tr("No matches"), m_noMatchCard);
+            nbig->setObjectName("emptyTitle");
+            nv->addWidget(nbig);
+            auto* nbody = new QLabel(tr("Nothing in your library goes by that name. Clear the search to see everything again."), m_noMatchCard);
+            nbody->setObjectName("confirmBody");
+            nbody->setWordWrap(true);
+            nv->addWidget(nbody);
+            nv->addSpacing(6);
+            auto* nrow = new QHBoxLayout();
+            auto* clearBtn = new QPushButton(tr("Clear search"), m_noMatchCard);
+            clearBtn->setObjectName("pillLaunch");
+            clearBtn->setCursor(Qt::PointingHandCursor);
+            nrow->addWidget(clearBtn);
+            nrow->addStretch(1);
+            nv->addLayout(nrow);
+            // Same slot as the first-run card, so whichever is showing stays centred.
+            ev->insertWidget(ev->indexOf(card) + 1, m_noMatchCard, 0, Qt::AlignHCenter);
+            m_noMatchCard->hide();
+            connect(clearBtn, &QPushButton::clicked, this, [this] {
+                if (m_librarySearch)
+                    m_librarySearch->clear();
+            });
+            if (search)
+                connect(search, &QLineEdit::textChanged, this, [this](const QString&) { updateEmptyState(); });
             connect(addBtn, &QPushButton::clicked, this, [this] { ui->actionAddInstance->trigger(); });
             connect(importBtn, &QPushButton::clicked, this, [this] { ui->actionAddInstance->trigger(); });
             auto refresh = [this] { updateEmptyState(); };
@@ -968,6 +1003,10 @@ void MainWindow::retranslateUi()
                 themes << APPLICATION->settings()->get("ApplicationTheme").toString();
             if (qEnvironmentVariableIsSet("ELYSIUM_DROPZONE"))
                 updateDropOverlay(true);
+            if (qEnvironmentVariableIsSet("ELYSIUM_SEARCH") && m_librarySearch) {
+                m_librarySearch->setText(qEnvironmentVariable("ELYSIUM_SEARCH"));
+                QApplication::processEvents();
+            }
             if (qEnvironmentVariableIsSet("ELYSIUM_SELECT_FIRST") && proxymodel->rowCount() > 0)
                 view->setCurrentIndex(proxymodel->index(0, 0));
             if (qEnvironmentVariableIsSet("ELYSIUM_HOVER") && proxymodel->rowCount() > 2) {
@@ -2556,8 +2595,23 @@ void MainWindow::updateEmptyState()
 {
     if (!m_emptyState || !proxymodel)
         return;
-    const bool empty = proxymodel->rowCount() == 0;
+    const int total = proxymodel->sourceModel() ? proxymodel->sourceModel()->rowCount() : 0;
+    const bool firstRun = total == 0;
+    const bool noMatch = !firstRun && proxymodel->rowCount() == 0;
+    const bool empty = firstRun || noMatch;
     m_emptyState->setVisible(empty);
+    if (m_noMatchCard) {
+        m_noMatchCard->setVisible(noMatch);
+        if (noMatch) {
+            // keep the first-run card hidden while a search matches nothing
+            for (auto* card : m_emptyState->findChildren<QFrame*>("emptyCard"))
+                if (card != m_noMatchCard)
+                    card->hide();
+        } else {
+            for (auto* card : m_emptyState->findChildren<QFrame*>("emptyCard"))
+                card->show();
+        }
+    }
     if (view)
         view->setVisible(!empty);
     // Nothing to show on the right when there is no instance to select (the hero has its own card).

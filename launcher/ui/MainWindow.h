@@ -291,6 +291,8 @@ class MainWindow : public QMainWindow {
    private:
     QWidget* m_dropOverlay = nullptr;
     QWidget* m_emptyState = nullptr;
+    QWidget* m_noMatchCard = nullptr;
+    QLineEdit* m_librarySearch = nullptr;
     QWidget* m_detailWrap = nullptr;
     bool m_heroMode = true;
     QToolButton* helpMenuButton = nullptr;
