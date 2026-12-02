@@ -1161,6 +1161,8 @@ SET(LAUNCHER_SOURCES
     ui/widgets/InkCheckBox.h
     ui/widgets/DripSlider.cpp
     ui/widgets/DripSlider.h
+    ui/widgets/GlassPane.cpp
+    ui/widgets/GlassPane.h
     ui/widgets/ConfirmDialog.cpp
     ui/widgets/ConfirmDialog.h
     ui/dialogs/CommandBar.cpp

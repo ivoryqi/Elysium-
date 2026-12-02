@@ -87,3 +87,41 @@ void AnimatedHero::paintEvent(QPaintEvent*)
         Backdrops::paint(p, r, kind, dark, t, st->get("BackdropImage").toString());
     }
 }
+
+QImage AnimatedHero::blurredBackdrop()
+{
+    if (size().isEmpty())
+        return {};
+    auto* st = APPLICATION->settings();
+    const bool dark = QApplication::palette().color(QPalette::Active, QPalette::Window).lightness() < 128;
+    const QString kind = st->get("BackdropKind").toString();
+    const QString image = st->get("BackdropImage").toString();
+    const int opacity = st->get("BackdropOpacity").toInt();
+    // The drifting light only needs a coarse step; anything finer re-renders for no visible gain.
+    const int step = m_motion ? int(m_phase.currentValue().toDouble() * 32) : 0;
+    const QString key = QString("%1|%2|%3|%4|%5|%6|%7")
+                            .arg(kind, image)
+                            .arg(opacity)
+                            .arg(dark ? 1 : 0)
+                            .arg(step)
+                            .arg(width())
+                            .arg(height());
+    if (key == m_blurKey && m_blurSize == size() && !m_blurCache.isNull())
+        return m_blurCache;
+
+    const double f = 7.0;
+    QImage small(qMax(1, int(width() / f)), qMax(1, int(height() / f)), QImage::Format_ARGB32_Premultiplied);
+    small.fill(Qt::transparent);
+    {
+        QPainter ip(&small);
+        ip.setRenderHint(QPainter::Antialiasing, true);
+        ip.scale(1.0 / f, 1.0 / f);
+        Backdrops::paint(ip, QRectF(0, 0, width(), height()), kind, dark, step / 32.0, image);
+    }
+    // Two smooth passes up: the first removes the blockiness, the second softens the result.
+    QImage mid = small.scaled(width() / 2, height() / 2, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    m_blurCache = mid.scaled(width(), height(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    m_blurSize = size();
+    m_blurKey = key;
+    return m_blurCache;
+}

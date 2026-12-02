@@ -116,6 +116,7 @@
 #include "ui/widgets/ToastStack.h"
 #include "ui/widgets/ConfirmDialog.h"
 #include "ui/dialogs/CommandBar.h"
+#include "ui/widgets/GlassPane.h"
 #include <QShortcut>
 
 #include "ui/dialogs/AboutDialog.h"
@@ -544,7 +545,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             auto* sh = new QHBoxLayout(split);
             sh->setContentsMargins(0, 0, 0, 0);
             sh->setSpacing(0);
-            auto* left = new QWidget(split);
+            auto* left = new GlassPane(split, 26);
             left->setObjectName("leftPane");
             left->setMinimumWidth(380);
             auto* lvl = new QVBoxLayout(left);

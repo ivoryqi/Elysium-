@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: GPL-3.0-only
+/*
+ *  Elysium Launcher - Minecraft Launcher
+ *  Copyright (C) 2026 Elysium Launcher contributors
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation, version 3.
+ *
+ *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
+ */
+#pragma once
+
+#include <QWidget>
+
+/// A pane that shows a blurred copy of the backdrop behind it, so glass reads as glass rather than a flat wash.
+class GlassPane : public QWidget {
+    Q_OBJECT
+   public:
+    explicit GlassPane(QWidget* parent = nullptr, int radius = 26);
+
+   protected:
+    void paintEvent(QPaintEvent* event) override;
+
+   private:
+    int m_radius;
+};

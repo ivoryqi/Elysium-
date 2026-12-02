@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: GPL-3.0-only
+/*
+ *  Elysium Launcher - Minecraft Launcher
+ *  Copyright (C) 2026 Elysium Launcher contributors
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation, version 3.
+ *
+ *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
+ */
+#include "GlassPane.h"
+
+#include <QApplication>
+#include <QPainter>
+#include <QPainterPath>
+#include "AnimatedHero.h"
+
+GlassPane::GlassPane(QWidget* parent, int radius) : QWidget(parent), m_radius(radius)
+{
+    setAttribute(Qt::WA_NoSystemBackground, false);
+}
+
+void GlassPane::paintEvent(QPaintEvent*)
+{
+    const QPalette pal = QApplication::palette();
+    const bool dark = pal.color(QPalette::Active, QPalette::Window).lightness() < 128;
+
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing, true);
+    QPainterPath path;
+    path.addRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), m_radius, m_radius);
+    p.setClipPath(path);
+
+    // The blurred backdrop, sampled from the hero this pane sits on.
+    AnimatedHero* hero = nullptr;
+    for (QWidget* w = parentWidget(); w; w = w->parentWidget()) {
+        if (auto* h = qobject_cast<AnimatedHero*>(w)) {
+            hero = h;
+            break;
+        }
+    }
+    bool painted = false;
+    if (hero) {
+        const QImage blur = hero->blurredBackdrop();
+        if (!blur.isNull() && !hero->size().isEmpty()) {
+            const QRect g = geometry();
+            const double sx = double(blur.width()) / hero->width();
+            const double sy = double(blur.height()) / hero->height();
+            const QRectF src(g.left() * sx, g.top() * sy, g.width() * sx, g.height() * sy);
+            p.drawImage(QRectF(rect()), blur, src);
+            painted = true;
+        }
+    }
+    if (!painted)
+        p.fillRect(rect(), pal.color(QPalette::Active, QPalette::Base));
+
+    // Glass wash: keeps text readable over a busy backdrop.
+    const QColor surface = pal.color(QPalette::Active, QPalette::Base);
+    p.fillRect(rect(), QColor(surface.red(), surface.green(), surface.blue(), dark ? 130 : 150));
+
+    p.setClipping(false);
+    p.setPen(QPen(dark ? QColor(255, 255, 255, 38) : QColor(255, 255, 255, 200), 1));
+    p.setBrush(Qt::NoBrush);
+    p.drawPath(path);
+}

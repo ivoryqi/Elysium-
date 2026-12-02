@@ -305,7 +305,7 @@ QLabel#pageHeader { color: @text@; }
 QLabel#elysiumTitle { font-size: 20px; font-weight: 500; }
 QLabel#elysiumSubtitle, QLabel[muted="true"] { color: @muted@; }
 QLabel#libraryCount { font-family: "Azeret Mono", "DejaVu Sans Mono", "SF Mono", "Menlo", "Consolas", monospace; font-size: 10px; letter-spacing: 2px; color: @muted@; }
-QWidget#leftPane { background: @glassStrong@; border: 1px solid @glassBorder@; border-top-left-radius: 30px; border-bottom-left-radius: 30px; }
+QWidget#leftPane { background: transparent; border: none; }
 QLabel#logoDot { background: @accent@; border-radius: 14px; border: 1px solid transparent; }
 QLabel#monoLabel { font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 10px; letter-spacing: 2px; color: @muted@; }
 QLabel#monoAccent { font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 11px; letter-spacing: 2px; color: @accent@; }
