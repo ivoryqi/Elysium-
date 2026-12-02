@@ -675,7 +675,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             left->setObjectName("leftPane");
             left->setMinimumWidth(380);
             auto* lvl = new QVBoxLayout(left);
-            lvl->setContentsMargins(40, 36, 28, 36);
+            lvl->setContentsMargins(44, 36, 44, 36);
             lvl->setSpacing(14);
             auto* dotLogo = new QLabel(left);
             dotLogo->setObjectName("logoDot");
@@ -728,6 +728,45 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             addNav(tr("Help"), [this] { ui->helpMenu->exec(QCursor::pos()); });
             auto* gridLink = addNav(tr("Grid view"), [] {});
             gridLink->hide();  // the sidebar Instances row switches views now
+            // ---- Elysium: Home panel (replaces the old hero text): recent instances + quick actions ----
+            for (auto* w : left->findChildren<QWidget*>(QString(), Qt::FindDirectChildrenOnly))
+                w->hide();
+            {
+                auto* hv = new QVBoxLayout();
+                hv->setSpacing(10);
+                auto* hello = new QLabel(tr("Welcome back"), left);
+                hello->setObjectName("homeTitle");
+                hv->addWidget(hello);
+                auto* recentLabel = new QLabel(tr("RECENT"), left);
+                recentLabel->setObjectName("monoLabel");
+                hv->addSpacing(6);
+                hv->addWidget(recentLabel);
+                m_homeRecent = new QVBoxLayout();
+                m_homeRecent->setSpacing(4);
+                hv->addLayout(m_homeRecent);
+                hv->addSpacing(10);
+                auto* qaLabel = new QLabel(tr("QUICK ACTIONS"), left);
+                qaLabel->setObjectName("monoLabel");
+                hv->addWidget(qaLabel);
+                auto* qa = new QHBoxLayout();
+                qa->setSpacing(8);
+                auto qbtn = [&](const QString& text, std::function<void()> fn) {
+                    auto* b = new QPushButton(text, left);
+                    b->setObjectName("pillAction");
+                    b->setAutoDefault(false);
+                    b->setCursor(Qt::PointingHandCursor);
+                    connect(b, &QPushButton::clicked, this, [fn] { fn(); });
+                    qa->addWidget(b);
+                };
+                qbtn(tr("New instance"), [this] { ui->actionAddInstance->trigger(); });
+                qbtn(tr("Sync modpack"), [this] { ui->actionSyncModpack->trigger(); });
+                qbtn(tr("Templates"), [this] { TemplatesDialog d(this, m_selectedInstance ? m_selectedInstance->id() : QString()); d.exec(); });
+                qbtn(tr("Folders"), [this] { ui->foldersMenu->exec(QCursor::pos()); });
+                qa->addStretch(1);
+                hv->addLayout(qa);
+                hv->addStretch(1);
+                lvl->insertLayout(0, hv);
+            }
             sh->addWidget(left, 5);
 
             auto* sea = new QWidget(split);
@@ -736,38 +775,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             auto* sv = new QVBoxLayout(sea);
             sv->setContentsMargins(28, 24, 28, 24);
             sv->setSpacing(12);
-            auto* statRow = new QHBoxLayout();
-            statRow->setSpacing(10);
-            auto makeStat = [&](const QString& label, QLabel*& value, QLabel*& caption) {
-                auto* stat = new GlassPane(sea, 18, true);
-                stat->setObjectName("statCard");
-                auto* stl = new QVBoxLayout(stat);
-                stl->setContentsMargins(16, 12, 16, 12);
-                stl->setSpacing(0);
-                auto* sl1 = new QLabel(label, stat);
-                sl1->setObjectName("statLabel");
-                value = new QLabel("-", stat);
-                value->setObjectName("statValue");
-                caption = new QLabel(stat);
-                caption->setObjectName("statLabel");
-                stl->addWidget(sl1);
-                stl->addWidget(value);
-                stl->addWidget(caption);
-                statRow->addWidget(stat);
-            };
-            QLabel* cap1 = nullptr;
-            QLabel* cap2 = nullptr;
-            QLabel* cap3 = nullptr;
-            makeStat(tr("INSTANCES"), m_dashCount, cap1);
-            makeStat(tr("LAST PLAYED"), m_dashLast, m_dashLastCap);
-            makeStat(tr("FREE DISK"), m_dashDisk, cap3);
-            makeStat(tr("RAM"), m_statRam, m_statMc);
-            statRow->addStretch(1);
-            m_dashCount->setText("0");
-            cap1->setText(tr("IN LIBRARY"));
-            cap3->setText(tr("ON DATA DRIVE"));
-            (void)cap2;
-            sv->addLayout(statRow);
             sv->addStretch(1);
             m_thumbHost = new GlassPane(sea, 24, true);
             m_thumbLayout = new QHBoxLayout(m_thumbHost);
@@ -822,6 +829,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             m_dotLayout->setSpacing(6);
             sv->addWidget(m_dotHost, 0, Qt::AlignLeft);
             sh->addWidget(sea, 6);
+            sea->hide();  // Home is one frosted panel now; the sea pane only kept the widgets the hero code updates
             auto* splitShadow = new QGraphicsDropShadowEffect(split);
             splitShadow->setBlurRadius(50);
             splitShadow->setOffset(0, 14);
@@ -842,7 +850,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 top->setMovable(false);
                 top->setFloatable(false);
                 top->setContextMenuPolicy(Qt::PreventContextMenu);
-                top->setAllowedAreas(Qt::TopToolBarArea);
+                
                 auto* chip = new QPushButton(tr("Search or run a command"), top);
                 chip->setObjectName("topSearch");
                 chip->setAutoDefault(false);
@@ -871,8 +879,26 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 connect(topBtn(tr("Add instance"), "topAction"), &QPushButton::clicked, this, [this] { ui->actionAddInstance->trigger(); });
                 connect(topBtn(tr("Sync modpack"), "topAction"), &QPushButton::clicked, this, [this] { ui->actionSyncModpack->trigger(); });
                 connect(topBtn(tr("Account"), "topPrimary"), &QPushButton::clicked, this, [this] { ui->accountsMenu->exec(QCursor::pos()); });
-                addToolBar(Qt::TopToolBarArea, top);
-                insertToolBarBreak(ui->mainToolBar);
+                // content column: top bar over the pages, so the sidebar runs the full window height
+                auto* column = new QWidget(ui->centralWidget);
+                auto* cv = new QVBoxLayout(column);
+                cv->setContentsMargins(0, 0, 0, 0);
+                cv->setSpacing(0);
+                cv->addWidget(top);
+                auto* pages = new QWidget(column);
+                auto* pl = new QHBoxLayout(pages);
+                pl->setContentsMargins(0, 0, 0, 0);
+                pl->setSpacing(0);
+                cv->addWidget(pages, 1);
+                for (int i = ui->horizontalLayout->count() - 1; i >= 0; --i) {
+                    auto* w = ui->horizontalLayout->itemAt(i)->widget();
+                    if (!w || w == m_sidebar || w == column)
+                        continue;
+                    const int st = ui->horizontalLayout->stretch(i);
+                    ui->horizontalLayout->removeWidget(w);
+                    pl->insertWidget(0, w, st);
+                }
+                ui->horizontalLayout->addWidget(column, 1);
             }
             // view switch: hero (default) or grid
             auto* gridBack = new QPushButton(tr("Hero view"), library);
@@ -2922,6 +2948,59 @@ void MainWindow::updateHero()
             const QString iid = idx.data(InstanceList::InstanceIDRole).toString();
             connect(d, &QPushButton::clicked, this, [this, iid] { setSelectedInstanceById(iid); });
             m_dotLayout->addWidget(d);
+        }
+    }
+    if (m_homeRecent) {
+        auto* il = APPLICATION->instances();
+        QList<MinecraftInstance*> order;
+        for (int i = 0; i < il->count(); i++)
+            order.append(il->at(i));
+        std::stable_sort(order.begin(), order.end(), [](MinecraftInstance* a, MinecraftInstance* b) { return a->lastLaunch() > b->lastLaunch(); });
+        QString sig;
+        for (int i = 0; i < qMin(5, int(order.size())); i++)
+            sig += order[i]->id() + (order[i] == m_selectedInstance ? "*" : "") + ";";
+        if (sig != m_homeSig) {
+            m_homeSig = sig;
+            while (auto* it = m_homeRecent->takeAt(0)) {
+                if (it->widget())
+                    it->widget()->deleteLater();
+                delete it;
+            }
+            auto* host = m_homeRecent->parentWidget();
+            for (int i = 0; i < qMin(5, int(order.size())); i++) {
+                auto* inst = order[i];
+                const QString iid = inst->id();
+                auto* row = new QPushButton(host);
+                row->setObjectName(inst == m_selectedInstance ? "homeRowActive" : "homeRow");
+                row->setAutoDefault(false);
+                row->setCursor(Qt::PointingHandCursor);
+                auto* rl = new QHBoxLayout(row);
+                rl->setContentsMargins(10, 6, 10, 6);
+                auto* ic = new QLabel(row);
+                ic->setPixmap(APPLICATION->icons()->getIcon(inst->iconKey()).pixmap(28, 28));
+                ic->setAttribute(Qt::WA_TransparentForMouseEvents);
+                auto* nm = new QLabel(inst->name(), row);
+                nm->setObjectName("homeRowName");
+                nm->setAttribute(Qt::WA_TransparentForMouseEvents);
+                auto pp = inst->getPackProfile();
+                const QString mcv = pp ? pp->getComponentVersion("net.minecraft") : QString();
+                auto* ver = new QLabel(mcv.toUpper(), row);
+                ver->setObjectName("monoLabel");
+                ver->setAttribute(Qt::WA_TransparentForMouseEvents);
+                auto* play = new QPushButton(tr("Play"), row);
+                play->setObjectName("pillLaunch");
+                play->setAutoDefault(false);
+                rl->addWidget(ic);
+                rl->addWidget(nm, 1);
+                rl->addWidget(ver);
+                rl->addWidget(play);
+                connect(row, &QPushButton::clicked, this, [this, iid] { setSelectedInstanceById(iid); });
+                connect(play, &QPushButton::clicked, this, [this, iid] {
+                    setSelectedInstanceById(iid);
+                    ui->actionLaunchInstance->trigger();
+                });
+                m_homeRecent->addWidget(row);
+            }
         }
     }
     if (m_dashCount) {

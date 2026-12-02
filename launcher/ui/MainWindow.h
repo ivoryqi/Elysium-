@@ -258,6 +258,8 @@ class MainWindow : public QMainWindow {
     QLabel* m_pillVersion = nullptr;
     QLabel* m_statRam = nullptr;
     QLabel* m_dashCount = nullptr;
+    class QVBoxLayout* m_homeRecent = nullptr;
+    QString m_homeSig;
     QLabel* m_dashLast = nullptr;
     QLabel* m_dashLastCap = nullptr;
     QLabel* m_dashDisk = nullptr;
