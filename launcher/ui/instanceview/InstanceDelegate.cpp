@@ -415,13 +415,47 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
             w.setColorAt(0.75, c1);
             painter->fillRect(card, w);
             painter->restore();
-            drawIcon(QPointF(card.left() + 58 + 4 * t, card.center().y()), 76 * (1 + 0.06 * t));
-            text(QRectF(card.left() + 116, card.top() + 28, card.width() - 190, 34), name, font("Instrument Serif", 21, QFont::Normal), fg, Qt::AlignLeft);
-            text(QRectF(card.left() + 116, card.top() + 64, card.width() - 190, 22), meta, font("Manrope", 8.5, QFont::Medium), muted, Qt::AlignLeft);
-            if (t > 0.03)
-                playDot(QPointF(card.right() - 38 - 8 * (1 - t), card.center().y()), 36, t);
-            else
-                dot(QPointF(card.right() - 38, card.center().y()));
+            {  // icon tile: a rounded app-icon plate in the instance tint, with gloss, rim and a drop shadow
+                const double sc = 1.0 + 0.06 * t;
+                const double sz = 84 * sc;
+                const QRectF tile(card.left() + 18 + (84 - sz) / 2, card.center().y() - sz / 2 - 2 * t, sz, sz);
+                painter->setPen(Qt::NoPen);
+                for (int i = 6; i >= 1; --i) {
+                    painter->setBrush(QColor(0, 0, 0, int((8 + 10 * t) / (1 + i * 0.3))));
+                    painter->drawRoundedRect(tile.adjusted(-i * 0.6, i * 1.1, i * 0.6, i * 1.4), 24 + i * 0.6, 24 + i * 0.6);
+                }
+                QLinearGradient tg(tile.topLeft(), tile.bottomRight());
+                QColor t1 = tint.lighter(dk ? 110 : 100);
+                t1.setAlpha(int(235));
+                QColor t2 = tint.darker(dk ? 230 : 150);
+                t2.setAlpha(235);
+                tg.setColorAt(0, t1);
+                tg.setColorAt(1, t2);
+                painter->setBrush(tg);
+                painter->drawRoundedRect(tile, 24, 24);
+                painter->save();
+                QPainterPath tp;
+                tp.addRoundedRect(tile, 24, 24);
+                painter->setClipPath(tp);
+                QLinearGradient gl(tile.topLeft(), QPointF(tile.left(), tile.center().y()));
+                gl.setColorAt(0, QColor(255, 255, 255, 80));
+                gl.setColorAt(1, QColor(255, 255, 255, 0));
+                painter->fillRect(tile, gl);
+                painter->restore();
+                painter->setBrush(Qt::NoBrush);
+                painter->setPen(QPen(QColor(255, 255, 255, dk ? 90 : 220), 1.2));
+                painter->drawRoundedRect(tile.adjusted(0.6, 0.6, -0.6, -0.6), 23.4, 23.4);
+                // icon sits on a soft shadow so it reads on any tint
+                const double isz = sz * 0.62;
+                painter->setPen(Qt::NoPen);
+                painter->setBrush(QColor(0, 0, 0, 55));
+                painter->drawEllipse(QPointF(tile.center().x(), tile.center().y() + isz * 0.46), isz * 0.34, isz * 0.07);
+                drawIcon(tile.center() + QPointF(0, -2 - 3 * t), isz);
+            }
+            text(QRectF(card.left() + 124, card.top() + 26, card.width() - 160, 34), name, font("Instrument Serif", 22, QFont::Normal), fg, Qt::AlignLeft);
+            text(QRectF(card.left() + 124, card.top() + 64, card.width() - 160, 22), meta, font("Manrope", 8.5, QFont::Medium), muted, Qt::AlignLeft);
+            if (running || crashed)
+                dot(QPointF(card.right() - 26, card.center().y()));
             break;
         }
         case 7: {  // Medallion: round disc, centered serif name. Ring grows on hover.
@@ -463,7 +497,7 @@ int ListViewDelegate::cardStyle()
     if (s_cardStyle == 0) {
         bool ok = false;
         const int e = qEnvironmentVariable("ELYSIUM_CARD").toInt(&ok);
-        s_cardStyle = ok && e >= 1 && e <= 7 ? e : 2;
+        s_cardStyle = ok && e >= 1 && e <= 7 ? e : 6;
     }
     return s_cardStyle;
 }
@@ -473,7 +507,7 @@ void ListViewDelegate::setCardStyle(int s)
 }
 QSize ListViewDelegate::cardCell()
 {
-    static const QSize sizes[] = { {}, { 224, 190 }, { 232, 300 }, { 396, 84 }, { 276, 168 }, { 152, 188 }, { 356, 120 }, { 204, 236 } };
+    static const QSize sizes[] = { {}, { 224, 190 }, { 232, 300 }, { 396, 84 }, { 276, 168 }, { 152, 188 }, { 372, 124 }, { 204, 236 } };
     return sizes[cardStyle()] + QSize(16, 16);
 }
 
