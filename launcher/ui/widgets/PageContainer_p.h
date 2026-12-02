@@ -19,9 +19,17 @@
 #include <QListView>
 #include <QScrollBar>
 #include <QStyledItemDelegate>
+#include <QPainter>
+#include <QPainterPath>
+#include <QVariantAnimation>
+#include <QApplication>
+#include "Application.h"
+#include "settings/SettingsObject.h"
 
 class BasePage;
 const int pageIconSize = 24;
+
+class PageView;
 
 class PageViewDelegate : public QStyledItemDelegate {
    public:
@@ -32,6 +40,7 @@ class PageViewDelegate : public QStyledItemDelegate {
         size.setHeight(qMax(size.height(), 40));
         return size;
     }
+    void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
 };
 
 class PageModel : public QAbstractListModel {
@@ -83,12 +92,29 @@ class PageModel : public QAbstractListModel {
 };
 
 class PageView : public QListView {
+    Q_OBJECT
    public:
     PageView(QWidget* parent = 0) : QListView(parent)
     {
         setSizePolicy(QSizePolicy::MinimumExpanding, QSizePolicy::Expanding);
         setItemDelegate(new PageViewDelegate(this));
         setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        // Elysium: the selection pill glides between rows instead of jumping.
+        m_glide = new QVariantAnimation(this);
+        m_glide->setDuration(230);
+        m_glide->setEasingCurve(QEasingCurve::OutCubic);
+        connect(m_glide, &QVariantAnimation::valueChanged, this, [this](const QVariant& v) {
+            m_pill = v.toRectF();
+            viewport()->update();
+        });
+    }
+
+    /// Jump the pill straight to the current row (used after scrolling or a model change).
+    void snapPill()
+    {
+        const QRect r = visualRect(currentIndex());
+        m_pill = r.isNull() ? QRectF() : QRectF(r);
+        viewport()->update();
     }
 
     virtual QSize sizeHint() const
@@ -105,4 +131,78 @@ class PageView : public QListView {
             updateGeometry();
         return QListView::eventFilter(obj, event);
     }
+
+   protected:
+    void currentChanged(const QModelIndex& current, const QModelIndex& previous) override
+    {
+        QListView::currentChanged(current, previous);
+        const QRect r = visualRect(current);
+        const QRectF target(r);
+        if (r.isNull())
+            return;
+        const bool motion = !(APPLICATION && APPLICATION->settings() && APPLICATION->settings()->get("ReduceMotion").toBool());
+        m_glide->stop();
+        if (!motion || m_pill.isNull()) {
+            m_pill = target;
+            viewport()->update();
+            return;
+        }
+        m_glide->setStartValue(m_pill);
+        m_glide->setEndValue(target);
+        m_glide->start();
+    }
+
+    void scrollContentsBy(int dx, int dy) override
+    {
+        QListView::scrollContentsBy(dx, dy);
+        m_glide->stop();
+        const QRect r = visualRect(currentIndex());
+        m_pill = r.isNull() ? QRectF() : QRectF(r);
+    }
+
+   protected:
+    void showEvent(QShowEvent* event) override
+    {
+        QListView::showEvent(event);
+        snapPill();
+    }
+
+    void resizeEvent(QResizeEvent* event) override
+    {
+        QListView::resizeEvent(event);
+        snapPill();
+    }
+
+   public:
+    /// Where the gliding selection pill currently is, in viewport coordinates.
+    QRectF pillRect() const { return m_pill; }
+
+   private:
+    QVariantAnimation* m_glide = nullptr;
+    QRectF m_pill;
 };
+
+inline void PageViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const
+{
+    // option.widget is the view itself, or its viewport depending on the Qt path; accept either.
+    QWidget* widget = const_cast<QWidget*>(option.widget);
+    auto* view = qobject_cast<PageView*>(widget);
+    if (!view && widget)
+        view = qobject_cast<PageView*>(widget->parentWidget());
+    if (view && (option.state & QStyle::State_Selected)) {
+        QRectF pill = view->pillRect();
+        if (pill.isNull())
+            pill = QRectF(view->visualRect(index));
+        if (!pill.isNull()) {
+            painter->save();
+            painter->setRenderHint(QPainter::Antialiasing, true);
+            QPainterPath path;
+            path.addRoundedRect(pill.adjusted(2, 1, -2, -1), 12, 12);
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(QApplication::palette().color(QPalette::Active, QPalette::Highlight));
+            painter->drawPath(path);
+            painter->restore();
+        }
+    }
+    QStyledItemDelegate::paint(painter, option, index);
+}

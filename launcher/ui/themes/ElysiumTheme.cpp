@@ -294,7 +294,7 @@ QToolBar#newsToolBar QToolButton { background: transparent; border: none; color:
 QListView#pageSidebar { background: @glass@; border: 1px solid @glassBorder@; border-radius: 16px; padding: 8px; min-width: 190px; }
 QListView#pageSidebar::item { padding: @sidePadY@ @sidePadX@; margin: 2px 0; border-radius: 12px; }
 QListView#pageSidebar::item:hover { background: @surfaceHi@; }
-QListView#pageSidebar::item:selected { background: @accent@; color: @accentText@; font-weight: 500; }
+QListView#pageSidebar::item:selected { background: transparent; color: @accentText@; font-weight: 500; }
 QLabel#pageHeader { color: @text@; }
 
 /* ---- Elysium page chrome ---- */
