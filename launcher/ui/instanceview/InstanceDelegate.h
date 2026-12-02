@@ -17,6 +17,7 @@
 
 #include <QCache>
 #include <QHash>
+#include <QSize>
 #include <QTimer>
 #include <QStyledItemDelegate>
 
@@ -27,6 +28,9 @@ class ListViewDelegate : public QStyledItemDelegate {
     explicit ListViewDelegate(QObject* parent = 0);
     virtual ~ListViewDelegate() {}
 
+    static int cardStyle();
+    static void setCardStyle(int s);
+    static QSize cardCell();
     void paint(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
     QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override;
     void updateEditorGeometry(QWidget* editor, const QStyleOptionViewItem& option, const QModelIndex& index) const override;

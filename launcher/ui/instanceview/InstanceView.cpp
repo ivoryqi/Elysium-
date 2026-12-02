@@ -34,6 +34,7 @@
  */
 
 #include "InstanceView.h"
+#include "InstanceDelegate.h"
 
 #include <QAccessible>
 #include <QApplication>
@@ -257,7 +258,7 @@ int InstanceView::contentWidth() const
 
 int InstanceView::itemWidth() const
 {
-    return m_itemWidth;
+    return ListViewDelegate::cardCell().width();
 }
 
 void InstanceView::mousePressEvent(QMouseEvent* event)

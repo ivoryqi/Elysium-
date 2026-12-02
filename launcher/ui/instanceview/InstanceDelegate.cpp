@@ -199,17 +199,20 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     }
     const double lift = -9.0 * t * (hovered ? 1.0 : 0.5);
 
-    // ---- Elysium card v5: a tall poster card. Concentric rounding (card 30 > art 22 > chips pill), art panel tinted from the icon ----
+    // ---- Elysium card styles (ELYSIUM_CARD=1..7, or Ctrl+Alt+C to cycle). Simple, one idea each. ----
+    const int style = cardStyle();
     const QPalette app = QApplication::palette();
     const auto grp = cg == QPalette::Disabled ? QPalette::Disabled : QPalette::Active;
-    const bool darkApp = app.color(grp, QPalette::Window).lightness() < 128;
+    const bool dk = app.color(grp, QPalette::Window).lightness() < 128;
     const double ps = ElysiumTheme::panelScale();
-    const QColor textColor = app.color(grp, QPalette::Text);
-    QRectF card = QRectF(opt.rect).adjusted(9, 9, -9, -9);
-    card.translate(0, -10.0 * t);
-    const double rad = 30.0;
-    const double inset = 8.0;
-    const double artRad = rad - inset;
+    const QColor fg = app.color(grp, QPalette::Text);
+    QColor muted = fg;
+    muted.setAlpha(150);
+    const QColor accent = app.color(grp, QPalette::Highlight);
+    const QSize nom = cardCell() - QSize(16, 16);
+    QRectF card(opt.rect.left() + 8, opt.rect.top() + 8, nom.width(), nom.height());
+    const bool floatUp = style != 5 && style != 3;
+    card.translate(0, floatUp ? -6.0 * t : 0.0);
 
     static QHash<QString, QColor> tints;
     QColor tint = tints.value(key);
@@ -230,178 +233,253 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
         tints.insert(key, tint);
     }
 
-    // soft shadow that deepens and spreads on hover
-    painter->setPen(Qt::NoPen);
-    for (int i = 16; i >= 1; --i) {
-        const double sp = i * (1.0 + 0.8 * t);
-        painter->setBrush(QColor(0, 0, 0, int((5 + 10 * t) / (1 + i * 0.25))));
-        painter->drawRoundedRect(card.adjusted(-sp * 0.4, sp * 0.6, sp * 0.4, sp * 1.1 + 4 + 8 * t), rad + sp * 0.4, rad + sp * 0.4);
-    }
-    QPainterPath shape;
-    shape.addRoundedRect(card, rad, rad);
-    QLinearGradient slab(card.topLeft(), card.bottomLeft());
-    slab.setColorAt(0, QColor(255, 255, 255, int(((darkApp ? 30 : 150) + 22 * t) * ps)));
-    slab.setColorAt(1, QColor(255, 255, 255, int(((darkApp ? 12 : 80) + 14 * t) * ps)));
-    painter->setBrush(slab);
-    painter->drawPath(shape);
-
-    // art panel
-    const QRectF art(card.left() + inset, card.top() + inset, card.width() - 2 * inset, 196);
-    QPainterPath artShape;
-    artShape.addRoundedRect(art, artRad, artRad);
-    painter->save();
-    painter->setClipPath(artShape);
-    QLinearGradient ag(art.topLeft(), art.bottomRight());
-    QColor a1 = tint; a1.setAlpha(int((darkApp ? 150 : 170) * ps + 40 * t));
-    QColor a2 = tint.darker(darkApp ? 320 : 150); a2.setAlpha(int((darkApp ? 120 : 90) * ps + 30 * t));
-    ag.setColorAt(0, a1);
-    ag.setColorAt(1, a2);
-    painter->fillRect(art, ag);
-    // light pool behind the icon, breathes with hover
-    QRadialGradient pool(QPointF(art.center().x(), art.center().y() + 8), 120 + 30 * t);
-    pool.setColorAt(0, QColor(255, 255, 255, int(70 + 60 * t)));
-    pool.setColorAt(1, QColor(255, 255, 255, 0));
-    painter->fillRect(art, pool);
-    // top gloss
-    QLinearGradient gloss(art.topLeft(), QPointF(art.left(), art.top() + art.height() * 0.5));
-    gloss.setColorAt(0, QColor(255, 255, 255, darkApp ? 46 : 90));
-    gloss.setColorAt(1, QColor(255, 255, 255, 0));
-    painter->fillRect(art, gloss);
-    // diagonal sweep while hover eases in
-    if (t > 0.01 && t < 0.99) {
-        const double x = art.left() - 100 + (art.width() + 200) * t;
-        QLinearGradient sw(QPointF(x - 70, art.top()), QPointF(x + 70, art.top() + 60));
-        sw.setColorAt(0, QColor(255, 255, 255, 0));
-        sw.setColorAt(0.5, QColor(255, 255, 255, darkApp ? 60 : 110));
-        sw.setColorAt(1, QColor(255, 255, 255, 0));
-        painter->fillRect(art, sw);
-    }
-    painter->restore();
-    painter->setPen(QPen(QColor(255, 255, 255, darkApp ? 50 : 200), 1));
-    painter->setBrush(Qt::NoBrush);
-    painter->drawPath(artShape);
-
-    // icon: floats up and grows on hover, with a ground shadow that shrinks
-    QIcon::Mode mode = QIcon::Normal;
-    if (!(opt.state & QStyle::State_Enabled))
-        mode = QIcon::Disabled;
-    QIcon::State state = opt.state & QStyle::State_Open ? QIcon::On : QIcon::Off;
-    const double isz = 104 * (1.0 + 0.10 * t);
-    const QPointF ic(art.center().x(), art.center().y() - 6 - 8 * t);
-    painter->setPen(Qt::NoPen);
-    painter->setBrush(QColor(0, 0, 0, int(60 - 25 * t)));
-    painter->drawEllipse(QPointF(art.center().x(), art.center().y() + 56), 40 - 8 * t, 7 - 2 * t);
-    opt.icon.paint(painter, QRect(int(ic.x() - isz / 2), int(ic.y() - isz / 2), int(isz), int(isz)), Qt::AlignCenter, mode, state);
-
     auto instance = (BaseInstance*)index.data(InstanceList::InstancePointerRole).value<void*>();
-    QStringList chips;
+    QStringList bits;
     bool running = false;
     if (auto* mc = dynamic_cast<MinecraftInstance*>(instance)) {
         running = mc->isRunning();
         if (auto pp = mc->getPackProfile()) {
             const QString v = pp->getComponentVersion("net.minecraft");
             if (!v.isEmpty())
-                chips << v;
+                bits << v;
             static const QList<QPair<QString, QString>> loaders = { { "net.fabricmc.fabric-loader", "Fabric" }, { "org.quiltmc.quilt-loader", "Quilt" },
                                                                     { "net.neoforged", "NeoForge" }, { "net.minecraftforge", "Forge" } };
             for (const auto& l : loaders)
                 if (!pp->getComponentVersion(l.first).isEmpty()) {
-                    chips << l.second;
+                    bits << l.second;
                     break;
                 }
         }
     }
     const bool crashed = instance && (instance->hasCrashed() || instance->hasVersionBroken());
-    const QString lastPlayed = instance && instance->lastLaunch() ? QDateTime::fromMSecsSinceEpoch(instance->lastLaunch()).date().toString("MMM d") : QStringLiteral("Not played");
+    if (bits.isEmpty())
+        bits << (instance && instance->lastLaunch() ? QStringLiteral("Played ") + QDateTime::fromMSecsSinceEpoch(instance->lastLaunch()).date().toString("MMM d") : QStringLiteral("Not played yet"));
+    const QString meta = bits.join(QStringLiteral("  ·  "));
+    const QString name = index.data().toString();
+    QIcon::Mode mode = (opt.state & QStyle::State_Enabled) ? QIcon::Normal : QIcon::Disabled;
+    QIcon::State istate = opt.state & QStyle::State_Open ? QIcon::On : QIcon::Off;
+    const QColor dotColor = running ? QColor(110, 220, 150) : crashed ? QColor(240, 120, 110) : QColor(255, 255, 255, 90);
 
-    // status capsule on the art
-    QFont cf = opt.font;
-    cf.setFamily("Manrope");
-    cf.setWeight(QFont::DemiBold);
-    cf.setPointSizeF(8);
-    painter->setFont(cf);
-    QFontMetrics cfm(cf);
-    const QString stText = running ? QStringLiteral("Running") : crashed ? QStringLiteral("Crashed") : QStringLiteral("Ready");
-    const double sw2 = cfm.horizontalAdvance(stText) + 30;
-    const QRectF sr(art.right() - 12 - sw2, art.top() + 12, sw2, 22);
-    painter->setPen(QPen(QColor(255, 255, 255, 50), 1));
-    painter->setBrush(QColor(0, 0, 0, 70));
-    painter->drawRoundedRect(sr, 11, 11);
-    painter->setPen(Qt::NoPen);
-    painter->setBrush(running ? QColor(110, 220, 150) : crashed ? QColor(240, 120, 110) : QColor(255, 255, 255, 150));
-    painter->drawEllipse(QPointF(sr.left() + 12, sr.center().y()), 3.5, 3.5);
-    painter->setPen(QColor(255, 255, 255, 230));
-    painter->drawText(QRectF(sr.left() + 20, sr.top(), sr.width() - 24, sr.height()), Qt::AlignLeft | Qt::AlignVCenter, stText);
-
-    // name: serif, one line
-    QFont f = opt.font;
-    f.setFamily("Instrument Serif");
-    f.setWeight(QFont::Normal);
-    f.setPointSizeF(19);
-    painter->setFont(f);
-    painter->setPen(textColor);
-    QFontMetrics fm(f);
-    const double px = card.left() + 20;
-    const double pw = card.width() - 40;
-    const double ny = art.bottom() + 14 - 2 * t;
-    painter->drawText(QRectF(px, ny, pw, 30), Qt::AlignLeft | Qt::AlignVCenter, fm.elidedText(index.data().toString(), Qt::ElideRight, int(pw)));
-
-    // chips
-    painter->setFont(cf);
-    double cx = px;
-    const double cy = ny + 36;
-    QStringList all = chips;
-    all << lastPlayed;
-    for (const QString& c : all) {
-        const double w = cfm.horizontalAdvance(c) + 20;
-        if (cx + w > card.right() - 18)
-            break;
-        const QRectF cr(cx, cy, w, 22);
-        painter->setPen(QPen(QColor(255, 255, 255, darkApp ? 40 : 200), 1));
-        painter->setBrush(QColor(255, 255, 255, darkApp ? int(16 + 14 * t) : int(110 + 40 * t)));
-        painter->drawRoundedRect(cr, 11, 11);
-        painter->setPen(textColor);
-        painter->drawText(cr, Qt::AlignCenter, c);
-        cx += w + 6;
-    }
-
-    // play cue: a circle with a triangle and a line, slides up as hover eases in
-    if (t > 0.03) {
-        const double py = card.bottom() - 16 - 32 + 10 * (1.0 - t);
-        QColor ac = app.color(grp, QPalette::Highlight);
-        ac.setAlpha(int(230 * t));
+    auto font = [&](const char* fam, double pt, int w, double ls = 0) {
+        QFont f = opt.font;
+        f.setFamily(fam);
+        f.setWeight(QFont::Weight(w));
+        f.setPointSizeF(pt);
+        if (ls != 0)
+            f.setLetterSpacing(QFont::AbsoluteSpacing, ls);
+        return f;
+    };
+    auto drawIcon = [&](QPointF c, double size) {
+        painter->drawPixmap(QRectF(c.x() - size / 2, c.y() - size / 2, size, size).toRect(), opt.icon.pixmap(QSize(int(size), int(size)) * 2, mode, istate));
+    };
+    auto text = [&](const QRectF& r, const QString& s, const QFont& f, const QColor& c, Qt::Alignment al) {
+        painter->setFont(f);
+        painter->setPen(c);
+        painter->drawText(r, al | Qt::AlignVCenter, QFontMetrics(f).elidedText(s, Qt::ElideRight, int(r.width())));
+    };
+    auto glass = [&](const QRectF& r, double rad, double idle, double hover) {
+        painter->setPen(Qt::NoPen);
+        for (int i = 10; i >= 1; --i) {
+            painter->setBrush(QColor(0, 0, 0, int((3 + 7 * t) / (1 + i * 0.3))));
+            const double sp = i * (1 + 0.6 * t);
+            painter->drawRoundedRect(r.adjusted(-sp * 0.3, sp * 0.4, sp * 0.3, sp * 0.8 + 2 + 4 * t), rad + sp * 0.3, rad + sp * 0.3);
+        }
+        const double a = (idle + (hover - idle) * t) * (dk ? 1.0 : 3.6) * ps;
+        painter->setBrush(QColor(255, 255, 255, qBound(0, int(a), 255)));
+        painter->setPen(selected ? QPen(accent, 1.8) : QPen(QColor(255, 255, 255, dk ? int(40 + 50 * t) : 210), 1));
+        painter->drawRoundedRect(r, rad, rad);
+    };
+    auto tintTile = [&](const QRectF& r, double rad, int a1, int a2) {
+        QLinearGradient g(r.topLeft(), r.bottomRight());
+        QColor c1 = tint; c1.setAlpha(a1);
+        QColor c2 = tint.darker(dk ? 260 : 140); c2.setAlpha(a2);
+        g.setColorAt(0, c1);
+        g.setColorAt(1, c2);
+        painter->setPen(QPen(QColor(255, 255, 255, dk ? 46 : 200), 1));
+        painter->setBrush(g);
+        painter->drawRoundedRect(r, rad, rad);
+    };
+    auto ring = [&](const QRectF& r, double rad, double a) {
+        if (!selected && a < 0.02)
+            return;
+        painter->setBrush(Qt::NoBrush);
+        QColor c = accent;
+        c.setAlpha(selected ? 255 : int(255 * a));
+        painter->setPen(QPen(c, selected ? 2.0 : 1.5));
+        painter->drawRoundedRect(r, rad, rad);
+    };
+    auto playDot = [&](QPointF c, double d, double a) {
+        QColor ac = accent;
+        ac.setAlpha(int(235 * a));
         painter->setPen(Qt::NoPen);
         painter->setBrush(ac);
-        painter->drawEllipse(QRectF(px, py, 32, 32));
+        painter->drawEllipse(c, d / 2, d / 2);
         QPainterPath tri;
-        tri.moveTo(px + 12.5, py + 9.5);
-        tri.lineTo(px + 12.5, py + 22.5);
-        tri.lineTo(px + 23, py + 16);
+        tri.moveTo(c.x() - d * 0.12, c.y() - d * 0.24);
+        tri.lineTo(c.x() - d * 0.12, c.y() + d * 0.24);
+        tri.lineTo(c.x() + d * 0.26, c.y());
         tri.closeSubpath();
-        painter->setBrush(QColor(255, 255, 255, int(240 * t)));
+        painter->setBrush(QColor(255, 255, 255, int(245 * a)));
         painter->drawPath(tri);
-        QFont hf = cf;
-        hf.setPointSizeF(8);
-        hf.setLetterSpacing(QFont::AbsoluteSpacing, 1.2);
-        painter->setFont(hf);
-        QColor hc = textColor;
-        hc.setAlpha(int(170 * t));
-        painter->setPen(hc);
-        painter->drawText(QRectF(px + 42, py, pw - 42, 32), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("DOUBLE-CLICK TO PLAY"));
-    }
+    };
+    auto dot = [&](QPointF c) {
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(dotColor);
+        painter->drawEllipse(c, 4, 4);
+    };
 
-    // rim: selected gets the accent ring
-    QColor edge = selected ? app.color(grp, QPalette::Highlight) : QColor(255, 255, 255, darkApp ? int(46 + 70 * t) : 220);
-    painter->setPen(QPen(edge, selected ? 1.8 : 1.0));
-    painter->setBrush(Qt::NoBrush);
-    painter->drawPath(shape);
+    switch (style) {
+        default:
+        case 1: {  // Tile: no card until you hover. Icon, name, meta.
+            const double rad = 26;
+            glass(card, rad, 6, 24);
+            drawIcon(QPointF(card.center().x(), card.top() + 78 - 4 * t), 84 * (1 + 0.08 * t));
+            text(QRectF(card.left() + 12, card.top() + 128, card.width() - 24, 26), name, font("Manrope", 11.5, QFont::ExtraBold), fg, Qt::AlignHCenter);
+            text(QRectF(card.left() + 12, card.top() + 154, card.width() - 24, 20), meta, font("Manrope", 8.5, QFont::Medium), muted, Qt::AlignHCenter);
+            dot(QPointF(card.right() - 20, card.top() + 20));
+            break;
+        }
+        case 2: {  // Poster: tall, tinted art on top, name and meta below.
+            const double rad = 26;
+            glass(card, rad, 24, 40);
+            const QRectF art(card.left() + 6, card.top() + 6, card.width() - 12, 184);
+            tintTile(art, rad - 6, int(120 * ps + 40 * t), int(70 * ps));
+            drawIcon(art.center() + QPointF(0, -6 * t), 92 * (1 + 0.08 * t));
+            text(QRectF(card.left() + 18, art.bottom() + 14, card.width() - 36, 28), name, font("Manrope", 12, QFont::ExtraBold), fg, Qt::AlignLeft);
+            text(QRectF(card.left() + 18, art.bottom() + 42, card.width() - 36, 20), meta, font("Manrope", 8.5, QFont::Medium), muted, Qt::AlignLeft);
+            dot(QPointF(art.right() - 16, art.top() + 16));
+            break;
+        }
+        case 3: {  // Row: one wide line. Play button replaces the status dot on hover.
+            const double rad = 22;
+            glass(card, rad, 16, 34);
+            const QRectF tile(card.left() + 10, card.top() + 10, card.height() - 20, card.height() - 20);
+            tintTile(tile, 14, int(110 * ps), int(60 * ps));
+            drawIcon(tile.center(), tile.width() * 0.62);
+            text(QRectF(tile.right() + 16, card.top() + 12, card.width() - tile.width() - 90, 26), name, font("Manrope", 12, QFont::ExtraBold), fg, Qt::AlignLeft);
+            text(QRectF(tile.right() + 16, card.top() + 38, card.width() - tile.width() - 90, 20), meta, font("Manrope", 8.5, QFont::Medium), muted, Qt::AlignLeft);
+            if (t > 0.03)
+                playDot(QPointF(card.right() - 36, card.center().y()), 32, t);
+            else
+                dot(QPointF(card.right() - 36, card.center().y()));
+            break;
+        }
+        case 4: {  // Glass: icon top-left, name bottom-left, bloom from the icon on hover.
+            const double rad = 26;
+            glass(card, rad, 16, 30);
+            painter->save();
+            QPainterPath cp;
+            cp.addRoundedRect(card, rad, rad);
+            painter->setClipPath(cp);
+            QRadialGradient bl(card.topLeft() + QPointF(56, 56), 150);
+            QColor b = tint;
+            b.setAlpha(int(30 + 90 * t));
+            bl.setColorAt(0, b);
+            b.setAlpha(0);
+            bl.setColorAt(1, b);
+            painter->fillRect(card, bl);
+            painter->restore();
+            drawIcon(card.topLeft() + QPointF(54, 54 - 3 * t), 60 * (1 + 0.1 * t));
+            dot(QPointF(card.right() - 22, card.top() + 22));
+            text(QRectF(card.left() + 22, card.bottom() - 62, card.width() - 44, 28), name, font("Manrope", 13, QFont::ExtraBold), fg, Qt::AlignLeft);
+            text(QRectF(card.left() + 22, card.bottom() - 36, card.width() - 44, 20), meta, font("Manrope", 8.5, QFont::Medium), muted, Qt::AlignLeft);
+            break;
+        }
+        case 5: {  // Icon only: a rounded app-icon tile with the name under it, like a launchpad.
+            const QRectF tile(card.left() + 8, card.top() + 4, card.width() - 16, card.width() - 16);
+            const double s = 1.0 + 0.06 * t;
+            const QRectF ts(tile.center().x() - tile.width() * s / 2, tile.center().y() - tile.height() * s / 2, tile.width() * s, tile.height() * s);
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(QColor(0, 0, 0, int(40 + 40 * t)));
+            painter->drawRoundedRect(ts.adjusted(6, 10, -6, 12 + 4 * t), 30, 30);
+            tintTile(ts, 30, int(130 * ps + 40 * t), int(80 * ps));
+            drawIcon(ts.center(), ts.width() * 0.6);
+            ring(ts.adjusted(-4, -4, 4, 4), 34, t);
+            text(QRectF(card.left(), card.bottom() - 34, card.width(), 22), name, font("Manrope", 10.5, QFont::Bold), fg, Qt::AlignHCenter);
+            if (running)
+                dot(QPointF(ts.right() - 14, ts.top() + 14));
+            break;
+        }
+        case 6: {  // Banner: wide, tint washes in from the left, serif name.
+            const double rad = 28;
+            glass(card, rad, 14, 26);
+            painter->save();
+            QPainterPath cp;
+            cp.addRoundedRect(card, rad, rad);
+            painter->setClipPath(cp);
+            QLinearGradient w(card.topLeft(), card.topRight());
+            QColor c1 = tint;
+            c1.setAlpha(int(90 * ps + 60 * t));
+            w.setColorAt(0, c1);
+            c1.setAlpha(0);
+            w.setColorAt(0.75, c1);
+            painter->fillRect(card, w);
+            painter->restore();
+            drawIcon(QPointF(card.left() + 58 + 4 * t, card.center().y()), 76 * (1 + 0.06 * t));
+            text(QRectF(card.left() + 116, card.top() + 28, card.width() - 190, 34), name, font("Instrument Serif", 21, QFont::Normal), fg, Qt::AlignLeft);
+            text(QRectF(card.left() + 116, card.top() + 64, card.width() - 190, 22), meta, font("Manrope", 8.5, QFont::Medium), muted, Qt::AlignLeft);
+            if (t > 0.03)
+                playDot(QPointF(card.right() - 38 - 8 * (1 - t), card.center().y()), 36, t);
+            else
+                dot(QPointF(card.right() - 38, card.center().y()));
+            break;
+        }
+        case 7: {  // Medallion: round disc, centered serif name. Ring grows on hover.
+            const double rad = 30;
+            if (t > 0.02)
+                glass(card, rad, 0, 20);
+            const QPointF c(card.center().x(), card.top() + 98 - 3 * t);
+            const double d = 128 * (1 + 0.05 * t);
+            QRadialGradient g(c - QPointF(0, d * 0.2), d * 0.7);
+            QColor c1 = tint;
+            c1.setAlpha(int(170 * ps + 40 * t));
+            QColor c2 = tint.darker(dk ? 260 : 140);
+            c2.setAlpha(int(90 * ps));
+            g.setColorAt(0, c1);
+            g.setColorAt(1, c2);
+            painter->setPen(QPen(QColor(255, 255, 255, dk ? 60 : 210), 1));
+            painter->setBrush(g);
+            painter->drawEllipse(c, d / 2, d / 2);
+            painter->setBrush(Qt::NoBrush);
+            QColor rc = accent;
+            rc.setAlpha(selected ? 255 : int(255 * t));
+            painter->setPen(QPen(rc, 1.5));
+            painter->drawEllipse(c, d / 2 + 7 + 3 * t, d / 2 + 7 + 3 * t);
+            drawIcon(c, d * 0.56);
+            text(QRectF(card.left() + 8, card.top() + 176, card.width() - 16, 32), name, font("Instrument Serif", 17, QFont::Normal), fg, Qt::AlignHCenter);
+            text(QRectF(card.left() + 8, card.top() + 206, card.width() - 16, 20), meta, font("Manrope", 8.5, QFont::Medium), muted, Qt::AlignHCenter);
+            if (running)
+                dot(QPointF(c.x() + d * 0.36, c.y() - d * 0.36));
+            break;
+        }
+    }
 
     painter->restore();
 }
 
+static int s_cardStyle = 0;
+int ListViewDelegate::cardStyle()
+{
+    if (s_cardStyle == 0) {
+        bool ok = false;
+        const int e = qEnvironmentVariable("ELYSIUM_CARD").toInt(&ok);
+        s_cardStyle = ok && e >= 1 && e <= 7 ? e : 2;
+    }
+    return s_cardStyle;
+}
+void ListViewDelegate::setCardStyle(int s)
+{
+    s_cardStyle = ((s - 1) % 7 + 7) % 7 + 1;
+}
+QSize ListViewDelegate::cardCell()
+{
+    static const QSize sizes[] = { {}, { 224, 190 }, { 232, 300 }, { 396, 84 }, { 276, 168 }, { 152, 188 }, { 356, 120 }, { 204, 236 } };
+    return sizes[cardStyle()] + QSize(16, 16);
+}
+
 QSize ListViewDelegate::sizeHint([[maybe_unused]] const QStyleOptionViewItem& option, [[maybe_unused]] const QModelIndex& index) const
 {
-    return QSize(252, 366);
+    return cardCell();
 }
 
 class NoReturnTextEdit : public QTextEdit {

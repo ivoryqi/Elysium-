@@ -378,6 +378,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         auto delegate = new ListViewDelegate(this);
         view->setItemDelegate(delegate);
         view->setMouseTracking(true);
+        {
+            auto* cyc = new QShortcut(QKeySequence(Qt::CTRL | Qt::ALT | Qt::Key_C), this);
+            connect(cyc, &QShortcut::activated, this, [this]() {
+                ListViewDelegate::setCardStyle(ListViewDelegate::cardStyle() + 1);
+                emit proxymodel->layoutChanged();
+                view->viewport()->update();
+            });
+        }
         connect(delegate, &ListViewDelegate::animationTick, view->viewport(), qOverload<>(&QWidget::update));
         view->setFrameShape(QFrame::NoFrame);
         // do not show ugly blue border on the mac
