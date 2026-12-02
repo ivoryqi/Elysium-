@@ -18,12 +18,13 @@
 class GlassPane : public QWidget {
     Q_OBJECT
    public:
-    explicit GlassPane(QWidget* parent = nullptr, int radius = 26);
+    explicit GlassPane(QWidget* parent = nullptr, int radius = 26, bool frost = false);
 
    protected:
     void paintEvent(QPaintEvent* event) override;
 
    private:
     int m_radius;
+    bool m_frost;  // light white frost over the blur, for small chips that carry white text
     QImage m_sample;  // the piece of backdrop this pane shows, used to pick the wash strength
 };

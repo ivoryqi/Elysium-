@@ -16,7 +16,7 @@
 #include <QPainterPath>
 #include "AnimatedHero.h"
 
-GlassPane::GlassPane(QWidget* parent, int radius) : QWidget(parent), m_radius(radius)
+GlassPane::GlassPane(QWidget* parent, int radius, bool frost) : QWidget(parent), m_radius(radius), m_frost(frost)
 {
     setAttribute(Qt::WA_NoSystemBackground, false);
 }
@@ -44,7 +44,7 @@ void GlassPane::paintEvent(QPaintEvent*)
     if (hero) {
         const QImage blur = hero->blurredBackdrop();
         if (!blur.isNull() && !hero->size().isEmpty()) {
-            const QRect g = geometry();
+            const QRect g(mapTo(hero, QPoint(0, 0)), size());
             const double sx = double(blur.width()) / hero->width();
             const double sy = double(blur.height()) / hero->height();
             const QRectF src(g.left() * sx, g.top() * sy, g.width() * sx, g.height() * sy);
@@ -71,6 +71,10 @@ void GlassPane::paintEvent(QPaintEvent*)
             wash = QColor(255, 255, 255);
             alpha = 200;
         }
+    }
+    if (m_frost) {
+        wash = QColor(255, 255, 255);
+        alpha = 60;
     }
     p.fillRect(rect(), QColor(wash.red(), wash.green(), wash.blue(), alpha));
 

@@ -321,9 +321,8 @@ QPushButton#heroGhost { background: transparent; color: @text@; border: 1px soli
 QPushButton#heroGhost:hover { background: @bg@; }
 QPushButton#heroGhost:disabled { color: @muted@; }
 QPushButton#heroGhostSmall { background: transparent; color: @text@; border: 1px solid @border@; border-radius: 18px; padding: 8px 18px; }
-QLabel#glassPill { background: rgba(255,255,255,70); color: #ffffff; border: 1px solid rgba(255,255,255,110); border-radius: 17px; padding: 7px 16px; font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 10px; letter-spacing: 1px; }
-QFrame#statCard { background: rgba(255,255,255,60); border: 1px solid rgba(255,255,255,100); border-radius: 18px; }
-QFrame#statCard QLabel { background: transparent; color: #ffffff; }
+QLabel#glassPill { background: transparent; color: #ffffff; border: 1px solid transparent; padding: 7px 16px; font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 10px; letter-spacing: 1px; }
+QWidget#statCard QLabel { background: transparent; color: #ffffff; }
 QLabel#statLabel { font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 9px; letter-spacing: 2px; }
 QLabel#statValue { font-family: "Crimson Pro", "Georgia", serif; font-size: 38px; font-weight: 300; }
 QFrame#glassCard { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: 26px; }
