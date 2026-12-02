@@ -50,6 +50,8 @@ TemplatesDialog::TemplatesDialog(QWidget* parent, const QString& preselectInstan
     setWindowTitle(tr("Templates"));
     resize(640, 460);
     auto* root = new QVBoxLayout(this);
+    root->setContentsMargins(22, 20, 22, 18);
+    root->setSpacing(14);
     auto* sub = new QLabel(tr("Save an instance's mods, packs, options and configs as a template, then apply it to any instance. "
                               "Applying only adds and updates files. Replaced files are backed up first."));
     sub->setWordWrap(true);
@@ -58,7 +60,9 @@ TemplatesDialog::TemplatesDialog(QWidget* parent, const QString& preselectInstan
     auto* body = new QHBoxLayout;
     m_list = new QListWidget;
     body->addWidget(m_list, 1);
+    body->setSpacing(16);
     auto* side = new QVBoxLayout;
+    side->setSpacing(8);
     m_detail = new QLabel;
     m_detail->setWordWrap(true);
     m_detail->setAlignment(Qt::AlignTop | Qt::AlignLeft);
@@ -145,7 +149,7 @@ void TemplatesDialog::selectionChanged()
         files++;
         bytes += it.fileInfo().size();
     }
-    m_detail->setText(tr("%1\n\n%2 files, %3\nCreated %4").arg(name).arg(files).arg(QLocale().formattedDataSize(bytes)).arg(created.isEmpty() ? tr("unknown") : created));
+    m_detail->setText(tr("<span style='font-size:17px'>%1</span><br><br>%2 files, %3<br>Created %4").arg(name).arg(files).arg(QLocale().formattedDataSize(bytes)).arg(created.isEmpty() ? tr("unknown") : created.left(10)));
 }
 
 void TemplatesDialog::saveTemplate()

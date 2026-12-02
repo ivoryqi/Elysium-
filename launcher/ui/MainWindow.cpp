@@ -1078,6 +1078,40 @@ void MainWindow::retranslateUi()
                 APPLICATION->themeManager()->applyCurrentlySelectedTheme();
                 ad.hide();
             }
+            if (qEnvironmentVariableIsSet("ELYSIUM_TEMPLATES") && m_selectedInstance) {
+                // Click-test: drive save, apply and delete, auto-answering the modal prompts.
+                TemplatesDialog td(this, m_selectedInstance->id());
+                td.show();
+                QApplication::processEvents();
+                td.grab().save(prefix + "-templates-empty.png");
+                QTimer poll;
+                poll.setInterval(50);
+                connect(&poll, &QTimer::timeout, &td, [&td] {
+                    auto* m = QApplication::activeModalWidget();
+                    if (!m || m == &td)
+                        return;
+                    if (auto* in = qobject_cast<QInputDialog*>(m)) {
+                        in->setTextValue("Test template");
+                        in->accept();
+                    } else {
+                        m->grab().save(QDir::homePath() + "/shots/modal-" + QString::number(QDateTime::currentMSecsSinceEpoch()) + ".png");
+                        if (auto* d = qobject_cast<QDialog*>(m))
+                            d->accept();
+                    }
+                });
+                poll.start();
+                QMetaObject::invokeMethod(&td, "saveTemplate", Qt::DirectConnection);
+                QApplication::processEvents();
+                td.grab().save(prefix + "-templates-saved.png");
+                QMetaObject::invokeMethod(&td, "applyTemplate", Qt::DirectConnection);
+                QApplication::processEvents();
+                td.grab().save(prefix + "-templates-applied.png");
+                QMetaObject::invokeMethod(&td, "deleteTemplate", Qt::DirectConnection);
+                QApplication::processEvents();
+                td.grab().save(prefix + "-templates-deleted.png");
+                poll.stop();
+                td.hide();
+            }
             SyncModpackDialog dlg(this, QString());
             dlg.show();
             QApplication::processEvents();
