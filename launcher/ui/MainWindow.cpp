@@ -408,8 +408,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         auto* titles = new QVBoxLayout();
         titles->setSpacing(0);
         auto* libTitle = new QLabel(library);
-        libTitle->setTextFormat(Qt::RichText);
-        libTitle->setText(tr("Your %1").arg("<i style=\"font-family:'" + ElysiumTheme::displayFont() + "','Georgia','DejaVu Serif',serif;\">" + tr("library") + "</i>"));
+        libTitle->setText(tr("Your library"));
         libTitle->setObjectName("libraryTitle");
         m_libraryCount = new QLabel(library);
         m_libraryCount->setObjectName("libraryCount");
@@ -904,6 +903,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             auto* gridBack = new QPushButton(tr("Hero view"), library);
             gridBack->setObjectName("heroGhostSmall");
             gridBack->setAutoDefault(false);
+            gridBack->hide();  // the sidebar Home row switches back
             top->addWidget(gridBack, 0, Qt::AlignVCenter);
             auto applyMode = [this, library, wrap, splitWrap](bool hero) {
                 m_heroMode = hero;

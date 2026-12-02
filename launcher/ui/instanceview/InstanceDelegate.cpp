@@ -193,17 +193,19 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
         if (!m_timer->isActive())
             m_timer->start();
     }
-    const double lift = -5.0 * t * (hovered ? 1.0 : 0.5);
+    const double lift = -9.0 * t * (hovered ? 1.0 : 0.5);
 
     // card: soft shadow, flat surface, artwork plate on top
     QRectF card = QRectF(opt.rect).adjusted(8, 8, -8, -8);
     card.translate(0, lift);
     const QPalette app = QApplication::palette();
     const auto grp = cg == QPalette::Disabled ? QPalette::Disabled : QPalette::Active;
-    for (int i = 6; i >= 1; --i) {
+    // layered contact + ambient shadow: tight and dark underneath, wide and soft further out, both grow on hover
+    for (int i = 14; i >= 1; --i) {
         painter->setPen(Qt::NoPen);
-        painter->setBrush(QColor(0, 0, 0, int((6 + 8 * t) / (1 + i * 0.35))));
-        painter->drawRoundedRect(card.adjusted(-i, -i + 4 + i, i, i + 4 + i), Tokens::radiusMd + i, Tokens::radiusMd + i);
+        const double spread = i * (1.0 + 0.5 * t);
+        painter->setBrush(QColor(0, 0, 0, int((7 + 9 * t) / (1 + i * 0.28))));
+        painter->drawRoundedRect(card.adjusted(-spread * 0.6, -spread * 0.2 + spread, spread * 0.6, spread + spread * 0.5 + 3 + 4 * t), Tokens::radiusMd + spread * 0.6, Tokens::radiusMd + spread * 0.6);
     }
     QColor textColor = app.color(grp, QPalette::Text);
     const bool darkApp = app.color(grp, QPalette::Window).lightness() < 128;
@@ -237,6 +239,27 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     painter->drawRoundedRect(card, Tokens::radiusMd, Tokens::radiusMd);
     painter->setPen(QPen(QColor(255, 255, 255, darkApp ? 70 : 220), 1));
     painter->drawLine(QPointF(card.left() + Tokens::radiusMd, card.top() + 0.5), QPointF(card.right() - Tokens::radiusMd, card.top() + 0.5));
+
+    // volume: a diagonal specular sheen from the top-left and a darker lower edge, like a thick pane of glass
+    {
+        painter->save();
+        QPainterPath cp;
+        cp.addRoundedRect(card, Tokens::radiusMd, Tokens::radiusMd);
+        painter->setClipPath(cp);
+        QLinearGradient sheen(card.topLeft(), QPointF(card.left() + card.width() * 0.8, card.top() + card.height() * 0.55));
+        sheen.setColorAt(0, QColor(255, 255, 255, int((darkApp ? 52 : 120) + 40 * t)));
+        sheen.setColorAt(1, QColor(255, 255, 255, 0));
+        painter->fillRect(card, sheen);
+        QLinearGradient low(QPointF(0, card.bottom() - 46), card.bottomLeft());
+        low.setColorAt(0, QColor(0, 0, 0, 0));
+        low.setColorAt(1, QColor(0, 0, 0, darkApp ? 70 : 28));
+        painter->fillRect(card, low);
+        painter->restore();
+        // inner rim: a faint second outline just inside the edge
+        painter->setPen(QPen(QColor(255, 255, 255, darkApp ? 18 + int(24 * t) : 90), 1));
+        painter->setBrush(Qt::NoBrush);
+        painter->drawRoundedRect(card.adjusted(2, 2, -2, -2), Tokens::radiusMd - 2, Tokens::radiusMd - 2);
+    }
 
     // artwork area: tinted glow behind the icon
     QRectF artRect(card.left() + 8, card.top() + 8, card.width() - 16, kArtH);
@@ -273,7 +296,18 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
         mode = QIcon::Disabled;
     QIcon::State state = opt.state & QStyle::State_Open ? QIcon::On : QIcon::Off;
     QRect iconbox(artRect.left(), artRect.top() + (kArtH - kCardIcon) / 2, artRect.width(), kCardIcon);
-    opt.icon.paint(painter, iconbox, Qt::AlignCenter, mode, state);
+    {
+        const double sc = 1.0 + 0.07 * t;
+        const QPointF c = iconbox.center();
+        painter->setPen(Qt::NoPen);
+        for (int i = 5; i >= 1; --i) {
+            painter->setBrush(QColor(0, 0, 0, 16 + int(8 * t)));
+            painter->drawEllipse(QPointF(c.x(), c.y() + kCardIcon * 0.42 + 4 * t), kCardIcon * 0.34 * sc + i * 3, 5 + i * 1.6);
+        }
+        const QSizeF isz(kCardIcon * sc, kCardIcon * sc);
+        QRect scaled(int(c.x() - isz.width() / 2), int(c.y() - isz.height() / 2 - 4 * t), int(isz.width()), int(isz.height()));
+        opt.icon.paint(painter, scaled, Qt::AlignCenter, mode, state);
+    }
 
     // name (up to two lines, elided)
     QRect textRect = opt.rect.adjusted(20, 8 + kArtH + 16, -20, -14).translated(0, int(lift));
