@@ -48,6 +48,8 @@ static QString humanSize(qint64 n)
     return QLocale().formattedDataSize(n);
 }
 
+static QSet<QString> uncheckedPaths(QTreeWidget* tree);
+
 SyncModpackDialog::SyncModpackDialog(QWidget* parent, const QString& preselectSourceInstanceId) : QDialog(parent)
 {
     setWindowTitle(tr("Sync Modpack"));
@@ -248,17 +250,25 @@ void SyncModpackDialog::preview()
     for (int c = 0; c < 4; ++c)
         if (c != 2)
             m_tree->resizeColumnToContents(c);
-    QString text = m_plan.isEmpty() ? tr("Already in sync. Nothing to do.")
-                                    : tr("%1 to add, %2 to update, %3 to remove. About %4 to copy.")
-                                          .arg(m_plan.count(ActionKind::Add))
-                                          .arg(m_plan.count(ActionKind::Update))
-                                          .arg(m_plan.count(ActionKind::Remove))
-                                          .arg(humanSize(m_plan.bytesToCopy()));
-    if (!m_plan.notes.isEmpty())
-        text += "  " + m_plan.notes.join(" ");
-    m_summary->setText(text);
+    const QString notes = m_plan.notes.join(" ");
+    auto refresh = [this, notes]() {
+        const Plan kept = withoutPaths(m_plan, uncheckedPaths(m_tree));
+        QString text = m_plan.isEmpty() ? tr("Already in sync. Nothing to do.")
+                       : kept.isEmpty() ? tr("Every file is unchecked. Nothing will be copied.")
+                                        : tr("%1 to add, %2 to update, %3 to remove. About %4 to copy.")
+                                              .arg(kept.count(ActionKind::Add))
+                                              .arg(kept.count(ActionKind::Update))
+                                              .arg(kept.count(ActionKind::Remove))
+                                              .arg(humanSize(kept.bytesToCopy()));
+        if (!notes.isEmpty())
+            text += "  " + notes;
+        m_summary->setText(text);
+        m_syncButton->setEnabled(!kept.isEmpty());
+    };
+    disconnect(m_tree, &QTreeWidget::itemChanged, nullptr, nullptr);
+    connect(m_tree, &QTreeWidget::itemChanged, this, [refresh](QTreeWidgetItem*, int) { refresh(); });
+    refresh();
     m_planFresh = true;
-    m_syncButton->setEnabled(!m_plan.isEmpty());
 }
 
 static QSet<QString> uncheckedPaths(QTreeWidget* tree)
