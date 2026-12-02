@@ -64,6 +64,7 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QInputDialog>
+#include <QComboBox>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QMainWindow>
@@ -1108,6 +1109,10 @@ void MainWindow::retranslateUi()
                 QMetaObject::invokeMethod(&td, "saveTemplate", Qt::DirectConnection);
                 QApplication::processEvents();
                 td.grab().save(prefix + "-templates-saved.png");
+                if (auto* combo = td.findChild<QComboBox*>()) {
+                    combo->setCurrentIndex((combo->currentIndex() + 1) % combo->count());
+                    qInfo() << "TEMPLATE-TEST applying to" << combo->currentText();
+                }
                 QMetaObject::invokeMethod(&td, "applyTemplate", Qt::DirectConnection);
                 QApplication::processEvents();
                 td.grab().save(prefix + "-templates-applied.png");
