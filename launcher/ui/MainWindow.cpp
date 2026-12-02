@@ -402,8 +402,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         auto* library = new AnimatedHero(ui->centralWidget);
         library->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool());
         auto* lv = new QVBoxLayout(library);
-        lv->setContentsMargins(24, 20, 24, 0);
-        lv->setSpacing(14);
+        lv->setContentsMargins(40, 34, 40, 0);
+        lv->setSpacing(20);
         auto* top = new QHBoxLayout();
         auto* titles = new QVBoxLayout();
         titles->setSpacing(0);
@@ -413,8 +413,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         m_libraryCount = new QLabel(library);
         m_libraryCount->setObjectName("libraryCount");
         m_libraryCount->setProperty("muted", true);
-        titles->addWidget(libTitle);
         titles->addWidget(m_libraryCount);
+        titles->addWidget(libTitle);
         top->addLayout(titles);
         top->addStretch(1);
         auto* search = new QLineEdit(library);
@@ -2916,7 +2916,7 @@ void MainWindow::updateHero()
         lastId = curId;
     }
     if (m_libraryCount)
-        { int n = proxymodel ? proxymodel->rowCount() : 0; m_libraryCount->setText(n == 1 ? tr("1 instance") : tr("%1 instances").arg(n)); }
+        { int n = proxymodel ? proxymodel->rowCount() : 0; m_libraryCount->setText((n == 1 ? tr("1 instance") : tr("%1 instances").arg(n)).toUpper()); }
     if (m_thumbLayout) {
         while (auto* it = m_thumbLayout->takeAt(0)) {
             if (auto* w = it->widget())

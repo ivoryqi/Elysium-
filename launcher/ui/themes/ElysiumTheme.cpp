@@ -341,7 +341,7 @@ QLabel#pageHeader { color: @text@; }
 /* ---- Elysium page chrome ---- */
 QLabel#elysiumTitle { font-size: 20px; font-weight: 500; }
 QLabel#elysiumSubtitle, QLabel[muted="true"] { color: @muted@; }
-QLabel#libraryCount { font-family: "Manrope", "DejaVu Sans"; font-size: 13px; font-weight: 500; color: @muted@; }
+QLabel#libraryCount { font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 700; letter-spacing: 2.4px; color: @accent@; padding-left: 3px; }
 QWidget#leftPane { background: transparent; border: none; }
 QWidget#sidebar { background: transparent; }
 /* ---- Frost pass: every control is translucent glass with a light edge ---- */
@@ -430,7 +430,7 @@ QPushButton#pillSecondary { background: @bg@; color: @text@; border: 1px solid t
 QPushButton#pillSecondary:hover { background: @surfaceHi@; }
 QPushButton#pillSecondary:disabled { color: @muted@; }
 QPushButton#pillSecondary::menu-indicator { image: none; width: 0; }
-QLabel#libraryTitle { font-family: "Manrope", "DejaVu Sans"; font-size: 36px; font-weight: 800; letter-spacing: -1.2px; padding-bottom: 2px; }
+QLabel#libraryTitle { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 58px; font-weight: 400; letter-spacing: -1px; padding-bottom: 6px; }
 QLineEdit#librarySearch { border-radius: @rMd@; padding: 8px 16px; min-width: 220px; background: transparent; border: none; }
 QLabel#elysiumBadge { background: @accent@; color: @accentText@; border-radius: @rXs@; padding: 2px 10px; font-weight: 500; }
 QFrame#emptyCard { background: @glass@; border: 1px solid @glassBorder@; border-radius: @rLg@; }

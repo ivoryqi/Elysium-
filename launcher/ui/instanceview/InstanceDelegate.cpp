@@ -199,15 +199,17 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     }
     const double lift = -9.0 * t * (hovered ? 1.0 : 0.5);
 
-    // ---- Elysium card v4: a large frosted tile. Big icon, name, chips, and a hover that lifts, blooms and sweeps ----
+    // ---- Elysium card v5: a tall poster card. Concentric rounding (card 30 > art 22 > chips pill), art panel tinted from the icon ----
     const QPalette app = QApplication::palette();
     const auto grp = cg == QPalette::Disabled ? QPalette::Disabled : QPalette::Active;
     const bool darkApp = app.color(grp, QPalette::Window).lightness() < 128;
     const double ps = ElysiumTheme::panelScale();
     const QColor textColor = app.color(grp, QPalette::Text);
-    QRectF card = QRectF(opt.rect).adjusted(8, 8, -8, -8);
-    card.translate(0, -8.0 * t);
-    const double rad = Tokens::radiusLg;
+    QRectF card = QRectF(opt.rect).adjusted(9, 9, -9, -9);
+    card.translate(0, -10.0 * t);
+    const double rad = 30.0;
+    const double inset = 8.0;
+    const double artRad = rad - inset;
 
     static QHash<QString, QColor> tints;
     QColor tint = tints.value(key);
@@ -228,66 +230,68 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
         tints.insert(key, tint);
     }
 
-    // shadow grows with hover, so the tile reads as lifting off the glass
+    // soft shadow that deepens and spreads on hover
     painter->setPen(Qt::NoPen);
-    for (int i = 14; i >= 1; --i) {
-        const double sp = i * (1.0 + 0.7 * t);
-        painter->setBrush(QColor(0, 0, 0, int((5 + 9 * t) / (1 + i * 0.28))));
-        painter->drawRoundedRect(card.adjusted(-sp * 0.4, sp * 0.5, sp * 0.4, sp * 1.0 + 2 + 6 * t), rad + sp * 0.4, rad + sp * 0.4);
+    for (int i = 16; i >= 1; --i) {
+        const double sp = i * (1.0 + 0.8 * t);
+        painter->setBrush(QColor(0, 0, 0, int((5 + 10 * t) / (1 + i * 0.25))));
+        painter->drawRoundedRect(card.adjusted(-sp * 0.4, sp * 0.6, sp * 0.4, sp * 1.1 + 4 + 8 * t), rad + sp * 0.4, rad + sp * 0.4);
     }
     QPainterPath shape;
     shape.addRoundedRect(card, rad, rad);
     QLinearGradient slab(card.topLeft(), card.bottomLeft());
-    slab.setColorAt(0, QColor(255, 255, 255, int(((darkApp ? 34 : 160) + 26 * t) * ps)));
-    slab.setColorAt(1, QColor(255, 255, 255, int(((darkApp ? 14 : 90) + 16 * t) * ps)));
+    slab.setColorAt(0, QColor(255, 255, 255, int(((darkApp ? 30 : 150) + 22 * t) * ps)));
+    slab.setColorAt(1, QColor(255, 255, 255, int(((darkApp ? 12 : 80) + 14 * t) * ps)));
     painter->setBrush(slab);
     painter->drawPath(shape);
 
+    // art panel
+    const QRectF art(card.left() + inset, card.top() + inset, card.width() - 2 * inset, 196);
+    QPainterPath artShape;
+    artShape.addRoundedRect(art, artRad, artRad);
     painter->save();
-    painter->setClipPath(shape);
-    // bloom behind the icon, grows on hover
-    const QRectF tileRect(card.left() + 18, card.top() + 18, 84, 84);
-    QRadialGradient bloom(tileRect.center(), 120);
-    QColor bc = tint; bc.setAlpha(int((darkApp ? 50 : 60) * ps + 80 * t));
-    bloom.setColorAt(0, bc);
-    bc.setAlpha(0);
-    bloom.setColorAt(1, bc);
-    painter->fillPath(shape, bloom);
-    // sweep: a soft diagonal highlight that crosses the tile as hover eases in
+    painter->setClipPath(artShape);
+    QLinearGradient ag(art.topLeft(), art.bottomRight());
+    QColor a1 = tint; a1.setAlpha(int((darkApp ? 150 : 170) * ps + 40 * t));
+    QColor a2 = tint.darker(darkApp ? 320 : 150); a2.setAlpha(int((darkApp ? 120 : 90) * ps + 30 * t));
+    ag.setColorAt(0, a1);
+    ag.setColorAt(1, a2);
+    painter->fillRect(art, ag);
+    // light pool behind the icon, breathes with hover
+    QRadialGradient pool(QPointF(art.center().x(), art.center().y() + 8), 120 + 30 * t);
+    pool.setColorAt(0, QColor(255, 255, 255, int(70 + 60 * t)));
+    pool.setColorAt(1, QColor(255, 255, 255, 0));
+    painter->fillRect(art, pool);
+    // top gloss
+    QLinearGradient gloss(art.topLeft(), QPointF(art.left(), art.top() + art.height() * 0.5));
+    gloss.setColorAt(0, QColor(255, 255, 255, darkApp ? 46 : 90));
+    gloss.setColorAt(1, QColor(255, 255, 255, 0));
+    painter->fillRect(art, gloss);
+    // diagonal sweep while hover eases in
     if (t > 0.01 && t < 0.99) {
-        const double x = card.left() - 80 + (card.width() + 160) * t;
-        QLinearGradient sw(QPointF(x - 60, card.top()), QPointF(x + 60, card.top() + 40));
+        const double x = art.left() - 100 + (art.width() + 200) * t;
+        QLinearGradient sw(QPointF(x - 70, art.top()), QPointF(x + 70, art.top() + 60));
         sw.setColorAt(0, QColor(255, 255, 255, 0));
-        sw.setColorAt(0.5, QColor(255, 255, 255, darkApp ? 40 : 90));
+        sw.setColorAt(0.5, QColor(255, 255, 255, darkApp ? 60 : 110));
         sw.setColorAt(1, QColor(255, 255, 255, 0));
-        painter->fillRect(card, sw);
+        painter->fillRect(art, sw);
     }
     painter->restore();
-
-    QColor edge = selected ? app.color(grp, QPalette::Highlight) : QColor(255, 255, 255, darkApp ? int(46 + 70 * t) : 220);
-    painter->setPen(QPen(edge, selected ? 1.8 : 1.0));
+    painter->setPen(QPen(QColor(255, 255, 255, darkApp ? 50 : 200), 1));
     painter->setBrush(Qt::NoBrush);
-    painter->drawPath(shape);
-    painter->setPen(QPen(QColor(255, 255, 255, darkApp ? 60 : 230), 1));
-    painter->drawLine(QPointF(card.left() + rad, card.top() + 0.5), QPointF(card.right() - rad, card.top() + 0.5));
+    painter->drawPath(artShape);
 
-    // icon tile
-    QLinearGradient tg(tileRect.topLeft(), tileRect.bottomRight());
-    QColor t1 = tint; t1.setAlpha(int((darkApp ? 100 : 120) * ps + 40 * t));
-    QColor t2 = tint.darker(darkApp ? 230 : 130); t2.setAlpha(int((darkApp ? 70 : 60) * ps));
-    tg.setColorAt(0, t1);
-    tg.setColorAt(1, t2);
-    const double sc = 1.0 + 0.08 * t;
-    const QRectF tr(tileRect.center().x() - tileRect.width() * sc / 2, tileRect.center().y() - tileRect.height() * sc / 2, tileRect.width() * sc, tileRect.height() * sc);
-    painter->setPen(QPen(QColor(255, 255, 255, darkApp ? 46 : 210), 1));
-    painter->setBrush(tg);
-    painter->drawRoundedRect(tr, Tokens::radiusMd, Tokens::radiusMd);
+    // icon: floats up and grows on hover, with a ground shadow that shrinks
     QIcon::Mode mode = QIcon::Normal;
     if (!(opt.state & QStyle::State_Enabled))
         mode = QIcon::Disabled;
     QIcon::State state = opt.state & QStyle::State_Open ? QIcon::On : QIcon::Off;
-    const double isz = 54 * sc;
-    opt.icon.paint(painter, QRect(int(tr.center().x() - isz / 2), int(tr.center().y() - isz / 2 - 2 * t), int(isz), int(isz)), Qt::AlignCenter, mode, state);
+    const double isz = 104 * (1.0 + 0.10 * t);
+    const QPointF ic(art.center().x(), art.center().y() - 6 - 8 * t);
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(QColor(0, 0, 0, int(60 - 25 * t)));
+    painter->drawEllipse(QPointF(art.center().x(), art.center().y() + 56), 40 - 8 * t, 7 - 2 * t);
+    opt.icon.paint(painter, QRect(int(ic.x() - isz / 2), int(ic.y() - isz / 2), int(isz), int(isz)), Qt::AlignCenter, mode, state);
 
     auto instance = (BaseInstance*)index.data(InstanceList::InstancePointerRole).value<void*>();
     QStringList chips;
@@ -307,83 +311,97 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
                 }
         }
     }
-    if (instance)
-        chips << (instance->lastLaunch() ? QDateTime::fromMSecsSinceEpoch(instance->lastLaunch()).date().toString("MMM d") : QStringLiteral("Not played"));
+    const bool crashed = instance && (instance->hasCrashed() || instance->hasVersionBroken());
+    const QString lastPlayed = instance && instance->lastLaunch() ? QDateTime::fromMSecsSinceEpoch(instance->lastLaunch()).date().toString("MMM d") : QStringLiteral("Not played");
 
-    // name next to the tile, up to two lines
-    const double tx = tileRect.right() + 18;
-    const double tw = card.right() - 22 - tx;
+    // status capsule on the art
+    QFont cf = opt.font;
+    cf.setFamily("Manrope");
+    cf.setWeight(QFont::DemiBold);
+    cf.setPointSizeF(8);
+    painter->setFont(cf);
+    QFontMetrics cfm(cf);
+    const QString stText = running ? QStringLiteral("Running") : crashed ? QStringLiteral("Crashed") : QStringLiteral("Ready");
+    const double sw2 = cfm.horizontalAdvance(stText) + 30;
+    const QRectF sr(art.right() - 12 - sw2, art.top() + 12, sw2, 22);
+    painter->setPen(QPen(QColor(255, 255, 255, 50), 1));
+    painter->setBrush(QColor(0, 0, 0, 70));
+    painter->drawRoundedRect(sr, 11, 11);
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(running ? QColor(110, 220, 150) : crashed ? QColor(240, 120, 110) : QColor(255, 255, 255, 150));
+    painter->drawEllipse(QPointF(sr.left() + 12, sr.center().y()), 3.5, 3.5);
+    painter->setPen(QColor(255, 255, 255, 230));
+    painter->drawText(QRectF(sr.left() + 20, sr.top(), sr.width() - 24, sr.height()), Qt::AlignLeft | Qt::AlignVCenter, stText);
+
+    // name: serif, one line
     QFont f = opt.font;
-    f.setFamily("Manrope");
-    f.setWeight(QFont::ExtraBold);
-    f.setPointSizeF(12);
+    f.setFamily("Instrument Serif");
+    f.setWeight(QFont::Normal);
+    f.setPointSizeF(19);
     painter->setFont(f);
     painter->setPen(textColor);
     QFontMetrics fm(f);
-    const QString name = index.data().toString();
-    QString l1 = name, l2;
-    if (fm.horizontalAdvance(name) > tw) {
-        int cut = 0;
-        while (cut < name.size() && fm.horizontalAdvance(name.left(cut + 1)) <= tw)
-            cut++;
-        const int sp = name.lastIndexOf(' ', cut);
-        if (sp > 3)
-            cut = sp;
-        l1 = name.left(cut).trimmed();
-        l2 = fm.elidedText(name.mid(cut).trimmed(), Qt::ElideRight, int(tw));
-    }
-    const double ny = tileRect.top() + (l2.isEmpty() ? 24 : 10) - 3 * t;
-    painter->drawText(QRectF(tx, ny, tw, fm.height()), Qt::AlignLeft | Qt::AlignVCenter, l1);
-    if (!l2.isEmpty())
-        painter->drawText(QRectF(tx, ny + fm.height(), tw, fm.height()), Qt::AlignLeft | Qt::AlignVCenter, l2);
+    const double px = card.left() + 20;
+    const double pw = card.width() - 40;
+    const double ny = art.bottom() + 14 - 2 * t;
+    painter->drawText(QRectF(px, ny, pw, 30), Qt::AlignLeft | Qt::AlignVCenter, fm.elidedText(index.data().toString(), Qt::ElideRight, int(pw)));
 
-    // chips row along the bottom
-    QFont cf = f;
-    cf.setWeight(QFont::DemiBold);
-    cf.setPointSizeF(8.5);
+    // chips
     painter->setFont(cf);
-    QFontMetrics cfm(cf);
-    double cx = card.left() + 18;
-    const double cy = card.bottom() - 18 - 22;
-    for (const QString& c : chips) {
+    double cx = px;
+    const double cy = ny + 36;
+    QStringList all = chips;
+    all << lastPlayed;
+    for (const QString& c : all) {
         const double w = cfm.horizontalAdvance(c) + 20;
-        if (cx + w > card.right() - 16)
+        if (cx + w > card.right() - 18)
             break;
         const QRectF cr(cx, cy, w, 22);
         painter->setPen(QPen(QColor(255, 255, 255, darkApp ? 40 : 200), 1));
-        painter->setBrush(QColor(255, 255, 255, darkApp ? int(18 + 14 * t) : int(110 + 40 * t)));
+        painter->setBrush(QColor(255, 255, 255, darkApp ? int(16 + 14 * t) : int(110 + 40 * t)));
         painter->drawRoundedRect(cr, 11, 11);
         painter->setPen(textColor);
         painter->drawText(cr, Qt::AlignCenter, c);
         cx += w + 6;
     }
 
-    // hover hint, fades in
-    if (t > 0.05) {
+    // play cue: a circle with a triangle and a line, slides up as hover eases in
+    if (t > 0.03) {
+        const double py = card.bottom() - 16 - 32 + 10 * (1.0 - t);
+        QColor ac = app.color(grp, QPalette::Highlight);
+        ac.setAlpha(int(230 * t));
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(ac);
+        painter->drawEllipse(QRectF(px, py, 32, 32));
+        QPainterPath tri;
+        tri.moveTo(px + 12.5, py + 9.5);
+        tri.lineTo(px + 12.5, py + 22.5);
+        tri.lineTo(px + 23, py + 16);
+        tri.closeSubpath();
+        painter->setBrush(QColor(255, 255, 255, int(240 * t)));
+        painter->drawPath(tri);
         QFont hf = cf;
-        hf.setPointSizeF(7.5);
-        hf.setLetterSpacing(QFont::AbsoluteSpacing, 1.0);
+        hf.setPointSizeF(8);
+        hf.setLetterSpacing(QFont::AbsoluteSpacing, 1.2);
         painter->setFont(hf);
         QColor hc = textColor;
-        hc.setAlpha(int(150 * t));
+        hc.setAlpha(int(170 * t));
         painter->setPen(hc);
-        painter->drawText(QRectF(card.left() + 18, card.bottom() - 18 - 22 - 20, card.width() - 36, 14), Qt::AlignRight | Qt::AlignVCenter, QStringLiteral("DOUBLE-CLICK TO PLAY"));
+        painter->drawText(QRectF(px + 42, py, pw - 42, 32), Qt::AlignLeft | Qt::AlignVCenter, QStringLiteral("DOUBLE-CLICK TO PLAY"));
     }
 
-    // status dot
-    QColor dot = running ? QColor(110, 220, 150) : QColor(255, 255, 255, 80);
-    if (instance && (instance->hasCrashed() || instance->hasVersionBroken()))
-        dot = QColor(240, 120, 110);
-    painter->setPen(Qt::NoPen);
-    painter->setBrush(dot);
-    painter->drawEllipse(QPointF(card.right() - 16, card.top() + 18), 4, 4);
+    // rim: selected gets the accent ring
+    QColor edge = selected ? app.color(grp, QPalette::Highlight) : QColor(255, 255, 255, darkApp ? int(46 + 70 * t) : 220);
+    painter->setPen(QPen(edge, selected ? 1.8 : 1.0));
+    painter->setBrush(Qt::NoBrush);
+    painter->drawPath(shape);
 
     painter->restore();
 }
 
 QSize ListViewDelegate::sizeHint([[maybe_unused]] const QStyleOptionViewItem& option, [[maybe_unused]] const QModelIndex& index) const
 {
-    return QSize(332, 176);
+    return QSize(252, 366);
 }
 
 class NoReturnTextEdit : public QTextEdit {
