@@ -264,7 +264,7 @@ QSpinBox::up-button, QSpinBox::down-button, QDoubleSpinBox::up-button, QDoubleSp
 QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @glass@; alternate-background-color: transparent; border: 1px solid @glassBorder@; border-radius: @rSm@; padding: 4px; gridline-color: @border@; }
 QListView::item, QTreeView::item, QTableView::item { padding: @itemPadY@ @itemPadX@; border-radius: @rXs@; }
 QListView::item:hover, QTreeView::item:hover, QTableView::item:hover { background: @surfaceHi@; }
-QListView::item:selected, QTreeView::item:selected, QTableView::item:selected { background: @accent@; color: @accentText@; }
+QListView::item:selected, QTreeView::item:selected, QTableView::item:selected { background: @selBg@; color: @text@; }
 QHeaderView { background: transparent; }
 QHeaderView::section { background: @bg@; color: @muted@; border: none; border-bottom: 1px solid @border@; padding: 6px 8px; font-weight: 500; }
 QTableCornerButton::section { background: @bg@; border: none; }
@@ -501,6 +501,7 @@ QPushButton#toastClose:hover { background: @surfaceHi@; color: @text@; }
     subs("popup", rgba(p.surface, translucent() ? 226 : 255));
     subs("frost", p.dark ? QString("rgba(255,255,255,22)") : QString("rgba(255,255,255,150)"));
     subs("frostHi", p.dark ? QString("rgba(255,255,255,42)") : QString("rgba(255,255,255,215)"));
+    subs("selBg", p.dark ? QString("rgba(255,255,255,48)") : rgba(p.accent, 70));
     subs("frostEdge", p.dark ? QString("rgba(255,255,255,46)") : QString("rgba(255,255,255,235)"));
     subs("glassBorder", p.dark ? QString("rgba(255,255,255,40)") : QString("rgba(255,255,255,230)"));
     s.replace("\"Crimson Pro\"", "\"" + displayFont() + "\"");
