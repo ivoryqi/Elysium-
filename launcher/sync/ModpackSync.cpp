@@ -255,4 +255,14 @@ bool writeSnapshotManifest(const QString& snapshotRoot, const QString& name, Cat
     return true;
 }
 
+Plan withoutPaths(const Plan& p, const QSet<QString>& excluded)
+{
+    Plan out;
+    out.notes = p.notes;
+    for (const auto& a : p.actions)
+        if (!excluded.contains(a.relPath))
+            out.actions.append(a);
+    return out;
+}
+
 }  // namespace ModpackSync

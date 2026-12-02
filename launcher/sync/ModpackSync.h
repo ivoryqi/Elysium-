@@ -23,6 +23,7 @@
 #include <QFlags>
 #include <QList>
 #include <QString>
+#include <QSet>
 #include <QStringList>
 
 /**
@@ -94,6 +95,9 @@ struct Result {
     QStringList errors;
     bool ok() const { return failed == 0; }
 };
+
+/// Copy of a plan without the actions whose relPath is in `excluded` (selective sync).
+Plan withoutPaths(const Plan& p, const QSet<QString>& excluded);
 
 /// Compare two game folders and list what a sync would do. Does not change anything.
 Plan plan(const QString& sourceRoot, const QString& targetRoot, Categories cats, Mode mode);

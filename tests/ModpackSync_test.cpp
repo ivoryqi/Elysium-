@@ -46,6 +46,18 @@ class ModpackSyncTest : public QObject {
     }
 
    private slots:
+    void selectiveSkipsUncheckedFiles()
+    {
+        ModpackSync::Plan p;
+        p.actions.append({ ModpackSync::ActionKind::Add, ModpackSync::Category::Mods, "mods/a.jar", 10 });
+        p.actions.append({ ModpackSync::ActionKind::Update, ModpackSync::Category::Mods, "mods/b.jar", 20 });
+        p.notes << "n";
+        const auto q = ModpackSync::withoutPaths(p, { "mods/a.jar" });
+        QCOMPARE(q.actions.size(), 1);
+        QCOMPARE(q.actions[0].relPath, QString("mods/b.jar"));
+        QCOMPARE(q.notes, p.notes);
+        QCOMPARE(ModpackSync::withoutPaths(p, {}).actions.size(), 2);
+    }
     void addAndUpdate()
     {
         QTemporaryDir a, b;

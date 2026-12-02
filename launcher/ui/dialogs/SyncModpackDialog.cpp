@@ -239,7 +239,11 @@ void SyncModpackDialog::preview()
     m_tree->clear();
     for (const auto& a : m_plan.actions) {
         const QString kind = a.kind == ActionKind::Add ? tr("Add") : a.kind == ActionKind::Update ? tr("Update") : tr("Remove");
-        m_tree->addTopLevelItem(new QTreeWidgetItem({ kind, categoryName(a.category), a.relPath, humanSize(a.size) }));
+        auto* item = new QTreeWidgetItem({ kind, categoryName(a.category), a.relPath, humanSize(a.size) });
+        item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
+        item->setCheckState(0, Qt::Checked);
+        item->setData(0, Qt::UserRole, a.relPath);
+        m_tree->addTopLevelItem(item);
     }
     for (int c = 0; c < 4; ++c)
         if (c != 2)
@@ -257,10 +261,22 @@ void SyncModpackDialog::preview()
     m_syncButton->setEnabled(!m_plan.isEmpty());
 }
 
+static QSet<QString> uncheckedPaths(QTreeWidget* tree)
+{
+    QSet<QString> out;
+    for (int i = 0; i < tree->topLevelItemCount(); ++i) {
+        auto* it = tree->topLevelItem(i);
+        if (it->checkState(0) != Qt::Checked)
+            out.insert(it->data(0, Qt::UserRole).toString());
+    }
+    return out;
+}
+
 void SyncModpackDialog::runSync()
 {
     if (!m_planFresh || m_plan.isEmpty())
         return;
+    const QSet<QString> skipped = uncheckedPaths(m_tree);
     const int s = m_source->currentIndex();
     QString snapshotName;
     QString tRoot;
@@ -275,6 +291,11 @@ void SyncModpackDialog::runSync()
         tRoot = targetRoot(&snapshotName);
         // Re-plan against the real (empty) snapshot folder.
         m_plan = plan(m_endpoints[s].root, tRoot, categories(), mode());
+    }
+    m_plan = withoutPaths(m_plan, skipped);
+    if (m_plan.isEmpty()) {
+        QMessageBox::information(this, tr("Sync Modpack"), tr("Every file is unchecked. Nothing to do."));
+        return;
     }
     if (mode() == Mode::Mirror || m_plan.count(ActionKind::Remove) > 0) {
         if (QMessageBox::question(this, tr("Sync Modpack"),
