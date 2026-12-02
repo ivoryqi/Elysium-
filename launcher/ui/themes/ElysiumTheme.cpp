@@ -360,6 +360,9 @@ QHeaderView::section { background: @frost@; }
 QGroupBox { background: @frost@; border: 1px solid @frostEdge@; }
 QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @frost@; border: 1px solid @frostEdge@; }
 QListView#pageSidebar { background: @frost@; border: 1px solid @frostEdge@; }
+QListView#pageSidebar::item:selected, QListView#pageSidebar::item:selected:active, QListView#pageSidebar::item:selected:!active { background: rgba(255,255,255,48); border: 1px solid rgba(255,255,255,44); color: @text@; font-weight: 600; }
+QListView#pageSidebar::item:hover:!selected { background: rgba(255,255,255,26); border: 1px solid transparent; }
+QListView#pageSidebar::item { border: 1px solid transparent; padding: @sidePadY@ @sidePadX@; }
 QPushButton#sidebarItem { background: transparent; border: 1px solid transparent; }
 QPushButton#sidebarItem:hover { background: @frost@; border: 1px solid @frostEdge@; }
 QPushButton#sidebarItem:checked { background: @frostHi@; border: 1px solid @frostEdge@; }

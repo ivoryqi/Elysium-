@@ -447,9 +447,6 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
                 painter->drawRoundedRect(tile.adjusted(0.6, 0.6, -0.6, -0.6), 23.4, 23.4);
                 // icon sits on a soft shadow so it reads on any tint
                 const double isz = sz * 0.62;
-                painter->setPen(Qt::NoPen);
-                painter->setBrush(QColor(0, 0, 0, 55));
-                painter->drawEllipse(QPointF(tile.center().x(), tile.center().y() + isz * 0.46), isz * 0.34, isz * 0.07);
                 drawIcon(tile.center() + QPointF(0, -2 - 3 * t), isz);
             }
             text(QRectF(card.left() + 124, card.top() + 26, card.width() - 160, 34), name, font("Instrument Serif", 22, QFont::Normal), fg, Qt::AlignLeft);

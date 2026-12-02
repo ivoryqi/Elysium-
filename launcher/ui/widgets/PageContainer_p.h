@@ -198,8 +198,13 @@ inline void PageViewDelegate::paint(QPainter* painter, const QStyleOptionViewIte
             painter->setRenderHint(QPainter::Antialiasing, true);
             QPainterPath path;
             path.addRoundedRect(pill.adjusted(2, 1, -2, -1), 12, 12);
-            painter->setPen(Qt::NoPen);
-            painter->setBrush(QApplication::palette().color(QPalette::Active, QPalette::Highlight));
+            // frosted pill, same language as the main sidebar's selected row
+            const QPalette pal = QApplication::palette();
+            const bool dark = pal.color(QPalette::Active, QPalette::Window).lightness() < 128;
+            QColor hi = pal.color(QPalette::Active, QPalette::Highlight);
+            hi.setAlpha(dark ? 0 : 60);
+            painter->setPen(QPen(QColor(255, 255, 255, dark ? 46 : 200), 1));
+            painter->setBrush(dark ? QColor(255, 255, 255, 48) : hi);
             painter->drawPath(path);
             painter->restore();
         }
