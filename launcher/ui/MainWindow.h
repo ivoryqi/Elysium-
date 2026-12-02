@@ -272,6 +272,8 @@ class MainWindow : public QMainWindow {
     class QPushButton* m_heroPlay = nullptr;
     class QPushButton* m_heroEdit = nullptr;
     void updateHero();
+    /// Move the main rail (and the library home text pane) to the side chosen in Customize.
+    void applyRailSide();
     QToolButton* helpMenuButton = nullptr;
     KonamiCode* secretEventFilter = nullptr;
 

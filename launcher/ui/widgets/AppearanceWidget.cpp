@@ -169,7 +169,19 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             APPLICATION->themeManager()->applyCurrentlySelectedTheme();
         });
 
-        auto* note = new QLabel(tr("Accent recolors buttons, selections and highlights in the current theme. Density sets how tight rows and buttons sit."), box);
+        auto* rrow = new QHBoxLayout();
+        rrow->addWidget(new QLabel(tr("Rail side"), box));
+        auto* rail = new QComboBox(box);
+        rail->addItem(tr("Left"), "left");
+        rail->addItem(tr("Right"), "right");
+        rail->setCurrentIndex(qMax(0, rail->findData(st->get("RailSide").toString())));
+        rrow->addWidget(rail, 1);
+        v->addLayout(rrow);
+        connect(rail, &QComboBox::currentIndexChanged, this, [rail](int) {
+            APPLICATION->settings()->set("RailSide", rail->currentData().toString());
+        });
+
+        auto* note = new QLabel(tr("Accent recolors buttons, selections and highlights in the current theme. Density sets how tight rows and buttons sit. Rail side moves the navigation rail and the library text pane."), box);
         note->setObjectName("monoLabel");
         note->setWordWrap(true);
         v->addWidget(note);

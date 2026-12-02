@@ -710,6 +710,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             ui->instanceToolBar->toggleViewAction()->setEnabled(false);
         }
         updateHero();
+        applyRailSide();
+        connect(APPLICATION->settings(), &SettingsObject::SettingChanged, this, [this](const Setting& s, QVariant) {
+            if (s.id() == "RailSide")
+                applyRailSide();
+        });
     }
     // The cat background
     {
@@ -1144,6 +1149,18 @@ void MainWindow::showInstanceContextMenu(const QPoint& pos)
     }
     menu->addActions(actions);
     menu->popup(view->mapToGlobal(pos));
+}
+
+void MainWindow::applyRailSide()
+{
+    const bool right = APPLICATION->settings()->get("RailSide").toString() == "right";
+    const auto area = right ? Qt::RightToolBarArea : Qt::LeftToolBarArea;
+    if (toolBarArea(ui->mainToolBar) != area)
+        addToolBar(area, ui->mainToolBar);
+    if (auto* split = findChild<QWidget*>("splitFrame")) {
+        if (auto* box = qobject_cast<QBoxLayout*>(split->layout()))
+            box->setDirection(right ? QBoxLayout::RightToLeft : QBoxLayout::LeftToRight);
+    }
 }
 
 void MainWindow::updateMainToolBar()
