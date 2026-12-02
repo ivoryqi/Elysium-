@@ -1163,6 +1163,8 @@ SET(LAUNCHER_SOURCES
     ui/widgets/DripSlider.h
     ui/widgets/ConfirmDialog.cpp
     ui/widgets/ConfirmDialog.h
+    ui/dialogs/CommandBar.cpp
+    ui/dialogs/CommandBar.h
     ui/widgets/AnimatedHero.h
     ui/widgets/MinecraftSettingsWidget.h
     ui/widgets/MinecraftSettingsWidget.cpp

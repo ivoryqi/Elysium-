@@ -274,6 +274,8 @@ class MainWindow : public QMainWindow {
     void updateHero();
     /// Move the main rail (and the library home text pane) to the side chosen in Customize.
     void applyRailSide();
+    /// Ctrl+K command bar: every common action behind one search field.
+    void openCommandBar();
     QToolButton* helpMenuButton = nullptr;
     KonamiCode* secretEventFilter = nullptr;
 

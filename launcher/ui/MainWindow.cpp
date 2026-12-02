@@ -110,6 +110,8 @@
 #include "ui/widgets/AppearanceWidget.h"
 #include "ui/widgets/ToastStack.h"
 #include "ui/widgets/ConfirmDialog.h"
+#include "ui/dialogs/CommandBar.h"
+#include <QShortcut>
 
 #include "ui/dialogs/AboutDialog.h"
 #include "ui/dialogs/CopyInstanceDialog.h"
@@ -713,6 +715,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         }
         updateHero();
         applyRailSide();
+        {
+            auto* barKey = new QShortcut(QKeySequence(QStringLiteral("Ctrl+K")), this);
+            connect(barKey, &QShortcut::activated, this, &MainWindow::openCommandBar);
+        }
         connect(APPLICATION->settings(), &SettingsObject::SettingChanged, this, [this](const Setting& s, QVariant) {
             if (s.id() == "RailSide")
                 applyRailSide();
@@ -934,6 +940,16 @@ void MainWindow::retranslateUi()
             QApplication::processEvents();
             dlg.grab().save(prefix + "-sync.png");
             dlg.hide();
+            {
+                QList<CommandBar::Entry> cmds;
+                for (const auto& a : { ui->actionAddInstance, ui->actionLaunchInstance, ui->actionSyncModpack, ui->actionSettings })
+                    cmds.append({ a->text().remove('&'), tr("main window"), [a] { a->trigger(); } });
+                CommandBar cb(this, cmds);
+                cb.show();
+                QApplication::processEvents();
+                cb.grab().save(prefix + "-commandbar.png");
+                cb.hide();
+            }
             {
                 ConfirmDialog cfd(this, tr("Remove 14 file(s) from the target?"),
                                   tr("They are moved into the target's backup folder, so this can be undone from there."), tr("Sync and remove"));
@@ -1168,6 +1184,27 @@ void MainWindow::showInstanceContextMenu(const QPoint& pos)
     }
     menu->addActions(actions);
     menu->popup(view->mapToGlobal(pos));
+}
+
+void MainWindow::openCommandBar()
+{
+    QList<CommandBar::Entry> entries;
+    auto add = [&entries](QAction* action, const QString& title, const QString& hint) {
+        if (!action)
+            return;
+        entries.append({ title, hint, [action] { action->trigger(); } });
+    };
+    add(ui->actionAddInstance, tr("Add instance"), tr("Create a new Minecraft instance"));
+    add(ui->actionLaunchInstance, tr("Launch instance"), tr("Start the selected instance"));
+    add(ui->actionEditInstance, tr("Edit instance"), tr("Open the selected instance's settings"));
+    add(ui->actionSyncModpack, tr("Sync modpack"), tr("Copy mods and config between instances"));
+    add(ui->actionManageAccounts, tr("Manage accounts"), tr("Sign in or switch accounts"));
+    add(ui->actionSettings, tr("Settings"), tr("Launcher settings and appearance"));
+    add(ui->actionFoldersButton, tr("Open folders"), tr("Data, instances and logs"));
+    add(ui->actionChangeTheme, tr("Change theme"), tr("Pick another Elysium theme"));
+    add(ui->actionAbout, tr("About Elysium"), tr("Version, credits and licences"));
+
+    CommandBar::open(this, entries);
 }
 
 void MainWindow::applyRailSide()
