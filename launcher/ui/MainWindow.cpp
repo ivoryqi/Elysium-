@@ -834,6 +834,45 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             // ---- Elysium: persistent sidebar ----
             m_sidebar = new Sidebar(ui->centralWidget);
             ui->horizontalLayout->insertWidget(0, m_sidebar);
+            // ---- Elysium: compact top bar (search chip, contextual actions, account) ----
+            {
+                auto* top = new QToolBar(tr("Top bar"), this);
+                top->setObjectName("topBar");
+                top->setMovable(false);
+                top->setFloatable(false);
+                top->setContextMenuPolicy(Qt::PreventContextMenu);
+                top->setAllowedAreas(Qt::TopToolBarArea);
+                auto* chip = new QPushButton(tr("Search or run a command"), top);
+                chip->setObjectName("topSearch");
+                chip->setAutoDefault(false);
+                chip->setCursor(Qt::PointingHandCursor);
+                chip->setMinimumWidth(280);
+                auto* chipLay = new QHBoxLayout(chip);
+                chipLay->setContentsMargins(0, 0, 10, 0);
+                chipLay->addStretch(1);
+                auto* key = new QLabel(tr("CTRL K"), chip);
+                key->setObjectName("keyChip");
+                key->setAttribute(Qt::WA_TransparentForMouseEvents);
+                chipLay->addWidget(key);
+                connect(chip, &QPushButton::clicked, this, &MainWindow::openCommandBar);
+                top->addWidget(chip);
+                auto* sp = new QWidget(top);
+                sp->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+                top->addWidget(sp);
+                auto topBtn = [top](const QString& text, const QString& name) {
+                    auto* b = new QPushButton(text, top);
+                    b->setObjectName(name);
+                    b->setAutoDefault(false);
+                    b->setCursor(Qt::PointingHandCursor);
+                    top->addWidget(b);
+                    return b;
+                };
+                connect(topBtn(tr("Add instance"), "topAction"), &QPushButton::clicked, this, [this] { ui->actionAddInstance->trigger(); });
+                connect(topBtn(tr("Sync modpack"), "topAction"), &QPushButton::clicked, this, [this] { ui->actionSyncModpack->trigger(); });
+                connect(topBtn(tr("Account"), "topPrimary"), &QPushButton::clicked, this, [this] { ui->accountsMenu->exec(QCursor::pos()); });
+                addToolBar(Qt::TopToolBarArea, top);
+                insertToolBarBreak(ui->mainToolBar);
+            }
             // view switch: hero (default) or grid
             auto* gridBack = new QPushButton(tr("Hero view"), library);
             gridBack->setObjectName("heroGhostSmall");

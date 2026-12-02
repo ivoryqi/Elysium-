@@ -344,6 +344,13 @@ QLabel#elysiumSubtitle, QLabel[muted="true"] { color: @muted@; }
 QLabel#libraryCount { font-family: "Azeret Mono", "DejaVu Sans Mono", "SF Mono", "Menlo", "Consolas", monospace; font-size: 10px; letter-spacing: 2px; color: @muted@; }
 QWidget#leftPane { background: transparent; border: none; }
 QWidget#sidebar { background: transparent; }
+QToolBar#topBar { background: transparent; border: none; spacing: 8px; padding: 10px 18px 0 18px; }
+QPushButton#topSearch { background: rgba(255,255,255,22); border: 1px solid rgba(255,255,255,38); border-radius: @rMd@; text-align: left; padding: 0 12px; min-height: 30px; max-height: 30px; color: @text@; font-size: 13px; }
+QPushButton#topSearch:hover { background: rgba(255,255,255,36); }
+QLabel#keyChip { font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 9px; letter-spacing: 1px; color: @text@; background: rgba(255,255,255,26); border: 1px solid rgba(255,255,255,30); border-radius: @rSm@; padding: 2px 6px; }
+QPushButton#topAction { background: transparent; border: 1px solid transparent; border-radius: @rMd@; padding: 0 12px; min-height: 30px; max-height: 30px; font-size: 13px; color: @text@; }
+QPushButton#topAction:hover { background: rgba(255,255,255,30); }
+QPushButton#topPrimary { background: @text@; color: @bg@; border: 1px solid transparent; border-radius: @rMd@; padding: 0 14px; min-height: 30px; max-height: 30px; font-size: 13px; font-weight: 600; }
 QLabel#sidebarWordmark { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; color: @text@; padding: 0 8px; }
 QLabel#sidebarSection { font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 9px; letter-spacing: 2px; color: @muted@; padding: 0 8px 4px 8px; }
 QPushButton#sidebarItem { background: transparent; border: 1px solid transparent; border-radius: @rMd@; text-align: left; padding: 0 10px; min-height: 30px; max-height: 30px; font-size: 13px; color: @text@; }
