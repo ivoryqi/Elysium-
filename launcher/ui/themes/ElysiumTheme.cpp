@@ -445,7 +445,8 @@ QFrame#commandCard { background: @glassStrong@; border: 1px solid @glassBorder@;
 QLineEdit#commandQuery { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rMd@; padding: 10px 16px; font-size: 15px; }
 QListWidget#commandList { background: transparent; border: none; border-radius: @rSm@; padding: 2px; }
 QListWidget#commandList::item { padding: 8px 12px; border-radius: @rSm@; }
-QListWidget#commandList::item:selected { background: @accent@; color: @accentText@; }
+QListWidget#commandList::item { border: 1px solid transparent; }
+QListWidget#commandList::item:selected { background: @frostHi@; border: 1px solid @frostEdge@; color: @text@; font-weight: 600; }
 QFrame#confirmCard { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
 QLabel#confirmTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 26px; font-weight: 400; }
 QLabel#confirmBody { color: @muted@; font-size: 13px; }
