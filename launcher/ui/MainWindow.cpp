@@ -731,10 +731,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             statRow->addWidget(stat);
             sv->addLayout(statRow);
             sv->addStretch(1);
-            m_thumbHost = new QWidget(sea);
+            m_thumbHost = new GlassPane(sea, 24, true);
             m_thumbLayout = new QHBoxLayout(m_thumbHost);
-            m_thumbLayout->setContentsMargins(0, 0, 0, 0);
-            m_thumbLayout->setSpacing(10);
+            m_thumbLayout->setContentsMargins(8, 8, 8, 8);
+            m_thumbLayout->setSpacing(8);
             auto* thumbRow = new QHBoxLayout();
             thumbRow->addStretch(1);
             thumbRow->addWidget(m_thumbHost);

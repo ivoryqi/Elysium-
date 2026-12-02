@@ -329,7 +329,7 @@ QFrame#glassCard { background: @glassStrong@; border: 1px solid @glassBorder@; b
 QFrame#glassCard QLabel, QWidget#glassCard QLabel { background: transparent; color: @text@; }
 QLabel#cardArt { background: rgba(18,79,92,40); border: 1px solid transparent; border-radius: 16px; }
 QLabel#cardTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 28px; font-weight: 400; }
-QToolButton#thumb { background: rgba(255,255,255,50); border: 2px solid rgba(255,255,255,90); border-radius: 18px; }
+QToolButton#thumb { background: rgba(255,255,255,30); border: 2px solid rgba(255,255,255,60); border-radius: 18px; }
 QToolButton#thumb:hover { background: rgba(255,255,255,100); }
 QToolButton#thumb:checked { border-color: #ffffff; background: rgba(255,255,255,110); }
 QPushButton#dot { padding: 0; min-width: 0; min-height: 0; background: rgba(255,255,255,120); border-radius: 4px; border: 1px solid transparent; }
