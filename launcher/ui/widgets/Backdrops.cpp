@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "Backdrops.h"
 
+#include <QHash>
 #include <QImage>
 #include <QLinearGradient>
 #include <QPainterPath>
@@ -9,11 +10,21 @@
 #include <QtMath>
 #include <cmath>
 
+// The resource object lives in a static library, so it needs an explicit init.
+static void ensureBackdropResources()
+{
+    static const bool once = [] {
+        Q_INIT_RESOURCE(backdrops);
+        return true;
+    }();
+    Q_UNUSED(once);
+}
+
 namespace Backdrops {
 
 QStringList kinds()
 {
-    return { "sea", "clouds", "peaks", "ripples", "grain", "contour", "paper", "none", "custom" };
+    return { "sea", "clouds", "peaks", "caucasus", "cloudsea", "silverthorne", "ripples", "grain", "contour", "paper", "none", "custom" };
 }
 
 QString label(const QString& id)
@@ -21,6 +32,9 @@ QString label(const QString& id)
     if (id == "sea") return "Sea";
     if (id == "clouds") return "Above the clouds";
     if (id == "peaks") return "Peaks";
+    if (id == "caucasus") return "Caucasus";
+    if (id == "cloudsea") return "Sea of clouds";
+    if (id == "silverthorne") return "Silverthorne";
     if (id == "ripples") return "Ripples";
     if (id == "grain") return "Grain";
     if (id == "contour") return "Contour lines";
@@ -243,7 +257,26 @@ static void paintPaper(QPainter& p, const QRectF& r, bool dark)
 
 void paint(QPainter& p, const QRectF& r, const QString& kind, bool dark, double t, const QString& customImage)
 {
-    if (kind == "sea") paintSea(p, r, dark, t);
+    if (kind == "caucasus" || kind == "cloudsea" || kind == "silverthorne") {
+        // Bundled CC0 photographs (see launcher/resources/backdrops/CREDITS.md).
+        ::ensureBackdropResources();
+        static QHash<QString, QImage> cache;
+        if (!cache.contains(kind))
+            cache.insert(kind, QImage(":/backdrops/" + kind + ".jpg"));
+        const QImage& img = cache.value(kind);
+        if (!img.isNull()) {
+            const QSizeF s = QSizeF(img.size()).scaled(r.size(), Qt::KeepAspectRatioByExpanding);
+            p.drawImage(QRectF(r.center().x() - s.width() / 2, r.center().y() - s.height() / 2, s.width(), s.height()), img);
+            // Photographs are busy: a corner scrim keeps the headline and mono labels readable.
+            QLinearGradient scrim(r.topLeft(), r.bottomRight());
+            scrim.setColorAt(0.0, dark ? QColor(6, 14, 18, 185) : QColor(255, 255, 255, 165));
+            scrim.setColorAt(0.5, dark ? QColor(6, 14, 18, 90) : QColor(255, 255, 255, 70));
+            scrim.setColorAt(1.0, QColor(0, 0, 0, 0));
+            p.fillRect(r, scrim);
+            return;
+        }
+        paintSea(p, r, dark, t);
+    } else if (kind == "sea") paintSea(p, r, dark, t);
     else if (kind == "clouds") paintClouds(p, r, dark, t);
     else if (kind == "peaks") paintPeaks(p, r, dark, t);
     else if (kind == "ripples") paintRipples(p, r, dark, t);

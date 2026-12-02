@@ -11,6 +11,7 @@
  */
 #pragma once
 
+#include <QImage>
 #include <QWidget>
 
 /// A pane that shows a blurred copy of the backdrop behind it, so glass reads as glass rather than a flat wash.
@@ -24,4 +25,5 @@ class GlassPane : public QWidget {
 
    private:
     int m_radius;
+    QImage m_sample;  // the piece of backdrop this pane shows, used to pick the wash strength
 };

@@ -49,6 +49,7 @@ void GlassPane::paintEvent(QPaintEvent*)
             const double sy = double(blur.height()) / hero->height();
             const QRectF src(g.left() * sx, g.top() * sy, g.width() * sx, g.height() * sy);
             p.drawImage(QRectF(rect()), blur, src);
+            m_sample = blur.copy(src.toRect());
             painted = true;
         }
     }
@@ -57,7 +58,21 @@ void GlassPane::paintEvent(QPaintEvent*)
 
     // Glass wash: keeps text readable over a busy backdrop.
     const QColor surface = pal.color(QPalette::Active, QPalette::Base);
-    p.fillRect(rect(), QColor(surface.red(), surface.green(), surface.blue(), dark ? 130 : 150));
+    const QColor window = pal.color(QPalette::Active, QPalette::Window);
+    int alpha = dark ? 130 : 150;
+    QColor wash = surface;
+    if (painted && !m_sample.isNull()) {
+        const QImage probe = m_sample.scaled(1, 1, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+        const double lum = probe.pixelColor(0, 0).lightnessF();
+        if (dark && lum > 0.5) {
+            wash = window;
+            alpha = 205;
+        } else if (!dark && lum < 0.45) {
+            wash = QColor(255, 255, 255);
+            alpha = 200;
+        }
+    }
+    p.fillRect(rect(), QColor(wash.red(), wash.green(), wash.blue(), alpha));
 
     p.setClipping(false);
     p.setPen(QPen(dark ? QColor(255, 255, 255, 38) : QColor(255, 255, 255, 200), 1));

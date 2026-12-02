@@ -936,6 +936,19 @@ void MainWindow::retranslateUi()
                     grab().save(prefix + QString("-frame%1.png").arg(i));
                 }
             }
+            if (qEnvironmentVariableIsSet("ELYSIUM_BACKDROPS")) {
+                const QString saved = APPLICATION->settings()->get("BackdropKind").toString();
+                for (const auto& kind : qEnvironmentVariable("ELYSIUM_BACKDROPS").split(',', Qt::SkipEmptyParts)) {
+                    APPLICATION->settings()->set("BackdropKind", kind);
+                    QApplication::processEvents();
+                    QEventLoop loop;
+                    QTimer::singleShot(700, &loop, &QEventLoop::quit);
+                    loop.exec();
+                    grab().save(prefix + "-bd-" + kind + ".png");
+                }
+                APPLICATION->settings()->set("BackdropKind", saved);
+                QApplication::processEvents();
+            }
             for (const auto& id : themes) {
                 APPLICATION->settings()->set("ApplicationTheme", id);
                 APPLICATION->themeManager()->applyCurrentlySelectedTheme();

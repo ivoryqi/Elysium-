@@ -1,0 +1,7 @@
+<RCC>
+  <qresource prefix="/backdrops">
+    <file alias="caucasus.jpg">caucasus.jpg</file>
+    <file alias="cloudsea.jpg">cloudsea.jpg</file>
+    <file alias="silverthorne.jpg">silverthorne.jpg</file>
+  </qresource>
+</RCC>
