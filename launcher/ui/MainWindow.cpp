@@ -64,6 +64,7 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QInputDialog>
+#include <QListWidget>
 #include <QComboBox>
 #include <QKeyEvent>
 #include <QLabel>
@@ -1083,6 +1084,43 @@ void MainWindow::retranslateUi()
                 APPLICATION->settings()->set("AccentColor", QString());
                 APPLICATION->themeManager()->applyCurrentlySelectedTheme();
                 ad.hide();
+            }
+            if (qEnvironmentVariableIsSet("ELYSIUM_CMDTEST")) {
+                // Click-test the command bar with real key events.
+                QStringList ran;
+                QList<CommandBar::Entry> cmds;
+                for (const QString& n : { QString("Add instance"), QString("Settings"), QString("Templates"), QString("Sync modpack") })
+                    cmds.append({ n, tr("test"), [&ran, n] { ran << n; } });
+                CommandBar cb(this, cmds);
+                cb.show();
+                QApplication::processEvents();
+                auto* le = cb.findChild<QLineEdit*>();
+                auto key = [le](int k, const QString& t = QString()) {
+                    QKeyEvent press(QEvent::KeyPress, k, Qt::NoModifier, t);
+                    QApplication::sendEvent(le, &press);
+                    QApplication::processEvents();
+                };
+                key(Qt::Key_Down);
+                key(Qt::Key_Down);
+                key(Qt::Key_Up);
+                key(Qt::Key_Return);
+                qInfo() << "CMDTEST arrows ran:" << ran;
+                CommandBar cb2(this, cmds);
+                cb2.show();
+                auto* le2 = cb2.findChild<QLineEdit*>();
+                le2->setText("temp");
+                QApplication::processEvents();
+                cb2.grab().save(prefix + "-cmd-filtered.png");
+                QKeyEvent ret(QEvent::KeyPress, Qt::Key_Return, Qt::NoModifier);
+                QApplication::sendEvent(le2, &ret);
+                QApplication::processEvents();
+                qInfo() << "CMDTEST filter ran:" << ran << "dialog visible:" << cb2.isVisible();
+                CommandBar cb3(this, cmds);
+                cb3.show();
+                cb3.findChild<QLineEdit*>()->setText("zzz");
+                QApplication::processEvents();
+                qInfo() << "CMDTEST nomatch list visible:" << cb3.findChild<QListWidget*>()->isVisible();
+                cb3.hide();
             }
             if (qEnvironmentVariableIsSet("ELYSIUM_TEMPLATES") && m_selectedInstance) {
                 // Click-test: drive save, apply and delete, auto-answering the modal prompts.
