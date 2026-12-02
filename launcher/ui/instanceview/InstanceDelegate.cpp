@@ -40,6 +40,7 @@
 #include <QPainterPath>
 #include <QHash>
 #include <cmath>
+#include <QDateTime>
 #include "ui/themes/ElysiumTheme.h"
 #include "minecraft/MinecraftInstance.h"
 #include "minecraft/PackProfile.h"
@@ -198,17 +199,17 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     }
     const double lift = -9.0 * t * (hovered ? 1.0 : 0.5);
 
-    // ---- Elysium card v2: a frosted slab with its own aurora, a floating icon, name and meta underneath ----
+    // ---- Elysium card v3: a compact frosted row-tile, same language as the sidebar and Home rows ----
     const QPalette app = QApplication::palette();
     const auto grp = cg == QPalette::Disabled ? QPalette::Disabled : QPalette::Active;
     const bool darkApp = app.color(grp, QPalette::Window).lightness() < 128;
     const double ps = ElysiumTheme::panelScale();
     const QColor textColor = app.color(grp, QPalette::Text);
-    QRectF card = QRectF(opt.rect).adjusted(9, 9, -9, -9);
-    card.translate(0, lift);
-    const double rad = Tokens::radiusLg;
+    QRectF card = QRectF(opt.rect).adjusted(6, 6, -6, -6);
+    card.translate(0, lift * 0.35);
+    const double rad = Tokens::radiusMd;
 
-    // tint from the icon, plus a second hue so each card has its own two-colour aurora
+    // per-instance accent from its icon, used only for the icon tile and the selected edge
     static QHash<QString, QColor> tints;
     QColor tint = tints.value(key);
     if (!tint.isValid()) {
@@ -224,90 +225,50 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
             }
         QColor avg = n > 0 ? QColor(int(r / n), int(g / n), int(b / n)) : QColor(120, 160, 190);
         const double h = avg.hsvHueF() < 0 ? 0.58 : avg.hsvHueF();
-        tint = QColor::fromHsvF(h, qBound(0.35, avg.hsvSaturationF() * 1.1 + 0.1, 0.8), 0.9);
+        tint = QColor::fromHsvF(h, qBound(0.3, avg.hsvSaturationF(), 0.75), 0.9);
         tints.insert(key, tint);
     }
-    const QColor tint2 = QColor::fromHsvF(std::fmod(tint.hsvHueF() + 0.12, 1.0), tint.hsvSaturationF() * 0.9, 0.85);
 
-    // shadows: contact + ambient, both deepen on hover
+    // soft single shadow
     painter->setPen(Qt::NoPen);
-    for (int i = 12; i >= 1; --i) {
-        const double sp = i * (1.0 + 0.6 * t);
-        painter->setBrush(QColor(0, 0, 0, int((6 + 8 * t) / (1 + i * 0.25))));
-        painter->drawRoundedRect(card.adjusted(-sp * 0.5, sp * 0.6, sp * 0.5, sp * 1.1 + 2 + 5 * t), rad + sp * 0.5, rad + sp * 0.5);
+    for (int i = 6; i >= 1; --i) {
+        painter->setBrush(QColor(0, 0, 0, int((5 + 6 * t) / (1 + i * 0.3))));
+        painter->drawRoundedRect(card.adjusted(-i, i * 0.5, i, i * 1.1 + 1 + 2 * t), rad + i, rad + i);
     }
     QPainterPath shape;
     shape.addRoundedRect(card, rad, rad);
-    // slab: dark-to-clear frost
-    QLinearGradient slab(card.topLeft(), card.bottomRight());
-    slab.setColorAt(0, QColor(255, 255, 255, int((darkApp ? 40 : 150) * ps)));
-    slab.setColorAt(1, QColor(darkApp ? 12 : 255, darkApp ? 18 : 255, darkApp ? 26 : 255, int((darkApp ? 105 : 80) * ps)));
+    QLinearGradient slab(card.topLeft(), card.bottomLeft());
+    slab.setColorAt(0, QColor(255, 255, 255, int(((darkApp ? 30 : 150) + 24 * t) * ps)));
+    slab.setColorAt(1, QColor(255, 255, 255, int(((darkApp ? 14 : 90) + 18 * t) * ps)));
     painter->setBrush(slab);
     painter->drawPath(shape);
-    painter->save();
-    painter->setClipPath(shape);
-    // aurora: two soft colour blooms
-    QRadialGradient a1(card.topLeft() + QPointF(card.width() * 0.25, card.height() * 0.22), card.width() * 0.85);
-    QColor c1 = tint; c1.setAlpha(int((darkApp ? 120 : 130) * ps + 45 * t));
-    a1.setColorAt(0, c1);
-    c1.setAlpha(0);
-    a1.setColorAt(1, c1);
-    painter->fillPath(shape, a1);
-    QRadialGradient a2(card.bottomRight() - QPointF(card.width() * 0.1, card.height() * 0.05), card.width() * 0.7);
-    QColor c2 = tint2; c2.setAlpha(int((darkApp ? 70 : 80) * ps + 35 * t));
-    a2.setColorAt(0, c2);
-    c2.setAlpha(0);
-    a2.setColorAt(1, c2);
-    painter->fillPath(shape, a2);
-    // glass sheen across the top third
-    QLinearGradient sheen(card.topLeft(), QPointF(card.left(), card.top() + card.height() * 0.45));
-    sheen.setColorAt(0, QColor(255, 255, 255, darkApp ? 46 : 110));
-    sheen.setColorAt(1, QColor(255, 255, 255, 0));
-    painter->fillPath(shape, sheen);
-    painter->restore();
-    // edge: bright rim on top, tinted on hover or selection
-    QColor edge = (hovered || selected) ? tint.lighter(150) : QColor(255, 255, 255, darkApp ? 52 : 210);
-    if (hovered || selected)
-        edge.setAlpha(selected ? 230 : 150);
-    painter->setPen(QPen(edge, selected ? 1.8 : 1.0));
+    // edge: hairline like every other control; selected takes the accent
+    QColor edge = selected ? app.color(grp, QPalette::Highlight) : QColor(255, 255, 255, darkApp ? int(44 + 40 * t) : 220);
+    painter->setPen(QPen(edge, selected ? 1.6 : 1.0));
     painter->setBrush(Qt::NoBrush);
     painter->drawPath(shape);
-    painter->setPen(QPen(QColor(255, 255, 255, darkApp ? 80 : 230), 1));
+    painter->setPen(QPen(QColor(255, 255, 255, darkApp ? 56 : 230), 1));
     painter->drawLine(QPointF(card.left() + rad, card.top() + 0.5), QPointF(card.right() - rad, card.top() + 0.5));
 
-    // floating icon with a glow disc and a ground shadow
+    // icon tile: a small frosted squircle tinted from the icon
+    const double tile = 60;
+    const QRectF tileRect(card.left() + 12, card.center().y() - tile / 2, tile, tile);
+    QLinearGradient tg(tileRect.topLeft(), tileRect.bottomRight());
+    QColor t1 = tint; t1.setAlpha(int((darkApp ? 95 : 110) * ps + 40 * t));
+    QColor t2 = tint.darker(darkApp ? 220 : 130); t2.setAlpha(int((darkApp ? 70 : 60) * ps));
+    tg.setColorAt(0, t1);
+    tg.setColorAt(1, t2);
+    painter->setPen(QPen(QColor(255, 255, 255, darkApp ? 40 : 200), 1));
+    painter->setBrush(tg);
+    painter->drawRoundedRect(tileRect, Tokens::radiusSm + 4, Tokens::radiusSm + 4);
     QIcon::Mode mode = QIcon::Normal;
     if (!(opt.state & QStyle::State_Enabled))
         mode = QIcon::Disabled;
     QIcon::State state = opt.state & QStyle::State_Open ? QIcon::On : QIcon::Off;
-    const double isz = 76 * (1.0 + 0.08 * t);
-    const QPointF ic(card.center().x(), card.top() + 62 - 5 * t);
-    QRadialGradient disc(ic, 56);
-    QColor dc = tint.lighter(130); dc.setAlpha(int(90 + 50 * t));
-    disc.setColorAt(0, dc);
-    dc.setAlpha(0);
-    disc.setColorAt(1, dc);
-    painter->setPen(Qt::NoPen);
-    painter->setBrush(disc);
-    painter->drawEllipse(ic, 56, 56);
-    for (int i = 4; i >= 1; --i) {
-        painter->setBrush(QColor(0, 0, 0, 20 + int(8 * t)));
-        painter->drawEllipse(QPointF(ic.x(), card.top() + 108 + 3 * t), 26 + i * 4 + 4 * t, 3.5 + i * 1.3);
-    }
-    opt.icon.paint(painter, QRect(int(ic.x() - isz / 2), int(ic.y() - isz / 2), int(isz), int(isz)), Qt::AlignCenter, mode, state);
+    const double isz = 40 * (1.0 + 0.06 * t);
+    opt.icon.paint(painter, QRect(int(tileRect.center().x() - isz / 2), int(tileRect.center().y() - isz / 2), int(isz), int(isz)), Qt::AlignCenter, mode, state);
 
-    // name
-    QFont f = opt.font;
-    f.setFamily("Manrope");
-    f.setWeight(QFont::ExtraBold);
-    f.setPointSizeF(10.5);
-    painter->setFont(f);
-    painter->setPen(textColor);
-    QFontMetrics fm(f);
-    const QRect nameRect(int(card.left() + 14), int(card.top() + 126), int(card.width() - 28), fm.height());
-    painter->drawText(nameRect, Qt::AlignLeft | Qt::AlignVCenter, fm.elidedText(index.data().toString(), Qt::ElideRight, nameRect.width()));
-
-    // meta: version and loader, small caps style
+    // text: name, then meta
     auto instance = (BaseInstance*)index.data(InstanceList::InstancePointerRole).value<void*>();
     QString meta;
     bool running = false;
@@ -324,30 +285,43 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
                 }
         }
     }
+    if (meta.isEmpty() && instance)
+        meta = instance->lastLaunch() ? QStringLiteral("Played ") + QDateTime::fromMSecsSinceEpoch(instance->lastLaunch()).date().toString("MMM d") : QStringLiteral("Not played yet");
+    const double tx = tileRect.right() + 14;
+    const double tw = card.right() - 26 - tx;
+    QFont f = opt.font;
+    f.setFamily("Manrope");
+    f.setWeight(QFont::Bold);
+    f.setPointSizeF(10);
+    painter->setFont(f);
+    painter->setPen(textColor);
+    QFontMetrics fm(f);
+    painter->drawText(QRectF(tx, card.center().y() - 19, tw, fm.height()), Qt::AlignLeft | Qt::AlignVCenter, fm.elidedText(index.data().toString(), Qt::ElideRight, int(tw)));
     QFont mf = f;
     mf.setWeight(QFont::DemiBold);
     mf.setPointSizeF(8);
-    mf.setLetterSpacing(QFont::AbsoluteSpacing, 1.2);
+    mf.setLetterSpacing(QFont::AbsoluteSpacing, 0.8);
     painter->setFont(mf);
     QColor muted = textColor;
-    muted.setAlpha(150);
+    muted.setAlpha(140);
     painter->setPen(muted);
-    painter->drawText(QRect(nameRect.left(), nameRect.bottom() + 2, nameRect.width(), 16), Qt::AlignLeft | Qt::AlignVCenter, meta.toUpper());
+    QFontMetrics mfm(mf);
+    painter->drawText(QRectF(tx, card.center().y() + 1, tw, mfm.height() + 2), Qt::AlignLeft | Qt::AlignVCenter, mfm.elidedText(meta.toUpper(), Qt::ElideRight, int(tw)));
 
-    // status dot (ready / running / needs attention)
-    QColor dot = running ? QColor(110, 220, 150) : QColor(255, 255, 255, 90);
+    // status dot
+    QColor dot = running ? QColor(110, 220, 150) : QColor(255, 255, 255, 80);
     if (instance && (instance->hasCrashed() || instance->hasVersionBroken()))
         dot = QColor(240, 120, 110);
     painter->setPen(Qt::NoPen);
     painter->setBrush(dot);
-    painter->drawEllipse(QPointF(card.right() - 16, card.top() + 16), 3.5, 3.5);
+    painter->drawEllipse(QPointF(card.right() - 14, card.center().y()), 3.5, 3.5);
 
     painter->restore();
 }
 
 QSize ListViewDelegate::sizeHint([[maybe_unused]] const QStyleOptionViewItem& option, [[maybe_unused]] const QModelIndex& index) const
 {
-    return QSize(190, kCardHeight);
+    return QSize(284, 96);
 }
 
 class NoReturnTextEdit : public QTextEdit {
