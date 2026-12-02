@@ -1241,6 +1241,14 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
             bool eventFilter(QObject* o, QEvent* e) override
             {
                 if (e->type() == QEvent::Polish) {
+                    if (o->inherits("QMenu") || o->inherits("QComboBoxPrivateContainer")) {
+                        auto* w = static_cast<QWidget*>(o);
+                        if (ElysiumTheme::translucent() && !w->testAttribute(Qt::WA_WState_Created)) {
+                            w->setWindowFlag(Qt::FramelessWindowHint, true);
+                            w->setWindowFlag(Qt::NoDropShadowWindowHint, true);
+                            w->setAttribute(Qt::WA_TranslucentBackground, true);
+                        }
+                    }
                     if (auto* d = qobject_cast<QDialog*>(o)) {
                         if (d->isWindow() && ElysiumTheme::translucent() && !d->testAttribute(Qt::WA_WState_Created))
                             d->setAttribute(Qt::WA_TranslucentBackground, true);

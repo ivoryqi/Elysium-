@@ -366,6 +366,8 @@ QPushButton#sidebarItem:checked { background: @frostHi@; border: 1px solid @fros
 QPushButton#topAction { background: @frost@; border: 1px solid @frostEdge@; }
 QPushButton#topAction:hover { background: @frostHi@; }
 QPushButton#topPrimary { background: @text@; }
+QMenu { background: @popup@; border: 1px solid @frostEdge@; }
+QComboBox QAbstractItemView { background: @popup@; border: 1px solid @frostEdge@; }
 QLabel#homeTitle { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 40px; color: @text@; }
 QPushButton#homeRow, QPushButton#homeRowActive { background: rgba(255,255,255,14); border: 1px solid rgba(255,255,255,22); border-radius: @rMd@; text-align: left; min-height: 44px; }
 QPushButton#homeRow:hover { background: rgba(255,255,255,30); }
@@ -429,7 +431,7 @@ QPushButton#pillSecondary:hover { background: @surfaceHi@; }
 QPushButton#pillSecondary:disabled { color: @muted@; }
 QPushButton#pillSecondary::menu-indicator { image: none; width: 0; }
 QLabel#libraryTitle { font-family: "Manrope", "DejaVu Sans"; font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
-QLineEdit#librarySearch { border-radius: @rMd@; padding: 8px 16px; min-width: 220px; background: @surface@; }
+QLineEdit#librarySearch { border-radius: @rMd@; padding: 8px 16px; min-width: 220px; background: @frost@; border: 1px solid @frostEdge@; }
 QLabel#elysiumBadge { background: @accent@; color: @accentText@; border-radius: @rXs@; padding: 2px 10px; font-weight: 500; }
 QFrame#emptyCard { background: @glass@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
 QLabel#emptyTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 34px; font-weight: 300; }
@@ -437,7 +439,7 @@ QWidget#dropOverlay { background: rgba(0,0,0,90); }
 QFrame#dropCard { background: @glassStrong@; border: 2px dashed @accent@; border-radius: @rLg@; }
 QLabel#dropTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 32px; font-weight: 300; }
 QFrame#commandCard { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
-QLineEdit#commandQuery { background: @bg@; border: 1px solid @border@; border-radius: @rMd@; padding: 10px 16px; font-size: 15px; }
+QLineEdit#commandQuery { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rMd@; padding: 10px 16px; font-size: 15px; }
 QListWidget#commandList { background: transparent; border: none; border-radius: @rSm@; padding: 2px; }
 QListWidget#commandList::item { padding: 8px 12px; border-radius: @rSm@; }
 QListWidget#commandList::item:selected { background: @accent@; color: @accentText@; }
@@ -492,6 +494,7 @@ QPushButton#toastClose:hover { background: @surfaceHi@; color: @text@; }
         subs("winA", rgba(mixc(p.bg, p.accent, p.dark ? 0.10 : 0.12), wa));
         subs("winB", rgba(mixc(p.bg, sec, p.dark ? 0.26 : 0.30), wa));
     }
+    subs("popup", rgba(p.surface, translucent() ? 226 : 255));
     subs("frost", p.dark ? QString("rgba(255,255,255,22)") : QString("rgba(255,255,255,150)"));
     subs("frostHi", p.dark ? QString("rgba(255,255,255,42)") : QString("rgba(255,255,255,215)"));
     subs("frostEdge", p.dark ? QString("rgba(255,255,255,46)") : QString("rgba(255,255,255,235)"));
