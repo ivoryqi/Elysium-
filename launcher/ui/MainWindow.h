@@ -257,6 +257,10 @@ class MainWindow : public QMainWindow {
     QLabel* m_heroTitle = nullptr;
     QLabel* m_pillVersion = nullptr;
     QLabel* m_statRam = nullptr;
+    QLabel* m_dashCount = nullptr;
+    QLabel* m_dashLast = nullptr;
+    QLabel* m_dashLastCap = nullptr;
+    QLabel* m_dashDisk = nullptr;
     QLabel* m_splitKicker = nullptr;
     QLabel* m_cardTitle = nullptr;
     QLabel* m_cardMeta = nullptr;

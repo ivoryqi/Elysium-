@@ -33,7 +33,10 @@ Needs Qt 6.8+, CMake 3.25+, a C++23 compiler (GCC 13+ or Clang 17+), and the lib
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 cmake --build build
+./build/elysiumlauncher
 ```
+
+Translucent window and Hyprland blur notes: `docs/HYPRLAND.md`. Clone with `--recursive` (libnbtplusplus is a submodule).
 
 ## Layout
 

@@ -86,6 +86,8 @@
 #include <QStatusBar>
 #include <QTextEdit>
 #include <QToolBar>
+#include <QStorageInfo>
+#include <QDateTime>
 #include <QToolButton>
 #include <QWidget>
 #include <QWidgetAction>
@@ -721,15 +723,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 lvl->addWidget(b, 0, Qt::AlignLeft);
                 return b;
             };
-            addNav(tr("Library"), [] {}, true);
-            addNav(tr("Add instance"), [this] { ui->actionAddInstance->trigger(); });
-            addNav(tr("Sync modpack"), [this] { ui->actionSyncModpack->trigger(); });
             addNav(tr("Templates"), [this] { TemplatesDialog d(this, m_selectedInstance ? m_selectedInstance->id() : QString()); d.exec(); });
             addNav(tr("Folders"), [this] { ui->foldersMenu->exec(QCursor::pos()); });
-            addNav(tr("Settings"), [this] { ui->actionSettings->trigger(); });
             addNav(tr("Help"), [this] { ui->helpMenu->exec(QCursor::pos()); });
-            addNav(tr("Accounts"), [this] { ui->accountsMenu->exec(QCursor::pos()); });
             auto* gridLink = addNav(tr("Grid view"), [] {});
+            gridLink->hide();  // the sidebar Instances row switches views now
             sh->addWidget(left, 5);
 
             auto* sea = new QWidget(split);
@@ -738,34 +736,37 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             auto* sv = new QVBoxLayout(sea);
             sv->setContentsMargins(28, 24, 28, 24);
             sv->setSpacing(12);
-            auto* pillRow = new QHBoxLayout();
-            pillRow->addStretch(1);
-            auto* searchPill = new GlassPane(sea, 17, true);
-            searchPill->setObjectName("glassPillHost");
-            auto* spl = new QHBoxLayout(searchPill);
-            spl->setContentsMargins(0, 0, 0, 0);
-            auto* spLabel = new QLabel(tr("CTRL K  SEARCH"), searchPill);
-            spLabel->setObjectName("glassPill");
-            spl->addWidget(spLabel);
-            pillRow->addWidget(searchPill);
-            sv->addLayout(pillRow);
-            auto* stat = new GlassPane(sea, 18, true);
-            stat->setObjectName("statCard");
-            auto* stl = new QVBoxLayout(stat);
-            stl->setContentsMargins(18, 12, 18, 12);
-            stl->setSpacing(0);
-            auto* sl1 = new QLabel(tr("RAM"), stat);
-            sl1->setObjectName("statLabel");
-            m_statRam = new QLabel("-", stat);
-            m_statRam->setObjectName("statValue");
-            m_statMc = new QLabel(stat);
-            m_statMc->setObjectName("statLabel");
-            stl->addWidget(sl1);
-            stl->addWidget(m_statRam);
-            stl->addWidget(m_statMc);
             auto* statRow = new QHBoxLayout();
+            statRow->setSpacing(10);
+            auto makeStat = [&](const QString& label, QLabel*& value, QLabel*& caption) {
+                auto* stat = new GlassPane(sea, 18, true);
+                stat->setObjectName("statCard");
+                auto* stl = new QVBoxLayout(stat);
+                stl->setContentsMargins(16, 12, 16, 12);
+                stl->setSpacing(0);
+                auto* sl1 = new QLabel(label, stat);
+                sl1->setObjectName("statLabel");
+                value = new QLabel("-", stat);
+                value->setObjectName("statValue");
+                caption = new QLabel(stat);
+                caption->setObjectName("statLabel");
+                stl->addWidget(sl1);
+                stl->addWidget(value);
+                stl->addWidget(caption);
+                statRow->addWidget(stat);
+            };
+            QLabel* cap1 = nullptr;
+            QLabel* cap2 = nullptr;
+            QLabel* cap3 = nullptr;
+            makeStat(tr("INSTANCES"), m_dashCount, cap1);
+            makeStat(tr("LAST PLAYED"), m_dashLast, m_dashLastCap);
+            makeStat(tr("FREE DISK"), m_dashDisk, cap3);
+            makeStat(tr("RAM"), m_statRam, m_statMc);
             statRow->addStretch(1);
-            statRow->addWidget(stat);
+            m_dashCount->setText("0");
+            cap1->setText(tr("IN LIBRARY"));
+            cap3->setText(tr("ON DATA DRIVE"));
+            (void)cap2;
             sv->addLayout(statRow);
             sv->addStretch(1);
             m_thumbHost = new GlassPane(sea, 24, true);
@@ -2922,6 +2923,23 @@ void MainWindow::updateHero()
             connect(d, &QPushButton::clicked, this, [this, iid] { setSelectedInstanceById(iid); });
             m_dotLayout->addWidget(d);
         }
+    }
+    if (m_dashCount) {
+        auto* il = APPLICATION->instances();
+        m_dashCount->setText(QString::number(il->count()));
+        qint64 best = 0;
+        QString bestName;
+        for (int i = 0; i < il->count(); i++) {
+            auto inst = il->at(i);
+            if (inst && inst->lastLaunch() > best) {
+                best = inst->lastLaunch();
+                bestName = inst->name();
+            }
+        }
+        m_dashLast->setText(best ? QDateTime::fromMSecsSinceEpoch(best).date().toString("MMM d") : QStringLiteral("-"));
+        m_dashLastCap->setText(bestName.left(18).toUpper());
+        const QStorageInfo si(APPLICATION->dataRoot());
+        m_dashDisk->setText(QString::number(si.bytesAvailable() / 1073741824.0, 'f', 0) + " GB");
     }
     if (m_statRam && m_selectedInstance) {
         m_statRam->setText(QString::number(m_selectedInstance->settings()->get("MaxMemAlloc").toInt() / 1024.0, 'f', 1) + " GB");
