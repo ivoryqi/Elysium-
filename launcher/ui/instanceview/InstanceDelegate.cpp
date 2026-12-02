@@ -34,6 +34,7 @@
  */
 
 #include "InstanceDelegate.h"
+#include "ui/themes/ElysiumTokens.h"
 #include <QApplication>
 #include <QDebug>
 #include <QPainter>
@@ -197,7 +198,7 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     for (int i = 6; i >= 1; --i) {
         painter->setPen(Qt::NoPen);
         painter->setBrush(QColor(0, 0, 0, int((6 + 8 * t) / (1 + i * 0.35))));
-        painter->drawRoundedRect(card.adjusted(-i, -i + 4 + i, i, i + 4 + i), 22 + i, 22 + i);
+        painter->drawRoundedRect(card.adjusted(-i, -i + 4 + i, i, i + 4 + i), Tokens::radiusMd + i, Tokens::radiusMd + i);
     }
     QColor fill = app.color(grp, QPalette::Base);
     QColor plate = app.color(grp, QPalette::AlternateBase);
@@ -208,7 +209,7 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     const bool darkApp = app.color(grp, QPalette::Window).lightness() < 128;
     painter->setPen(QPen(darkApp ? QColor(255, 255, 255, 34) : QColor(255, 255, 255, 190), 1));
     painter->setBrush(fill);
-    painter->drawRoundedRect(card, 22, 22);
+    painter->drawRoundedRect(card, Tokens::radiusMd, Tokens::radiusMd);
     painter->setPen(Qt::NoPen);
     QRectF artRect(card.left() + 8, card.top() + 8, card.width() - 16, kArtH);
     painter->setBrush(plate);
@@ -216,7 +217,7 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     if (selected) {
         painter->setPen(QPen(app.color(grp, QPalette::Highlight), 2.0));
         painter->setBrush(Qt::NoBrush);
-        painter->drawRoundedRect(card.adjusted(1, 1, -1, -1), 21, 21);
+        painter->drawRoundedRect(card.adjusted(1, 1, -1, -1), Tokens::radiusMd - 1, Tokens::radiusMd - 1);
     }
 
     // icon

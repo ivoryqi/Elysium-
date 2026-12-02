@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "AnimatedHero.h"
+#include "ui/themes/ElysiumTokens.h"
 
 #include <QApplication>
 #include <QPainter>
@@ -62,7 +63,7 @@ void AnimatedHero::paintEvent(QPaintEvent*)
     p.setRenderHint(QPainter::Antialiasing, true);
     const QRectF r = QRectF(rect());
     QPainterPath clip;
-    clip.addRoundedRect(r, 30, 30);
+    clip.addRoundedRect(r, Tokens::radiusLg, Tokens::radiusLg);
     if (m_squareLeft) {
         QPainterPath q;
         q.addRect(QRectF(r.left(), r.top(), r.width() / 2, r.height()));

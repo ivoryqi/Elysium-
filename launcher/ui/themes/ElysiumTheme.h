@@ -57,7 +57,7 @@ class ElysiumTheme : public ITheme {
 
     /// All built-in Elysium themes: every family in a dark and a light variant.
     static QList<ElysiumPalette> builtinPalettes();
-    static QString defaultThemeId() { return "ember-dark"; }
+    static QString defaultThemeId() { return "frost-dark"; }
     /// The style sheet shared by every Elysium theme, with colors substituted from a palette.
     static QString renderStyleSheet(const ElysiumPalette& p);
     /// The palette with the user's Customize accent (if any) applied over the theme's own accent.

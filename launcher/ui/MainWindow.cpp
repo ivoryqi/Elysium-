@@ -126,6 +126,7 @@
 #include "ui/dialogs/CreateShortcutDialog.h"
 #include "ui/dialogs/SyncModpackDialog.h"
 #include "ui/dialogs/TemplatesDialog.h"
+#include "ui/themes/ElysiumTokens.h"
 #include "ui/dialogs/CrashAnalysisDialog.h"
 #include "ui/dialogs/StorageDialog.h"
 #include "ui/dialogs/HealthDialog.h"
@@ -649,7 +650,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             auto* sh = new QHBoxLayout(split);
             sh->setContentsMargins(0, 0, 0, 0);
             sh->setSpacing(0);
-            auto* left = new GlassPane(split, 26);
+            auto* left = new GlassPane(split, Tokens::radiusLg);
             left->setObjectName("leftPane");
             left->setMinimumWidth(380);
             auto* lvl = new QVBoxLayout(left);
@@ -756,7 +757,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             thumbRow->addStretch(1);
             thumbRow->addWidget(m_thumbHost);
             sv->addLayout(thumbRow);
-            auto* card = new GlassPane(sea, 26);
+            auto* card = new GlassPane(sea, Tokens::radiusLg);
             card->setObjectName("glassCard");
             auto* gl = new QHBoxLayout(card);
             gl->setContentsMargins(14, 14, 20, 14);

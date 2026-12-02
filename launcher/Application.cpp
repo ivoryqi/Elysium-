@@ -1282,7 +1282,7 @@ bool Application::createSetupWizard()
             settings()->set("IconTheme", defaultIconTheme);
         }
         if (!validWidgets) {
-const QString style = darkMode ? QStringLiteral("sea-dark") : QStringLiteral("sea-light");
+const QString style = darkMode ? QStringLiteral("frost-dark") : QStringLiteral("frost-light");
 
             settings()->set("ApplicationTheme", style);
         }
