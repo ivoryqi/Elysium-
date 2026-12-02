@@ -932,7 +932,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 }
             });
             const bool startGrid = qEnvironmentVariableIsSet("ELYSIUM_GRID");
-            QTimer::singleShot(0, this, [applyMode, startGrid] { applyMode(!startGrid); });
+            QTimer::singleShot(0, this, [this, applyMode, startGrid] {
+                applyMode(!startGrid);
+                m_sidebar->setCurrent(startGrid ? "instances" : "home");
+            });
             ui->instanceToolBar->hide();
             ui->instanceToolBar->toggleViewAction()->setEnabled(false);
         }
