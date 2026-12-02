@@ -48,6 +48,7 @@
 #include "Backdrops.h"
 #include "ToastStack.h"
 #include "InkCheckBox.h"
+#include "DripSlider.h"
 #include <QComboBox>
 #include <QFileDialog>
 #include <QGroupBox>
@@ -256,20 +257,16 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
         row->addWidget(pick);
         v->addLayout(row);
         auto addSlider = [&](const QString& name, const char* key, int maxv) {
-            auto* h = new QHBoxLayout();
+            auto* h = new QVBoxLayout();
             auto* l = new QLabel(name, box);
-            l->setMinimumWidth(70);
-            auto* sl = new QSlider(Qt::Horizontal, box);
+            l->setObjectName("monoLabel");
+            auto* sl = new DripSlider(box);
             sl->setRange(0, maxv);
             sl->setValue(st->get(key).toInt());
-            auto* val = new QLabel(QString::number(sl->value()), box);
-            val->setMinimumWidth(30);
             h->addWidget(l);
-            h->addWidget(sl, 1);
-            h->addWidget(val);
+            h->addWidget(sl);
             v->addLayout(h);
-            connect(sl, &QSlider::valueChanged, this, [=](int x) {
-                val->setText(QString::number(x));
+            connect(sl, &QSlider::valueChanged, this, [key, preview](int x) {
                 APPLICATION->settings()->set(key, x);
                 preview->update();
             });
