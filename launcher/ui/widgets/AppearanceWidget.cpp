@@ -47,6 +47,7 @@
 #include "ui/themes/ElysiumTheme.h"
 #include "Backdrops.h"
 #include "ToastStack.h"
+#include "InkCheckBox.h"
 #include <QComboBox>
 #include <QFileDialog>
 #include <QGroupBox>
@@ -93,7 +94,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
 
     // Elysium: motion preference. Applies immediately.
     {
-        auto* reduce = new QCheckBox(tr("Reduce motion (turn off animations)"), this);
+        auto* reduce = new InkCheckBox(tr("Reduce motion (turn off animations)"), this);
         reduce->setChecked(APPLICATION->settings()->get("ReduceMotion").toBool());
         connect(reduce, &QCheckBox::toggled, this, [](bool on) { APPLICATION->settings()->set("ReduceMotion", on); });
         m_ui->verticalLayout->insertWidget(1, reduce);

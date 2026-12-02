@@ -1157,6 +1157,8 @@ SET(LAUNCHER_SOURCES
     ui/widgets/Backdrops.h
     ui/widgets/ToastStack.cpp
     ui/widgets/ToastStack.h
+    ui/widgets/InkCheckBox.cpp
+    ui/widgets/InkCheckBox.h
     ui/widgets/AnimatedHero.h
     ui/widgets/MinecraftSettingsWidget.h
     ui/widgets/MinecraftSettingsWidget.cpp
