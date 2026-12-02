@@ -109,6 +109,7 @@
 #include <QDialog>
 #include "ui/widgets/AppearanceWidget.h"
 #include "ui/widgets/ToastStack.h"
+#include "ui/widgets/ConfirmDialog.h"
 
 #include "ui/dialogs/AboutDialog.h"
 #include "ui/dialogs/CopyInstanceDialog.h"
@@ -933,6 +934,14 @@ void MainWindow::retranslateUi()
             QApplication::processEvents();
             dlg.grab().save(prefix + "-sync.png");
             dlg.hide();
+            {
+                ConfirmDialog cfd(this, tr("Remove 14 file(s) from the target?"),
+                                  tr("They are moved into the target's backup folder, so this can be undone from there."), tr("Sync and remove"));
+                cfd.show();
+                QApplication::processEvents();
+                cfd.grab().save(prefix + "-confirm.png");
+                cfd.hide();
+            }
             {
                 CrashAnalysisDialog cd(CrashAnalyzer::analyzeAll({ "Caused by: java.lang.NoClassDefFoundError: com/example/coolmod/Thing\nMod 'Sodium Extra' requires mod sodium, which is missing!\njava.lang.OutOfMemoryError: Java heap space" }), { "latest.log" }, this);
                 cd.show();

@@ -40,6 +40,8 @@
 #include "Application.h"
 #include "InstanceList.h"
 #include "minecraft/MinecraftInstance.h"
+#include "ui/widgets/ConfirmDialog.h"
+#include "ui/widgets/ToastStack.h"
 
 using namespace ModpackSync;
 
@@ -308,17 +310,23 @@ void SyncModpackDialog::runSync()
         return;
     }
     if (mode() == Mode::Mirror || m_plan.count(ActionKind::Remove) > 0) {
-        if (QMessageBox::question(this, tr("Sync Modpack"),
-                                  tr("This removes %1 file(s) from the target (moved to its backup folder). Continue?")
-                                      .arg(m_plan.count(ActionKind::Remove))) != QMessageBox::Yes)
+        if (!ConfirmDialog::ask(this, tr("Remove %1 file(s) from the target?").arg(m_plan.count(ActionKind::Remove)),
+                                tr("They are moved into the target's backup folder, so this can be undone from there."),
+                                tr("Sync and remove")))
             return;
     }
     const auto r = apply(m_endpoints[s].root, tRoot, m_plan);
     if (!snapshotName.isEmpty())
         writeSnapshotManifest(tRoot, snapshotName, categories());
-    QString msg = tr("Added %1, updated %2, removed %3.").arg(r.added).arg(r.updated).arg(r.removed);
+    QString msg = tr("Synced: %1 added, %2 updated, %3 removed.").arg(r.added).arg(r.updated).arg(r.removed);
     if (!r.ok())
-        msg += "\n" + tr("%1 failed:").arg(r.failed) + "\n" + r.errors.join("\n");
-    QMessageBox::information(this, tr("Sync Modpack"), msg);
+        msg += " " + tr("%1 failed.").arg(r.failed);
+    if (auto* stack = ToastStack::of(this)) {
+        stack->toast(msg);
+    } else {
+        QMessageBox::information(this, tr("Sync Modpack"), msg);
+    }
+    if (!r.ok() && !r.errors.isEmpty())
+        QMessageBox::warning(this, tr("Sync Modpack"), r.errors.join("\n"));
     reloadEndpoints({});
 }

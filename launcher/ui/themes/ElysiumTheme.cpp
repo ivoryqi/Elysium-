@@ -348,6 +348,11 @@ QPushButton#pillSecondary::menu-indicator { image: none; width: 0; }
 QLabel#libraryTitle { font-size: 32px; font-weight: 300; }
 QLineEdit#librarySearch { border-radius: 18px; padding: 8px 16px; min-width: 220px; background: @surface@; }
 QLabel#elysiumBadge { background: @accent@; color: @accentText@; border-radius: 9px; padding: 2px 10px; font-weight: 500; }
+QFrame#confirmCard { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: 22px; }
+QLabel#confirmTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 26px; font-weight: 400; }
+QLabel#confirmBody { color: @muted@; font-size: 13px; }
+QPushButton#dangerPill { background: @danger@; color: #ffffff; border: 1px solid transparent; border-radius: 20px; padding: 10px 18px; font-weight: 500; }
+QPushButton#dangerPill:hover { background: @text@; color: @surface@; }
 QFrame#toast { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: 16px; }
 QLabel#toastText { color: @text@; font-size: 13px; background: transparent; }
 QPushButton#toastAction { background: @accent@; color: @accentText@; border: none; border-radius: 12px; padding: 5px 14px; font-weight: 500; min-height: 18px; }
