@@ -341,7 +341,7 @@ QLabel#pageHeader { color: @text@; }
 /* ---- Elysium page chrome ---- */
 QLabel#elysiumTitle { font-size: 20px; font-weight: 500; }
 QLabel#elysiumSubtitle, QLabel[muted="true"] { color: @muted@; }
-QLabel#libraryCount { font-family: "Manrope", "DejaVu Sans"; font-size: 10px; letter-spacing: 2px; color: @muted@; }
+QLabel#libraryCount { font-family: "Manrope", "DejaVu Sans"; font-size: 13px; font-weight: 500; color: @muted@; }
 QWidget#leftPane { background: transparent; border: none; }
 QWidget#sidebar { background: transparent; }
 /* ---- Frost pass: every control is translucent glass with a light edge ---- */
@@ -376,7 +376,7 @@ QLabel#homeRowName { font-size: 14px; font-weight: 600; color: @text@; backgroun
 QPushButton#pillAction { background: rgba(255,255,255,20); border: 1px solid rgba(255,255,255,36); border-radius: 15px; padding: 0 14px; min-height: 30px; max-height: 30px; color: @text@; }
 QPushButton#pillAction:hover { background: rgba(255,255,255,38); }
 QToolBar#topBar { background: transparent; border: none; spacing: 8px; padding: 10px 18px 0 18px; }
-QPushButton#topSearch { background: rgba(255,255,255,22); border: 1px solid rgba(255,255,255,38); border-radius: @rMd@; text-align: left; padding: 0 12px; min-height: 30px; max-height: 30px; color: @text@; font-size: 13px; }
+QPushButton#topSearch { background: rgba(255,255,255,22); border: 1px solid rgba(255,255,255,38); border-radius: @rMd@; text-align: left; padding: 0 80px 0 14px; min-height: 32px; max-height: 32px; color: @text@; font-size: 13px; }
 QPushButton#topSearch:hover { background: rgba(255,255,255,36); }
 QLabel#keyChip { font-family: "Manrope", "DejaVu Sans"; font-size: 9px; letter-spacing: 1px; color: @text@; background: rgba(255,255,255,26); border: 1px solid rgba(255,255,255,30); border-radius: @rSm@; padding: 2px 6px; }
 QPushButton#topAction { background: transparent; border: 1px solid transparent; border-radius: @rMd@; padding: 0 12px; min-height: 30px; max-height: 30px; font-size: 13px; color: @text@; }
@@ -430,7 +430,7 @@ QPushButton#pillSecondary { background: @bg@; color: @text@; border: 1px solid t
 QPushButton#pillSecondary:hover { background: @surfaceHi@; }
 QPushButton#pillSecondary:disabled { color: @muted@; }
 QPushButton#pillSecondary::menu-indicator { image: none; width: 0; }
-QLabel#libraryTitle { font-family: "Manrope", "DejaVu Sans"; font-size: 30px; font-weight: 800; letter-spacing: -0.5px; }
+QLabel#libraryTitle { font-family: "Manrope", "DejaVu Sans"; font-size: 36px; font-weight: 800; letter-spacing: -1.2px; padding-bottom: 2px; }
 QLineEdit#librarySearch { border-radius: @rMd@; padding: 8px 16px; min-width: 220px; background: transparent; border: none; }
 QLabel#elysiumBadge { background: @accent@; color: @accentText@; border-radius: @rXs@; padding: 2px 10px; font-weight: 500; }
 QFrame#emptyCard { background: @glass@; border: 1px solid @glassBorder@; border-radius: @rLg@; }

@@ -428,6 +428,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         auto* shl = new QHBoxLayout(searchHost);
         shl->setContentsMargins(4, 0, 4, 0);
         shl->addWidget(search);
+        searchHost->hide();  // search lives in the top bar (Ctrl K); the field stays only for the command bar hooks
         top->addWidget(searchHost, 0, Qt::AlignVCenter);
         lv->addLayout(top);
         connect(search, &QLineEdit::textChanged, this, [this](const QString& t) {
@@ -860,9 +861,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 chip->setObjectName("topSearch");
                 chip->setAutoDefault(false);
                 chip->setCursor(Qt::PointingHandCursor);
-                chip->setMinimumWidth(280);
+                chip->setMinimumWidth(360);
+                chip->setMinimumHeight(32);
                 auto* chipLay = new QHBoxLayout(chip);
-                chipLay->setContentsMargins(0, 0, 10, 0);
+                chipLay->setContentsMargins(0, 0, 8, 0);
                 chipLay->addStretch(1);
                 auto* key = new QLabel(tr("CTRL K"), chip);
                 key->setObjectName("keyChip");
@@ -2914,7 +2916,7 @@ void MainWindow::updateHero()
         lastId = curId;
     }
     if (m_libraryCount)
-        m_libraryCount->setText(tr("%n instance(s)", "", proxymodel ? proxymodel->rowCount() : 0).toUpper());
+        { int n = proxymodel ? proxymodel->rowCount() : 0; m_libraryCount->setText(n == 1 ? tr("1 instance") : tr("%1 instances").arg(n)); }
     if (m_thumbLayout) {
         while (auto* it = m_thumbLayout->takeAt(0)) {
             if (auto* w = it->widget())
