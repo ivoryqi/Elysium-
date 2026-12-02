@@ -75,6 +75,14 @@ void GlassPane::paintEvent(QPaintEvent*)
     if (m_frost) {
         wash = QColor(255, 255, 255);
         alpha = 60;
+        // Chips carry white text: over a pale backdrop, tint dark instead so the text stays readable.
+        if (painted && !m_sample.isNull()) {
+            const QImage probe = m_sample.scaled(1, 1, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+            if (probe.pixelColor(0, 0).lightnessF() > 0.55) {
+                wash = QColor(14, 52, 62);
+                alpha = 150;
+            }
+        }
     }
     p.fillRect(rect(), QColor(wash.red(), wash.green(), wash.blue(), alpha));
 
