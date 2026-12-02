@@ -39,6 +39,7 @@
  */
 
 #include "ui/themes/ElysiumTheme.h"
+#include "ui/widgets/Sidebar.h"
 #include "Application.h"
 #include "BuildConfig.h"
 #include "FileSystem.h"
@@ -830,6 +831,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             swl->addWidget(split);
             if (!qEnvironmentVariableIsSet("ELYSIUM_NOFX")) split->setGraphicsEffect(splitShadow);
             ui->horizontalLayout->addWidget(splitWrap, 1);
+            // ---- Elysium: persistent sidebar ----
+            m_sidebar = new Sidebar(ui->centralWidget);
+            ui->horizontalLayout->insertWidget(0, m_sidebar);
             // view switch: hero (default) or grid
             auto* gridBack = new QPushButton(tr("Hero view"), library);
             gridBack->setObjectName("heroGhostSmall");
@@ -843,8 +847,24 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 ui->mainToolBar->setVisible(!hero);
                 updateEmptyState();
             };
-            connect(gridLink, &QPushButton::clicked, this, [applyMode] { applyMode(false); });
-            connect(gridBack, &QPushButton::clicked, this, [applyMode] { applyMode(true); });
+            connect(gridLink, &QPushButton::clicked, this, [this, applyMode] { applyMode(false); m_sidebar->setCurrent("instances"); });
+            connect(gridBack, &QPushButton::clicked, this, [this, applyMode] { applyMode(true); m_sidebar->setCurrent("home"); });
+            connect(m_sidebar, &Sidebar::navigate, this, [this, applyMode](const QString& id) {
+                if (id == "home") {
+                    applyMode(true);
+                    m_sidebar->setCurrent("home");
+                } else if (id == "instances") {
+                    applyMode(false);
+                    m_sidebar->setCurrent("instances");
+                } else if (id == "settings") {
+                    ui->actionSettings->trigger();
+                    m_sidebar->setCurrent(m_heroMode ? "home" : "instances");
+                } else if (m_selectedInstance) {
+                    static const QMap<QString, QString> pages = { { "mods", "mods" }, { "resourcepacks", "resourcepacks" }, { "shaders", "shaderpacks" }, { "worlds", "worlds" } };
+                    APPLICATION->showInstanceWindow(m_selectedInstance, pages.value(id));
+                    m_sidebar->setCurrent(m_heroMode ? "home" : "instances");
+                }
+            });
             const bool startGrid = qEnvironmentVariableIsSet("ELYSIUM_GRID");
             QTimer::singleShot(0, this, [applyMode, startGrid] { applyMode(!startGrid); });
             ui->instanceToolBar->hide();
@@ -2718,6 +2738,8 @@ void MainWindow::instanceChanged(const QModelIndex& current, [[maybe_unused]] co
     }
     QString id = current.data(InstanceList::InstanceIDRole).toString();
     m_selectedInstance = APPLICATION->instances()->getInstanceById(id);
+    if (m_sidebar)
+        m_sidebar->setInstanceActionsEnabled(m_selectedInstance != nullptr);
     if (m_selectedInstance) {
         ui->instanceToolBar->setEnabled(true);
         setInstanceActionsEnabled(true);
@@ -2916,6 +2938,8 @@ void MainWindow::selectionBad()
 {
     // start by reseting everything...
     m_selectedInstance = nullptr;
+    if (m_sidebar)
+        m_sidebar->setInstanceActionsEnabled(false);
     m_statusLeft->setText(tr("No instance selected"));
     updateHero();
 

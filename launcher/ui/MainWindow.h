@@ -301,6 +301,7 @@ class MainWindow : public QMainWindow {
     unique_qobject_ptr<NewsChecker> m_newsChecker;
 
     MinecraftInstance* m_selectedInstance = nullptr;
+    class Sidebar* m_sidebar = nullptr;
     QString m_currentInstIcon;
 
     // managed by the application object

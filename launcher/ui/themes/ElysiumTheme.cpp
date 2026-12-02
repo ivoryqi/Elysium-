@@ -343,6 +343,13 @@ QLabel#elysiumTitle { font-size: 20px; font-weight: 500; }
 QLabel#elysiumSubtitle, QLabel[muted="true"] { color: @muted@; }
 QLabel#libraryCount { font-family: "Azeret Mono", "DejaVu Sans Mono", "SF Mono", "Menlo", "Consolas", monospace; font-size: 10px; letter-spacing: 2px; color: @muted@; }
 QWidget#leftPane { background: transparent; border: none; }
+QWidget#sidebar { background: transparent; }
+QLabel#sidebarWordmark { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; color: @text@; padding: 0 8px; }
+QLabel#sidebarSection { font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 9px; letter-spacing: 2px; color: @muted@; padding: 0 8px 4px 8px; }
+QPushButton#sidebarItem { background: transparent; border: 1px solid transparent; border-radius: @rMd@; text-align: left; padding: 0 10px; min-height: 30px; max-height: 30px; font-size: 13px; color: @text@; }
+QPushButton#sidebarItem:hover { background: rgba(255,255,255,26); }
+QPushButton#sidebarItem:checked { background: rgba(255,255,255,48); border: 1px solid rgba(255,255,255,40); font-weight: 600; }
+QPushButton#sidebarItem:disabled { color: @muted@; background: transparent; }
 QLabel#logoDot { background: @accent@; border-radius: @rMd@; border: 1px solid transparent; }
 QLabel#monoLabel { font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 10px; letter-spacing: 2px; color: @muted@; }
 QLabel#monoAccent { font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 11px; letter-spacing: 2px; color: @accent@; }
