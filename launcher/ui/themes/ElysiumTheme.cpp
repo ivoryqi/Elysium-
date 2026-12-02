@@ -272,6 +272,10 @@ QStatusBar::item { border: none; }
 QSplitter::handle { background: transparent; }
 QDialogButtonBox QPushButton { min-width: 84px; }
 QCheckBox, QRadioButton { spacing: 8px; background: transparent; }
+QRadioButton::indicator { width: 15px; height: 15px; border-radius: 8px; border: 1.5px solid @border@; background: transparent; }
+QRadioButton::indicator:hover { border-color: @accent@; }
+QRadioButton::indicator:checked { border: 5px solid @accent@; background: @surface@; }
+QDialogButtonBox QPushButton { border-radius: 18px; padding: 9px 20px; min-height: 20px; }
 QCheckBox:disabled, QRadioButton:disabled { color: @muted@; }
 QAbstractScrollArea { background: transparent; }
 QScrollArea { border: none; }
