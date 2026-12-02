@@ -272,6 +272,8 @@ class MainWindow : public QMainWindow {
     class QPushButton* m_heroPlay = nullptr;
     class QPushButton* m_heroEdit = nullptr;
     void updateHero();
+    /// Show the first-run card when the library has no instances.
+    void updateEmptyState();
     /// Move the main rail (and the library home text pane) to the side chosen in Customize.
     void applyRailSide();
     /// Ctrl+K command bar: every common action behind one search field.
@@ -288,6 +290,9 @@ class MainWindow : public QMainWindow {
 
    private:
     QWidget* m_dropOverlay = nullptr;
+    QWidget* m_emptyState = nullptr;
+    QWidget* m_detailWrap = nullptr;
+    bool m_heroMode = true;
     QToolButton* helpMenuButton = nullptr;
     KonamiCode* secretEventFilter = nullptr;
 

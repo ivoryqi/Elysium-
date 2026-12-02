@@ -352,6 +352,8 @@ QPushButton#pillSecondary::menu-indicator { image: none; width: 0; }
 QLabel#libraryTitle { font-size: 32px; font-weight: 300; }
 QLineEdit#librarySearch { border-radius: 18px; padding: 8px 16px; min-width: 220px; background: @surface@; }
 QLabel#elysiumBadge { background: @accent@; color: @accentText@; border-radius: 9px; padding: 2px 10px; font-weight: 500; }
+QFrame#emptyCard { background: @glass@; border: 1px solid @glassBorder@; border-radius: 24px; }
+QLabel#emptyTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 34px; font-weight: 300; }
 QWidget#dropOverlay { background: rgba(0,0,0,90); }
 QFrame#dropCard { background: @glassStrong@; border: 2px dashed @accent@; border-radius: 24px; }
 QLabel#dropTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 32px; font-weight: 300; }

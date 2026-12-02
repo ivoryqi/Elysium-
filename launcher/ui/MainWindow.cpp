@@ -405,10 +405,60 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         });
 
         lv->addWidget(view, 1);
+        // Elysium: first-run card. Shown instead of an empty grid.
+        {
+            m_emptyState = new QWidget(library);
+            auto* ev = new QVBoxLayout(m_emptyState);
+            ev->setContentsMargins(0, 0, 0, 24);
+            auto* card = new QFrame(m_emptyState);
+            card->setObjectName("emptyCard");
+            card->setMaximumWidth(560);
+            auto* cv = new QVBoxLayout(card);
+            cv->setContentsMargins(32, 30, 32, 28);
+            cv->setSpacing(10);
+            auto* kick = new QLabel(tr("NOTHING HERE YET"), card);
+            kick->setObjectName("monoAccent");
+            cv->addWidget(kick);
+            auto* big = new QLabel(tr("Your library is empty"), card);
+            big->setObjectName("emptyTitle");
+            cv->addWidget(big);
+            auto* body = new QLabel(tr("Make an instance to get started: pick a Minecraft version and a loader, "
+                                       "or import a modpack you already have. Everything you create lands here."),
+                                   card);
+            body->setObjectName("confirmBody");
+            body->setWordWrap(true);
+            cv->addWidget(body);
+            cv->addSpacing(6);
+            auto* row = new QHBoxLayout();
+            row->setSpacing(10);
+            auto* addBtn = new QPushButton(tr("Add instance"), card);
+            addBtn->setObjectName("pillLaunch");
+            addBtn->setCursor(Qt::PointingHandCursor);
+            row->addWidget(addBtn);
+            auto* importBtn = new QPushButton(tr("Import a modpack"), card);
+            importBtn->setObjectName("heroGhostSmall");
+            importBtn->setCursor(Qt::PointingHandCursor);
+            row->addWidget(importBtn);
+            row->addStretch(1);
+            cv->addLayout(row);
+            ev->addStretch(1);
+            ev->addWidget(card, 0, Qt::AlignHCenter);
+            ev->addStretch(1);
+            lv->addWidget(m_emptyState, 1);
+            m_emptyState->hide();
+            connect(addBtn, &QPushButton::clicked, this, [this] { ui->actionAddInstance->trigger(); });
+            connect(importBtn, &QPushButton::clicked, this, [this] { ui->actionAddInstance->trigger(); });
+            auto refresh = [this] { updateEmptyState(); };
+            connect(proxymodel, &QAbstractItemModel::rowsInserted, this, refresh);
+            connect(proxymodel, &QAbstractItemModel::rowsRemoved, this, refresh);
+            connect(proxymodel, &QAbstractItemModel::modelReset, this, refresh);
+            connect(proxymodel, &QAbstractItemModel::layoutChanged, this, refresh);
+        }
         ui->horizontalLayout->addWidget(library);
         // Elysium: floating detail card replaces the old instance toolbar
         {
             auto* wrap = new QWidget(this);
+            m_detailWrap = wrap;
             wrap->setFixedWidth(280);
             auto* wl = new QVBoxLayout(wrap);
             wl->setContentsMargins(6, 20, 22, 24);
@@ -707,10 +757,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             gridBack->setAutoDefault(false);
             top->addWidget(gridBack, 0, Qt::AlignVCenter);
             auto applyMode = [this, library, wrap, splitWrap](bool hero) {
+                m_heroMode = hero;
                 splitWrap->setVisible(hero);
                 library->setVisible(!hero);
                 wrap->setVisible(!hero);
                 ui->mainToolBar->setVisible(!hero);
+                updateEmptyState();
             };
             connect(gridLink, &QPushButton::clicked, this, [applyMode] { applyMode(false); });
             connect(gridBack, &QPushButton::clicked, this, [applyMode] { applyMode(true); });
@@ -721,6 +773,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         }
         updateHero();
         applyRailSide();
+        updateEmptyState();
         {
             setAcceptDrops(true);
             m_dropOverlay = new QWidget(this);
@@ -2497,6 +2550,19 @@ void MainWindow::instanceDataChanged(const QModelIndex& topLeft, const QModelInd
     if (test.contains(current)) {
         instanceChanged(current, current);
     }
+}
+
+void MainWindow::updateEmptyState()
+{
+    if (!m_emptyState || !proxymodel)
+        return;
+    const bool empty = proxymodel->rowCount() == 0;
+    m_emptyState->setVisible(empty);
+    if (view)
+        view->setVisible(!empty);
+    // Nothing to show on the right when there is no instance to select (the hero has its own card).
+    if (m_detailWrap && !m_heroMode)
+        m_detailWrap->setVisible(!empty);
 }
 
 void MainWindow::updateHero()
