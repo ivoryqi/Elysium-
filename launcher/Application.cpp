@@ -651,6 +651,8 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("ReduceMotion", false);
         m_settings->registerSetting("FontDisplay", QString("Crimson Pro"));
         m_settings->registerSetting("FontMono", QString("Azeret Mono"));
+        m_settings->registerSetting("AccentColor", QString());
+        m_settings->registerSetting("Density", QString("cozy"));
         m_settings->registerSetting("BackdropKind", QString("sea"));
         m_settings->registerSetting("BackdropOpacity", 100);
         m_settings->registerSetting("BackdropBlur", 0);

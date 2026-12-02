@@ -60,6 +60,12 @@ class ElysiumTheme : public ITheme {
     static QString defaultThemeId() { return "ember-dark"; }
     /// The style sheet shared by every Elysium theme, with colors substituted from a palette.
     static QString renderStyleSheet(const ElysiumPalette& p);
+    /// The palette with the user's Customize accent (if any) applied over the theme's own accent.
+    static ElysiumPalette withUserAccent(ElysiumPalette p);
+    /// UI density multiplier from Customize (compact 0.82, cozy 1.0, roomy 1.22).
+    static double densityScale();
+    /// Suggested accents offered in Customize.
+    static QStringList accentPresets();
 
     QString id() override;
     QString name() override;
@@ -70,7 +76,7 @@ class ElysiumTheme : public ITheme {
     QPalette colorScheme() override;
     QColor fadeColor() override { return m_p.bg; }
     double fadeAmount() override { return 0.45; }
-    const ElysiumPalette& palette() const { return m_p; }
+    ElysiumPalette palette() const { return withUserAccent(m_p); }
 
    private:
     ElysiumPalette m_p;

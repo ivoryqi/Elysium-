@@ -36,6 +36,7 @@
 
 #include "AppearanceWidget.h"
 #include <QCheckBox>
+#include <QColorDialog>
 #include "ui_AppearanceWidget.h"
 
 #include <DesktopServices.h>
@@ -97,6 +98,83 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
         m_ui->verticalLayout->insertWidget(1, reduce);
     }
 
+
+    // Elysium: accent color and UI density (Customize)
+    {
+        auto* box = new QGroupBox(tr("Accent & density"), this);
+        auto* v = new QVBoxLayout(box);
+        auto* st = APPLICATION->settings();
+
+        auto* swatchRow = new QHBoxLayout();
+        swatchRow->setSpacing(8);
+        auto* custom = new QPushButton(tr("Custom..."), box);
+        auto* reset = new QPushButton(tr("Theme default"), box);
+        QList<QPushButton*> chips;
+        for (const QString& preset : ElysiumTheme::accentPresets()) {
+            auto* chip = new QPushButton(box);
+            chip->setFixedSize(28, 28);
+            chip->setCursor(Qt::PointingHandCursor);
+            chip->setProperty("accentValue", preset);
+            chips.append(chip);
+            swatchRow->addWidget(chip);
+        }
+        // Style the chips once they all exist: a filled dot for each preset, ringed when it is the active one.
+        auto restyle = [chips]() {
+            const QString cur = APPLICATION->settings()->get("AccentColor").toString();
+            const QString ink = QApplication::palette().color(QPalette::Active, QPalette::WindowText).name();
+            for (auto* c : chips) {
+                const QString v = c->property("accentValue").toString();
+                const bool on = !cur.isEmpty() && v.compare(cur, Qt::CaseInsensitive) == 0;
+                c->setStyleSheet(QString("QPushButton { background: %1; border: 2px solid %2; border-radius: 14px; padding: 0; min-width: 0; min-height: 0; }"
+                                         "QPushButton:hover { border-color: %3; }")
+                                     .arg(v, on ? ink : QString("transparent"), ink));
+                c->setToolTip(on ? tr("%1 (current accent)").arg(v) : v);
+            }
+        };
+        auto pick = [this, restyle](const QString& color) {
+            APPLICATION->settings()->set("AccentColor", color);
+            APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+            restyle();
+        };
+        for (auto* chip : chips) {
+            const QString v = chip->property("accentValue").toString();
+            connect(chip, &QPushButton::clicked, this, [pick, v] { pick(v); });
+        }
+        swatchRow->addWidget(custom);
+        connect(custom, &QPushButton::clicked, this, [this, pick, st] {
+            QColor start(st->get("AccentColor").toString());
+            if (!start.isValid())
+                start = QColor("#2bb8d0");
+            const QColor c = QColorDialog::getColor(start, this, tr("Accent color"));
+            if (c.isValid())
+                pick(c.name());
+        });
+        connect(reset, &QPushButton::clicked, this, [pick] { pick(QString()); });
+        swatchRow->addWidget(reset);
+        swatchRow->addStretch(1);
+        v->addLayout(swatchRow);
+        restyle();
+
+        auto* drow = new QHBoxLayout();
+        drow->addWidget(new QLabel(tr("Density"), box));
+        auto* dens = new QComboBox(box);
+        dens->addItem(tr("Compact"), "compact");
+        dens->addItem(tr("Cozy"), "cozy");
+        dens->addItem(tr("Roomy"), "roomy");
+        dens->setCurrentIndex(qMax(0, dens->findData(st->get("Density").toString())));
+        drow->addWidget(dens, 1);
+        v->addLayout(drow);
+        connect(dens, &QComboBox::currentIndexChanged, this, [dens](int) {
+            APPLICATION->settings()->set("Density", dens->currentData().toString());
+            APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+        });
+
+        auto* note = new QLabel(tr("Accent recolors buttons, selections and highlights in the current theme. Density sets how tight rows and buttons sit."), box);
+        note->setObjectName("monoLabel");
+        note->setWordWrap(true);
+        v->addWidget(note);
+        m_ui->verticalLayout->insertWidget(1, box);
+    }
 
     // Elysium: font choices (Customize)
     {

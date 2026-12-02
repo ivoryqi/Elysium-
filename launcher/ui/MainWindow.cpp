@@ -106,6 +106,8 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QVBoxLayout>
+#include <QDialog>
+#include "ui/widgets/AppearanceWidget.h"
 
 #include "ui/dialogs/AboutDialog.h"
 #include "ui/dialogs/CopyInstanceDialog.h"
@@ -890,6 +892,26 @@ void MainWindow::retranslateUi()
                 APPLICATION->themeManager()->applyCurrentlySelectedTheme();
                 QApplication::processEvents();
                 grab().save(prefix + "-main-" + id + ".png");
+            }
+            {
+                // Appearance / Customize page, once with the theme accent and once with a custom one.
+                QDialog ad(this);
+                ad.setWindowTitle(tr("Appearance"));
+                auto* al = new QVBoxLayout(&ad);
+                auto* aw = new AppearanceWidget(false, &ad);
+                aw->loadThemeSettings();
+                al->addWidget(aw);
+                ad.resize(820, 940);
+                ad.show();
+                QApplication::processEvents();
+                ad.grab().save(prefix + "-customize.png");
+                APPLICATION->settings()->set("AccentColor", QString("#f06fa8"));
+                APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+                QApplication::processEvents();
+                ad.grab().save(prefix + "-customize-accent.png");
+                APPLICATION->settings()->set("AccentColor", QString());
+                APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+                ad.hide();
             }
             SyncModpackDialog dlg(this, QString());
             dlg.show();
