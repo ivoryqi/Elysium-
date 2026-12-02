@@ -866,6 +866,8 @@ SET(LAUNCHER_SOURCES
     ui/dialogs/CrashAnalysisDialog.h
     ui/dialogs/SyncModpackDialog.cpp
     ui/dialogs/SyncModpackDialog.h
+    ui/dialogs/TemplatesDialog.cpp
+    ui/dialogs/TemplatesDialog.h
     ui/themes/ElysiumTheme.cpp
     ui/themes/ElysiumTheme.h
     ui/themes/ITheme.cpp

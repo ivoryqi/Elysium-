@@ -123,6 +123,7 @@
 #include "ui/dialogs/CopyInstanceDialog.h"
 #include "ui/dialogs/CreateShortcutDialog.h"
 #include "ui/dialogs/SyncModpackDialog.h"
+#include "ui/dialogs/TemplatesDialog.h"
 #include "ui/dialogs/CrashAnalysisDialog.h"
 #include "ui/dialogs/StorageDialog.h"
 #include "ui/dialogs/HealthDialog.h"
@@ -685,6 +686,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             addNav(tr("Library"), [] {}, true);
             addNav(tr("Add instance"), [this] { ui->actionAddInstance->trigger(); });
             addNav(tr("Sync modpack"), [this] { ui->actionSyncModpack->trigger(); });
+            addNav(tr("Templates"), [this] { TemplatesDialog d(this, m_selectedInstance ? m_selectedInstance->id() : QString()); d.exec(); });
             addNav(tr("Folders"), [this] { ui->foldersMenu->exec(QCursor::pos()); });
             addNav(tr("Settings"), [this] { ui->actionSettings->trigger(); });
             addNav(tr("Help"), [this] { ui->helpMenu->exec(QCursor::pos()); });
@@ -1406,6 +1408,7 @@ void MainWindow::openCommandBar()
     add(ui->actionLaunchInstance, tr("Launch instance"), tr("Start the selected instance"));
     add(ui->actionEditInstance, tr("Edit instance"), tr("Open the selected instance's settings"));
     add(ui->actionSyncModpack, tr("Sync modpack"), tr("Copy mods and config between instances"));
+    entries.append({ tr("Templates"), tr("Save a setup and apply it to other instances"), [this] { TemplatesDialog d(this, m_selectedInstance ? m_selectedInstance->id() : QString()); d.exec(); } });
     add(ui->actionManageAccounts, tr("Manage accounts"), tr("Sign in or switch accounts"));
     add(ui->actionSettings, tr("Settings"), tr("Launcher settings and appearance"));
     add(ui->actionFoldersButton, tr("Open folders"), tr("Data, instances and logs"));
