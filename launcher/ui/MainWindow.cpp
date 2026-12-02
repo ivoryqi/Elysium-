@@ -1081,6 +1081,33 @@ void MainWindow::retranslateUi()
                     loop.exec();
                     ad.grab().save(prefix + "-toast.png");
                 }
+                if (qEnvironmentVariableIsSet("ELYSIUM_UNDOTEST")) {
+                    // Click-test: real chip click, then the toast's Undo button.
+                    APPLICATION->settings()->set("AccentColor", QString());
+                    APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+                    QPushButton* chip = nullptr;
+                    for (auto* b : ad.findChildren<QPushButton*>())
+                        if (b->property("accentValue").isValid() && !b->property("accentValue").toString().isEmpty()) {
+                            chip = b;
+                            break;
+                        }
+                    qInfo() << "UNDOTEST chip found:" << (chip != nullptr);
+                    if (chip) {
+                        const QString v = chip->property("accentValue").toString();
+                        chip->click();
+                        QApplication::processEvents();
+                        qInfo() << "UNDOTEST after chip:" << APPLICATION->settings()->get("AccentColor").toString() << "expected" << v;
+                        QPushButton* undo = nullptr;
+                        for (auto* b : ad.findChildren<QPushButton*>("toastAction"))
+                            undo = b;
+                        qInfo() << "UNDOTEST undo button found:" << (undo != nullptr);
+                        if (undo) {
+                            undo->click();
+                            QApplication::processEvents();
+                            qInfo() << "UNDOTEST after undo:" << APPLICATION->settings()->get("AccentColor").toString().isEmpty() << "(true = restored)";
+                        }
+                    }
+                }
                 APPLICATION->settings()->set("AccentColor", QString());
                 APPLICATION->themeManager()->applyCurrentlySelectedTheme();
                 ad.hide();
