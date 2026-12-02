@@ -64,6 +64,15 @@ class ElysiumTheme : public ITheme {
     static ElysiumPalette withUserAccent(ElysiumPalette p);
     /// UI density multiplier from Customize (compact 0.82, cozy 1.0, roomy 1.22).
     static double densityScale();
+    /// True when the window should be genuinely translucent (alpha window, desktop shows through).
+    /// False for the opaque fallback: setting off, ELYSIUM_OPAQUE set, or a platform without alpha.
+    static bool translucent();
+    /// 0..1 alpha of the window background in translucent mode (1 when opaque).
+    static double windowAlpha();
+    /// 0.3..1 multiplier applied to glass surface alpha tiers.
+    static double panelScale();
+    /// 0..10 in-app backdrop blur strength.
+    static int blurStrength();
     /// Suggested accents offered in Customize.
     static QStringList accentPresets();
 

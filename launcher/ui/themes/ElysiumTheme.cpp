@@ -21,6 +21,7 @@
 #include "ElysiumTheme.h"
 #include "ElysiumTokens.h"
 
+#include <QGuiApplication>
 #include <QObject>
 #include "Application.h"
 #include "settings/SettingsObject.h"
@@ -154,6 +155,39 @@ ElysiumPalette ElysiumTheme::withUserAccent(ElysiumPalette p)
     return p;
 }
 
+bool ElysiumTheme::translucent()
+{
+    if (qEnvironmentVariableIsSet("ELYSIUM_OPAQUE"))
+        return false;
+    if (!APPLICATION || !APPLICATION->settings() || !APPLICATION->settings()->get("WindowTranslucent").toBool())
+        return false;
+    const QString platform = QGuiApplication::platformName();
+    // offscreen and minimal platforms have no compositor to show through to
+    return platform != "offscreen" && platform != "minimal";
+}
+
+double ElysiumTheme::windowAlpha()
+{
+    if (!translucent())
+        return 1.0;
+    const int v = APPLICATION->settings()->get("WindowOpacity").toInt();
+    return qBound(Tokens::windowOpacityMin, v, 100) / 100.0;
+}
+
+double ElysiumTheme::panelScale()
+{
+    if (!APPLICATION || !APPLICATION->settings())
+        return 1.0;
+    return qBound(Tokens::panelOpacityMin, APPLICATION->settings()->get("PanelOpacity").toInt(), 100) / 100.0;
+}
+
+int ElysiumTheme::blurStrength()
+{
+    if (!APPLICATION || !APPLICATION->settings())
+        return Tokens::glassBlurDefault;
+    return qBound(0, APPLICATION->settings()->get("GlassBlur").toInt(), Tokens::glassBlurMax);
+}
+
 double ElysiumTheme::densityScale()
 {
     const QString d = APPLICATION && APPLICATION->settings() ? APPLICATION->settings()->get("Density").toString() : QString();
@@ -176,7 +210,7 @@ QString ElysiumTheme::renderStyleSheet(const ElysiumPalette& p)
 QWidget { font-family: "Manrope", "DejaVu Sans"; }
 * { outline: 0; }
 QWidget { color: @text@; selection-background-color: @accent@; selection-color: @accentText@; }
-QMainWindow, QDialog, QWizard { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 @bgA@, stop:1 @bgB@); }
+QMainWindow, QDialog, QWizard { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 @winA@, stop:1 @winB@); }
 QStackedWidget { background: transparent; }
 QScrollArea { background: transparent; border: none; }
 QScrollArea > QWidget > QWidget { background: transparent; }
@@ -406,8 +440,15 @@ QPushButton#toastClose:hover { background: @surfaceHi@; color: @text@; }
     subs("rSm", QString::number(Tokens::radiusSm) + "px");
     subs("rMd", QString::number(Tokens::radiusMd) + "px");
     subs("rLg", QString::number(Tokens::radiusLg) + "px");
-    subs("glassStrong", rgba(p.surface, p.dark ? 190 : 205));
-    subs("glass", rgba(p.surface, p.dark ? 120 : 150));
+    {
+        const double ps = panelScale();
+        auto tier = [ps](int a) { return qBound(0, int(std::lround(a * ps)), 255); };
+        subs("glassStrong", rgba(p.surface, tier(p.dark ? Tokens::glassStrongAlphaDark : Tokens::glassStrongAlphaLight)));
+        subs("glass", rgba(p.surface, tier(p.dark ? Tokens::glassAlphaDark : Tokens::glassAlphaLight)));
+        const int wa = int(std::lround(windowAlpha() * 255));
+        subs("winA", rgba(mixc(p.bg, p.accent, p.dark ? 0.10 : 0.12), wa));
+        subs("winB", rgba(mixc(p.bg, sec, p.dark ? 0.26 : 0.30), wa));
+    }
     subs("glassBorder", p.dark ? QString("rgba(255,255,255,40)") : QString("rgba(255,255,255,230)"));
     s.replace("\"Crimson Pro\"", "\"" + displayFont() + "\"");
     s.replace("\"Azeret Mono\"", "\"" + monoFont() + "\"");

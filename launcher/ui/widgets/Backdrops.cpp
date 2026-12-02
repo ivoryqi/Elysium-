@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "Backdrops.h"
+#include "ui/themes/ElysiumTheme.h"
 
 #include <QHash>
 #include <QImage>
@@ -297,7 +298,9 @@ void paint(QPainter& p, const QRectF& r, const QString& kind, bool dark, double 
         }
         paintSea(p, r, dark, t);
     } else if (kind == "none") {
-        p.fillRect(r, dark ? QColor("#12191c") : QColor("#f3f5f4"));
+        // translucent window: leave it clear so the desktop (blurred by the compositor) shows through
+        if (!ElysiumTheme::translucent())
+            p.fillRect(r, dark ? QColor("#12191c") : QColor("#f3f5f4"));
     } else
         paintSea(p, r, dark, t);
 }

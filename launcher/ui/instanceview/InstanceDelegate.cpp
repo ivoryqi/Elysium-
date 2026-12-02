@@ -35,6 +35,7 @@
 
 #include "InstanceDelegate.h"
 #include "ui/themes/ElysiumTokens.h"
+#include "ui/themes/ElysiumTheme.h"
 #include <QApplication>
 #include <QDebug>
 #include <QPainter>
@@ -204,8 +205,8 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     QColor plate = app.color(grp, QPalette::AlternateBase);
     QColor textColor = app.color(grp, QPalette::Text);
     // glass: let the backdrop show through, with a hairline edge
-    fill.setAlpha(176);
-    plate.setAlpha(150);
+    fill.setAlpha(int(176 * ElysiumTheme::panelScale()));
+    plate.setAlpha(int(150 * ElysiumTheme::panelScale()));
     const bool darkApp = app.color(grp, QPalette::Window).lightness() < 128;
     painter->setPen(QPen(darkApp ? QColor(255, 255, 255, 34) : QColor(255, 255, 255, 190), 1));
     painter->setBrush(fill);

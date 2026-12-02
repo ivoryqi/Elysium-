@@ -127,6 +127,8 @@
 #include "ui/dialogs/SyncModpackDialog.h"
 #include "ui/dialogs/TemplatesDialog.h"
 #include "ui/themes/ElysiumTokens.h"
+#include "ui/themes/ElysiumTheme.h"
+#include "settings/Setting.h"
 #include "ui/dialogs/CrashAnalysisDialog.h"
 #include "ui/dialogs/StorageDialog.h"
 #include "ui/dialogs/HealthDialog.h"
@@ -192,6 +194,22 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         QFontDatabase::addApplicationFont(":/fonts/" + f);
 
     ui->setupUi(this);
+
+    // Translucent window: the desktop compositor (for example Hyprland) blurs what shows through.
+    // The attribute has to be set before the native window exists; toggling later re-creates it.
+    setAttribute(Qt::WA_TranslucentBackground, ElysiumTheme::translucent());
+    connect(APPLICATION->settings()->getSetting("WindowTranslucent").get(), &Setting::SettingChanged, this, [this] {
+        const bool want = ElysiumTheme::translucent();
+        if (testAttribute(Qt::WA_TranslucentBackground) == want)
+            return;
+        const bool wasVisible = isVisible();
+        if (wasVisible)
+            hide();
+        setAttribute(Qt::WA_TranslucentBackground, want);
+        APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+        if (wasVisible)
+            show();
+    });
 
     setWindowIcon(APPLICATION->logo());
     setWindowTitle(APPLICATION->applicationDisplayName());

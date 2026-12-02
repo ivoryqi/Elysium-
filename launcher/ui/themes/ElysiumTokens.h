@@ -80,6 +80,18 @@ constexpr int sidebarCollapsedWidth = 64;
 constexpr int toolbarHeight = 52;
 constexpr int pageMargin = 24;
 
+// Translucency defaults (user settings: WindowTranslucent, WindowOpacity, PanelOpacity, GlassBlur).
+// Window opacity is the alpha of the window background itself, which the desktop compositor blurs.
+// Panel opacity scales every glass tier below it. Glass blur is the in-app backdrop blur strength (0..10).
+constexpr int windowOpacityDefault = 72;  // percent
+constexpr int windowOpacityMin = 20;
+constexpr int panelOpacityDefault = 100;  // percent multiplier on the surface tiers
+constexpr int panelOpacityMin = 30;
+constexpr int glassBlurDefault = 4;
+constexpr int glassBlurMax = 10;
+/// Divisor used to downscale the backdrop before smoothing it back up: bigger means blurrier.
+constexpr double blurFactor(int strength) { return 2.0 + strength * 1.2; }
+
 /// Opaque fallback is used when the backdrop cannot be sampled (no hero behind a pane).
 constexpr bool opaqueFallbackWhenNoBackdrop = true;
 

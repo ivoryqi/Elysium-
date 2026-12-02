@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "AnimatedHero.h"
 #include "ui/themes/ElysiumTokens.h"
+#include "ui/themes/ElysiumTheme.h"
 
 #include <QApplication>
 #include <QPainter>
@@ -22,7 +23,7 @@ AnimatedHero::AnimatedHero(QWidget* parent) : QFrame(parent)
     m_phase.setLoopCount(-1);
     m_phase.setEasingCurve(QEasingCurve::Linear);
     connect(&m_phase, &QVariantAnimation::valueChanged, this, [this] { update(); });
-    for (const char* key : { "BackdropKind", "BackdropOpacity", "BackdropBlur", "BackdropImage" })
+    for (const char* key : { "BackdropKind", "BackdropOpacity", "BackdropBlur", "BackdropImage", "GlassBlur", "PanelOpacity", "WindowOpacity" })
         connect(APPLICATION->settings()->getSetting(key).get(), &Setting::SettingChanged, this, [this] { update(); });
 }
 
@@ -71,7 +72,12 @@ void AnimatedHero::paintEvent(QPaintEvent*)
     }
     p.setClipPath(clip);
     // base surface so opacity < 100 shows the pane colour
-    p.fillRect(r, pal.color(QPalette::Active, QPalette::Base));
+    {
+        QColor base = pal.color(QPalette::Active, QPalette::Base);
+        if (ElysiumTheme::translucent())
+            base.setAlpha(int(Tokens::glassAlphaDark * ElysiumTheme::panelScale()));
+        p.fillRect(r, base);
+    }
     p.setOpacity(qBound(0, opacity, 100) / 100.0);
     if (blur > 0) {
         const double f = 1.0 + blur / 3.0;
@@ -100,17 +106,18 @@ QImage AnimatedHero::blurredBackdrop()
     const int opacity = st->get("BackdropOpacity").toInt();
     // The drifting light only needs a coarse step; anything finer re-renders for no visible gain.
     const int step = m_motion ? int(m_phase.currentValue().toDouble() * 32) : 0;
-    const QString key = QString("%1|%2|%3|%4|%5|%6|%7")
+    const QString key = QString("%1|%2|%3|%4|%5|%6|%7|%8")
                             .arg(kind, image)
                             .arg(opacity)
                             .arg(dark ? 1 : 0)
                             .arg(step)
                             .arg(width())
-                            .arg(height());
+                            .arg(height())
+                            .arg(ElysiumTheme::blurStrength());
     if (key == m_blurKey && m_blurSize == size() && !m_blurCache.isNull())
         return m_blurCache;
 
-    const double f = 7.0;
+    const double f = Tokens::blurFactor(ElysiumTheme::blurStrength());
     QImage small(qMax(1, int(width() / f)), qMax(1, int(height() / f)), QImage::Format_ARGB32_Premultiplied);
     small.fill(Qt::transparent);
     {

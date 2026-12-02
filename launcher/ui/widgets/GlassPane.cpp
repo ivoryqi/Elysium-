@@ -10,6 +10,8 @@
  *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
  */
 #include "GlassPane.h"
+#include "ui/themes/ElysiumTheme.h"
+#include "ui/themes/ElysiumTokens.h"
 
 #include <QApplication>
 #include <QPainter>
@@ -53,23 +55,27 @@ void GlassPane::paintEvent(QPaintEvent*)
             painted = true;
         }
     }
-    if (!painted)
-        p.fillRect(rect(), pal.color(QPalette::Active, QPalette::Base));
+    if (!painted) {
+        QColor base = pal.color(QPalette::Active, QPalette::Base);
+        if (ElysiumTheme::translucent())
+            base.setAlpha(int(Tokens::glassStrongAlphaDark * ElysiumTheme::panelScale()));
+        p.fillRect(rect(), base);
+    }
 
     // Glass wash: keeps text readable over a busy backdrop.
     const QColor surface = pal.color(QPalette::Active, QPalette::Base);
     const QColor window = pal.color(QPalette::Active, QPalette::Window);
-    int alpha = dark ? 130 : 150;
+    int alpha = int((dark ? 130 : 150) * ElysiumTheme::panelScale());
     QColor wash = surface;
     if (painted && !m_sample.isNull()) {
         const QImage probe = m_sample.scaled(1, 1, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
         const double lum = probe.pixelColor(0, 0).lightnessF();
         if (dark && lum > 0.5) {
             wash = window;
-            alpha = 205;
+            alpha = int(205 * ElysiumTheme::panelScale());
         } else if (!dark && lum < 0.45) {
             wash = QColor(255, 255, 255);
-            alpha = 200;
+            alpha = int(200 * ElysiumTheme::panelScale());
         }
     }
     if (m_frost) {

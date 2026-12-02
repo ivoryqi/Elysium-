@@ -49,6 +49,7 @@
 #include "ToastStack.h"
 #include "InkCheckBox.h"
 #include "DripSlider.h"
+#include "ui/themes/ElysiumTokens.h"
 #include <QComboBox>
 #include <QFileDialog>
 #include <QGroupBox>
@@ -212,6 +213,39 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
         note->setWordWrap(true);
         v->addWidget(note);
         m_ui->verticalLayout->insertWidget(1, box);
+    }
+    // Elysium: translucency. For compositors that blur behind translucent windows (Hyprland, KWin, ...).
+    {
+        auto* tbox = new QGroupBox(tr("Translucency"), this);
+        auto* tv = new QVBoxLayout(tbox);
+        auto* st = APPLICATION->settings();
+        auto* note = new QLabel(tr("Makes the window see-through so your desktop compositor can blur what is behind it. "
+                                   "Turn it off on setups without a compositor."),
+                                tbox);
+        note->setWordWrap(true);
+        note->setObjectName("monoLabel");
+        tv->addWidget(note);
+        auto* on = new InkCheckBox(tr("Translucent window"), tbox);
+        on->setChecked(st->get("WindowTranslucent").toBool());
+        connect(on, &QCheckBox::toggled, this, [](bool v) { APPLICATION->settings()->set("WindowTranslucent", v); });
+        tv->addWidget(on);
+        auto addT = [&](const QString& name, const char* key, int lo, int hi) {
+            auto* l = new QLabel(name, tbox);
+            l->setObjectName("monoLabel");
+            auto* sl = new DripSlider(tbox);
+            sl->setRange(lo, hi);
+            sl->setValue(st->get(key).toInt());
+            tv->addWidget(l);
+            tv->addWidget(sl);
+            connect(sl, &QSlider::valueChanged, this, [key](int x) {
+                APPLICATION->settings()->set(key, x);
+                APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+            });
+        };
+        addT(tr("Window opacity"), "WindowOpacity", Tokens::windowOpacityMin, 100);
+        addT(tr("Panel opacity"), "PanelOpacity", Tokens::panelOpacityMin, 100);
+        addT(tr("Glass blur"), "GlassBlur", 0, Tokens::glassBlurMax);
+        m_ui->verticalLayout->insertWidget(1, tbox);
     }
 
     // Elysium: font choices (Customize)

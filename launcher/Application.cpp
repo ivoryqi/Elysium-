@@ -82,6 +82,8 @@
 #include "ui/pagedialog/PageDialog.h"
 
 #include "ui/themes/ThemeManager.h"
+#include "ui/themes/ElysiumTheme.h"
+#include <QDialog>
 
 #include "ApplicationMessage.h"
 
@@ -654,10 +656,14 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("AccentColor", QString());
         m_settings->registerSetting("Density", QString("cozy"));
         m_settings->registerSetting("RailSide", QString("left"));
-        m_settings->registerSetting("BackdropKind", QString("sea"));
+        m_settings->registerSetting("BackdropKind", QString("none"));
         m_settings->registerSetting("BackdropOpacity", 100);
         m_settings->registerSetting("BackdropBlur", 0);
         m_settings->registerSetting("BackdropImage", QString());
+        m_settings->registerSetting("WindowTranslucent", true);
+        m_settings->registerSetting("WindowOpacity", 72);
+        m_settings->registerSetting("PanelOpacity", 100);
+        m_settings->registerSetting("GlassBlur", 4);
         m_settings->registerSetting("BackgroundCat", QString("kitteh"));
 
         // Remembered state
@@ -1230,6 +1236,20 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
     if (qgetenv("XDG_CURRENT_DESKTOP") == "gamescope") {
         installEventFilter(new ToolTipFilter);
+        // Dialogs get the same translucent window as the main window, so they are frosted too.
+        struct DialogGlass : QObject {
+            bool eventFilter(QObject* o, QEvent* e) override
+            {
+                if (e->type() == QEvent::Polish) {
+                    if (auto* d = qobject_cast<QDialog*>(o)) {
+                        if (d->isWindow() && ElysiumTheme::translucent() && !d->testAttribute(Qt::WA_WState_Created))
+                            d->setAttribute(Qt::WA_TranslucentBackground, true);
+                    }
+                }
+                return false;
+            }
+        };
+        installEventFilter(new DialogGlass);
     }
 
     // the setup wizard applies the selected theme itself before it is shown
