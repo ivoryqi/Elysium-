@@ -75,6 +75,11 @@
 #include <QMessageBox>
 #include <QProgressDialog>
 #include <QShortcut>
+#include <QDragEnterEvent>
+#include <QDropEvent>
+#include <QMimeData>
+#include <QUrl>
+#include "ui/pages/modplatform/ImportPage.h"
 #include <QStatusBar>
 #include <QTextEdit>
 #include <QToolBar>
@@ -716,6 +721,34 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         updateHero();
         applyRailSide();
         {
+            setAcceptDrops(true);
+            m_dropOverlay = new QWidget(this);
+            m_dropOverlay->setObjectName("dropOverlay");
+            m_dropOverlay->setAttribute(Qt::WA_TransparentForMouseEvents, true);
+            m_dropOverlay->hide();
+            auto* ol = new QVBoxLayout(m_dropOverlay);
+            ol->setContentsMargins(40, 40, 40, 40);
+            auto* card = new QFrame(m_dropOverlay);
+            card->setObjectName("dropCard");
+            card->setMaximumWidth(460);
+            auto* cv = new QVBoxLayout(card);
+            cv->setContentsMargins(28, 24, 28, 24);
+            cv->setSpacing(8);
+            auto* kick = new QLabel(tr("DROP TO IMPORT"), card);
+            kick->setObjectName("monoAccent");
+            cv->addWidget(kick);
+            auto* big = new QLabel(tr("Drop a modpack here"), card);
+            big->setObjectName("dropTitle");
+            cv->addWidget(big);
+            auto* hint = new QLabel(tr("A .zip or .mrpack from CurseForge, Modrinth or an exported instance. The import wizard opens with the file already picked."), card);
+            hint->setObjectName("confirmBody");
+            hint->setWordWrap(true);
+            cv->addWidget(hint);
+            ol->addStretch(1);
+            ol->addWidget(card, 0, Qt::AlignHCenter);
+            ol->addStretch(1);
+        }
+        {
             auto* barKey = new QShortcut(QKeySequence(QStringLiteral("Ctrl+K")), this);
             connect(barKey, &QShortcut::activated, this, &MainWindow::openCommandBar);
         }
@@ -879,6 +912,8 @@ void MainWindow::retranslateUi()
             QStringList themes = qEnvironmentVariable("ELYSIUM_THEMES").split(',', Qt::SkipEmptyParts);
             if (themes.isEmpty())
                 themes << APPLICATION->settings()->get("ApplicationTheme").toString();
+            if (qEnvironmentVariableIsSet("ELYSIUM_DROPZONE"))
+                updateDropOverlay(true);
             if (qEnvironmentVariableIsSet("ELYSIUM_SELECT_FIRST") && proxymodel->rowCount() > 0)
                 view->setCurrentIndex(proxymodel->index(0, 0));
             if (qEnvironmentVariableIsSet("ELYSIUM_HOVER") && proxymodel->rowCount() > 2) {
@@ -1184,6 +1219,73 @@ void MainWindow::showInstanceContextMenu(const QPoint& pos)
     }
     menu->addActions(actions);
     menu->popup(view->mapToGlobal(pos));
+}
+
+void MainWindow::updateDropOverlay(bool visible)
+{
+    if (!m_dropOverlay)
+        return;
+    if (visible) {
+        m_dropOverlay->setGeometry(rect());
+        m_dropOverlay->raise();
+        m_dropOverlay->show();
+    } else {
+        m_dropOverlay->hide();
+    }
+}
+
+void MainWindow::dragEnterEvent(QDragEnterEvent* event)
+{
+    if (!event->mimeData()->hasUrls())
+        return;
+    for (const QUrl& url : event->mimeData()->urls()) {
+        if (url.isLocalFile()) {
+            event->acceptProposedAction();
+            updateDropOverlay(true);
+            return;
+        }
+    }
+}
+
+void MainWindow::dragLeaveEvent(QDragLeaveEvent* event)
+{
+    updateDropOverlay(false);
+    QMainWindow::dragLeaveEvent(event);
+}
+
+void MainWindow::resizeEvent(QResizeEvent* event)
+{
+    QMainWindow::resizeEvent(event);
+    if (m_dropOverlay && m_dropOverlay->isVisible())
+        m_dropOverlay->setGeometry(rect());
+}
+
+void MainWindow::dropEvent(QDropEvent* event)
+{
+    updateDropOverlay(false);
+    for (const QUrl& url : event->mimeData()->urls()) {
+        if (!url.isLocalFile())
+            continue;
+        event->acceptProposedAction();
+        importDroppedFile(url.toLocalFile());
+        return;
+    }
+}
+
+void MainWindow::importDroppedFile(const QString& path)
+{
+    // Open the usual Add Instance flow, then point its import page at the dropped file.
+    ui->actionAddInstance->trigger();
+    QTimer::singleShot(120, this, [path] {
+        for (auto* widget : QApplication::topLevelWidgets()) {
+            if (!widget->isVisible())
+                continue;
+            if (auto* page = widget->findChild<ImportPage*>()) {
+                page->setUrl(QUrl::fromLocalFile(path).toString());
+                return;
+            }
+        }
+    });
 }
 
 void MainWindow::openCommandBar()

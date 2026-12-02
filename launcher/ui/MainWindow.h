@@ -276,6 +276,18 @@ class MainWindow : public QMainWindow {
     void applyRailSide();
     /// Ctrl+K command bar: every common action behind one search field.
     void openCommandBar();
+    /// Drag a modpack onto the window: shows a drop card and hands the file to the import page.
+    void updateDropOverlay(bool visible);
+    void importDroppedFile(const QString& path);
+
+   protected:
+    void dragEnterEvent(QDragEnterEvent* event) override;
+    void dragLeaveEvent(QDragLeaveEvent* event) override;
+    void dropEvent(QDropEvent* event) override;
+    void resizeEvent(QResizeEvent* event) override;
+
+   private:
+    QWidget* m_dropOverlay = nullptr;
     QToolButton* helpMenuButton = nullptr;
     KonamiCode* secretEventFilter = nullptr;
 
