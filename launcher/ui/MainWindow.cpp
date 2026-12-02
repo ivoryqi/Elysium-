@@ -646,7 +646,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             thumbRow->addStretch(1);
             thumbRow->addWidget(m_thumbHost);
             sv->addLayout(thumbRow);
-            auto* card = new QFrame(sea);
+            auto* card = new GlassPane(sea, 26);
             card->setObjectName("glassCard");
             auto* gl = new QHBoxLayout(card);
             gl->setContentsMargins(14, 14, 20, 14);

@@ -327,7 +327,7 @@ QFrame#statCard QLabel { background: transparent; color: #ffffff; }
 QLabel#statLabel { font-family: "Azeret Mono", "DejaVu Sans Mono", monospace; font-size: 9px; letter-spacing: 2px; }
 QLabel#statValue { font-family: "Crimson Pro", "Georgia", serif; font-size: 38px; font-weight: 300; }
 QFrame#glassCard { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: 26px; }
-QFrame#glassCard QLabel { background: transparent; color: @text@; }
+QFrame#glassCard QLabel, QWidget#glassCard QLabel { background: transparent; color: @text@; }
 QLabel#cardArt { background: rgba(18,79,92,40); border: 1px solid transparent; border-radius: 16px; }
 QLabel#cardTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 28px; font-weight: 400; }
 QToolButton#thumb { background: rgba(255,255,255,50); border: 2px solid rgba(255,255,255,90); border-radius: 18px; }
