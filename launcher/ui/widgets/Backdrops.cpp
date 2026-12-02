@@ -269,10 +269,15 @@ void paint(QPainter& p, const QRectF& r, const QString& kind, bool dark, double 
             p.drawImage(QRectF(r.center().x() - s.width() / 2, r.center().y() - s.height() / 2, s.width(), s.height()), img);
             // Photographs are busy: a corner scrim keeps the headline and mono labels readable.
             QLinearGradient scrim(r.topLeft(), r.bottomRight());
-            scrim.setColorAt(0.0, dark ? QColor(6, 14, 18, 185) : QColor(255, 255, 255, 165));
+            scrim.setColorAt(0.0, dark ? QColor(6, 14, 18, 215) : QColor(255, 255, 255, 165));
             scrim.setColorAt(0.5, dark ? QColor(6, 14, 18, 90) : QColor(255, 255, 255, 70));
             scrim.setColorAt(1.0, QColor(0, 0, 0, 0));
             p.fillRect(r, scrim);
+            // Header band: titles and search sit along the top edge.
+            QLinearGradient band(r.topLeft(), QPointF(r.left(), r.top() + qMin(150.0, r.height() * 0.3)));
+            band.setColorAt(0.0, dark ? QColor(6, 14, 18, 150) : QColor(255, 255, 255, 110));
+            band.setColorAt(1.0, QColor(0, 0, 0, 0));
+            p.fillRect(r, band);
             return;
         }
         paintSea(p, r, dark, t);
