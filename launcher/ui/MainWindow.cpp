@@ -377,7 +377,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             [](const QString& groupName) -> bool { return APPLICATION->instances()->isGroupCollapsed(groupName); });
         connect(view, &InstanceView::groupStateChanged, APPLICATION->instances(), &InstanceList::on_GroupStateChanged);
         // Elysium library layout: header (title, search) + hero card for the selected instance + grid.
-        auto* library = new QWidget(ui->centralWidget);
+        auto* library = new AnimatedHero(ui->centralWidget);
+        library->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool());
         auto* lv = new QVBoxLayout(library);
         lv->setContentsMargins(24, 20, 24, 0);
         lv->setSpacing(14);
@@ -492,7 +493,22 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             connect(proxymodel, &QAbstractItemModel::modelReset, this, refresh);
             connect(proxymodel, &QAbstractItemModel::layoutChanged, this, refresh);
         }
-        ui->horizontalLayout->addWidget(library);
+        {
+            // grid view sits on the chosen backdrop, framed like the hero view
+            auto* libWrap = new QWidget(ui->centralWidget);
+            libWrap->setObjectName("libraryWrap");
+            auto* lw = new QVBoxLayout(libWrap);
+            lw->setContentsMargins(18, 18, 18, 22);
+            lw->addWidget(library);
+            if (!qEnvironmentVariableIsSet("ELYSIUM_NOFX")) {
+                auto* ls = new QGraphicsDropShadowEffect(library);
+                ls->setBlurRadius(50);
+                ls->setOffset(0, 14);
+                ls->setColor(QColor(0, 0, 0, 60));
+                library->setGraphicsEffect(ls);
+            }
+            ui->horizontalLayout->addWidget(libWrap);
+        }
         // Elysium: floating detail card replaces the old instance toolbar
         {
             auto* wrap = new QWidget(this);
@@ -803,7 +819,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             auto applyMode = [this, library, wrap, splitWrap](bool hero) {
                 m_heroMode = hero;
                 splitWrap->setVisible(hero);
-                library->setVisible(!hero);
+                library->parentWidget()->setVisible(!hero);
                 wrap->setVisible(!hero);
                 ui->mainToolBar->setVisible(!hero);
                 updateEmptyState();

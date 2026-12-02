@@ -202,9 +202,14 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
     QColor fill = app.color(grp, QPalette::Base);
     QColor plate = app.color(grp, QPalette::AlternateBase);
     QColor textColor = app.color(grp, QPalette::Text);
-    painter->setPen(Qt::NoPen);
+    // glass: let the backdrop show through, with a hairline edge
+    fill.setAlpha(176);
+    plate.setAlpha(150);
+    const bool darkApp = app.color(grp, QPalette::Window).lightness() < 128;
+    painter->setPen(QPen(darkApp ? QColor(255, 255, 255, 34) : QColor(255, 255, 255, 190), 1));
     painter->setBrush(fill);
     painter->drawRoundedRect(card, 22, 22);
+    painter->setPen(Qt::NoPen);
     QRectF artRect(card.left() + 8, card.top() + 8, card.width() - 16, kArtH);
     painter->setBrush(plate);
     painter->drawRoundedRect(artRect, 14, 14);
