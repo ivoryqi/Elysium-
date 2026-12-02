@@ -1112,6 +1112,36 @@ void MainWindow::retranslateUi()
                 APPLICATION->themeManager()->applyCurrentlySelectedTheme();
                 ad.hide();
             }
+            if (qEnvironmentVariableIsSet("ELYSIUM_DROPTEST")) {
+                // Click-test: synthetic drag enter and drop of a local file; the Add Instance dialog must open with it filled in.
+                QFile("/tmp/elydrop.zip").open(QIODevice::WriteOnly);
+                QMimeData mime;
+                mime.setUrls({ QUrl::fromLocalFile("/tmp/elydrop.zip") });
+                QDragEnterEvent enter(QPoint(100, 100), Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+                QApplication::sendEvent(this, &enter);
+                qInfo() << "DROPTEST enter accepted:" << enter.isAccepted() << "overlay visible:" << (m_dropOverlay && m_dropOverlay->isVisible());
+                QTimer::singleShot(900, this, [this, prefix] {
+                    for (auto* w : QApplication::topLevelWidgets()) {
+                        if (!w->isVisible())
+                            continue;
+                        if (auto* page = w->findChild<ImportPage*>()) {
+                            auto* le = page->findChild<QLineEdit*>("modpackEdit");
+                            qInfo() << "DROPTEST import field:" << (le ? le->text() : QString("<no edit>"));
+                            w->grab().save(prefix + "-droptest.png");
+                            if (auto* d = qobject_cast<QDialog*>(w))
+                                d->reject();
+                            return;
+                        }
+                    }
+                    qInfo() << "DROPTEST no import page found";
+                    if (auto* m = QApplication::activeModalWidget())
+                        if (auto* d = qobject_cast<QDialog*>(m))
+                            d->reject();
+                });
+                QDropEvent drop(QPoint(100, 100), Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
+                QApplication::sendEvent(this, &drop);
+                qInfo() << "DROPTEST after drop, overlay visible:" << (m_dropOverlay && m_dropOverlay->isVisible());
+            }
             if (qEnvironmentVariableIsSet("ELYSIUM_CMDTEST")) {
                 // Click-test the command bar with real key events.
                 QStringList ran;
@@ -1491,18 +1521,8 @@ void MainWindow::dropEvent(QDropEvent* event)
 
 void MainWindow::importDroppedFile(const QString& path)
 {
-    // Open the usual Add Instance flow, then point its import page at the dropped file.
-    ui->actionAddInstance->trigger();
-    QTimer::singleShot(120, this, [path] {
-        for (auto* widget : QApplication::topLevelWidgets()) {
-            if (!widget->isVisible())
-                continue;
-            if (auto* page = widget->findChild<ImportPage*>()) {
-                page->setUrl(QUrl::fromLocalFile(path).toString());
-                return;
-            }
-        }
-    });
+    // Open Add Instance on its Import page with the dropped file filled in (the dialog does both).
+    addInstance(QUrl::fromLocalFile(path).toString());
 }
 
 void MainWindow::openCommandBar()
