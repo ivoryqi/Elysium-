@@ -348,13 +348,19 @@ QPushButton#pillSecondary::menu-indicator { image: none; width: 0; }
 QLabel#libraryTitle { font-size: 32px; font-weight: 300; }
 QLineEdit#librarySearch { border-radius: 18px; padding: 8px 16px; min-width: 220px; background: @surface@; }
 QLabel#elysiumBadge { background: @accent@; color: @accentText@; border-radius: 9px; padding: 2px 10px; font-weight: 500; }
+QFrame#toast { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: 16px; }
+QLabel#toastText { color: @text@; font-size: 13px; background: transparent; }
+QPushButton#toastAction { background: @accent@; color: @accentText@; border: none; border-radius: 12px; padding: 5px 14px; font-weight: 500; min-height: 18px; }
+QPushButton#toastAction:hover { background: @text@; color: @surface@; }
+QPushButton#toastClose { background: transparent; border: 1px solid transparent; color: @muted@; font-size: 15px; padding: 0; min-width: 22px; max-width: 22px; min-height: 22px; max-height: 22px; border-radius: 11px; }
+QPushButton#toastClose:hover { background: @surfaceHi@; color: @text@; }
 )QSS";
     QString s = QString::fromUtf8(tmpl);
     auto sub = [&s](const char* token, const QColor& c) { s.replace(QString("@%1@").arg(token), c.name()); };
     auto mixc = [](const QColor& a, const QColor& b, double f) { return QColor(int(a.red() + (b.red() - a.red()) * f), int(a.green() + (b.green() - a.green()) * f), int(a.blue() + (b.blue() - a.blue()) * f)); };
     QColor sec = QColor::fromHsl((p.accent.hslHue() + 40) % 360, p.accent.hslSaturation(), p.dark ? 90 : 190);
     sub("bgA", mixc(p.bg, p.accent, p.dark ? 0.10 : 0.12));
-    sub("bgB", mixc(p.bg, sec, p.dark ? 0.35 : 0.45));
+    sub("bgB", mixc(p.bg, sec, p.dark ? 0.26 : 0.30));
     auto subs = [&s](const char* token, const QString& v) { s.replace(QString("@%1@").arg(token), v); };
     auto rgba = [](const QColor& c, int a) { return QString("rgba(%1,%2,%3,%4)").arg(c.red()).arg(c.green()).arg(c.blue()).arg(a); };
     {

@@ -108,6 +108,7 @@
 #include <QVBoxLayout>
 #include <QDialog>
 #include "ui/widgets/AppearanceWidget.h"
+#include "ui/widgets/ToastStack.h"
 
 #include "ui/dialogs/AboutDialog.h"
 #include "ui/dialogs/CopyInstanceDialog.h"
@@ -914,6 +915,15 @@ void MainWindow::retranslateUi()
                 APPLICATION->themeManager()->applyCurrentlySelectedTheme();
                 QApplication::processEvents();
                 ad.grab().save(prefix + "-customize-accent.png");
+                if (auto* stack = ToastStack::of(&ad)) {
+                    stack->toast(tr("Accent set to #f06fa8"), tr("Undo"), [] {});
+                    QApplication::processEvents();
+                    QTimer::singleShot(120, &ad, [] {});
+                    QEventLoop loop;
+                    QTimer::singleShot(300, &loop, &QEventLoop::quit);
+                    loop.exec();
+                    ad.grab().save(prefix + "-toast.png");
+                }
                 APPLICATION->settings()->set("AccentColor", QString());
                 APPLICATION->themeManager()->applyCurrentlySelectedTheme();
                 ad.hide();

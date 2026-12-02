@@ -1155,6 +1155,8 @@ SET(LAUNCHER_SOURCES
     ui/widgets/AnimatedHero.cpp
     ui/widgets/Backdrops.cpp
     ui/widgets/Backdrops.h
+    ui/widgets/ToastStack.cpp
+    ui/widgets/ToastStack.h
     ui/widgets/AnimatedHero.h
     ui/widgets/MinecraftSettingsWidget.h
     ui/widgets/MinecraftSettingsWidget.cpp

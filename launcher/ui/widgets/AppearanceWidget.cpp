@@ -46,6 +46,7 @@
 #include <QPixmap>
 #include "ui/themes/ElysiumTheme.h"
 #include "Backdrops.h"
+#include "ToastStack.h"
 #include <QComboBox>
 #include <QFileDialog>
 #include <QGroupBox>
@@ -132,9 +133,20 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             }
         };
         auto pick = [this, restyle](const QString& color) {
-            APPLICATION->settings()->set("AccentColor", color);
+            auto* st = APPLICATION->settings();
+            const QString before = st->get("AccentColor").toString();
+            st->set("AccentColor", color);
             APPLICATION->themeManager()->applyCurrentlySelectedTheme();
             restyle();
+            if (before == color)
+                return;
+            const QString label = color.isEmpty() ? tr("Accent back to the theme's own") : tr("Accent set to %1").arg(color);
+            if (auto* stack = ToastStack::of(this)) {
+                stack->toast(label, tr("Undo"), [this, before] {
+                    APPLICATION->settings()->set("AccentColor", before);
+                    APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+                });
+            }
         };
         for (auto* chip : chips) {
             const QString v = chip->property("accentValue").toString();
@@ -164,9 +176,21 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
         dens->setCurrentIndex(qMax(0, dens->findData(st->get("Density").toString())));
         drow->addWidget(dens, 1);
         v->addLayout(drow);
-        connect(dens, &QComboBox::currentIndexChanged, this, [dens](int) {
-            APPLICATION->settings()->set("Density", dens->currentData().toString());
+        connect(dens, &QComboBox::currentIndexChanged, this, [this, dens](int) {
+            auto* st = APPLICATION->settings();
+            const QString before = st->get("Density").toString();
+            const QString now = dens->currentData().toString();
+            if (before == now)
+                return;
+            st->set("Density", now);
             APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+            if (auto* stack = ToastStack::of(this)) {
+                stack->toast(tr("Density: %1").arg(dens->currentText()), tr("Undo"), [this, dens, before] {
+                    APPLICATION->settings()->set("Density", before);
+                    APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+                    dens->setCurrentIndex(qMax(0, dens->findData(before)));
+                });
+            }
         });
 
         auto* rrow = new QHBoxLayout();
