@@ -869,6 +869,8 @@ SET(LAUNCHER_SOURCES
     ui/dialogs/TemplatesDialog.cpp
     ui/dialogs/TemplatesDialog.h
     ui/themes/ElysiumTheme.cpp
+    ui/themes/ElysiumMarkStyle.cpp
+    ui/themes/ElysiumMarkStyle.h
     ui/themes/ElysiumTheme.h
     ui/themes/ITheme.cpp
     ui/themes/ITheme.h
