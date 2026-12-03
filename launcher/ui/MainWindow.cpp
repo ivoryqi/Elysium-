@@ -3276,6 +3276,32 @@ void MainWindow::updateEmptyState()
         m_detailWrap->setVisible(false);  // no right detail panel: sidebar and top bar only
 }
 
+namespace {
+/// The loader family drives the cover tint; unknown packs fall back to the neutral vanilla sand.
+QString loaderTag(BaseInstance* inst)
+{
+    auto* mi = dynamic_cast<MinecraftInstance*>(inst);
+    if (!mi)
+        return QString();
+    auto pp = mi->getPackProfile();
+    if (!pp)
+        return QString();
+    const auto loaders = pp->getModLoaders();
+    if (!loaders.has_value())
+        return QString();
+    const auto v = *loaders;
+    if (v & ModPlatform::NeoForge)
+        return QStringLiteral("neoforge");
+    if (v & ModPlatform::Forge)
+        return QStringLiteral("forge");
+    if (v & ModPlatform::Quilt)
+        return QStringLiteral("quilt");
+    if (v & ModPlatform::Fabric)
+        return QStringLiteral("fabric");
+    return QString();
+}
+}  // namespace
+
 void MainWindow::updateHero()
 {
     if (!m_heroTitle)
@@ -3450,7 +3476,7 @@ void MainWindow::updateHero()
                 art->setAttribute(Qt::WA_TransparentForMouseEvents);
                 art->setFixedHeight(128);
                 art->setCornerRadius(13);
-                art->setSeed(inst->name(), QString());
+                art->setSeed(inst->name(), loaderTag(inst));
                 cl->addWidget(art);
                 auto* body = new QWidget(card);
                 body->setAttribute(Qt::WA_TransparentForMouseEvents);
@@ -3502,7 +3528,7 @@ void MainWindow::updateHero()
                 if (m_tileSelectedSub)
                     m_tileSelectedSub->setText(sel->name());
                 if (m_heroCover)
-                    m_heroCover->setSeed(sel->name(), QString());
+                    m_heroCover->setSeed(sel->name(), loaderTag(sel));
                 if (m_heroBigTitle)
                     m_heroBigTitle->setText(sel->name());
                 if (m_heroBigMeta) {

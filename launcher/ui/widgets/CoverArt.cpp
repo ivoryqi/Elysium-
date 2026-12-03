@@ -14,6 +14,7 @@
 #include <QLinearGradient>
 #include <QPainter>
 #include <QPainterPath>
+#include <QPolygonF>
 #include <QRadialGradient>
 
 namespace {
@@ -82,7 +83,11 @@ void CoverArt::paintEvent(QPaintEvent*)
     p.setClipPath(clip);
 
     const QString seed = m_name.isEmpty() ? QStringLiteral("instance") : m_name;
-    const QColor tint = loaderTint(m_loader);
+    QColor tint = loaderTint(m_loader);
+    // the same loader still gives each instance its own colour, a little off the family hue
+    tint = QColor::fromHsv((tint.hue() + int(24 * (pick(seed, 101) - 0.5)) + 360) % 360,
+                           qBound(50, tint.saturation() + int(40 * (pick(seed, 102) - 0.5)), 235),
+                           qBound(70, tint.value() + int(30 * (pick(seed, 103) - 0.5)), 170));
 
     // base wash
     QLinearGradient base(0, 0, width(), height());
@@ -91,23 +96,63 @@ void CoverArt::paintEvent(QPaintEvent*)
     base.setColorAt(1.0, QColor(11, 12, 14));
     p.fillRect(rect(), base);
 
-    // three blobs, placed and coloured from the seed
-    for (int i = 0; i < 3; ++i) {
-        const double p1 = pick(seed, i * 2 + 1);
-        const double p2 = pick(seed, i * 2 + 2);
-        const double x = (i % 2 == 0) ? (0.02 + 0.40 * p1) : (0.58 + 0.40 * p1);
-        const double y = -0.05 + 0.70 * p2;
-        const double r = qMin(width(), height()) * (0.55 + 0.45 * pick(seed, i + 11));
-        QColor c = QColor::fromHsv((tint.hue() + int(40 * (pick(seed, i + 21) - 0.5)) + 360) % 360,
-                                   qBound(60, tint.saturation() + 40, 235),
-                                   qBound(70, tint.value() + 10, 150));
-        if (i == 1)
-            c = QColor::fromHsv((tint.hue() + 300 + int(60 * pick(seed, 31))) % 360, qBound(30, tint.saturation() - 30, 255), qMin(255, tint.value() + 30));
-        QRadialGradient g(QPointF(x * width(), y * height()), r);
-        g.setColorAt(0.0, QColor(c.red(), c.green(), c.blue(), 170));
-        g.setColorAt(0.55, QColor(c.red(), c.green(), c.blue(), 64));
-        g.setColorAt(1.0, QColor(c.red(), c.green(), c.blue(), 0));
-        p.fillRect(rect(), g);
+    const int variant = int(qHash(seed) % 3);
+
+    if (variant == 0) {
+        // layered gradient mesh
+        for (int i = 0; i < 3; ++i) {
+            const double p1 = pick(seed, i * 2 + 1);
+            const double p2 = pick(seed, i * 2 + 2);
+            const double x = (i % 2 == 0) ? (0.02 + 0.40 * p1) : (0.58 + 0.40 * p1);
+            const double y = -0.05 + 0.70 * p2;
+            const double r = qMin(width(), height()) * (0.55 + 0.45 * pick(seed, i + 11));
+            QColor c = QColor::fromHsv((tint.hue() + int(40 * (pick(seed, i + 21) - 0.5)) + 360) % 360,
+                                       qBound(60, tint.saturation() + 40, 235), qBound(70, tint.value() + 10, 150));
+            if (i == 1)
+                c = QColor::fromHsv((tint.hue() + 300) % 360, qBound(40, tint.saturation(), 200), qBound(70, tint.value() + 20, 160));
+            QRadialGradient g(QPointF(x * width(), y * height()), r);
+            g.setColorAt(0.0, QColor(c.red(), c.green(), c.blue(), 170));
+            g.setColorAt(0.55, QColor(c.red(), c.green(), c.blue(), 64));
+            g.setColorAt(1.0, QColor(c.red(), c.green(), c.blue(), 0));
+            p.fillRect(rect(), g);
+        }
+    } else if (variant == 1) {
+        // contour lines: stacked curves with a phase from the seed
+        const double phase = 6.0 * pick(seed, 7);
+        QColor line = tint.lighter(190);
+        for (int i = 0; i < 8; ++i) {
+            QPainterPath path;
+            const double yBase = height() * (0.10 + 0.11 * i);
+            path.moveTo(-2, yBase);
+            for (int x = 0; x <= width() + 2; x += 6) {
+                const double t = double(x) / qMax(1, width());
+                const double y = yBase + qSin(t * 6.283 + phase + i * 0.55) * height() * 0.045;
+                path.lineTo(x, y);
+            }
+            line.setAlpha(90 - i * 8);
+            p.setPen(QPen(line, 1.1));
+            p.setBrush(Qt::NoBrush);
+            p.drawPath(path);
+        }
+    } else {
+        // faceted shards
+        const int n = 7;
+        for (int i = 0; i < n; ++i) {
+            const double x0 = -0.1 + 1.2 * pick(seed, i * 3 + 1);
+            const double y0 = -0.2 + 1.2 * pick(seed, i * 3 + 2);
+            const double w = 0.25 + 0.5 * pick(seed, i * 3 + 3);
+            const double h = 0.3 + 0.6 * pick(seed, i * 3 + 4);
+            QPolygonF poly;
+            poly << QPointF(x0 * width(), y0 * height())
+                 << QPointF((x0 + w) * width(), (y0 + h * 0.25) * height())
+                 << QPointF((x0 + w * 0.7) * width(), (y0 + h) * height())
+                 << QPointF((x0 + w * 0.1) * width(), (y0 + h * 0.8) * height());
+            QColor c = tint.lighter(int(110 + 40 * pick(seed, i + 31)));
+            c.setAlpha(48 + int(40 * pick(seed, i + 41)));
+            p.setPen(QPen(QColor(255, 255, 255, 16), 1));
+            p.setBrush(c);
+            p.drawPolygon(poly);
+        }
     }
 
     // a soft light from the top-left, so the surface reads as glass rather than paint
