@@ -42,11 +42,33 @@
 #include <QStyleOption>
 #include <QPainter>
 #include <QCheckBox>
+#include <QWheelEvent>
+#include <QAbstractSpinBox>
+#include <QSlider>
+#include <QApplication>
 #include <QComboBox>
 #include <QRadioButton>
 #include <QButtonGroup>
 #include <QMap>
 namespace {
+// In a long scrolling sheet a wheel turn over a pop-up, spin box or slider must scroll the sheet,
+// not silently change a setting. Only a control that has focus takes the wheel.
+class WheelGuard : public QObject {
+  public:
+    WheelGuard(QWidget* viewport, QObject* parent) : QObject(parent), m_viewport(viewport) {}
+    bool eventFilter(QObject* o, QEvent* e) override
+    {
+        if (e->type() == QEvent::Wheel) {
+            auto* w = qobject_cast<QWidget*>(o);
+            if (w && !w->hasFocus()) {
+                QApplication::sendEvent(m_viewport, e);
+                return true;
+            }
+        }
+        return false;
+    }
+    QWidget* m_viewport;
+};
 // Draws a check box as a small switch: translucent track, light knob.
 class SwitchStyle : public QProxyStyle {
   public:
@@ -223,6 +245,8 @@ void PageDialog::useOneScroll()
         }
         // A tab widget with a single tab is only an extra frame: drop the strip and the pane border.
         for (auto* tw : w->findChildren<QTabWidget*>()) {
+            if (tw->count() > 1 && !tw->tabBar()->isHidden())
+                tw->setStyleSheet("QTabWidget::pane{border:none;background:transparent;top:0px;}");
             if (tw->count() == 1 || tw->tabBar()->isHidden()) {
                 tw->tabBar()->hide();
                 tw->setDocumentMode(true);
@@ -275,6 +299,19 @@ void PageDialog::useOneScroll()
                 rbs[0]->hide();
                 QObject::connect(combo, &QComboBox::activated, combo, [rbs](int i) { rbs[i]->setChecked(true); });
             }
+        }
+        {
+            auto* guard = new WheelGuard(scroll->viewport(), w);
+            QTimer::singleShot(0, scroll, [scroll] {
+                if (auto* f = QApplication::focusWidget())
+                    f->clearFocus();
+                scroll->setFocus();
+            });
+            for (auto* c : w->findChildren<QWidget*>())
+                if (qobject_cast<QComboBox*>(c) || qobject_cast<QAbstractSpinBox*>(c) || qobject_cast<QSlider*>(c)) {
+                    c->setFocusPolicy(Qt::StrongFocus);
+                    c->installEventFilter(guard);
+                }
         }
         w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         if (w->layout())
