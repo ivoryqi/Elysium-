@@ -347,7 +347,9 @@ class InspectorDelegate : public QStyledItemDelegate {
         p->setPen(fg);
         f.setPixelSize(13);
         p->setFont(f);
-        p->drawText(QRect(tx, r.top() + 7, tw, 18), Qt::AlignLeft | Qt::AlignVCenter, QFontMetrics(f).elidedText(name, Qt::ElideRight, tw));
+        const QString verTxt = idx.siblingAtColumn(2).data().toString();
+        const bool noVer = verTxt.isEmpty() || verTxt == QStringLiteral("Unknown") || verTxt == tr("Unknown");
+        p->drawText(QRect(tx, noVer ? r.center().y() - 9 : r.top() + 7, tw, 18), Qt::AlignLeft | Qt::AlignVCenter, QFontMetrics(f).elidedText(name, Qt::ElideRight, tw));
         f.setWeight(QFont::Normal);
         f.setPixelSize(11);
         f.setFamily("monospace");
@@ -355,7 +357,13 @@ class InspectorDelegate : public QStyledItemDelegate {
         QColor dim = fg;
         dim.setAlpha(150);
         p->setPen(dim);
-        p->drawText(QRect(tx, r.top() + 26, tw, 16), Qt::AlignLeft | Qt::AlignVCenter, idx.siblingAtColumn(2).data().toString());
+        {
+            QString ver = idx.siblingAtColumn(2).data().toString();
+            if (ver == QStringLiteral("Unknown") || ver == tr("Unknown"))
+                ver.clear();
+            if (!ver.isEmpty())
+                p->drawText(QRect(tx, r.top() + 26, tw, 16), Qt::AlignLeft | Qt::AlignVCenter, ver);
+        }
         // toggle
         const QRectF t = toggleRect(r);
         QColor track = on ? pal.color(QPalette::Text) : fg;
@@ -555,9 +563,10 @@ void ExternalResourcesPage::useInspectorLayout()
         const Resource& res = m_model->at(row);
         title->setText(res.name());
         QStringList bits;
-        if (!res.version().isEmpty())
+        const QString unk = QObject::tr("Unknown");
+        if (!res.version().isEmpty() && res.version() != unk && res.version() != QStringLiteral("Unknown"))
             bits << res.version();
-        if (!res.provider().isEmpty())
+        if (!res.provider().isEmpty() && res.provider() != unk && res.provider() != QStringLiteral("Unknown"))
             bits << res.provider();
         sub->setText(bits.join(QStringLiteral(" \u00b7 ")));
         facts->setText(tr("FILE  %1\nSIZE  %2\nADDED %3").arg(res.fileinfo().fileName(), res.sizeStr(), res.dateTimeChanged().toString("d MMM yyyy")));

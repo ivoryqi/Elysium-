@@ -170,3 +170,5 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Worlds list: rows with rounded world icon (icon.png, letter tile fallback), name and game mode.
 
 - Content pages: one frame. The outer page card is now a transparent holder (property flat) and the list/detail panes carry the glass, with radiusLg from ElysiumTokens.h. Worlds detail refreshes when model data arrives, and hides unknown fields (game mode, last played, size, seed) instead of showing Undefined/0.
+
+- Content lists: "Unknown" version/provider text is hidden; rows with no version centre the name.
