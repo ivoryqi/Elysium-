@@ -285,7 +285,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             }
             auto* custom = new QPushButton(tr("Custom"), wrap);
             custom->setObjectName("ghostPill");
-            custom->setMinimumWidth(70);
+            custom->setMinimumWidth(92);
             custom->setCursor(Qt::PointingHandCursor);
             connect(custom, &QPushButton::clicked, this, [this, pick, st] {
                 QColor start(st->get("AccentColor").toString());
@@ -323,6 +323,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             for (const auto& pair : QList<QPair<QString, QString>>{ { tr("Compact"), "compact" }, { tr("Cozy"), "cozy" }, { tr("Roomy"), "roomy" } }) {
                 auto* b = new QPushButton(pair.first, segWrap);
                 b->setObjectName("segBtn");
+                b->setMinimumWidth(70);
                 b->setCheckable(true);
                 b->setCursor(Qt::PointingHandCursor);
                 b->setProperty("val", pair.second);
@@ -341,7 +342,20 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
                     syncSeg();
                 });
             }
-            row(ap, tr("Density"), tr("How tight rows and buttons sit"), segWrap);
+            // label above, control below: three segmented buttons do not fit beside a label in a half column
+            auto* densityBox = new QWidget(parent);
+            densityBox->setObjectName("settingsRow");
+            auto* dbl = new QVBoxLayout(densityBox);
+            dbl->setContentsMargins(0, 9, 0, 9);
+            dbl->setSpacing(6);
+            auto* dl = new QLabel(tr("Density"), densityBox);
+            dl->setObjectName("rowLabel");
+            auto* ds = new QLabel(tr("How tight rows and buttons sit"), densityBox);
+            ds->setObjectName("rowSub");
+            dbl->addWidget(dl);
+            dbl->addWidget(ds);
+            dbl->addWidget(segWrap);
+            ap->addWidget(densityBox);
             syncSeg();
         }
 

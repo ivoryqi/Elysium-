@@ -185,3 +185,6 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Settings: check boxes drawn as switches.
 - Settings: radio lists become pop-up menus that drive the same buttons.
 - Settings: no card behind the sheet; sections float on a dimmed blurred window.
+- Settings: wheel over a combo, spin box or slider now scrolls the sheet instead of changing the value (fixes Instance Sorting flipping while scrolling).
+- Settings: Appearance page Density row now stacks its label above the segmented control so Roomy is no longer clipped; Custom accent button fits.
+- Settings: Minecraft page merges its General/Tweaks/Custom Commands/Environment Variables tabs into one stacked sheet of captioned panels (no tab strip).

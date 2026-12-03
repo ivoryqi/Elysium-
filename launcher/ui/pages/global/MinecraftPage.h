@@ -36,6 +36,10 @@
 #pragma once
 
 #include <QDialog>
+#include <QLabel>
+#include <QScrollArea>
+#include <QTabWidget>
+#include <QVBoxLayout>
 #include <memory>
 
 #include "java/JavaChecker.h"
@@ -48,7 +52,50 @@ class MinecraftPage : public MinecraftSettingsWidget, public BasePage {
     Q_OBJECT
 
    public:
-    explicit MinecraftPage(QWidget* parent = nullptr) : MinecraftSettingsWidget(nullptr, parent) {}
+    explicit MinecraftPage(QWidget* parent = nullptr) : MinecraftSettingsWidget(nullptr, parent)
+    {
+        // The global settings sheet is one stacked flow, not a tab strip: merge the remaining
+        // tabs (General, Tweaks, Custom Commands, Environment Variables) into one column,
+        // unwrapping each tab's inner scroll area so the whole sheet scrolls once. Saving reads
+        // the controls through m_ui pointers, so it is unaffected. Instance settings keep tabs.
+        if (auto* tabs = findChild<QTabWidget*>(QStringLiteral("settingsTabs"))) {
+            auto* merged = new QWidget();
+            auto* ml = new QVBoxLayout(merged);
+            ml->setContentsMargins(0, 0, 0, 0);
+            ml->setSpacing(10);
+            bool first = true;
+            while (tabs->count() > 0) {
+                const QString title = tabs->tabText(0);
+                QWidget* tab = tabs->widget(0);
+                tabs->removeTab(0);
+                QWidget* content = tab;
+                if (auto* sa = tab->findChild<QScrollArea*>(QString(), Qt::FindDirectChildrenOnly)) {
+                    if (QWidget* inner = sa->takeWidget()) {
+                        inner->setParent(merged);
+                        content = inner;
+                        tab->deleteLater();
+                    }
+                }
+                if (content == tab)
+                    tab->setParent(merged);
+                if (!first) {
+                    auto* cap = new QLabel(title.toUpper(), merged);
+                    cap->setStyleSheet(
+                        "color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;background:transparent;");
+                    ml->addSpacing(8);
+                    ml->addWidget(cap);
+                }
+                ml->addWidget(content);
+                first = false;
+            }
+            QWidget* par = tabs->parentWidget();
+            if (par && par->layout()) {
+                par->layout()->replaceWidget(tabs, merged);
+                tabs->hide();
+                tabs->deleteLater();
+            }
+        }
+    }
     ~MinecraftPage() override {}
 
     QString displayName() const override { return tr("Minecraft"); }
