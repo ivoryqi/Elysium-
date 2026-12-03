@@ -89,8 +89,8 @@ QList<ElysiumPalette> ElysiumTheme::builtinPalettes()
     return {
         // Frost greys are neutral (R=G=B) or a touch warm. A blue channel of +1 or +2 looks like
         // nothing on one panel and like navy once it is stacked under a translucent wash.
-        make("Frost",   "frost",   true,  "#1e1e1d", "#171716", "#242423", "#2c2c2a", "#3a3a38", "#f5f4f2", "#98958f", frostDarkAccent, frostDarkOnAccent),
-        make("Frost",   "frost",   false, "#f2f1ef", "#e9e7e4", "#ffffff", "#f5f3f0", "#d9d6d1", "#1d1c1a", "#6e6b66", frostLightAccent, frostLightOnAccent),
+        make("Frost",   "frost",   true,  "#1e1e1d", "#171716", "#242423", "#2c2c2a", "#3a3a38", "#f5f4f2", "#aaa7a1", frostDarkAccent, frostDarkOnAccent),
+        make("Frost",   "frost",   false, "#f2f1ef", "#e9e7e4", "#ffffff", "#f5f3f0", "#d9d6d1", "#1d1c1a", "#5c5954", frostLightAccent, frostLightOnAccent),
         make("Ember",   "ember",   true,  "#1b1513", "#140f0e", "#271e1b", "#33271f", "#3d2e27", "#f6ece6", "#a8938a", "#ff7a45", "#1b0d06"),
         make("Ember",   "ember",   false, "#fbf4f0", "#f3e6df", "#ffffff", "#fdeee6", "#ead7cc", "#2b1a12", "#8a6b5c", "#e8590c", "#ffffff"),
         make("Sea",     "sea",     true,  "#0e1a20", "#0a1318", "#15262e", "#1c333d", "#24404c", "#e4f3f7", "#82a4af", "#2bb8d0", "#04181d"),
@@ -876,7 +876,7 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
         // A sheet is a near-opaque card in macOS: content behind it must not read through the text.
         subs("sheetFill", rgba(p.surface, p.dark ? 247 : 250));
         subs("sideSel", p.dark ? QStringLiteral("rgba(255,255,255,0.12)") : rgba(p.border, 150));
-        subs("sideHeader", p.dark ? QStringLiteral("#8A8A8E") : rgba(p.muted, 255));
+        subs("sideHeader", p.dark ? QStringLiteral("#A0A0A5") : rgba(p.muted, 255));
         subs("sheetCard", p.dark ? QStringLiteral("#1A1A1B") : rgba(p.surface, 252));
         subs("sheetRim", p.dark ? QStringLiteral("rgba(255,255,255,0.16)") : rgba(p.border, 200));
         // A field needs a visible bed and edge on both appearances: white on white is not a field.

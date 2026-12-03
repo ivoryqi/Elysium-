@@ -200,7 +200,7 @@ void SettingsTabs::paintEvent(QPaintEvent*)
         p.setFont(fi);
         QColor c = pal.color(QPalette::Active, QPalette::WindowText);
         if (i != m_current)
-            c.setAlpha(i == m_hover ? 220 : 150);
+            c.setAlpha(i == m_hover ? 245 : 190);
         p.setPen(c);
         p.drawText(QRectF(x, kInset, tabWidth(i), height() - 2.0 * kInset), Qt::AlignCenter, m_labels.at(i));
     }

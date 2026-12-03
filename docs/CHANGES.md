@@ -147,3 +147,4 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Downloads: the request timeout is an inactivity timeout floored at 30 s (default 60, was 15), the retry limit is at least 4 with 1.5 s, 3 s, 4.5 s pauses between rounds, parallelism halves each retry round (default 4 downloads, was 6).
 - Settings tab strip is volumetric: a recessed well with a bright lower lip, and a raised glass pill with a soft shadow, a top-lit gradient and a specular top edge.
 - Settings tab strip redone the modern macOS way: flat translucent track with a hairline, selected segment a clean rounded pill with a very soft shadow. No bevel, no gradient, no specular line.
+- Legibility pass ("clearer"): Frost secondary text lifted (dark #98958f to #aaa7a1, light #6e6b66 to #5c5954), sidebar section headers #8A8A8E to #A0A0A5, unselected settings tab labels alpha 150 to 190 (hover 220 to 245).
