@@ -66,8 +66,8 @@ QList<ElysiumPalette> ElysiumTheme::builtinPalettes()
 {
     //                  family     id         dark   bg         rail       surface    surfaceHi  border     text       muted      accent     onAccent
     return {
-        make("Frost",   "frost",   true,  "#1e1e1e", "#171718", "#242426", "#2c2c2e", "#3a3a3c", "#f5f5f7", "#98989d", "#0a84ff", "#ffffff"),
-        make("Frost",   "frost",   false, "#f2f2f4", "#e9e9ec", "#ffffff", "#f5f5f7", "#d9d9de", "#1d1d1f", "#6e6e73", "#2f7ad6", "#ffffff"),
+        make("Frost",   "frost",   true,  "#1e1e1e", "#171718", "#242426", "#2c2c2e", "#3a3a3c", "#f5f5f7", "#98989d", "#f5f5f7", "#1c1c1e"),
+        make("Frost",   "frost",   false, "#f2f2f4", "#e9e9ec", "#ffffff", "#f5f5f7", "#d9d9de", "#1d1d1f", "#6e6e73", "#3c3c3e", "#ffffff"),
         make("Ember",   "ember",   true,  "#1b1513", "#140f0e", "#271e1b", "#33271f", "#3d2e27", "#f6ece6", "#a8938a", "#ff7a45", "#1b0d06"),
         make("Ember",   "ember",   false, "#fbf4f0", "#f3e6df", "#ffffff", "#fdeee6", "#ead7cc", "#2b1a12", "#8a6b5c", "#e8590c", "#ffffff"),
         make("Sea",     "sea",     true,  "#0e1a20", "#0a1318", "#15262e", "#1c333d", "#24404c", "#e4f3f7", "#82a4af", "#2bb8d0", "#04181d"),
@@ -223,7 +223,7 @@ QMainWindow, QDialog, QWizard { background: qlineargradient(x1:0, y1:0, x2:1, y2
 QStackedWidget { background: transparent; }
 QScrollArea { background: transparent; border: none; }
 QScrollArea > QWidget > QWidget { background: transparent; }
-QToolTip { background: @popup@; color: @text@; border: 1px solid @glassBorder@; border-radius: @rSm@; padding: 6px 10px; }
+QToolTip { background: @popup@; color: @text@; border: 1px solid @glassBorder@; border-radius: 7px; padding: 4px 9px; font-size: 12px; }
 QLabel { background: transparent; }
 QLabel:disabled { color: @muted@; }
 
@@ -282,9 +282,10 @@ QTableCornerButton::section { background: @bg@; border: none; }
 /* ---- Tabs ---- */
 QTabWidget::pane { border: 1px solid @glassBorder@; border-radius: @rMd@; top: -1px; background: @glass@; }
 QTabBar { background: transparent; }
-QTabBar::tab { background: transparent; color: @muted@; padding: 8px 16px; margin: 0 2px; border: none; border-bottom: 2px solid transparent; }
+/* macOS tab view reads as quiet segments: a soft pill for the selected tab, no underline. */
+QTabBar::tab { background: transparent; color: @muted@; padding: 6px 14px; margin: 2px 3px; border: 1px solid transparent; border-radius: 7px; }
 QTabBar::tab:hover { color: @text@; }
-QTabBar::tab:selected { color: @accent@; border-bottom: 2px solid @accent@; }
+QTabBar::tab:selected { color: @text@; background: @segFill@; border: 1px solid @segEdge@; font-weight: 600; }
 
 /* ---- Menus ---- */
 QMenuBar { background: @rail@; padding: 3px; }
@@ -297,11 +298,12 @@ QMenu::item:disabled { color: @muted@; }
 QMenu::separator { height: 1px; background: @border@; margin: 5px 8px; }
 
 /* ---- Scrollbars ---- */
-QScrollBar:vertical { background: transparent; width: 12px; margin: 2px; }
-QScrollBar:horizontal { background: transparent; height: 12px; margin: 2px; }
-QScrollBar::handle:vertical { background: @scrollHandle@; border-radius: 5px; min-height: 36px; margin: 0 2px; }
-QScrollBar::handle:horizontal { background: @scrollHandle@; border-radius: 5px; min-width: 36px; margin: 2px 0; }
-QScrollBar::handle:hover { background: @accent@; }
+/* macOS overlay scrollbar: a thin grey capsule in a transparent track, no arrows, no groove. */
+QScrollBar:vertical { background: transparent; width: 9px; margin: 2px 1px; }
+QScrollBar:horizontal { background: transparent; height: 9px; margin: 1px 2px; }
+QScrollBar::handle:vertical { background: @scrollHandle@; border-radius: 3.5px; min-height: 30px; margin: 0 1px; }
+QScrollBar::handle:horizontal { background: @scrollHandle@; border-radius: 3.5px; min-width: 30px; margin: 1px 0; }
+QScrollBar::handle:hover, QScrollBar::handle:pressed { background: @scrollHandleHi@; }
 QScrollBar::add-line, QScrollBar::sub-line { width: 0; height: 0; }
 QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
 
@@ -309,9 +311,10 @@ QScrollBar::add-page, QScrollBar::sub-page { background: transparent; }
 QProgressBar { background: @surface@; border: 1px solid @border@; border-radius: @rXs@; text-align: center; min-height: 18px; }
 QProgressBar::chunk { background: @accent@; border-radius: @rXs@; }
 QSlider { min-height: 20px; }
-QSlider::groove:horizontal { height: 6px; background: @border@; border-radius: 3px; }
-QSlider::sub-page:horizontal { background: @accent@; border-radius: 3px; }
-QSlider::handle:horizontal { background: @accent@; width: 16px; height: 16px; margin: -6px 0; border-radius: @rXs@; }
+/* macOS slider: a 4px track with a round knob, not a chunky Material bar. */
+QSlider::groove:horizontal { height: 4px; background: @border@; border-radius: 2px; }
+QSlider::sub-page:horizontal { background: @accent@; border-radius: 2px; }
+QSlider::handle:horizontal { background: @knobFill@; border: 1px solid @knobEdge@; width: 18px; height: 18px; margin: -8px 0; border-radius: 9px; }
 
 /* ---- Misc ---- */
 QStatusBar { background: @rail@; color: @muted@; }
@@ -596,6 +599,12 @@ QMessageBox QPushButton { border-radius: 14px; padding: 0 20px; min-width: 88px;
         // A field needs a visible bed and edge on both appearances: white on white is not a field.
         subs("fieldFill", p.dark ? QString("rgba(255,255,255,18)") : QString("#ffffff"));
         subs("fieldEdge", p.dark ? QString("rgba(255,255,255,54)") : QString("rgba(0,0,0,48)"));
+        subs("scrollHandle", p.dark ? QString("rgba(255,255,255,60)") : QString("rgba(0,0,0,58)"));
+        subs("scrollHandleHi", p.dark ? QString("rgba(255,255,255,96)") : QString("rgba(0,0,0,90)"));
+        subs("knobFill", p.dark ? QString("#e8e8ea") : QString("#ffffff"));
+        subs("knobEdge", p.dark ? QString("rgba(0,0,0,90)") : QString("rgba(0,0,0,40)"));
+        subs("segFill", p.dark ? QString("rgba(255,255,255,26)") : QString("rgba(0,0,0,10)"));
+        subs("segEdge", p.dark ? QString("rgba(255,255,255,34)") : QString("rgba(0,0,0,16)"));
         subs("boxFill", rgba(p.surfaceHi, p.dark ? 110 : 190));
         subs("boxEdge", rgba(p.border, p.dark ? 150 : 210));
         subs("badgeFill", rgba(p.accent, p.dark ? 46 : 38));

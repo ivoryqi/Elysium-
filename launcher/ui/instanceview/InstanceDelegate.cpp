@@ -269,8 +269,22 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
             f.setLetterSpacing(QFont::AbsoluteSpacing, ls);
         return f;
     };
+    // Icons are monochrome frost: the instance icon is painted in the text ink, not its own colours.
     auto drawIcon = [&](QPointF c, double size) {
-        painter->drawPixmap(QRectF(c.x() - size / 2, c.y() - size / 2, size, size).toRect(), opt.icon.pixmap(QSize(int(size), int(size)) * 2, mode, istate));
+        const QRectF r(c.x() - size / 2, c.y() - size / 2, size, size);
+        QPixmap pm = opt.icon.pixmap(QSize(int(size), int(size)) * 2, mode, istate);
+        if (!pm.isNull()) {
+            QPixmap mono(pm.size());
+            mono.setDevicePixelRatio(pm.devicePixelRatio());
+            mono.fill(Qt::transparent);
+            QPainter mp(&mono);
+            mp.drawPixmap(0, 0, pm);
+            mp.setCompositionMode(QPainter::CompositionMode_SourceIn);
+            mp.fillRect(mono.rect(), fg);
+            mp.end();
+            pm = mono;
+        }
+        painter->drawPixmap(r.toRect(), pm);
     };
     auto text = [&](const QRectF& r, const QString& s, const QFont& f, const QColor& c, Qt::Alignment al) {
         painter->setFont(f);
@@ -410,8 +424,8 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
             QLinearGradient w(card.topLeft(), card.topRight());
             // macOS tinting is quiet: a desaturated wash at low alpha, not a coloured slab.
             QColor c1 = tint;
-            c1.setHsv(c1.hue(), int(c1.saturation() * 0.5), qMin(255, int(c1.value() * 1.04)));
-            c1.setAlpha(int((dk ? 44 : 38) * ps + 26 * t));
+            c1.setHsv(c1.hue(), int(c1.saturation() * 0.28), qMin(255, int(c1.value() * 1.06)));
+            c1.setAlpha(int((dk ? 26 : 24) * ps + 14 * t));
             w.setColorAt(0, c1);
             c1.setAlpha(0);
             w.setColorAt(0.75, c1);
@@ -435,12 +449,9 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
                     painter->drawRoundedRect(tile.adjusted(-i * 0.6, i * 1.1, i * 0.6, i * 1.4), 24 + i * 0.6, 24 + i * 0.6);
                 }
                 QLinearGradient tg(tile.topLeft(), tile.bottomRight());
-                QColor plate = tint;
-                plate.setHsv(plate.hue(), int(plate.saturation() * 0.72), plate.value());
-                QColor t1 = plate.lighter(dk ? 108 : 102);
-                t1.setAlpha(int(228));
-                QColor t2 = plate.darker(dk ? 210 : 145);
-                t2.setAlpha(228);
+                // A frosted plate, not a coloured app tile.
+                QColor t1(255, 255, 255, dk ? 30 : 232);
+                QColor t2(255, 255, 255, dk ? 16 : 176);
                 tg.setColorAt(0, t1);
                 tg.setColorAt(1, t2);
                 painter->setBrush(tg);
