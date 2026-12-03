@@ -363,7 +363,7 @@ QLabel:disabled { color: @muted@; }
 
 /* ---- Cards / groups ---- */
 /* macOS box: a subtle inset rounded rect whose title sits inside the box, not on its edge. */
-QGroupBox { background: @boxFill@; border: 1px solid @boxEdge@; border-radius: @rSm@; margin-top: 0px; padding: 26px @groupPadX@ @groupPadBot@ @groupPadX@; }
+QGroupBox { background: @frost@; border: 1px solid transparent; border-radius: @rMd@; margin-top: 0px; padding: 26px @groupPadX@ @groupPadBot@ @groupPadX@; }
 QGroupBox::title { subcontrol-origin: padding; subcontrol-position: top left; left: 14px; top: 9px; padding: 0; color: @muted@; font-size: 11px; font-weight: 600; letter-spacing: 0.3px; }
 QFrame#elysiumCard, QFrame[card="true"] { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rMd@; }
 
@@ -510,7 +510,7 @@ QTabWidget::pane { background: @frost@; border: 1px solid @frostEdge@; }
 QProgressBar { background: @frost@; border: 1px solid @frostEdge@; }
 QScrollBar::handle:vertical, QScrollBar::handle:horizontal { background: @frostHi@; border: 1px solid @frostEdge@; }
 QHeaderView::section { background: @tableHead@; border: none; border-bottom: 1px solid @pillEdge@; padding: 6px 10px; font-size: 12px; font-weight: 600; color: @muted@; }
-QGroupBox { background: @boxFill@; border: 1px solid @boxEdge@; }
+QGroupBox { background: @frost@; border: 1px solid transparent; border-radius: @rMd@; }
 QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @fieldFill@; border: 1px solid @fieldEdge@; }
 /* The instance window's page rail reads as the main window's rail: flat, no card, same pill. */
 QListView#pageSidebar { background: transparent; border: none; padding: 2px 4px; }
@@ -662,7 +662,7 @@ QToolBar#actionsToolbar QToolButton:disabled { background: transparent; border-c
 QToolBar#actionsToolbar::separator { background: @pillEdge@; height: 1px; margin: 4px 6px; }
 /* ---- Enable/disable indicators in the resource tables: a soft rounded box, not a black glyph ---- */
 QTreeView::indicator, QTableView::indicator, QListView::indicator { width: 15px; height: 15px; border-radius: 5px; border: 1px solid @pillEdge@; background: @pillBg@; }
-QTreeView::indicator:checked, QTableView::indicator:checked, QListView::indicator:checked { background: @selText@; border: 1px solid @accent@; }
+QTreeView::indicator:checked, QTableView::indicator:checked, QListView::indicator:checked { background: @accent@; border: 1px solid @accent@; image: url(:/elysium/check.png); }
 QTreeView::indicator:disabled, QTableView::indicator:disabled { background: transparent; border-color: @pillEdge@; }
 /* ---- In-stack instance pages: the card is the surface, the table is not ---- */
 QWidget#pageCard QTableView, QWidget#pageCard QTreeView, QWidget#pageCard QListView, QWidget#pageCard QListWidget { background: transparent; border: none; padding: 0; }
