@@ -5,6 +5,7 @@
 
 #include <QApplication>
 #include <QPainter>
+#include <QRandomGenerator>
 #include <QPainterPath>
 #include <QRadialGradient>
 #include <QtMath>
@@ -95,6 +96,54 @@ void AnimatedHero::paintEvent(QPaintEvent*)
     }
 }
 
+namespace {
+/// Multiplies saturation in place; the blurred backdrop is small (about 1/7 scale), so this is cheap.
+void saturate(QImage& img, qreal factor)
+{
+    if (img.isNull())
+        return;
+    QImage out = img.convertToFormat(QImage::Format_ARGB32);
+    for (int y = 0; y < out.height(); ++y) {
+        auto* line = reinterpret_cast<QRgb*>(out.scanLine(y));
+        for (int x = 0; x < out.width(); ++x) {
+            QColor c = QColor::fromRgb(line[x]);
+            float h, s, l, a;
+            c.getHslF(&h, &s, &l, &a);
+            if (s > 0.0f)
+                c.setHslF(h, float(qBound(0.0, double(s) * factor, 1.0)), l, a);
+            line[x] = c.rgba();
+        }
+    }
+    img = out;
+}
+
+/// A 64px tiled noise at a few percent alpha: what stops a blurred panel reading as a flat gradient.
+void grain(QImage& img)
+{
+    static const QImage noise = [] {
+        QImage n(64, 64, QImage::Format_ARGB32_Premultiplied);
+        n.fill(Qt::transparent);
+        QRandomGenerator rng(0xE1F5);
+        QPainter p(&n);
+        for (int y = 0; y < 64; ++y)
+            for (int x = 0; x < 64; ++x) {
+                const int v = int(rng.bounded(255));
+                p.setPen(QColor(v, v, v, 12));
+                p.drawPoint(x, y);
+            }
+        return n;
+    }();
+    if (img.isNull())
+        return;
+    QImage out = img.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    QPainter p(&out);
+    p.setCompositionMode(QPainter::CompositionMode_SourceOver);
+    p.drawTiledPixmap(out.rect(), QPixmap::fromImage(noise));
+    p.end();
+    img = out;
+}
+}  // namespace
+
 QImage AnimatedHero::blurredBackdrop()
 {
     if (size().isEmpty())
@@ -126,9 +175,13 @@ QImage AnimatedHero::blurredBackdrop()
         ip.scale(1.0 / f, 1.0 / f);
         Backdrops::paint(ip, QRectF(0, 0, width(), height()), kind, dark, step / 32.0, image);
     }
+    // Vibrancy, the way a frosted material does it: lift the saturation of the blurred backdrop and
+    // add a faint grain, both on the cheap small image so the drifting light stays smooth.
+    saturate(small, 1.25);
     // Two smooth passes up: the first removes the blockiness, the second softens the result.
     QImage mid = small.scaled(width() / 2, height() / 2, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     m_blurCache = mid.scaled(width(), height(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    grain(m_blurCache);
     m_blurSize = size();
     m_blurKey = key;
     return m_blurCache;

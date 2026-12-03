@@ -92,6 +92,18 @@ void GlassPane::paintEvent(QPaintEvent*)
     }
     p.fillRect(rect(), QColor(wash.red(), wash.green(), wash.blue(), alpha));
 
+    // Inner hairline highlight along the top edge: the tell of a real material rather than a filled rect.
+    {
+        QPainterPath inner;
+        inner.addRoundedRect(QRectF(rect()).adjusted(1.5, 1.5, -1.5, -1.5), m_radius - 1, m_radius - 1);
+        p.setClipping(false);
+        p.setClipPath(path);
+        p.setPen(QPen(dark ? QColor(255, 255, 255, 26) : QColor(255, 255, 255, 180), 1.2));
+        p.setBrush(Qt::NoBrush);
+        p.drawPath(inner);
+        p.setClipping(false);
+    }
+
     p.setClipping(false);
     p.setPen(QPen(dark ? QColor(255, 255, 255, 38) : QColor(255, 255, 255, 200), 1));
     p.setBrush(Qt::NoBrush);
