@@ -363,6 +363,11 @@ QListView#pageSidebar { background: @frost@; border: 1px solid @frostEdge@; }
 QListView#pageSidebar::item:selected, QListView#pageSidebar::item:selected:active, QListView#pageSidebar::item:selected:!active { background: rgba(255,255,255,48); border: 1px solid rgba(255,255,255,44); color: @text@; font-weight: 600; }
 QListView#pageSidebar::item:hover:!selected { background: rgba(255,255,255,26); border: 1px solid transparent; }
 QListView#pageSidebar::item { border: 1px solid transparent; padding: @sidePadY@ @sidePadX@; }
+QToolBar { background: transparent; }
+QToolBar QToolButton { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rSm@; padding: 8px 12px; }
+QToolBar QToolButton:hover { background: @frostHi@; border-color: @accent@; }
+QToolBar QToolButton:disabled { background: transparent; border-color: transparent; color: @muted@; }
+QToolBar QToolButton:checked, QToolBar QToolButton:pressed { background: @selBg@; color: @text@; }
 QPushButton#sidebarItem { background: transparent; border: 1px solid transparent; }
 QPushButton#sidebarItem:hover { background: @frost@; border: 1px solid @frostEdge@; }
 QPushButton#sidebarItem:checked { background: @frostHi@; border: 1px solid @frostEdge@; }
