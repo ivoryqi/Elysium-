@@ -103,7 +103,9 @@ Sidebar::Sidebar(QWidget* parent) : QWidget(parent)
     setObjectName("sidebar");
     setFixedWidth(206);
     m_layout = new QVBoxLayout(this);
-    m_layout->setContentsMargins(12, 18, 12, 14);
+    // 2px, not 18: the wordmark's line box is taller than its glyphs, so a larger top margin put
+    // its centre ~18px below the toolbar capsules. This lines the two up on one row.
+    m_layout->setContentsMargins(12, 2, 12, 14);
     m_layout->setSpacing(2);
 
     auto* mark = new QLabel(tr("Elysium"), this);

@@ -606,13 +606,14 @@ QPushButton#homeRowActive { background: @rowOn@; border: 1px solid transparent; 
 QLabel#homeRowName { font-size: 14px; font-weight: 600; color: @text@; background: transparent; }
 QPushButton#pillAction, QPushButton#heroGhostSmall, QPushButton#heroGhost { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 15px; min-height: 28px; max-height: 28px; color: @text@; font-size: 13px; font-weight: 500; }
 QPushButton#pillAction:hover, QPushButton#heroGhostSmall:hover, QPushButton#heroGhost:hover { background: @pillHover@; }
-QToolBar#topBar { background: transparent; border: none; spacing: 14px; padding: 13px 24px 13px 0; }
+/* The capsules line up with the sidebar wordmark's centre line, and sit 6px apart. */
+QToolBar#topBar { background: transparent; border: none; spacing: 6px; padding: 30px 21px 13px 0; }
 /* Floating capsules over the content: no bar behind them, a near-black fill, a thin outline,
    fully round, 34px high, 14px apart. */
 QPushButton#topSearch { background: #191919; border: 1px solid rgba(255,255,255,0.10); border-radius: 17px; padding: 0; min-width: 34px; max-width: 34px; min-height: 34px; max-height: 34px; }
 QPushButton#topSearch:hover { background: @frostHi@; }
 QLabel#keyChip { font-family: "Manrope", "DejaVu Sans"; font-size: 9px; letter-spacing: 1px; color: @text@; background: rgba(255,255,255,26); border: 1px solid rgba(255,255,255,30); border-radius: @rSm@; padding: 2px 6px; }
-QPushButton#topAction { background: #191919; border: 1px solid rgba(255,255,255,0.10); border-radius: 17px; padding: 0 16px; min-height: 34px; max-height: 34px; font-size: 13px; font-weight: 500; color: @text@; }
+QPushButton#topAction { background: #191919; border: 1px solid rgba(255,255,255,0.10); border-radius: 17px; padding: 0 16px; margin: 0 3px; min-height: 34px; max-height: 34px; font-size: 13px; font-weight: 500; color: @text@; }
 QPushButton#topAction:hover { background: @pillHover@; }
 QPushButton#topPrimary { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: 17px; padding: 0 18px; min-height: 34px; max-height: 34px; font-size: 13px; font-weight: 600; }
 QPushButton#topPrimary:hover { background: @primaryBg@; }

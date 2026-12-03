@@ -1031,6 +1031,10 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 top->setMovable(false);
                 top->setFloatable(false);
                 top->setContextMenuPolicy(Qt::PreventContextMenu);
+                // QSS `spacing` on a QToolBar does not reach QToolBarLayout, so the item spacing is
+                // set here: vern asked for exactly 6px between neighbouring capsules.
+                if (auto* tbLayout = top->layout())
+                    tbLayout->setSpacing(6);
                 
                 // the search pill keeps a real gutter from the sidebar edge
                 auto* lead = new QWidget(top);
@@ -1070,14 +1074,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 auto* sp = new QWidget(top);
                 sp->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
                 top->addWidget(sp);
-                // macOS-style toolbar title: centred, small, quiet
-                winTitle = new QLabel(tr("Home"), top);
+                // No toolbar title: the page names itself in the content, and vern asked for the
+                // label gone. The widget stays for the navigation code that sets its text.
+                winTitle = new QLabel(top);
                 winTitle->setObjectName("windowTitle");
-                winTitle->setAlignment(Qt::AlignCenter);
-                top->addWidget(winTitle);
-                auto* sp2 = new QWidget(top);
-                sp2->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
-                top->addWidget(sp2);
+                winTitle->hide();
                 auto topBtn = [top](const QString& text, const QString& name) {
                     auto* b = new QPushButton(text, top);
                     b->setObjectName(name);
