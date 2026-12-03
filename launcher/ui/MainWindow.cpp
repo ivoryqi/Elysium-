@@ -208,7 +208,7 @@ static QIcon elysiumSearchGlyph(const QColor& ink, int px = 16)
     pm.fill(Qt::transparent);
     QPainter p(&pm);
     p.setRenderHint(QPainter::Antialiasing);
-    QPen pen(ink, 1.4);
+    QPen pen(ink, 1.6);
     pen.setCapStyle(Qt::RoundCap);
     p.setPen(pen);
     const qreal s = px;
@@ -1019,7 +1019,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 
                 // the search pill keeps a real gutter from the sidebar edge
                 auto* lead = new QWidget(top);
-                lead->setFixedWidth(8);
+                lead->setFixedWidth(Tokens::topBarPadX);
                 top->addWidget(lead);
                 auto* chip = new QPushButton(top);
                 chip->setObjectName("topSearch");
@@ -1848,10 +1848,12 @@ void MainWindow::updateTopSearch()
     // always a small rounded-square magnifier button: no label at any window width
     // ink from the theme's own brightness, never the stylesheet palette: on a translucent
     // window ButtonText can come through dark on dark and the magnifier disappears
-    const QColor win = palette().color(QPalette::Active, QPalette::Window);
-    const bool dark = win.lightness() < 128;
-    QColor ink = dark ? QColor(232, 234, 240) : QColor(58, 58, 60);
-    ink.setAlpha(238);
+    // The theme id is the reliable brightness signal: the widget palette can still carry the
+    // pre-theme window colour, which made the magnifier white on the white light-theme tile.
+    const QString themeId = APPLICATION->settings()->get("ApplicationTheme").toString();
+    const bool dark = !themeId.endsWith("-light");
+    QColor ink = dark ? QColor(255, 255, 255) : QColor(29, 29, 31);
+    ink.setAlpha(255);
     m_topSearch->setIcon(elysiumSearchGlyph(ink));
     m_topSearch->setIconSize(QSize(16, 16));
     m_topSearch->setText(QString());

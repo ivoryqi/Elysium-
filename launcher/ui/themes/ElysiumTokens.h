@@ -70,6 +70,10 @@ constexpr int shadowPaneOffset = 14;
 constexpr int shadowPaneAlpha = 60;
 
 // Icon sizes.
+// One shared left margin for the top bar and the page content, so the search tile lines up
+// with the page title below it.
+constexpr int topBarPadX = 36;
+
 constexpr int iconSm = 16;
 constexpr int iconMd = 20;
 constexpr int iconLg = 28;
