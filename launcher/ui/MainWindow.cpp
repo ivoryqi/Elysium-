@@ -83,6 +83,10 @@
 #include <QMimeData>
 #include <QUrl>
 #include "ui/pages/modplatform/ImportPage.h"
+#include "ui/pages/instance/ModFolderPage.h"
+#include "ui/pages/instance/ResourcePackPage.h"
+#include "ui/pages/instance/ShaderPackPage.h"
+#include "ui/pages/instance/WorldListPage.h"
 #include <QStatusBar>
 #include <QTextEdit>
 #include <QToolBar>
@@ -115,6 +119,7 @@
 #include "ui/widgets/AnimatedHero.h"
 #include <QLineEdit>
 #include <QPushButton>
+#include <QStackedWidget>
 #include <QVBoxLayout>
 #include <QDialog>
 #include "ui/widgets/AppearanceWidget.h"
@@ -188,6 +193,119 @@ QString profileInUseFilter(const QString& profile, bool used)
     }
 }
 }  // namespace
+
+/* Elysium: hosts the instance content pages (mods, resource packs, shader packs, worlds) inside the main
+ * window instead of opening a separate instance window. Pages are built on first use and thrown away
+ * when the selected instance changes. */
+class ContentHost : public QWidget {
+   public:
+    explicit ContentHost(QWidget* parent) : QWidget(parent)
+    {
+        setObjectName("contentHost");
+        auto* outer = new QVBoxLayout(this);
+        outer->setContentsMargins(18, 6, 18, 18);
+        outer->setSpacing(10);
+
+        auto* head = new QHBoxLayout();
+        head->setSpacing(12);
+        auto* titles = new QVBoxLayout();
+        titles->setSpacing(2);
+        m_kicker = new QLabel(tr("INSTANCE CONTENT"), this);
+        m_kicker->setObjectName("monoAccent");
+        m_title = new QLabel(this);
+        m_title->setObjectName("homeTitle");
+        m_sub = new QLabel(this);
+        m_sub->setObjectName("monoLabel");
+        titles->addWidget(m_kicker);
+        titles->addWidget(m_title);
+        titles->addWidget(m_sub);
+        head->addLayout(titles);
+        head->addStretch(1);
+        m_edit = new QPushButton(tr("Edit instance"), this);
+        m_edit->setObjectName("pillAction");
+        m_edit->setAutoDefault(false);
+        m_edit->setCursor(Qt::PointingHandCursor);
+        head->addWidget(m_edit, 0, Qt::AlignBottom);
+        outer->addLayout(head);
+
+        m_stack = new QStackedWidget(this);
+        outer->addWidget(m_stack, 1);
+    }
+
+    QPushButton* editButton() const { return m_edit; }
+
+    void showPage(MinecraftInstance* inst, const QString& kind)
+    {
+        if (!inst)
+            return;
+        if (m_instance != inst) {
+            clearPages();
+            m_instance = inst;
+        }
+        QWidget* page = m_pages.value(kind);
+        if (!page) {
+            page = createPage(kind);
+            if (!page)
+                return;
+            m_pages.insert(kind, page);
+            m_stack->addWidget(page);
+        }
+        if (m_opened && m_opened != page)
+            if (auto* bp = dynamic_cast<BasePage*>(m_opened))
+                bp->closed();
+        m_stack->setCurrentWidget(page);
+        if (auto* bp = dynamic_cast<BasePage*>(page)) {
+            if (m_opened != page)
+                bp->opened();
+            m_title->setText(bp->displayName());
+        }
+        m_opened = page;
+        m_sub->setText(inst->name());
+    }
+
+   private:
+    QWidget* createPage(const QString& kind)
+    {
+        auto* inst = m_instance;
+        if (!inst)
+            return nullptr;
+        if (kind == "mods") {
+            auto* page = new ModFolderPage(inst, inst->loaderModList());
+            page->setFilter("%1 (*.zip *.jar *.litemod *.nilmod)");
+            return page;
+        }
+        if (kind == "resourcepacks")
+            return new ResourcePackPage(inst, inst->resourcePackList());
+        if (kind == "shaders")
+            return new ShaderPackPage(inst, inst->shaderPackList());
+        if (kind == "worlds")
+            return new WorldListPage(inst, inst->worldList());
+        return nullptr;
+    }
+
+    void clearPages()
+    {
+        if (m_opened)
+            if (auto* bp = dynamic_cast<BasePage*>(m_opened))
+                bp->closed();
+        m_opened = nullptr;
+        for (auto* page : m_pages) {
+            m_stack->removeWidget(page);
+            page->deleteLater();
+        }
+        m_pages.clear();
+        m_instance = nullptr;
+    }
+
+    QLabel* m_kicker = nullptr;
+    QLabel* m_title = nullptr;
+    QLabel* m_sub = nullptr;
+    QPushButton* m_edit = nullptr;
+    QStackedWidget* m_stack = nullptr;
+    MinecraftInstance* m_instance = nullptr;
+    QWidget* m_opened = nullptr;
+    QMap<QString, QWidget*> m_pages;
+};
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWindow)
 {
@@ -857,6 +975,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             // ---- Elysium: persistent sidebar ----
             m_sidebar = new Sidebar(ui->centralWidget);
             ui->horizontalLayout->insertWidget(0, m_sidebar);
+            // ---- Elysium: in-stack instance content pages (mods, packs, shaders, worlds) ----
+            ContentHost* contentHost = nullptr;
             // ---- Elysium: compact top bar (search chip, contextual actions, account) ----
             {
                 auto* top = new QToolBar(tr("Top bar"), this);
@@ -905,6 +1025,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 pl->setContentsMargins(0, 0, 0, 0);
                 pl->setSpacing(0);
                 cv->addWidget(pages, 1);
+                contentHost = new ContentHost(pages);
+                contentHost->hide();
+                pl->insertWidget(0, contentHost, 1);
                 for (int i = ui->horizontalLayout->count() - 1; i >= 0; --i) {
                     auto* w = ui->horizontalLayout->itemAt(i)->widget();
                     if (!w || w == m_sidebar || w == column)
@@ -921,17 +1044,31 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             gridBack->setAutoDefault(false);
             gridBack->hide();  // the sidebar Home row switches back
             top->addWidget(gridBack, 0, Qt::AlignVCenter);
-            auto applyMode = [this, library, wrap, splitWrap](bool hero) {
+            connect(contentHost->editButton(), &QPushButton::clicked, this, [this] { ui->actionEditInstance->trigger(); });
+            auto applyMode = [this, library, wrap, splitWrap, contentHost](bool hero) {
                 m_heroMode = hero;
+                contentHost->hide();
                 splitWrap->setVisible(hero);
                 library->parentWidget()->setVisible(!hero);
                 wrap->setVisible(false);  // the right detail panel is gone; the card context menu and double-click cover it
                 ui->mainToolBar->setVisible(false);  // only the sidebar and top bar remain
                 updateEmptyState();
             };
+            // show an instance content page in the main window; false when no instance is selected
+            auto showContent = [this, library, wrap, splitWrap, contentHost](const QString& kind) {
+                if (!m_selectedInstance)
+                    return false;
+                splitWrap->hide();
+                library->parentWidget()->hide();
+                wrap->hide();
+                contentHost->showPage(m_selectedInstance, kind);
+                contentHost->show();
+                ui->mainToolBar->setVisible(false);
+                return true;
+            };
             connect(gridLink, &QPushButton::clicked, this, [this, applyMode] { applyMode(false); m_sidebar->setCurrent("instances"); });
             connect(gridBack, &QPushButton::clicked, this, [this, applyMode] { applyMode(true); m_sidebar->setCurrent("home"); });
-            connect(m_sidebar, &Sidebar::navigate, this, [this, applyMode](const QString& id) {
+            connect(m_sidebar, &Sidebar::navigate, this, [this, applyMode, showContent](const QString& id) {
                 if (id == "home") {
                     applyMode(true);
                     m_sidebar->setCurrent("home");
@@ -944,10 +1081,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 } else if (id == "about") {
                     ui->actionAbout->trigger();
                     m_sidebar->setCurrent(m_heroMode ? "home" : "instances");
-                } else if (m_selectedInstance) {
-                    static const QMap<QString, QString> pages = { { "mods", "mods" }, { "resourcepacks", "resourcepacks" }, { "shaders", "shaderpacks" }, { "worlds", "worlds" } };
-                    APPLICATION->showInstanceWindow(m_selectedInstance, pages.value(id));
-                    m_sidebar->setCurrent(m_heroMode ? "home" : "instances");
+                } else if (id == "mods" || id == "resourcepacks" || id == "shaders" || id == "worlds") {
+                    // the content pages live in the main window now; with no instance selected, fall back to the picker
+                    if (showContent(id)) {
+                        m_sidebar->setCurrent(id);
+                    } else {
+                        applyMode(false);
+                        m_sidebar->setCurrent("instances");
+                    }
                 }
             });
             const bool startGrid = qEnvironmentVariableIsSet("ELYSIUM_GRID");
