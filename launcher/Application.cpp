@@ -310,6 +310,11 @@ class DialogIconStripper : public QObject {
     bool eventFilter(QObject* obj, QEvent* ev) override
     {
         if (ev->type() == QEvent::Show) {
+            if (auto* msg = qobject_cast<QMessageBox*>(obj)) {
+                // Qt sizes a message box before the stylesheet's padding is known, which leaves the
+                // text under the buttons. Re-fit it once it is up.
+                QTimer::singleShot(0, msg, [msg] { msg->adjustSize(); });
+            }
             if (auto* box = qobject_cast<QDialogButtonBox*>(obj)) {
                 QTimer::singleShot(0, box, [box] {
                     for (auto* b : box->buttons()) {

@@ -529,6 +529,11 @@ QToolButton[widebar="true"]:disabled { background: transparent; color: @muted@; 
 QToolBar QToolButton { padding: 4px 12px; min-height: 0px; }
 QToolButton#qt_toolbar_ext_button { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rSm@; }
 QDialogButtonBox QPushButton { border-radius: 14px; padding: 0 20px; min-height: 30px; max-height: 30px; font-weight: 500; }
+/* Message boxes are built by Qt itself, so they need their own sizing: without a width the
+   text label wraps under the buttons instead of growing the sheet. */
+QMessageBox { background: @popup@; }
+QMessageBox QLabel { color: @text@; background: transparent; font-size: 13px; min-width: 320px; }
+QMessageBox QPushButton { border-radius: 14px; padding: 0 20px; min-width: 88px; min-height: 30px; max-height: 30px; font-weight: 500; }
 /* Check and radio marks: an unchecked control has to be visible on the glass. */
 )QSS";
     QString s = QString::fromUtf8(tmpl);
