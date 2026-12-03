@@ -327,7 +327,8 @@ double ElysiumTheme::windowAlpha()
 {
     if (!translucent())
         return 1.0;
-    const int v = APPLICATION->settings()->get("WindowOpacity").toInt();
+    const QByteArray envOp = qgetenv("ELYSIUM_WINDOW_OPACITY");
+    const int v = envOp.isEmpty() ? APPLICATION->settings()->get("WindowOpacity").toInt() : envOp.toInt();
     return qBound(Tokens::windowOpacityMin, v, 100) / 100.0;
 }
 

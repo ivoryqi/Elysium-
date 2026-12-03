@@ -1168,9 +1168,11 @@ SET(LAUNCHER_SOURCES
     ui/widgets/DripSlider.cpp
     ui/widgets/DripSlider.h
     ui/widgets/CoverArt.cpp
+    ui/widgets/ToggleSwitch.cpp
     ui/widgets/GlassPane.cpp
     ui/widgets/SheetOverlay.cpp
     ui/widgets/CoverArt.h
+    ui/widgets/ToggleSwitch.h
     ui/widgets/GlassPane.h
     ui/widgets/Sidebar.cpp
     ui/widgets/Sidebar.h

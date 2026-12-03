@@ -39,9 +39,15 @@ where it applies, and nothing here has been verified on a real compositor yet (x
   (accent swatches with neutral first, segmented density), Motion (reduce motion). The theme, icons, backdrop
   and font pickers stay below.
 
+- `3849c11` Appearance leads with panels of control rows (Window, Command bar, Appearance, Motion).
+- Next commit: real 38x22 switches with a sliding knob (new ToggleSwitch widget, animation honours Reduce
+  motion), round accent dots with the neutral chip first, sliders with the value at the trailing edge, panels
+  sized to their content, accent moved onto its own line so the column never overflows.
+
 ## Known gaps
 
 - Blur and translucency have not been verified on a compositor; xvfb shows translucent surfaces over black.
 - The two-button alert still has no screenshot (needs a dialog that is safe to trigger).
 - Settings still lands on the General page; the Appearance rework is one click away.
-- No motion work has landed yet beyond what already existed.
+- The Backdrop block on Appearance still uses the old layout (style combo, sliders, choose image).
+- No motion work has landed yet beyond the switch knob; page transitions and sheet motion are next.

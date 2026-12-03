@@ -49,6 +49,7 @@
 #include "ToastStack.h"
 #include "InkCheckBox.h"
 #include "DripSlider.h"
+#include "ToggleSwitch.h"
 #include "ui/themes/ElysiumTokens.h"
 #include <QComboBox>
 #include <QFileDialog>
@@ -152,15 +153,21 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             auto* wl = new QHBoxLayout(wrap);
             wl->setContentsMargins(0, 0, 0, 0);
             wl->setSpacing(10);
-            auto* sl = new DripSlider(wrap);
+            auto* sl = new QSlider(Qt::Horizontal, wrap);
             sl->setRange(lo, hi);
             const QVariant cur = st->get(key);
             const int v0 = cur.isValid() ? qBound(lo, cur.toInt(), hi) : hi;
             sl->setValue(v0);
-            sl->setFixedWidth(140);
+            sl->setFixedWidth(132);
+            auto* val = new QLabel(QString::number(v0) + QStringLiteral("%"), wrap);
+            val->setObjectName("rowValue");
+            val->setFixedWidth(40);
+            val->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
             wl->addWidget(sl);
+            wl->addWidget(val);
             row(pv, label, sub, wrap);
-            connect(sl, &QSlider::valueChanged, this, [key](int x) {
+            connect(sl, &QSlider::valueChanged, this, [key, val](int x) {
+                val->setText(QString::number(x) + QStringLiteral("%"));
                 APPLICATION->settings()->set(key, x);
                 APPLICATION->themeManager()->applyCurrentlySelectedTheme();
             });
@@ -173,14 +180,10 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
         sliderRow(wp, tr("Panel opacity"), tr("Sidebar, cards, top bar"), "PanelOpacity", Tokens::panelOpacityMin, 100, "%");
         sliderRow(wp, tr("Glass blur"), tr("Blur behind the window"), "GlassBlur", 0, Tokens::glassBlurMax, " px");
         {
-            auto* sw = new QPushButton(wp->parentWidget());
-            sw->setObjectName("switchBtn");
-            sw->setCheckable(true);
-            sw->setChecked(!st->get("WindowTranslucent").toBool());
-            sw->setFixedSize(38, 22);
-            sw->setCursor(Qt::PointingHandCursor);
+            auto* sw = new ToggleSwitch(wp->parentWidget());
+            sw->setChecked(!st->get("WindowTranslucent").toBool(), false);
             row(wp, tr("Reduce transparency"), tr("Solid surfaces, no blur"), sw);
-            connect(sw, &QPushButton::toggled, this, [](bool on) {
+            connect(sw, &ToggleSwitch::toggled, this, [](bool on) {
                 APPLICATION->settings()->set("WindowTranslucent", !on);
                 APPLICATION->themeManager()->applyCurrentlySelectedTheme();
             });
@@ -228,11 +231,12 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
                 auto* chip = new QPushButton(wrap);
                 chip->setObjectName("accentChip");
                 chip->setProperty("accentValue", preset);
-                chip->setFixedSize(20, 20);
+                chip->setFixedSize(18, 18);
                 chip->setCursor(Qt::PointingHandCursor);
                 chip->setToolTip(preset.isEmpty() ? tr("Neutral (theme default)") : preset);
-                chip->setStyleSheet(preset.isEmpty() ? QStringLiteral("QPushButton { background: #E6E6E9; }")
-                                                     : QStringLiteral("QPushButton { background: %1; }").arg(preset));
+                chip->setStyleSheet(preset.isEmpty()
+                                        ? QStringLiteral("QPushButton { background: #E6E6E9; border-radius: 9px; border: 1px solid rgba(255,255,255,0.18); min-width: 18px; max-width: 18px; min-height: 18px; max-height: 18px; padding: 0; }")
+                                        : QStringLiteral("QPushButton { background: %1; border-radius: 9px; border: 1px solid rgba(255,255,255,0.18); min-width: 18px; max-width: 18px; min-height: 18px; max-height: 18px; padding: 0; }").arg(preset));
                 connect(chip, &QPushButton::clicked, this, [pick, preset] { pick(preset); });
                 chips.append(chip);
                 wl->addWidget(chip);
@@ -250,7 +254,22 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
                     pick(c.name());
             });
             wl->addWidget(custom);
-            row(ap, tr("Accent"), tr("Neutral keeps every control greyscale"), wrap);
+            wl->addStretch(1);
+            // label above, chips below: ten chips plus Custom do not fit beside a label in a half column
+            auto* accentBox = new QWidget(parent);
+            accentBox->setObjectName("settingsRow");
+            accentBox->setProperty("first", ap->count() <= 1);
+            auto* abl = new QVBoxLayout(accentBox);
+            abl->setContentsMargins(0, 9, 0, 9);
+            abl->setSpacing(6);
+            auto* al = new QLabel(tr("Accent"), accentBox);
+            al->setObjectName("rowLabel");
+            auto* as = new QLabel(tr("Neutral keeps every control greyscale"), accentBox);
+            as->setObjectName("rowSub");
+            abl->addWidget(al);
+            abl->addWidget(as);
+            abl->addWidget(wrap);
+            ap->addWidget(accentBox);
             restyle();
 
             auto* segWrap = new QWidget(parent);
@@ -288,19 +307,21 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
         auto* mp = panel(rightCol, tr("Motion"));
         {
             auto* parent = mp->parentWidget();
-            auto* sw = new QPushButton(parent);
-            sw->setObjectName("switchBtn");
-            sw->setCheckable(true);
-            sw->setChecked(st->get("ReduceMotion").toBool());
-            sw->setFixedSize(38, 22);
-            sw->setCursor(Qt::PointingHandCursor);
+            auto* sw = new ToggleSwitch(parent);
+            sw->setChecked(st->get("ReduceMotion").toBool(), false);
             row(mp, tr("Reduce motion"), tr("Cross-fades only, no slides or scale"), sw);
-            connect(sw, &QPushButton::toggled, this, [](bool on) { APPLICATION->settings()->set("ReduceMotion", on); });
+            connect(sw, &ToggleSwitch::toggled, this, [](bool on) {
+                APPLICATION->settings()->set("ReduceMotion", on);
+                if (qApp)
+                    qApp->setProperty("elysiumReduceMotion", on);
+            });
         }
 
         // panels keep their rows at the top instead of stretching them to match the taller column
         for (auto* pv : panels)
             pv->addStretch(1);
+        leftCol->addStretch(1);
+        rightCol->addStretch(1);
         m_ui->verticalLayout->insertWidget(0, host);  // the sheet opens on these controls, not on the theme picker
     }
 

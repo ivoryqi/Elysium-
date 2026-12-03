@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: GPL-3.0-only
+/*
+ *  Elysium Launcher - Minecraft Launcher
+ *  Copyright (C) 2026 Elysium Launcher contributors
+ *
+ *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
+ */
+#include "ToggleSwitch.h"
+
+#include <QApplication>
+#include <QMouseEvent>
+#include <QPainter>
+#include <QPropertyAnimation>
+
+ToggleSwitch::ToggleSwitch(QWidget* parent) : QWidget(parent)
+{
+    setFixedSize(38, 22);
+    setCursor(Qt::PointingHandCursor);
+    setFocusPolicy(Qt::NoFocus);
+    m_anim = new QPropertyAnimation(this, "position", this);
+    m_anim->setDuration(140);
+    m_anim->setEasingCurve(QEasingCurve::OutCubic);
+}
+
+void ToggleSwitch::setPosition(qreal p)
+{
+    m_pos = qBound(0.0, p, 1.0);
+    update();
+}
+
+void ToggleSwitch::setChecked(bool on, bool animate)
+{
+    if (m_on == on && m_pos == (on ? 1.0 : 0.0))
+        return;
+    m_on = on;
+    const bool reduce = qApp && qApp->property("elysiumReduceMotion").toBool();
+    if (animate && !reduce) {
+        m_anim->stop();
+        m_anim->setStartValue(m_pos);
+        m_anim->setEndValue(on ? 1.0 : 0.0);
+        m_anim->start();
+    } else {
+        m_anim->stop();
+        setPosition(on ? 1.0 : 0.0);
+    }
+    update();
+}
+
+void ToggleSwitch::mouseReleaseEvent(QMouseEvent* event)
+{
+    if (event->button() == Qt::LeftButton && rect().contains(event->pos())) {
+        setChecked(!m_on);
+        emit toggled(m_on);
+    }
+    QWidget::mouseReleaseEvent(event);
+}
+
+void ToggleSwitch::paintEvent(QPaintEvent*)
+{
+    QPainter p(this);
+    p.setRenderHint(QPainter::Antialiasing, true);
+    const QRectF track(0.5, 0.5, width() - 1.0, height() - 1.0);
+    QColor trackColor = m_on ? QColor(237, 237, 239, 235) : QColor(255, 255, 255, 41);
+    p.setPen(QPen(m_on ? QColor(255, 255, 255, 30) : QColor(255, 255, 255, 26), 1));
+    p.setBrush(trackColor);
+    p.drawRoundedRect(track, track.height() / 2.0, track.height() / 2.0);
+
+    const qreal knob = 18.0;
+    const qreal x = 2.0 + m_pos * (width() - knob - 4.0);
+    const QRectF knobRect(x, 2.0, knob, knob);
+    p.setPen(Qt::NoPen);
+    p.setBrush(m_on ? QColor(23, 24, 26) : QColor(237, 237, 239));
+    p.drawEllipse(knobRect);
+}
