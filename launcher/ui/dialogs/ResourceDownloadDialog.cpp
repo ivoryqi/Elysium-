@@ -70,6 +70,10 @@ ResourceDownloadDialog::ResourceDownloadDialog(QWidget* parent,
     setObjectName(QStringLiteral("ResourceDownloadDialog"));
 
     resize(static_cast<int>(std::max(0.5 * parent->width(), 400.0)), static_cast<int>(std::max(0.75 * parent->height(), 400.0)));
+    // Elysium: this page carries a provider rail, a results list and a details pane; at half the
+    // parent's width they collapse into each other and the button row ends up in the middle of the
+    // dialog. Keep a floor that still fits the three columns.
+    setMinimumSize(880, 560);
 
     setWindowIcon(QIcon::fromTheme("new"));
 
