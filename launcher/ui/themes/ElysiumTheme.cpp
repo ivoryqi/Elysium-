@@ -419,8 +419,11 @@ QListView#pageSidebar::item:hover { background: @surfaceHi@; }
 QListView#pageSidebar::item:selected { background: transparent; color: @accentText@; font-weight: 500; }
 QLabel#pageHeader { color: @text@; font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; }
 /* Instance window: boxes around checkbox rows are not part of the main window's language. */
-InstanceWindow QGroupBox { background: transparent; border: none; padding: 0; margin-top: 4px; }
-InstanceWindow QGroupBox::title { color: @muted@; font-size: 11px; font-weight: 600; }
+/* The instance window drops the box, so the group title needs its own row above the contents.
+   Drawing it inside a zero-padding box put it straight on top of the first checkbox. */
+InstanceWindow QGroupBox { background: transparent; border: none; padding: 0; margin-top: 22px; }
+InstanceWindow QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: 0; top: 0;
+                                  padding: 0; color: @muted@; font-size: 11px; font-weight: 600; letter-spacing: 0.3px; }
 
 /* ---- Elysium page chrome ---- */
 QLabel#elysiumTitle { font-size: 20px; font-weight: 500; }
