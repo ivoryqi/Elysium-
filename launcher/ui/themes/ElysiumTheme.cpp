@@ -417,7 +417,10 @@ QListView#pageSidebar { background: @glass@; border: 1px solid @glassBorder@; bo
 QListView#pageSidebar::item { padding: @sidePadY@ @sidePadX@; margin: 2px 0; border-radius: @rSm@; }
 QListView#pageSidebar::item:hover { background: @surfaceHi@; }
 QListView#pageSidebar::item:selected { background: transparent; color: @accentText@; font-weight: 500; }
-QLabel#pageHeader { color: @text@; }
+QLabel#pageHeader { color: @text@; font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; }
+/* Instance window: boxes around checkbox rows are not part of the main window's language. */
+InstanceWindow QGroupBox { background: transparent; border: none; padding: 0; margin-top: 4px; }
+InstanceWindow QGroupBox::title { color: @muted@; font-size: 11px; font-weight: 600; }
 
 /* ---- Elysium page chrome ---- */
 QLabel#elysiumTitle { font-size: 20px; font-weight: 500; }
@@ -440,7 +443,8 @@ QScrollBar::handle:vertical, QScrollBar::handle:horizontal { background: @frostH
 QHeaderView::section { background: @tableHead@; border: none; border-bottom: 1px solid @pillEdge@; padding: 6px 10px; font-size: 12px; font-weight: 600; color: @muted@; }
 QGroupBox { background: @boxFill@; border: 1px solid @boxEdge@; }
 QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @fieldFill@; border: 1px solid @fieldEdge@; }
-QListView#pageSidebar { background: @frost@; border: 1px solid @frostEdge@; }
+/* The instance window's page rail reads as the main window's rail: flat, no card, same pill. */
+QListView#pageSidebar { background: transparent; border: none; padding: 2px 4px; }
 QListView#pageSidebar::item:selected, QListView#pageSidebar::item:selected:active, QListView#pageSidebar::item:selected:!active { background: transparent; border: 1px solid transparent; color: @text@; font-weight: 600; }
 QListView#pageSidebar::item:hover:!selected { background: rgba(255,255,255,26); border: 1px solid transparent; }
 QListView#pageSidebar::item { border: 1px solid transparent; padding: @sidePadY@ @sidePadX@; }
