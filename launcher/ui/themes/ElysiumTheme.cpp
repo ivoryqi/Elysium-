@@ -78,8 +78,10 @@ QList<ElysiumPalette> ElysiumTheme::builtinPalettes()
     const char* frostLightAccent = whiteAccent ? "#3c3c3e" : "#660a84ff";
     const char* frostLightOnAccent = "#ffffff";
     return {
-        make("Frost",   "frost",   true,  "#1e1e1e", "#171718", "#242426", "#2c2c2e", "#3a3a3c", "#f5f5f7", "#98989d", frostDarkAccent, frostDarkOnAccent),
-        make("Frost",   "frost",   false, "#f2f2f4", "#e9e9ec", "#ffffff", "#f5f5f7", "#d9d9de", "#1d1d1f", "#6e6e73", frostLightAccent, frostLightOnAccent),
+        // Frost greys are neutral (R=G=B) or a touch warm. A blue channel of +1 or +2 looks like
+        // nothing on one panel and like navy once it is stacked under a translucent wash.
+        make("Frost",   "frost",   true,  "#1e1e1d", "#171716", "#242423", "#2c2c2a", "#3a3a38", "#f5f4f2", "#98958f", frostDarkAccent, frostDarkOnAccent),
+        make("Frost",   "frost",   false, "#f2f1ef", "#e9e7e4", "#ffffff", "#f5f3f0", "#d9d6d1", "#1d1c1a", "#6e6b66", frostLightAccent, frostLightOnAccent),
         make("Ember",   "ember",   true,  "#1b1513", "#140f0e", "#271e1b", "#33271f", "#3d2e27", "#f6ece6", "#a8938a", "#ff7a45", "#1b0d06"),
         make("Ember",   "ember",   false, "#fbf4f0", "#f3e6df", "#ffffff", "#fdeee6", "#ead7cc", "#2b1a12", "#8a6b5c", "#e8590c", "#ffffff"),
         make("Sea",     "sea",     true,  "#0e1a20", "#0a1318", "#15262e", "#1c333d", "#24404c", "#e4f3f7", "#82a4af", "#2bb8d0", "#04181d"),
@@ -129,8 +131,13 @@ class PopupGlass : public QObject {
                 if (popupWindow)
                     popup->setAttribute(Qt::WA_TranslucentBackground, true);
             }
-            if (auto* menu = qobject_cast<QMenu*>(watched))
-                menu->setAttribute(Qt::WA_TranslucentBackground, true);
+            if (auto* menu = qobject_cast<QMenu*>(watched)) {
+                if (ElysiumTheme::popupTranslucent())
+                    menu->setAttribute(Qt::WA_TranslucentBackground, true);
+                // A platform drop shadow is drawn outside the widget, so it squares off the corners
+                // the stylesheet rounds. The menu keeps its own hairline edge instead.
+                menu->setWindowFlag(Qt::NoDropShadowWindowHint, true);
+            }
             // A message box is a sheet like any other: rounded, and without the stock question-mark
             // pixmap that Qt draws in the platform icon theme.
             else if (auto* box = qobject_cast<QMessageBox*>(watched)) {
@@ -281,6 +288,19 @@ bool ElysiumTheme::translucent()
     if (blurEnv == "1" || blurEnv == "on" || blurEnv == "true")
         return true;
     if (!APPLICATION || !APPLICATION->settings() || !APPLICATION->settings()->get("WindowTranslucent").toBool())
+        return false;
+    return true;
+}
+
+bool ElysiumTheme::popupTranslucent()
+{
+    if (qEnvironmentVariableIsSet("ELYSIUM_OPAQUE"))
+        return false;
+    const QString platformName = QGuiApplication::platformName();
+    if (platformName == "offscreen" || platformName == "minimal")
+        return false;
+    const QString blurEnv = qEnvironmentVariable("ELYSIUM_BLUR").trimmed().toLower();
+    if (blurEnv == "0" || blurEnv == "off" || blurEnv == "false")
         return false;
     return true;
 }
@@ -716,6 +736,8 @@ QMessageBox QLabel { color: @text@; background: transparent; font-size: 13px; }
 QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px; min-height: 30px; max-height: 30px; font-weight: 500; }
 /* Check and radio marks: an unchecked control has to be visible on the glass. */
 )QSS";
+    qDebug("THEMEDBG bg=%s rail=%s surface=%s surfaceHi=%s accent=%s dark=%d", qPrintable(p.bg.name()), qPrintable(p.rail.name()),
+           qPrintable(p.surface.name()), qPrintable(p.surfaceHi.name()), qPrintable(p.accent.name()), int(p.dark));
     QString s = QString::fromUtf8(tmpl);
     auto sub = [&s](const char* token, const QColor& c) { s.replace(QString("@%1@").arg(token), c.name()); };
     auto mixc = [](const QColor& a, const QColor& b, double f) { return QColor(int(a.red() + (b.red() - a.red()) * f), int(a.green() + (b.green() - a.green()) * f), int(a.blue() + (b.blue() - a.blue()) * f)); };
@@ -791,14 +813,13 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
             subs("winA", rgba(p.bg, wa));
             subs("winB", rgba(mixc(p.bg, p.rail, 0.45), wa));
         } else {
-            // Mix against an opaque copy: a translucent accent would tint the whole window lavender.
-            QColor accentOpaque = p.accent;
-            accentOpaque.setAlpha(255);
-            subs("winA", rgba(mixc(p.bg, accentOpaque, 0.05), wa));
+            // No accent in the window wash: light glass is neutral too, so the only colour in the
+            // app is on controls that are actually on.
+            subs("winA", rgba(p.bg, wa));
             subs("winB", rgba(mixc(p.bg, p.rail, 0.18), wa));
         }
     }
-    subs("popup", rgba(p.surface, translucent() ? 226 : 255));
+    subs("popup", rgba(p.surface, popupTranslucent() ? 208 : 255));
     subs("frost", p.dark ? QString("rgba(255,255,255,22)") : QString("rgba(255,255,255,150)"));
     subs("frostHi", p.dark ? QString("rgba(255,255,255,42)") : QString("rgba(255,255,255,215)"));
     // Selection is a neutral frost lift; the accent stays on controls, never on a row.

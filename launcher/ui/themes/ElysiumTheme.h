@@ -67,6 +67,10 @@ class ElysiumTheme : public ITheme {
     /// True when the window should be genuinely translucent (alpha window, desktop shows through).
     /// False for the opaque fallback: setting off, ELYSIUM_OPAQUE set, or a platform without alpha.
     static bool translucent();
+    /// True when a popup (menu, combo dropdown) can be a translucent frosted panel. Popups are small
+    /// and their own windows, so they stay translucent even when the main window is set opaque: a
+    /// menu is where the frosted look is most visible and where an opaque fill reads as a slab.
+    static bool popupTranslucent();
     /// 0..1 alpha of the window background in translucent mode (1 when opaque).
     static double windowAlpha();
     /// 0.3..1 multiplier applied to glass surface alpha tiers.

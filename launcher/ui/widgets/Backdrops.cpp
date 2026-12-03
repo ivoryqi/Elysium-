@@ -300,9 +300,15 @@ void paint(QPainter& p, const QRectF& r, const QString& kind, bool dark, double 
     } else if (kind == "none") {
         // translucent window: leave it clear so the desktop (blurred by the compositor) shows through
         if (!ElysiumTheme::translucent())
-            p.fillRect(r, dark ? QColor("#12191c") : QColor("#f3f5f4"));
-    } else
-        paintSea(p, r, dark, t);
+            p.fillRect(r, dark ? QColor("#161615") : QColor("#f2f1ef"));
+    } else {
+        // An unknown or unset kind is graphite, not a scene: the wallpaper is not where the colour
+        // should come from.
+        QLinearGradient graphite(r.topLeft(), r.bottomRight());
+        graphite.setColorAt(0.0, dark ? QColor("#1b1b1a") : QColor("#eceae6"));
+        graphite.setColorAt(1.0, dark ? QColor("#101010") : QColor("#dcd9d4"));
+        p.fillRect(r, graphite);
+    }
 }
 
 }  // namespace Backdrops

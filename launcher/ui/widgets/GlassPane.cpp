@@ -68,13 +68,9 @@ void GlassPane::paintEvent(QPaintEvent*)
     const QColor surface = pal.color(QPalette::Active, QPalette::Base);
     const QColor window = pal.color(QPalette::Active, QPalette::Window);
     int alpha = int((dark ? 168 : 150) * ElysiumTheme::panelScale());
+    // Elysium: glass is translucent dark, never tinted. Mixing the accent into the wash turned every
+    // panel navy, which reads as a colour choice nobody made.
     QColor wash = surface;
-    if (dark) {
-        // a tint of the accent in the glass: charcoal alone reads flat, tinted glass reads like material
-        const QColor accent = pal.color(QPalette::Active, QPalette::Highlight);
-        auto mix = [](int a, int b, double f) { return int(a + (b - a) * f); };
-        wash = QColor(mix(surface.red(), accent.red(), 0.09), mix(surface.green(), accent.green(), 0.09), mix(surface.blue(), accent.blue(), 0.12));
-    }
     if (painted && !m_sample.isNull()) {
         const QImage probe = m_sample.scaled(1, 1, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
         const double lum = probe.pixelColor(0, 0).lightnessF();
@@ -93,7 +89,7 @@ void GlassPane::paintEvent(QPaintEvent*)
         if (painted && !m_sample.isNull()) {
             const QImage probe = m_sample.scaled(1, 1, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
             if (probe.pixelColor(0, 0).lightnessF() > 0.55) {
-                wash = QColor(14, 52, 62);
+                wash = QColor(20, 20, 20);
                 alpha = 150;
             }
         }
@@ -104,8 +100,8 @@ void GlassPane::paintEvent(QPaintEvent*)
     if (m_warm) {
         QLinearGradient warm(QPointF(0, 0), QPointF(width() * 0.85, height()));
         if (dark) {
-            warm.setColorAt(0.0, QColor(255, 172, 96, 34));
-            warm.setColorAt(0.55, QColor(150, 110, 190, 20));
+            warm.setColorAt(0.0, QColor(255, 186, 130, 26));
+            warm.setColorAt(0.55, QColor(255, 210, 170, 10));
             warm.setColorAt(1.0, QColor(0, 0, 0, 0));
         } else {
             warm.setColorAt(0.0, QColor(255, 205, 152, 130));

@@ -159,7 +159,7 @@ QString SheetOverlay::inputItem(QWidget* host, const QString& title, const QStri
 void SheetOverlay::paintEvent(QPaintEvent*)
 {
     QPainter p(this);
-    p.fillRect(rect(), QColor(8, 10, 14, 130));
+    p.fillRect(rect(), QColor(0, 0, 0, 130));
 }
 
 bool SheetOverlay::eventFilter(QObject* watched, QEvent* event)

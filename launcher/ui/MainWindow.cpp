@@ -374,6 +374,8 @@ class ContentHost : public QWidget {
     QMap<QWidget*, QWidget*> m_raw;  // card -> the page widget inside it
 };
 
+static void elysiumDumpWidgetAt(const QPoint& pt);
+
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWindow)
 {
     // Elysium: bundled OFL fonts (see resources/fonts/README.md)
@@ -386,6 +388,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
     // Translucent window: the desktop compositor (for example Hyprland) blurs what shows through.
     // The attribute has to be set before the native window exists; toggling later re-creates it.
     setAttribute(Qt::WA_TranslucentBackground, ElysiumTheme::translucent());
+    if (qEnvironmentVariableIsSet("ELYSIUM_WIDGETDBG"))
+        QTimer::singleShot(7000, this, [] { elysiumDumpWidgetAt(QPoint(700, 600)); });
     connect(APPLICATION->settings()->getSetting("WindowTranslucent").get(), &Setting::SettingChanged, this, [this] {
         const bool want = ElysiumTheme::translucent();
         if (testAttribute(Qt::WA_TranslucentBackground) == want)
@@ -1760,6 +1764,17 @@ void MainWindow::konamiTriggered()
         ui->newsToolBar->setStyleSheet(stylesheet);
         ui->statusBar->setStyleSheet(stylesheet);
         qDebug() << "Super Secret Mode ACTIVATED!";
+    }
+}
+
+// TEMP DEBUG: dump the widget chain under a point so we can name the blue panel.
+static void elysiumDumpWidgetAt(const QPoint& pt)
+{
+    QWidget* w = QApplication::widgetAt(pt);
+    while (w) {
+        qDebug("WIDGETDBG %s class=%s geom=%d,%d %dx%d", qPrintable(w->objectName()), w->metaObject()->className(), w->mapToGlobal(QPoint(0, 0)).x(),
+               w->mapToGlobal(QPoint(0, 0)).y(), w->width(), w->height());
+        w = w->parentWidget();
     }
 }
 
