@@ -476,6 +476,13 @@ QLabel#heroName { font-family: "Crimson Pro", "Georgia", serif; font-size: 30px;
 QLabel#cardHead { font-size: 13px; font-weight: 600; color: @text@; background: transparent; }
 QLabel#monoLabel, QLabel#monoAccent { background: transparent; }
 QLabel#cardArt { background: transparent; border: 1px solid transparent; border-radius: 20px; }
+/* ---- Checkboxes and radios: soft rounded boxes and circles, accent when on ---- */
+QCheckBox::indicator, QRadioButton::indicator { width: 16px; height: 16px; border-radius: 5px; border: 1px solid @pillEdge@; background: @pillBg@; }
+QRadioButton::indicator { border-radius: 8px; }
+QCheckBox::indicator:checked, QRadioButton::indicator:checked { background: @accent@; border: 1px solid @accent@; }
+QCheckBox::indicator:hover, QRadioButton::indicator:hover { border: 1px solid @accent@; }
+QCheckBox::indicator:disabled, QRadioButton::indicator:disabled { background: transparent; border-color: @pillEdge@; }
+QCheckBox, QRadioButton { spacing: 8px; }
 /* ---- Downloads rows ---- */
 QWidget#downloadRow { background: transparent; border-radius: 12px; }
 QWidget#downloadRow:hover { background: @rowHover@; }
