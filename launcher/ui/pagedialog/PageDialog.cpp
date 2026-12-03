@@ -25,6 +25,8 @@
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QStackedLayout>
+#include <QTabWidget>
+#include <QTabBar>
 #include <QButtonGroup>
 #include "ui/pages/BasePage.h"
 
@@ -169,11 +171,21 @@ void PageDialog::useOneScroll()
                 continue;
             sa->setWidgetResizable(true);
             sa->setFrameShape(QFrame::NoFrame);
+            sa->viewport()->setAutoFillBackground(false);
+            sa->setStyleSheet("QScrollArea{background:transparent;border:none;} QScrollArea > QWidget > QWidget{background:transparent;}");
             sa->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
             sa->widget()->adjustSize();
             const int h = sa->widget()->minimumSizeHint().height() + 4;
             sa->setMinimumHeight(h);
             sa->setMaximumHeight(h);
+        }
+        // A tab widget with a single tab is only an extra frame: drop the strip and the pane border.
+        for (auto* tw : w->findChildren<QTabWidget*>()) {
+            if (tw->count() == 1 || tw->tabBar()->isHidden()) {
+                tw->tabBar()->hide();
+                tw->setDocumentMode(true);
+                tw->setStyleSheet("QTabWidget::pane{border:none;background:transparent;}");
+            }
         }
         w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         if (w->layout())
