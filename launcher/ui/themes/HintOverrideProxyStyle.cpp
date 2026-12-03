@@ -45,7 +45,17 @@ int HintOverrideProxyStyle::styleHint(QStyle::StyleHint hint,
     if (hint == QStyle::SH_ComboBox_Popup)
         return 0;
 
+
     return QProxyStyle::styleHint(hint, option, widget, returnData);
+}
+
+int HintOverrideProxyStyle::pixelMetric(PixelMetric metric, const QStyleOption* option, const QWidget* widget) const
+{
+    // macOS checkboxes and radios are small squares: 14pt, not the chunky box the base style picks.
+    if (metric == PM_IndicatorWidth || metric == PM_IndicatorHeight || metric == PM_ExclusiveIndicatorWidth
+        || metric == PM_ExclusiveIndicatorHeight)
+        return 14;
+    return QProxyStyle::pixelMetric(metric, option, widget);
 }
 
 namespace {
@@ -68,7 +78,7 @@ void paintElysiumMark(const QStyleOption* option, QPainter* painter, bool radio)
 
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing, true);
-    painter->setPen(QPen(on ? accent : edge, 1.4));
+    painter->setPen(QPen(on ? accent : edge, 1.2));
     painter->setBrush(fill);
     if (radio) {
         const QRectF c = box.adjusted(0.7, 0.7, -0.7, -0.7);
@@ -80,7 +90,7 @@ void paintElysiumMark(const QStyleOption* option, QPainter* painter, bool radio)
             painter->drawEllipse(c.center(), d / 2, d / 2);
         }
     } else {
-        painter->drawRoundedRect(box, 5, 5);
+        painter->drawRoundedRect(box, 3.6, 3.6);
         if (on) {
             QPainterPath tick;
             const qreal w = box.width();
@@ -88,7 +98,7 @@ void paintElysiumMark(const QStyleOption* option, QPainter* painter, bool radio)
             tick.lineTo(box.left() + w * 0.44, box.top() + w * 0.70);
             tick.lineTo(box.left() + w * 0.75, box.top() + w * 0.32);
             painter->setBrush(Qt::NoBrush);
-            painter->setPen(QPen(pal.color(QPalette::HighlightedText), qMax(1.4, w * 0.12), Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            painter->setPen(QPen(pal.color(QPalette::HighlightedText), qMax(1.3, w * 0.115), Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
             painter->drawPath(tick);
         }
     }

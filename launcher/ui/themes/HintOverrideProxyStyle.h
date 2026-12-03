@@ -39,4 +39,7 @@ class HintOverrideProxyStyle : public QProxyStyle {
                        const QStyleOption* option,
                        QPainter* painter,
                        const QWidget* widget = nullptr) const override;
+
+    // Elysium: macOS-sized 14pt checkbox and radio marks.
+    int pixelMetric(PixelMetric metric, const QStyleOption* option = nullptr, const QWidget* widget = nullptr) const override;
 };

@@ -294,6 +294,8 @@ class MainWindow : public QMainWindow {
     void dragLeaveEvent(QDragLeaveEvent* event) override;
     void dropEvent(QDropEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
+    /// Collapses the search pill to a bare magnifier when the window is too narrow for the label.
+    void updateTopSearch();
 
    private:
     QWidget* m_dropOverlay = nullptr;
@@ -309,6 +311,7 @@ class MainWindow : public QMainWindow {
 
     MinecraftInstance* m_selectedInstance = nullptr;
     class Sidebar* m_sidebar = nullptr;
+    QPushButton* m_topSearch = nullptr;
     QString m_currentInstIcon;
 
     // managed by the application object

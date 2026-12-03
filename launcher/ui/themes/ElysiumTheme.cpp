@@ -66,8 +66,8 @@ QList<ElysiumPalette> ElysiumTheme::builtinPalettes()
 {
     //                  family     id         dark   bg         rail       surface    surfaceHi  border     text       muted      accent     onAccent
     return {
-        make("Frost",   "frost",   true,  "#0e131b", "#090d13", "#171e29", "#212a38", "#2c3746", "#e8eef6", "#8b98a8", "#9cc2ee", "#0a1420"),
-        make("Frost",   "frost",   false, "#f3f5f7", "#e8ecf0", "#ffffff", "#eef2f6", "#d5dce3", "#161c22", "#667482", "#4d7fb8", "#ffffff"),
+        make("Frost",   "frost",   true,  "#1e1e1e", "#171718", "#242426", "#2c2c2e", "#3a3a3c", "#f5f5f7", "#98989d", "#0a84ff", "#ffffff"),
+        make("Frost",   "frost",   false, "#f2f2f4", "#e9e9ec", "#ffffff", "#f5f5f7", "#d9d9de", "#1d1d1f", "#6e6e73", "#2f7ad6", "#ffffff"),
         make("Ember",   "ember",   true,  "#1b1513", "#140f0e", "#271e1b", "#33271f", "#3d2e27", "#f6ece6", "#a8938a", "#ff7a45", "#1b0d06"),
         make("Ember",   "ember",   false, "#fbf4f0", "#f3e6df", "#ffffff", "#fdeee6", "#ead7cc", "#2b1a12", "#8a6b5c", "#e8590c", "#ffffff"),
         make("Sea",     "sea",     true,  "#0e1a20", "#0a1318", "#15262e", "#1c333d", "#24404c", "#e4f3f7", "#82a4af", "#2bb8d0", "#04181d"),
@@ -228,8 +228,9 @@ QLabel { background: transparent; }
 QLabel:disabled { color: @muted@; }
 
 /* ---- Cards / groups ---- */
-QGroupBox { background: @glass@; border: 1px solid @glassBorder@; border-radius: @rMd@; margin-top: 16px; padding: @groupPadY@ @groupPadX@ @groupPadBot@ @groupPadX@; }
-QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: 14px; padding: 0 6px; color: @text@; font-weight: 600; }
+/* macOS box: a subtle inset rounded rect whose title sits inside the box, not on its edge. */
+QGroupBox { background: @boxFill@; border: 1px solid @boxEdge@; border-radius: 10px; margin-top: 0px; padding: 26px @groupPadX@ @groupPadBot@ @groupPadX@; }
+QGroupBox::title { subcontrol-origin: padding; subcontrol-position: top left; left: 14px; top: 9px; padding: 0; color: @muted@; font-size: 11px; font-weight: 600; letter-spacing: 0.3px; }
 QFrame#elysiumCard, QFrame[card="true"] { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rMd@; }
 
 /* ---- Buttons ---- */
@@ -262,7 +263,7 @@ QToolBar#instanceToolBar QToolButton:disabled { color: @muted@; background: @bg@
 
 /* ---- Inputs ---- */
 QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QSpinBox, QDoubleSpinBox, QComboBox, QDateTimeEdit, QKeySequenceEdit {
-    background: @glass@; border: 1px solid @glassBorder@; border-radius: @rSm@; padding: @inPadY@ @inPadX@; min-height: @inMinH@px; }
+    background: @fieldFill@; border: 1px solid @fieldEdge@; border-radius: @rSm@; padding: @inPadY@ @inPadX@; min-height: @inMinH@px; }
 QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus { border: 1px solid @accent@; }
 QLineEdit:disabled, QSpinBox:disabled, QComboBox:disabled { color: @muted@; background: @bg@; }
 QComboBox::drop-down { border: none; width: 22px; }
@@ -317,7 +318,7 @@ QStatusBar { background: @rail@; color: @muted@; }
 QStatusBar::item { border: none; }
 QSplitter::handle { background: transparent; }
 QDialogButtonBox QPushButton { min-width: 84px; }
-QCheckBox, QRadioButton { spacing: 8px; background: transparent; }
+QCheckBox, QRadioButton { spacing: 7px; background: transparent; }
 QDialogButtonBox QPushButton { border-radius: @pill@; padding: 0 20px; min-height: 30px; max-height: 30px; font-weight: 500; }
 QCheckBox:disabled, QRadioButton:disabled { color: @muted@; }
 QAbstractScrollArea { background: transparent; }
@@ -352,14 +353,14 @@ QPushButton:pressed, QToolButton:pressed { background: @frost@; }
 QPushButton:disabled, QToolButton:disabled { background: transparent; }
 QPushButton:default, QPushButton[primary="true"] { background: @accent@; border: 1px solid @frostEdge@; }
 QToolButton:checked { background: @accent@; }
-QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QSpinBox, QDoubleSpinBox, QComboBox, QDateTimeEdit, QKeySequenceEdit { background: @frost@; border: 1px solid @frostEdge@; }
+QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QSpinBox, QDoubleSpinBox, QComboBox, QDateTimeEdit, QKeySequenceEdit { background: @fieldFill@; border: 1px solid @fieldEdge@; }
 QLineEdit:disabled, QSpinBox:disabled, QComboBox:disabled { background: transparent; }
 QTabWidget::pane { background: @frost@; border: 1px solid @frostEdge@; }
 QProgressBar { background: @frost@; border: 1px solid @frostEdge@; }
 QScrollBar::handle:vertical, QScrollBar::handle:horizontal { background: @frostHi@; border: 1px solid @frostEdge@; }
 QHeaderView::section { background: @tableHead@; border: none; border-bottom: 1px solid @pillEdge@; padding: 6px 10px; font-size: 12px; font-weight: 600; color: @muted@; }
-QGroupBox { background: @frost@; border: 1px solid @frostEdge@; }
-QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @frost@; border: 1px solid @frostEdge@; }
+QGroupBox { background: @boxFill@; border: 1px solid @boxEdge@; }
+QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @fieldFill@; border: 1px solid @fieldEdge@; }
 QListView#pageSidebar { background: @frost@; border: 1px solid @frostEdge@; }
 QListView#pageSidebar::item:selected, QListView#pageSidebar::item:selected:active, QListView#pageSidebar::item:selected:!active { background: transparent; border: 1px solid transparent; color: @text@; font-weight: 600; }
 QListView#pageSidebar::item:hover:!selected { background: rgba(255,255,255,26); border: 1px solid transparent; }
@@ -400,6 +401,8 @@ QPushButton#pillAction:hover, QPushButton#heroGhostSmall:hover, QPushButton#hero
 QToolBar#topBar { background: transparent; border: none; spacing: 8px; padding: 10px 24px 0 24px; }
 QPushButton#topSearch { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rMd@; text-align: left; padding: 0 80px 0 14px; min-height: 32px; max-height: 32px; color: @text@; font-size: 13px; }
 QPushButton#topSearch:hover { background: @frostHi@; }
+/* Collapsed to a bare magnifier on a narrow window: no text padding. */
+QPushButton#topSearch[compact="true"] { padding: 0; }
 QLabel#keyChip { font-family: "Manrope", "DejaVu Sans"; font-size: 9px; letter-spacing: 1px; color: @text@; background: rgba(255,255,255,26); border: 1px solid rgba(255,255,255,30); border-radius: @rSm@; padding: 2px 6px; }
 QPushButton#topAction { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 14px; min-height: 28px; max-height: 28px; font-size: 13px; font-weight: 500; color: @text@; }
 QPushButton#topAction:hover { background: @pillHover@; }
@@ -455,7 +458,7 @@ QPushButton#pillSecondary:disabled { color: @muted@; }
 QPushButton#pillSecondary::menu-indicator { image: none; width: 0; }
 QLabel#libraryTitle { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 58px; font-weight: 400; letter-spacing: -1px; padding-bottom: 6px; }
 QLineEdit#librarySearch { border-radius: @rMd@; padding: 8px 16px; min-width: 220px; background: transparent; border: none; }
-QLabel#elysiumBadge { background: @accent@; color: @accentText@; border-radius: @rXs@; padding: 2px 10px; font-weight: 500; }
+QLabel#elysiumBadge { background: @badgeFill@; color: @badgeInk@; border-radius: 9px; padding: 1px 9px; font-size: 10px; font-weight: 600; letter-spacing: 0.8px; }
 QFrame#emptyCard { background: @glass@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
 QLabel#emptyTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 34px; font-weight: 300; }
 QWidget#dropOverlay { background: rgba(0,0,0,90); }
@@ -590,10 +593,24 @@ QMessageBox QPushButton { border-radius: 14px; padding: 0 20px; min-width: 88px;
         subs("glassStrong", rgba(p.surface, tier(p.dark ? Tokens::glassStrongAlphaDark : Tokens::glassStrongAlphaLight)));
         // A sheet is a near-opaque card in macOS: content behind it must not read through the text.
         subs("sheetFill", rgba(p.surface, p.dark ? 247 : 250));
+        // A field needs a visible bed and edge on both appearances: white on white is not a field.
+        subs("fieldFill", p.dark ? QString("rgba(255,255,255,18)") : QString("#ffffff"));
+        subs("fieldEdge", p.dark ? QString("rgba(255,255,255,54)") : QString("rgba(0,0,0,48)"));
+        subs("boxFill", rgba(p.surfaceHi, p.dark ? 110 : 190));
+        subs("boxEdge", rgba(p.border, p.dark ? 150 : 210));
+        subs("badgeFill", rgba(p.accent, p.dark ? 46 : 38));
+        subs("badgeInk", p.accent.name());
         subs("glass", rgba(p.surface, tier(p.dark ? Tokens::glassAlphaDark : Tokens::glassAlphaLight)));
         const int wa = int(std::lround(windowAlpha() * 255));
-        subs("winA", rgba(mixc(p.bg, p.accent, p.dark ? 0.10 : 0.12), wa));
-        subs("winB", rgba(mixc(p.bg, sec, p.dark ? 0.26 : 0.30), wa));
+        // macOS dark mode has no coloured wash in the window: it is near-neutral graphite, with only the
+        // faintest lift towards the rail. Light keeps a whisper of the accent.
+        if (p.dark) {
+            subs("winA", rgba(p.bg, wa));
+            subs("winB", rgba(mixc(p.bg, p.rail, 0.45), wa));
+        } else {
+            subs("winA", rgba(mixc(p.bg, p.accent, 0.10), wa));
+            subs("winB", rgba(mixc(p.bg, sec, 0.26), wa));
+        }
     }
     subs("popup", rgba(p.surface, translucent() ? 226 : 255));
     subs("frost", p.dark ? QString("rgba(255,255,255,22)") : QString("rgba(255,255,255,150)"));

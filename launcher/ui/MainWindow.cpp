@@ -200,27 +200,23 @@ QString profileInUseFilter(const QString& profile, bool used)
 
 /* Elysium: the command chip carries a keyboard hint at its trailing edge. On a narrow window the
  * hint and the placeholder collide, so the hint is dropped before the label has to fight it. */
-class CommandChipFit : public QObject {
-   public:
-    CommandChipFit(QPushButton* chip, QLabel* key) : QObject(chip), m_chip(chip), m_key(key)
-    {
-        chip->installEventFilter(this);
-    }
-
-    bool eventFilter(QObject* watched, QEvent* event) override
-    {
-        if (watched == m_chip && event->type() == QEvent::Resize) {
-            const int textWidth = m_chip->fontMetrics().horizontalAdvance(m_chip->text());
-            const int keyWidth = m_key->sizeHint().width() + 26;
-            m_key->setVisible(m_chip->width() >= textWidth + keyWidth + 26);
-        }
-        return QObject::eventFilter(watched, event);
-    }
-
-   private:
-    QPushButton* m_chip = nullptr;
-    QLabel* m_key = nullptr;
-};
+/* Elysium: a thin outline magnifier, drawn so the collapsed search button needs no asset. */
+static QIcon elysiumSearchGlyph(const QColor& ink, int px = 16)
+{
+    QPixmap pm(px * 2, px * 2);
+    pm.setDevicePixelRatio(2.0);
+    pm.fill(Qt::transparent);
+    QPainter p(&pm);
+    p.setRenderHint(QPainter::Antialiasing);
+    QPen pen(ink, 1.4);
+    pen.setCapStyle(Qt::RoundCap);
+    p.setPen(pen);
+    const qreal s = px;
+    p.drawEllipse(QRectF(s * 0.16, s * 0.16, s * 0.52, s * 0.52));
+    p.drawLine(QPointF(s * 0.62, s * 0.62), QPointF(s * 0.86, s * 0.86));
+    p.end();
+    return QIcon(pm);
+}
 
 /* Elysium: hosts the instance content pages (mods, resource packs, shader packs, worlds) inside the main
  * window instead of opening a separate instance window. Pages are built on first use and thrown away
@@ -1021,21 +1017,19 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 top->setFloatable(false);
                 top->setContextMenuPolicy(Qt::PreventContextMenu);
                 
+                // the search pill keeps a real gutter from the sidebar edge
+                auto* lead = new QWidget(top);
+                lead->setFixedWidth(18);
+                top->addWidget(lead);
                 auto* chip = new QPushButton(tr("Search or run a command"), top);
                 chip->setObjectName("topSearch");
                 chip->setAutoDefault(false);
                 chip->setCursor(Qt::PointingHandCursor);
                 chip->setMinimumWidth(210);
                 chip->setMinimumHeight(32);
-                auto* chipLay = new QHBoxLayout(chip);
-                chipLay->setContentsMargins(0, 0, 8, 0);
-                chipLay->addStretch(1);
-                auto* key = new QLabel(tr("CTRL K"), chip);
-                key->setObjectName("keyChip");
-                key->setAttribute(Qt::WA_TransparentForMouseEvents);
-                chipLay->addWidget(key);
+                chip->setToolTip(tr("Search or run a command (Ctrl+K)"));
                 connect(chip, &QPushButton::clicked, this, &MainWindow::openCommandBar);
-                new CommandChipFit(chip, key);
+                m_topSearch = chip;
                 top->addWidget(chip);
                 auto* sp = new QWidget(top);
                 sp->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
@@ -1844,6 +1838,33 @@ void MainWindow::resizeEvent(QResizeEvent* event)
     QMainWindow::resizeEvent(event);
     if (m_dropOverlay && m_dropOverlay->isVisible())
         m_dropOverlay->setGeometry(rect());
+    updateTopSearch();
+}
+
+void MainWindow::updateTopSearch()
+{
+    if (!m_topSearch)
+        return;
+    const bool compact = width() < 1060;
+    QColor ink = m_topSearch->palette().color(QPalette::ButtonText);
+    if (!ink.isValid() || ink.alpha() == 0)
+        ink = QColor(232, 234, 240);
+    if (compact) {
+        m_topSearch->setIcon(elysiumSearchGlyph(ink));
+        m_topSearch->setIconSize(QSize(16, 16));
+        m_topSearch->setText(QString());
+        m_topSearch->setFixedWidth(36);
+    } else {
+        m_topSearch->setIcon(QIcon());
+        m_topSearch->setText(tr("Search or run a command"));
+        m_topSearch->setMinimumWidth(210);
+        m_topSearch->setMaximumWidth(QWIDGETSIZE_MAX);
+    }
+    if (m_topSearch->property("compact").toBool() != compact) {
+        m_topSearch->setProperty("compact", compact);
+        m_topSearch->style()->unpolish(m_topSearch);
+        m_topSearch->style()->polish(m_topSearch);
+    }
 }
 
 void MainWindow::dropEvent(QDropEvent* event)
