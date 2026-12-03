@@ -59,6 +59,45 @@ int HintOverrideProxyStyle::pixelMetric(PixelMetric metric, const QStyleOption* 
 }
 
 namespace {
+void paintElysiumChevron(const QStyleOption* option, QPainter* painter, QStyle::PrimitiveElement element)
+{
+    const QRectF r = option->rect;
+    const qreal s = qMin(r.width(), r.height()) * 0.5;
+    if (s < 2)
+        return;
+    QColor ink = option->palette.color(QPalette::ButtonText);
+    if (!(option->state & QStyle::State_Enabled))
+        ink.setAlpha(90);
+    else
+        ink.setAlpha(210);
+
+    const QPointF c = r.center();
+    QPainterPath p;
+    if (element == QStyle::PE_IndicatorArrowDown) {
+        p.moveTo(c.x() - s, c.y() - s * 0.35);
+        p.lineTo(c.x(), c.y() + s * 0.45);
+        p.lineTo(c.x() + s, c.y() - s * 0.35);
+    } else if (element == QStyle::PE_IndicatorArrowUp) {
+        p.moveTo(c.x() - s, c.y() + s * 0.35);
+        p.lineTo(c.x(), c.y() - s * 0.45);
+        p.lineTo(c.x() + s, c.y() + s * 0.35);
+    } else if (element == QStyle::PE_IndicatorArrowLeft) {
+        p.moveTo(c.x() + s * 0.35, c.y() - s);
+        p.lineTo(c.x() - s * 0.45, c.y());
+        p.lineTo(c.x() + s * 0.35, c.y() + s);
+    } else {
+        p.moveTo(c.x() - s * 0.35, c.y() - s);
+        p.lineTo(c.x() + s * 0.45, c.y());
+        p.lineTo(c.x() - s * 0.35, c.y() + s);
+    }
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    painter->setBrush(Qt::NoBrush);
+    painter->setPen(QPen(ink, 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    painter->drawPath(p);
+    painter->restore();
+}
+
 void paintElysiumMark(const QStyleOption* option, QPainter* painter, bool radio)
 {
     const QRectF box = option->rect.adjusted(0.5, 0.5, -0.5, -0.5);
@@ -113,6 +152,13 @@ void HintOverrideProxyStyle::drawPrimitive(PrimitiveElement element,
 {
     if (element == PE_IndicatorCheckBox || element == PE_IndicatorRadioButton) {
         paintElysiumMark(option, painter, element == PE_IndicatorRadioButton);
+        return;
+    }
+    // macOS arrows are thin chevrons, not filled triangles: one painter covers combo boxes,
+    // spin boxes, menus and scroll arrows.
+    if (element == PE_IndicatorArrowDown || element == PE_IndicatorArrowUp || element == PE_IndicatorArrowLeft
+        || element == PE_IndicatorArrowRight) {
+        paintElysiumChevron(option, painter, element);
         return;
     }
     QProxyStyle::drawPrimitive(element, option, painter, widget);

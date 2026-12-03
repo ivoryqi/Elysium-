@@ -65,9 +65,16 @@ ElysiumPalette make(const char* family,
 QList<ElysiumPalette> ElysiumTheme::builtinPalettes()
 {
     //                  family     id         dark   bg         rail       surface    surfaceHi  border     text       muted      accent     onAccent
+    // Active, selected and primary states use a translucent blue over the frost, not an opaque fill.
+    // ELYSIUM_ACCENT=white switches the same states to translucent white/graphite for comparison.
+    const bool whiteAccent = qEnvironmentVariable("ELYSIUM_ACCENT").compare(QStringLiteral("white"), Qt::CaseInsensitive) == 0;
+    const char* frostDarkAccent = whiteAccent ? "#f5f5f7" : "#5f0a84ff";
+    const char* frostDarkOnAccent = whiteAccent ? "#1c1c1e" : "#ffffff";
+    const char* frostLightAccent = whiteAccent ? "#3c3c3e" : "#660a84ff";
+    const char* frostLightOnAccent = "#ffffff";
     return {
-        make("Frost",   "frost",   true,  "#1e1e1e", "#171718", "#242426", "#2c2c2e", "#3a3a3c", "#f5f5f7", "#98989d", "#f5f5f7", "#1c1c1e"),
-        make("Frost",   "frost",   false, "#f2f2f4", "#e9e9ec", "#ffffff", "#f5f5f7", "#d9d9de", "#1d1d1f", "#6e6e73", "#3c3c3e", "#ffffff"),
+        make("Frost",   "frost",   true,  "#1e1e1e", "#171718", "#242426", "#2c2c2e", "#3a3a3c", "#f5f5f7", "#98989d", frostDarkAccent, frostDarkOnAccent),
+        make("Frost",   "frost",   false, "#f2f2f4", "#e9e9ec", "#ffffff", "#f5f5f7", "#d9d9de", "#1d1d1f", "#6e6e73", frostLightAccent, frostLightOnAccent),
         make("Ember",   "ember",   true,  "#1b1513", "#140f0e", "#271e1b", "#33271f", "#3d2e27", "#f6ece6", "#a8938a", "#ff7a45", "#1b0d06"),
         make("Ember",   "ember",   false, "#fbf4f0", "#f3e6df", "#ffffff", "#fdeee6", "#ead7cc", "#2b1a12", "#8a6b5c", "#e8590c", "#ffffff"),
         make("Sea",     "sea",     true,  "#0e1a20", "#0a1318", "#15262e", "#1c333d", "#24404c", "#e4f3f7", "#82a4af", "#2bb8d0", "#04181d"),
@@ -617,14 +624,22 @@ QMessageBox QPushButton { border-radius: 14px; padding: 0 20px; min-width: 88px;
             subs("winA", rgba(p.bg, wa));
             subs("winB", rgba(mixc(p.bg, p.rail, 0.45), wa));
         } else {
-            subs("winA", rgba(mixc(p.bg, p.accent, 0.10), wa));
-            subs("winB", rgba(mixc(p.bg, sec, 0.26), wa));
+            // Mix against an opaque copy: a translucent accent would tint the whole window lavender.
+            QColor accentOpaque = p.accent;
+            accentOpaque.setAlpha(255);
+            subs("winA", rgba(mixc(p.bg, accentOpaque, 0.05), wa));
+            subs("winB", rgba(mixc(p.bg, p.rail, 0.18), wa));
         }
     }
     subs("popup", rgba(p.surface, translucent() ? 226 : 255));
     subs("frost", p.dark ? QString("rgba(255,255,255,22)") : QString("rgba(255,255,255,150)"));
     subs("frostHi", p.dark ? QString("rgba(255,255,255,42)") : QString("rgba(255,255,255,215)"));
-    subs("selBg", p.dark ? QString("rgba(255,255,255,48)") : rgba(p.accent, 70));
+    {
+        // Selected rows use the same translucent accent as the rest of the active states.
+        QColor sel = p.accent;
+        sel.setAlpha(p.dark ? 78 : 58);
+        subs("selBg", sel.name(QColor::HexArgb));
+    }
     subs("frostEdge", p.dark ? QString("rgba(255,255,255,46)") : QString("rgba(255,255,255,235)"));
     subs("glassBorder", p.dark ? QString("rgba(255,255,255,40)") : QString("rgba(255,255,255,230)"));
     s.replace("\"Crimson Pro\"", "\"" + displayFont() + "\"");

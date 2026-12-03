@@ -269,22 +269,9 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
             f.setLetterSpacing(QFont::AbsoluteSpacing, ls);
         return f;
     };
-    // Icons are monochrome frost: the instance icon is painted in the text ink, not its own colours.
+    // Instance icons are user content: they keep their own artwork and colour on the frosted plate.
     auto drawIcon = [&](QPointF c, double size) {
-        const QRectF r(c.x() - size / 2, c.y() - size / 2, size, size);
-        QPixmap pm = opt.icon.pixmap(QSize(int(size), int(size)) * 2, mode, istate);
-        if (!pm.isNull()) {
-            QPixmap mono(pm.size());
-            mono.setDevicePixelRatio(pm.devicePixelRatio());
-            mono.fill(Qt::transparent);
-            QPainter mp(&mono);
-            mp.drawPixmap(0, 0, pm);
-            mp.setCompositionMode(QPainter::CompositionMode_SourceIn);
-            mp.fillRect(mono.rect(), fg);
-            mp.end();
-            pm = mono;
-        }
-        painter->drawPixmap(r.toRect(), pm);
+        painter->drawPixmap(QRectF(c.x() - size / 2, c.y() - size / 2, size, size).toRect(), opt.icon.pixmap(QSize(int(size), int(size)) * 2, mode, istate));
     };
     auto text = [&](const QRectF& r, const QString& s, const QFont& f, const QColor& c, Qt::Alignment al) {
         painter->setFont(f);
@@ -299,8 +286,11 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
             painter->drawRoundedRect(r.adjusted(-sp * 0.3, sp * 0.4, sp * 0.3, sp * 0.8 + 2 + 4 * t), rad + sp * 0.3, rad + sp * 0.3);
         }
         const double a = (idle + (hover - idle) * t) * (dk ? 1.0 : 3.6) * ps;
-        painter->setBrush(QColor(255, 255, 255, qBound(0, int(a), 255)));
-        painter->setPen(selected ? QPen(accent, 1.8) : QPen(QColor(255, 255, 255, dk ? int(40 + 50 * t) : 210), 1));
+        // Selection is a soft frost lift, not a coloured ring: brighter glass and a hairline highlight.
+        const int lift = selected ? (dk ? 26 : 60) : 0;
+        painter->setBrush(QColor(255, 255, 255, qBound(0, int(a) + lift, 255)));
+        painter->setPen(selected ? QPen(QColor(255, 255, 255, dk ? 120 : 240), 1)
+                                 : QPen(QColor(255, 255, 255, dk ? int(40 + 50 * t) : 210), 1));
         painter->drawRoundedRect(r, rad, rad);
     };
     auto tintTile = [&](const QRectF& r, double rad, int a1, int a2) {
