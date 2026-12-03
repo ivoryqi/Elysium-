@@ -99,10 +99,12 @@ SyncModpackDialog::SyncModpackDialog(QWidget* parent, const QString& preselectSo
     auto* form = new QFormLayout(card);
     form->setRowWrapPolicy(QFormLayout::DontWrapRows);
     form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
-    form->setLabelAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    // Labels line up on the right edge of their column, the way every other Elysium form does;
+    // left-aligned labels next to fixed-width fields read as a different dialog.
+    form->setLabelAlignment(Qt::AlignRight | Qt::AlignVCenter);
     form->setFormAlignment(Qt::AlignLeft | Qt::AlignTop);
-    form->setHorizontalSpacing(14);
-    form->setVerticalSpacing(10);
+    form->setHorizontalSpacing(16);
+    form->setVerticalSpacing(12);
     m_source = new QComboBox(card);
     m_target = new QComboBox(card);
     m_mode = new QComboBox(card);
