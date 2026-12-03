@@ -55,9 +55,9 @@ constexpr int motionBase = 200;
 constexpr int motionSlow = 320;
 
 // Surfaces. Alpha is 0..255 over the blurred backdrop.
-constexpr int glassAlphaDark = 150;
+constexpr int glassAlphaDark = 186;
 constexpr int glassAlphaLight = 170;
-constexpr int glassStrongAlphaDark = 205;
+constexpr int glassStrongAlphaDark = 220;
 constexpr int glassStrongAlphaLight = 220;
 constexpr int blurDownscale = 7;  // backdrop is rendered at 1/7 size and smoothed up
 

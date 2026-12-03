@@ -42,6 +42,7 @@
 
 #include "Application.h"
 #include <QDialogButtonBox>
+#include <QMenu>
 #include <QFontDatabase>
 #include <QTimer>
 #include "BuildConfig.h"
@@ -321,6 +322,26 @@ class DialogIconStripper : public QObject {
         return QObject::eventFilter(obj, ev);
     }
 };
+
+// Elysium: a menu, a tooltip and a popup are frosted sheets in a native app, not solid slabs.
+// Handing them an alpha window lets the compositor blur the desktop behind them; the stylesheet
+// already carries the tint, so the popup only needs to stop being opaque.
+class FrostedPopups : public QObject {
+   public:
+    using QObject::QObject;
+
+    bool eventFilter(QObject* obj, QEvent* ev) override
+    {
+        if (ev->type() == QEvent::Show) {
+            const bool popup = qobject_cast<QMenu*>(obj) || obj->inherits("QTipLabel");
+            if (popup) {
+                if (auto* w = qobject_cast<QWidget*>(obj))
+                    w->setAttribute(Qt::WA_TranslucentBackground);
+            }
+        }
+        return QObject::eventFilter(obj, ev);
+    }
+};
 }  // namespace
 
 Application::Application(int& argc, char** argv) : QApplication(argc, argv)
@@ -338,6 +359,8 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
     // Strip the desktop theme's button icons from dialog button boxes.
     installEventFilter(new DialogIconStripper(this));
+    // Frosted menus, tooltips and combo popups.
+    installEventFilter(new FrostedPopups(this));
 
     // Don't quit on hiding the last window
     Application::setQuitOnLastWindowClosed(false);

@@ -32,10 +32,28 @@ QIcon glyph(const QString& id, const QColor& c)
     p.setBrush(Qt::NoBrush);
 
     if (id == "home") {
-        // Lucide-style house: outline plus a door, same stroke weight as the other rows
-        p.drawPolyline(QPolygonF({ QPointF(2.3, 7.4), QPointF(8.0, 2.4), QPointF(13.7, 7.4) }));
-        p.drawPolyline(QPolygonF({ QPointF(3.6, 6.6), QPointF(3.6, 13.4), QPointF(12.4, 13.4), QPointF(12.4, 6.6) }));
-        p.drawPolyline(QPolygonF({ QPointF(6.5, 13.4), QPointF(6.5, 9.6), QPointF(9.5, 9.6), QPointF(9.5, 13.4) }));
+        // a soft house: rounded shoulders on the roof line and a rounded door, matching the weight of the other rows
+        QPainterPath body;
+        body.moveTo(3.6, 12.9);
+        body.lineTo(3.6, 7.6);
+        body.quadTo(3.6, 6.9, 4.2, 6.4);
+        body.lineTo(7.3, 3.8);
+        body.quadTo(8.0, 3.2, 8.7, 3.8);
+        body.lineTo(11.8, 6.4);
+        body.quadTo(12.4, 6.9, 12.4, 7.6);
+        body.lineTo(12.4, 12.9);
+        body.quadTo(12.4, 13.5, 11.8, 13.5);
+        body.lineTo(4.2, 13.5);
+        body.quadTo(3.6, 13.5, 3.6, 12.9);
+        p.drawPath(body);
+        QPainterPath door;
+        door.moveTo(6.5, 13.5);
+        door.lineTo(6.5, 10.6);
+        door.quadTo(6.5, 10.0, 7.1, 10.0);
+        door.lineTo(8.9, 10.0);
+        door.quadTo(9.5, 10.0, 9.5, 10.6);
+        door.lineTo(9.5, 13.5);
+        p.drawPath(door);
     } else if (id == "instances") {
         for (int x : { 2.6, 8.6 })
             for (int y : { 2.6, 8.6 })
@@ -81,40 +99,8 @@ Sidebar::Sidebar(QWidget* parent) : QWidget(parent)
     setObjectName("sidebar");
     setFixedWidth(206);
     m_layout = new QVBoxLayout(this);
-    m_layout->setContentsMargins(12, 12, 12, 14);
+    m_layout->setContentsMargins(12, 18, 12, 14);
     m_layout->setSpacing(2);
-
-    // ---- traffic lights, macOS style: close / minimise / zoom ----
-    {
-        auto* tl = new QHBoxLayout();
-        tl->setContentsMargins(2, 0, 0, 0);
-        tl->setSpacing(8);
-        auto dot = [this, tl](const QString& name, const QString& tip, const char* slot) {
-            auto* b = new QPushButton(this);
-            b->setObjectName(name);
-            b->setToolTip(tip);
-            b->setFlat(true);
-            b->setCursor(Qt::ArrowCursor);
-            b->setFocusPolicy(Qt::NoFocus);
-            b->setFixedSize(12, 12);
-            tl->addWidget(b);
-            if (QString(slot) == "close")
-                connect(b, &QPushButton::clicked, this, [this] { window()->close(); });
-            else if (QString(slot) == "min")
-                connect(b, &QPushButton::clicked, this, [this] { window()->showMinimized(); });
-            else
-                connect(b, &QPushButton::clicked, this, [this] {
-                    auto* w = window();
-                    w->isMaximized() ? w->showNormal() : w->showMaximized();
-                });
-        };
-        dot("tlClose", tr("Close"), "close");
-        dot("tlMin", tr("Minimise"), "min");
-        dot("tlZoom", tr("Zoom"), "zoom");
-        tl->addStretch(1);
-        m_layout->addLayout(tl);
-        m_layout->addSpacing(12);
-    }
 
     auto* mark = new QLabel(tr("Elysium"), this);
     mark->setObjectName("sidebarWordmark");
@@ -134,8 +120,14 @@ Sidebar::Sidebar(QWidget* parent) : QWidget(parent)
 
     // ---- account chip, like the user chip at the foot of a native sidebar ----
     {
-        auto* chip = new QWidget(this);
+        auto* chip = new QPushButton(this);  // one account entry point: the chip opens the account menu
         chip->setObjectName("sidebarUserChip");
+        chip->setFlat(true);
+        chip->setAutoDefault(false);
+        chip->setCursor(Qt::PointingHandCursor);
+        chip->setToolTip(tr("Account"));
+        chip->setFixedHeight(46);
+        connect(chip, &QPushButton::clicked, this, [this] { emit accountMenuRequested(); });
         auto* cl = new QHBoxLayout(chip);
         cl->setContentsMargins(8, 6, 8, 6);
         cl->setSpacing(8);
@@ -155,11 +147,14 @@ Sidebar::Sidebar(QWidget* parent) : QWidget(parent)
         col->addWidget(sub);
         cl->addWidget(av);
         cl->addLayout(col, 1);
+        auto* chev = new QLabel(QString::fromUtf8("\u2304"), chip);
+        chev->setObjectName("sidebarChevron");
+        chev->setAttribute(Qt::WA_TransparentForMouseEvents);
+        cl->addWidget(chev);
         m_layout->addWidget(chip);
     }
 
     m_layout->addSpacing(6);
-    section(tr("Account"));
     item("settings", tr("Settings"), false);
     item("about", tr("About"), false);
     setCurrent("home");

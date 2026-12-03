@@ -275,6 +275,7 @@ class MainWindow : public QMainWindow {
     QLabel* m_pillLoader = nullptr;
     QLabel* m_heroSub = nullptr;
     QLabel* m_libraryCount = nullptr;
+    QLabel* m_recentCount = nullptr;  // instance count on the Home recent card
     class QPushButton* m_heroPlay = nullptr;
     class QPushButton* m_heroEdit = nullptr;
     void updateHero();

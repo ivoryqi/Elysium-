@@ -15,6 +15,7 @@
 
 #include <QApplication>
 #include <QPainter>
+#include <QLinearGradient>
 #include <QPainterPath>
 #include "AnimatedHero.h"
 
@@ -65,8 +66,14 @@ void GlassPane::paintEvent(QPaintEvent*)
     // Glass wash: keeps text readable over a busy backdrop.
     const QColor surface = pal.color(QPalette::Active, QPalette::Base);
     const QColor window = pal.color(QPalette::Active, QPalette::Window);
-    int alpha = int((dark ? 130 : 150) * ElysiumTheme::panelScale());
+    int alpha = int((dark ? 168 : 150) * ElysiumTheme::panelScale());
     QColor wash = surface;
+    if (dark) {
+        // a tint of the accent in the glass: charcoal alone reads flat, tinted glass reads like material
+        const QColor accent = pal.color(QPalette::Active, QPalette::Highlight);
+        auto mix = [](int a, int b, double f) { return int(a + (b - a) * f); };
+        wash = QColor(mix(surface.red(), accent.red(), 0.09), mix(surface.green(), accent.green(), 0.09), mix(surface.blue(), accent.blue(), 0.12));
+    }
     if (painted && !m_sample.isNull()) {
         const QImage probe = m_sample.scaled(1, 1, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
         const double lum = probe.pixelColor(0, 0).lightnessF();
@@ -92,13 +99,28 @@ void GlassPane::paintEvent(QPaintEvent*)
     }
     p.fillRect(rect(), QColor(wash.red(), wash.green(), wash.blue(), alpha));
 
+    // Warm wash: a hero surface catching light, warm at the top-left and fading into the tint.
+    if (m_warm) {
+        QLinearGradient warm(QPointF(0, 0), QPointF(width() * 0.85, height()));
+        if (dark) {
+            warm.setColorAt(0.0, QColor(255, 172, 96, 34));
+            warm.setColorAt(0.55, QColor(150, 110, 190, 20));
+            warm.setColorAt(1.0, QColor(0, 0, 0, 0));
+        } else {
+            warm.setColorAt(0.0, QColor(255, 205, 152, 130));
+            warm.setColorAt(0.5, QColor(255, 234, 210, 84));
+            warm.setColorAt(1.0, QColor(255, 255, 255, 0));
+        }
+        p.fillRect(rect(), warm);
+    }
+
     // Inner hairline highlight along the top edge: the tell of a real material rather than a filled rect.
     {
         QPainterPath inner;
         inner.addRoundedRect(QRectF(rect()).adjusted(1.5, 1.5, -1.5, -1.5), m_radius - 1, m_radius - 1);
         p.setClipping(false);
         p.setClipPath(path);
-        p.setPen(QPen(dark ? QColor(255, 255, 255, 26) : QColor(255, 255, 255, 180), 1.2));
+        p.setPen(QPen(dark ? QColor(255, 255, 255, 38) : QColor(255, 255, 255, 190), 1.2));
         p.setBrush(Qt::NoBrush);
         p.drawPath(inner);
         p.setClipping(false);

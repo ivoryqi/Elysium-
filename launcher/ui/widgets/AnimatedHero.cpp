@@ -53,6 +53,8 @@ void AnimatedHero::hideEvent(QHideEvent* e)
 
 void AnimatedHero::paintEvent(QPaintEvent*)
 {
+    if (m_bare)
+        return;  // the page cards are the surface; there is no panel behind them
     const QPalette pal = QApplication::palette();
     const bool dark = pal.color(QPalette::Active, QPalette::Window).lightness() < 128;
     const double t = m_motion ? m_phase.currentValue().toDouble() : 0.0;

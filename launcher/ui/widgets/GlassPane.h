@@ -20,11 +20,15 @@ class GlassPane : public QWidget {
    public:
     explicit GlassPane(QWidget* parent = nullptr, int radius = 26, bool frost = false);
 
+    /// A warm gradient wash over the blur, the way a hero surface catches light. Used by the Home hero card.
+    void setWarmWash(bool on) { m_warm = on; update(); }
+
    protected:
     void paintEvent(QPaintEvent* event) override;
 
    private:
     int m_radius;
     bool m_frost;  // light white frost over the blur, for small chips that carry white text
+    bool m_warm = false;  // warm gradient wash over the blur (hero surfaces)
     QImage m_sample;  // the piece of backdrop this pane shows, used to pick the wash strength
 };

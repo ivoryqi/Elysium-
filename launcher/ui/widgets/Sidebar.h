@@ -28,6 +28,8 @@ class Sidebar : public QWidget {
     void setInstanceActionsEnabled(bool enabled);
    signals:
     void navigate(const QString& id);
+    /// The account chip at the foot of the rail was clicked: show the account menu.
+    void accountMenuRequested();
 
    protected:
     void paintEvent(QPaintEvent* event) override;

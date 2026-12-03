@@ -116,6 +116,8 @@
 #include "InstanceWindow.h"
 #include <QFrame>
 #include <QEventLoop>
+#include <QPainter>
+#include <QPainterPath>
 #include "ui/widgets/AnimatedHero.h"
 #include <QLineEdit>
 #include <QPushButton>
@@ -803,105 +805,130 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             auto* sh = new QHBoxLayout(split);
             sh->setContentsMargins(0, 0, 0, 0);
             sh->setSpacing(0);
-            auto* left = new GlassPane(split, Tokens::radiusLg);
-            left->setObjectName("leftPane");
-            left->setMinimumWidth(380);
+            // ---- Elysium: Home is a page title over separate floating cards (macOS layout) ----
+            // One frosted panel with everything inside read flat; the reference keeps the page title on the
+            // backdrop and puts each block of content on its own floating card, with a real gap and a shadow.
+            auto softShadow = [](QWidget* w, int blur, int dy, int alpha) {
+                if (qEnvironmentVariableIsSet("ELYSIUM_NOFX"))
+                    return;
+                auto* fx = new QGraphicsDropShadowEffect(w);
+                fx->setBlurRadius(blur);
+                fx->setOffset(0, dy);
+                fx->setColor(QColor(0, 0, 0, alpha));
+                w->setGraphicsEffect(fx);
+            };
+
+            auto* left = new QWidget(split);
+            left->setObjectName("homeColumn");
+            // kept for the hidden view switch below; the sidebar Home/Instances rows drive the modes now
+            auto* gridLink = new QPushButton(left);
+            gridLink->hide();
+            left->setMinimumWidth(520);
             auto* lvl = new QVBoxLayout(left);
-            lvl->setContentsMargins(44, 36, 44, 36);
+            lvl->setContentsMargins(24, 20, 24, 24);
             lvl->setSpacing(14);
-            auto* dotLogo = new QLabel(left);
-            dotLogo->setObjectName("logoDot");
-            dotLogo->setFixedSize(28, 28);
-            lvl->addWidget(dotLogo, 0, Qt::AlignLeft);
-            auto* crumb = new QLabel(tr("ELYSIUM / LIBRARY"), left);
-            crumb->setObjectName("monoLabel");
-            lvl->addWidget(crumb);
-            lvl->addStretch(2);
-            m_splitKicker = new QLabel(left);
+
+            // page header: serif title, quiet subtitle, actions at the trailing edge
+            auto* head = new QHBoxLayout();
+            head->setSpacing(10);
+            auto* hcol = new QVBoxLayout();
+            hcol->setSpacing(2);
+            auto* hello = new QLabel(tr("Welcome back"), left);
+            hello->setObjectName("pageTitle");
+            auto* helloSub = new QLabel(tr("Your instances, mods and packs, all in one place."), left);
+            helloSub->setObjectName("pageSub");
+            hcol->addWidget(hello);
+            hcol->addWidget(helloSub);
+            head->addLayout(hcol);
+            head->addStretch(1);
+            auto* headSync = new QPushButton(tr("Sync modpack"), left);
+            headSync->setObjectName("pillAction");
+            headSync->setAutoDefault(false);
+            headSync->setCursor(Qt::PointingHandCursor);
+            connect(headSync, &QPushButton::clicked, this, [this] { ui->actionSyncModpack->trigger(); });
+            auto* headNew = new QPushButton(tr("New instance"), left);
+            headNew->setObjectName("primaryPill");
+            headNew->setAutoDefault(false);
+            headNew->setCursor(Qt::PointingHandCursor);
+            connect(headNew, &QPushButton::clicked, this, [this] { ui->actionAddInstance->trigger(); });
+            head->addWidget(headSync, 0, Qt::AlignBottom);
+            head->addWidget(headNew, 0, Qt::AlignBottom);
+            lvl->addLayout(head);
+            lvl->addSpacing(2);
+
+            // hero card: the selected instance over a warm wash
+            auto* heroCard = new GlassPane(left, Tokens::radiusLg);
+            heroCard->setObjectName("heroCard");
+            heroCard->setWarmWash(true);
+            auto* hgl = new QHBoxLayout(heroCard);
+            hgl->setContentsMargins(22, 20, 24, 20);
+            hgl->setSpacing(18);
+            m_cardIcon = new QLabel(heroCard);
+            m_cardIcon->setObjectName("cardArt");
+            m_cardIcon->setFixedSize(92, 92);
+            m_cardIcon->setAlignment(Qt::AlignCenter);
+            hgl->addWidget(m_cardIcon, 0, Qt::AlignVCenter);
+            auto* hgcol = new QVBoxLayout();
+            hgcol->setSpacing(3);
+            m_splitKicker = new QLabel(heroCard);
             m_splitKicker->setObjectName("monoAccent");
-            lvl->addWidget(m_splitKicker);
-            m_heroTitle = new QLabel(left);
-            m_heroTitle->setObjectName("splitTitle");
+            m_heroTitle = new QLabel(heroCard);
+            m_heroTitle->setObjectName("heroName");
             m_heroTitle->setTextFormat(Qt::RichText);
             m_heroTitle->setWordWrap(true);
-            lvl->addWidget(m_heroTitle);
-            m_heroSub = new QLabel(left);
-            m_heroSub->setObjectName("splitSub");
-            m_heroSub->setWordWrap(true);
-            lvl->addWidget(m_heroSub);
+            m_cardTitle = new QLabel(heroCard);  // updateHero still writes it; the serif name is m_heroTitle
+            m_cardTitle->hide();
+            m_cardMeta = new QLabel(heroCard);
+            m_cardMeta->setObjectName("monoLabel");
+            m_heroSub = new QLabel(heroCard);  // updateHero still writes it; m_cardMeta is the visible line
+            m_heroSub->hide();
             auto* btns = new QHBoxLayout();
-            btns->setSpacing(10);
-            m_heroPlay = new QPushButton(tr("Play"), left);
-            m_heroPlay->setObjectName("heroPlay");
+            btns->setSpacing(8);
+            m_heroPlay = new QPushButton(tr("Play"), heroCard);
+            m_heroPlay->setObjectName("primaryPill");
             m_heroPlay->setAutoDefault(false);
-            m_heroEdit = new QPushButton(tr("Edit"), left);
-            m_heroEdit->setObjectName("heroGhost");
+            m_heroPlay->setCursor(Qt::PointingHandCursor);
+            m_heroEdit = new QPushButton(tr("Edit"), heroCard);
+            m_heroEdit->setObjectName("pillAction");
             m_heroEdit->setAutoDefault(false);
+            m_heroEdit->setCursor(Qt::PointingHandCursor);
             btns->addWidget(m_heroPlay);
             btns->addWidget(m_heroEdit);
             btns->addStretch(1);
-            lvl->addLayout(btns);
+            hgcol->addWidget(m_splitKicker);
+            hgcol->addWidget(m_heroTitle);
+            hgcol->addWidget(m_cardMeta);
+            hgcol->addSpacing(8);
+            hgcol->addLayout(btns);
+            hgl->addLayout(hgcol, 1);
             connect(m_heroPlay, &QPushButton::clicked, ui->actionLaunchInstance, &QAction::trigger);
             connect(m_heroEdit, &QPushButton::clicked, ui->actionEditInstance, &QAction::trigger);
-            lvl->addSpacing(8);
-            lvl->addStretch(1);
-            auto addNav = [&](const QString& text, std::function<void()> fn, bool active = false) {
-                auto* b = new QPushButton((active ? QString("/ ") : QString()) + text, left);
-                b->setObjectName(active ? "navLinkActive" : "navLink");
-                b->setFlat(true);
-                b->setAutoDefault(false);
-                b->setCursor(Qt::PointingHandCursor);
-                connect(b, &QPushButton::clicked, this, [fn] { fn(); });
-                lvl->addWidget(b, 0, Qt::AlignLeft);
-                return b;
-            };
-            addNav(tr("Templates"), [this] { TemplatesDialog d(this, m_selectedInstance ? m_selectedInstance->id() : QString()); d.exec(); });
-            addNav(tr("Folders"), [this] { ui->foldersMenu->exec(QCursor::pos()); });
-            addNav(tr("Help"), [this] { ui->helpMenu->exec(QCursor::pos()); });
-            auto* gridLink = addNav(tr("Grid view"), [] {});
-            gridLink->hide();  // the sidebar Instances row switches views now
-            // ---- Elysium: Home panel (replaces the old hero text): recent instances + quick actions ----
-            for (auto* w : left->findChildren<QWidget*>(QString(), Qt::FindDirectChildrenOnly))
-                w->hide();
-            {
-                auto* hv = new QVBoxLayout();
-                hv->setSpacing(10);
-                auto* hello = new QLabel(tr("Welcome back"), left);
-                hello->setObjectName("homeTitle");
-                hv->addWidget(hello);
-                auto* helloSub = new QLabel(tr("Your instances, mods and packs, all in one place."), left);
-                helloSub->setObjectName("homeSub");
-                hv->addWidget(helloSub);
-                auto* recentLabel = new QLabel(tr("RECENT"), left);
-                recentLabel->setObjectName("monoLabel");
-                hv->addSpacing(6);
-                hv->addWidget(recentLabel);
-                m_homeRecent = new QVBoxLayout();
-                m_homeRecent->setSpacing(4);
-                hv->addLayout(m_homeRecent);
-                hv->addSpacing(10);
-                auto* qaLabel = new QLabel(tr("QUICK ACTIONS"), left);
-                qaLabel->setObjectName("monoLabel");
-                hv->addWidget(qaLabel);
-                auto* qa = new QHBoxLayout();
-                qa->setSpacing(8);
-                auto qbtn = [&](const QString& text, std::function<void()> fn) {
-                    auto* b = new QPushButton(text, left);
-                    b->setObjectName("pillAction");
-                    b->setAutoDefault(false);
-                    b->setCursor(Qt::PointingHandCursor);
-                    connect(b, &QPushButton::clicked, this, [fn] { fn(); });
-                    qa->addWidget(b);
-                };
-                qbtn(tr("New instance"), [this] { ui->actionAddInstance->trigger(); });
-                qbtn(tr("Sync modpack"), [this] { ui->actionSyncModpack->trigger(); });
-                qbtn(tr("Templates"), [this] { TemplatesDialog d(this, m_selectedInstance ? m_selectedInstance->id() : QString()); d.exec(); });
-                qbtn(tr("Folders"), [this] { ui->foldersMenu->exec(QCursor::pos()); });
-                qa->addStretch(1);
-                hv->addLayout(qa);
-                hv->addStretch(1);
-                lvl->insertLayout(0, hv);
-            }
+            softShadow(heroCard, 38, 12, 70);
+            lvl->addWidget(heroCard);
+
+            // recent card: the last played instances, rows on the card rather than boxes inside a box
+            auto* recentCard = new GlassPane(left, Tokens::radiusLg);
+            recentCard->setObjectName("recentCard");
+            auto* rv = new QVBoxLayout(recentCard);
+            rv->setContentsMargins(12, 12, 12, 12);
+            rv->setSpacing(4);
+            auto* rh = new QHBoxLayout();
+            rh->setSpacing(8);
+            auto* rtitle = new QLabel(tr("Recent instances"), recentCard);
+            rtitle->setObjectName("cardHead");
+            rh->addWidget(rtitle);
+            rh->addStretch(1);
+            auto* rcount = new QLabel(recentCard);
+            rcount->setObjectName("monoLabel");
+            m_recentCount = rcount;
+            rh->addWidget(rcount);
+            rv->addLayout(rh);
+            m_homeRecent = new QVBoxLayout();
+            m_homeRecent->setSpacing(0);
+            rv->addLayout(m_homeRecent);
+            rv->addStretch(1);
+            softShadow(recentCard, 34, 10, 60);
+            lvl->addWidget(recentCard, 1);
             sh->addWidget(left, 5);
 
             auto* sea = new QWidget(split);
@@ -924,25 +951,25 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             auto* gl = new QHBoxLayout(card);
             gl->setContentsMargins(14, 14, 20, 14);
             gl->setSpacing(16);
-            m_cardIcon = new QLabel(card);
-            m_cardIcon->setObjectName("cardArt");
-            m_cardIcon->setFixedSize(112, 112);
-            m_cardIcon->setAlignment(Qt::AlignCenter);
-            gl->addWidget(m_cardIcon);
+            auto* seaIcon = new QLabel(card);  // the hidden sea pane keeps its own copy; the visible hero owns the members
+            seaIcon->setObjectName("cardArt");
+            seaIcon->setFixedSize(112, 112);
+            seaIcon->setAlignment(Qt::AlignCenter);
+            gl->addWidget(seaIcon);
             auto* gcol = new QVBoxLayout();
             gcol->setSpacing(4);
-            m_cardTitle = new QLabel(card);
-            m_cardTitle->setObjectName("cardTitle");
-            m_cardTitle->setWordWrap(true);
-            m_cardMeta = new QLabel(card);
-            m_cardMeta->setObjectName("monoLabel");
-            m_cardMeta->setWordWrap(true);
+            auto* seaTitle = new QLabel(card);
+            seaTitle->setObjectName("cardTitle");
+            seaTitle->setWordWrap(true);
+            auto* seaMeta = new QLabel(card);
+            seaMeta->setObjectName("monoLabel");
+            seaMeta->setWordWrap(true);
             auto* cardLaunch = new QPushButton(tr("Launch"), card);
             cardLaunch->setObjectName("pillLaunch");
             cardLaunch->setAutoDefault(false);
             connect(cardLaunch, &QPushButton::clicked, ui->actionLaunchInstance, &QAction::trigger);
-            gcol->addWidget(m_cardTitle);
-            gcol->addWidget(m_cardMeta);
+            gcol->addWidget(seaTitle);
+            gcol->addWidget(seaMeta);
             gcol->addSpacing(4);
             gcol->addWidget(cardLaunch, 0, Qt::AlignLeft);
             gl->addLayout(gcol, 1);
@@ -965,19 +992,16 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             sv->addWidget(m_dotHost, 0, Qt::AlignLeft);
             sh->addWidget(sea, 6);
             sea->hide();  // Home is one frosted panel now; the sea pane only kept the widgets the hero code updates
-            auto* splitShadow = new QGraphicsDropShadowEffect(split);
-            splitShadow->setBlurRadius(50);
-            splitShadow->setOffset(0, 14);
-            splitShadow->setColor(QColor(0, 0, 0, 60));
+            split->setBare(true);  // no panel behind the page: the cards are the surface
             auto* splitWrap = new QWidget(this);
             auto* swl = new QVBoxLayout(splitWrap);
-            swl->setContentsMargins(18, 18, 18, 22);
+            swl->setContentsMargins(0, 0, 0, 0);
             swl->addWidget(split);
-            if (!qEnvironmentVariableIsSet("ELYSIUM_NOFX")) split->setGraphicsEffect(splitShadow);
             ui->horizontalLayout->addWidget(splitWrap, 1);
             // ---- Elysium: persistent sidebar ----
             m_sidebar = new Sidebar(ui->centralWidget);
             ui->horizontalLayout->insertWidget(0, m_sidebar);
+            connect(m_sidebar, &Sidebar::accountMenuRequested, this, [this] { ui->accountsMenu->exec(QCursor::pos()); });
             // ---- Elysium: in-stack instance content pages (mods, packs, shaders, worlds) ----
             ContentHost* contentHost = nullptr;
             QLabel* winTitle = nullptr;
@@ -1025,7 +1049,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 };
                 connect(topBtn(tr("Add instance"), "topAction"), &QPushButton::clicked, this, [this] { ui->actionAddInstance->trigger(); });
                 connect(topBtn(tr("Sync modpack"), "topAction"), &QPushButton::clicked, this, [this] { ui->actionSyncModpack->trigger(); });
-                connect(topBtn(tr("Account"), "topPrimary"), &QPushButton::clicked, this, [this] { ui->accountsMenu->exec(QCursor::pos()); });
                 // content column: top bar over the pages, so the sidebar runs the full window height
                 auto* column = new QWidget(ui->centralWidget);
                 auto* cv = new QVBoxLayout(column);
@@ -3091,6 +3114,10 @@ void MainWindow::updateHero()
     }
     if (m_libraryCount)
         { int n = proxymodel ? proxymodel->rowCount() : 0; m_libraryCount->setText((n == 1 ? tr("1 instance") : tr("%1 instances").arg(n)).toUpper()); }
+    if (m_recentCount) {
+        const int n = proxymodel ? proxymodel->rowCount() : 0;
+        m_recentCount->setText((n == 1 ? tr("1 instance") : tr("%1 instances").arg(n)).toUpper());
+    }
     if (m_thumbLayout) {
         while (auto* it = m_thumbLayout->takeAt(0)) {
             if (auto* w = it->widget())
@@ -3158,6 +3185,7 @@ void MainWindow::updateHero()
                 auto* row = new QPushButton(host);
                 row->setObjectName(inst == m_selectedInstance ? "homeRowActive" : "homeRow");
                 row->setAutoDefault(false);
+                row->setFixedHeight(48);
                 row->setCursor(Qt::PointingHandCursor);
                 auto* rl = new QHBoxLayout(row);
                 rl->setContentsMargins(10, 6, 10, 6);
@@ -3210,13 +3238,6 @@ void MainWindow::updateHero()
         auto pp = m_selectedInstance->getPackProfile();
         const QString mcv = pp ? pp->getComponentVersion("net.minecraft") : QString();
         m_statMc->setText(mcv.isEmpty() ? QString() : ("MINECRAFT " + mcv));
-        if (m_splitKicker)
-            m_splitKicker->setText(QString("INSTANCE %1 \u00b7 %2").arg(1 + (proxymodel ? proxymodel->mapFromSource(APPLICATION->instances()->index(APPLICATION->instances()->getInstIndex(m_selectedInstance))).row() : 0), 2, 10, QChar('0')).arg(mcv.isEmpty() ? QString("READY") : mcv));
-        if (m_cardTitle) {
-            m_cardTitle->setText(m_selectedInstance->name());
-            m_cardMeta->setText(m_selectedInstance->getStatusbarDescription().toUpper());
-            m_cardIcon->setPixmap(APPLICATION->icons()->getIcon(m_selectedInstance->iconKey()).pixmap(88, 88));
-        }
     }
     if (m_selectedInstance) {
         {
@@ -3227,6 +3248,33 @@ void MainWindow::updateHero()
                                         : QStringLiteral("<i style=\"") + serif + QStringLiteral("\">") + n + QStringLiteral("</i>"));
         }
         m_heroSub->setText(m_selectedInstance->getStatusbarDescription());
+        // the hero card's kicker, name and icon: set here rather than with the stat tiles, which only exist on the old dashboard
+        if (m_splitKicker) {
+            auto pp = m_selectedInstance->getPackProfile();
+            const QString mcv = pp ? pp->getComponentVersion("net.minecraft") : QString();
+            const int row = proxymodel ? proxymodel->mapFromSource(APPLICATION->instances()->index(APPLICATION->instances()->getInstIndex(m_selectedInstance))).row() : 0;
+            m_splitKicker->setText(QString("INSTANCE %1 \u00b7 %2").arg(qMax(1, row + 1), 2, 10, QChar('0')).arg(mcv.isEmpty() ? QString("READY") : mcv));
+        }
+        if (m_cardTitle)
+            m_cardTitle->setText(m_selectedInstance->name());
+        if (m_cardMeta)
+            m_cardMeta->setText(m_selectedInstance->getStatusbarDescription().toUpper());
+        if (m_cardIcon) {
+            // rounded app-icon chip, the way a native title row shows an app
+            QPixmap raw = APPLICATION->icons()->getIcon(m_selectedInstance->iconKey()).pixmap(76, 76);
+            if (!raw.isNull()) {
+                QPixmap rounded(raw.size());
+                rounded.fill(Qt::transparent);
+                QPainter rp(&rounded);
+                rp.setRenderHint(QPainter::Antialiasing, true);
+                QPainterPath clip;
+                clip.addRoundedRect(QRectF(0.5, 0.5, raw.width() - 1.0, raw.height() - 1.0), 18, 18);
+                rp.setClipPath(clip);
+                rp.drawPixmap(0, 0, raw);
+                rp.end();
+                m_cardIcon->setPixmap(rounded);
+            }
+        }
         m_heroPlay->setEnabled(m_selectedInstance->canLaunch());
         m_heroPlay->setText(m_selectedInstance->isRunning() ? tr("Running") : tr("Play"));
         m_heroEdit->setEnabled(true);
@@ -3247,6 +3295,10 @@ void MainWindow::updateHero()
         }
     } else {
         if (m_pillVersion) { m_pillVersion->hide(); m_pillLoader->hide(); }
+        if (m_splitKicker)
+            m_splitKicker->setText(tr("GET STARTED"));
+        if (m_cardMeta)
+            m_cardMeta->setText(tr("NO INSTANCE SELECTED"));
         m_heroTitle->setText(tr("Pick an instance"));
         m_heroSub->setText(tr("Select a card below, or add a new instance from the left."));
         m_heroPlay->setEnabled(false);
