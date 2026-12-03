@@ -48,9 +48,12 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
     dialog->setWindowFlags(Qt::Widget);
     dialog->setModal(false);
     dialog->setObjectName("sheetBody");
+    // a card in the window is not resized by dragging its corner
+    dialog->setSizeGripEnabled(false);
 
     // the card keeps a real width: a sheet that shrinks to its size hint squeezes its own form
-    const int cardWidth = qBound(560, host->width() - 120, 920);
+    // wide dialogs keep their own width: a card narrower than the dialog's size hint clips its form
+    const int cardWidth = qMin(host->width() - 64, qMax(560, dialog->sizeHint().width() + 2));
     // Height follows the content when the content is short, so a small sheet does not sit in a
     // tall empty box, and is capped by the window so it never runs past the bottom edge.
     const int contentHeight = dialog->sizeHint().height();
