@@ -35,6 +35,8 @@
 
 #include "NewInstanceDialog.h"
 
+#include "ui/widgets/EdgeFilter.h"
+
 #include <Application.h>
 #include <Json.h>
 #include <tasks/Task.h>
@@ -101,6 +103,7 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
 
     m_instNameTextBox = new QLineEdit(this);
     m_instNameTextBox->setObjectName("bigField");
+    EdgeFilter::apply(m_instNameTextBox, 12, QColor(255, 255, 255, 54));
     m_instNameTextBox->setMaxLength(128);
     m_instNameTextBox->installEventFilter(this);
     connect(m_instNameTextBox, &QLineEdit::textChanged, this, &NewInstanceDialog::nameEdited);
@@ -187,10 +190,12 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
     buttonRow->setSpacing(8);
     m_backButton = new QPushButton(tr("Back"), body);
     m_backButton->setObjectName("ghostPill");
+    EdgeFilter::apply(m_backButton, 17, QColor(255, 255, 255, 56));
     m_backButton->setAutoDefault(false);
     connect(m_backButton, &QPushButton::clicked, this, [this] { goToStep(m_step - 1); });
     m_nextButton = new QPushButton(tr("Next"), body);
     m_nextButton->setObjectName("primaryPill");
+    EdgeFilter::apply(m_nextButton, 15, QColor(255, 255, 255, 0));
     m_nextButton->setDefault(true);
     m_nextButton->setAutoDefault(true);
     connect(m_nextButton, &QPushButton::clicked, this, &NewInstanceDialog::stepForward);
@@ -223,6 +228,7 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
     // One rounded panel of hairline-split rows, the way Settings draws a section.
     auto* sourcePanel = new QWidget(sourcePage);
     sourcePanel->setObjectName("sourcePanel");
+    EdgeFilter::apply(sourcePanel, 14, QColor(255, 255, 255, 23));
     auto* panelLayout = new QVBoxLayout(sourcePanel);
     panelLayout->setContentsMargins(0, 0, 0, 0);
     panelLayout->setSpacing(0);

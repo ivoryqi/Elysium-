@@ -1148,6 +1148,10 @@ SET(LAUNCHER_SOURCES
     ui/widgets/ProjectItem.cpp
     ui/widgets/SubTaskProgressBar.h
     ui/widgets/SubTaskProgressBar.cpp
+    ui/widgets/EdgeFilter.cpp
+    ui/widgets/EdgeFilter.h
+    ui/widgets/RowFillDelegate.cpp
+    ui/widgets/RowFillDelegate.h
     ui/widgets/VersionListView.cpp
     ui/widgets/VersionListView.h
     ui/widgets/VersionSelectWidget.cpp

@@ -33,6 +33,7 @@ VersionSelectWidget::VersionSelectWidget(QWidget* parent) : QWidget(parent)
     verticalLayout->addWidget(listView);
 
     search = new QLineEdit(this);
+    search->setObjectName("verSearch");
     search->setPlaceholderText(tr("Search"));
     search->setClearButtonEnabled(true);
     verticalLayout->addWidget(search);

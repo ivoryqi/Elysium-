@@ -34,6 +34,9 @@
  */
 
 #include "CustomPage.h"
+
+#include "ui/widgets/EdgeFilter.h"
+#include "ui/widgets/RowFillDelegate.h"
 #include "ui_CustomPage.h"
 
 #include <QTabBar>
@@ -148,29 +151,38 @@ void CustomPage::restyleForWizard()
     v3->addLayout(pills);
     v3->addSpacing(8);
     v3->addWidget(m_ui->versionList, 3);
-    v3->addSpacing(16);
+    v3->addSpacing(10);
     auto* loaderCap = new QLabel(tr("MOD LOADER"), this);
     loaderCap->setObjectName("monoLabel");
     v3->addWidget(loaderCap);
-    v3->addSpacing(8);
+    v3->addSpacing(6);
     v3->addLayout(loaderRow);
-    v3->addSpacing(8);
+    v3->addSpacing(6);
     v3->addWidget(m_ui->loaderVersionList, 2);
     // The loader pane spends most of its life empty; keep its floor low so the version
     // list above gets the room.
-    m_ui->versionList->setMinimumHeight(220);
-    m_ui->loaderVersionList->setMinimumHeight(110);
+    m_ui->versionList->setMinimumHeight(200);
+    m_ui->loaderVersionList->setMinimumHeight(84);
 
-    // Rounded panels with hairline rows, and no table headers.
+    // Rounded panels with hairline rows, and no table headers. Rows paint as one continuous
+    // surface and the panel edge is a single stroked rounded rect (the sheet border joints
+    // leave square stubs at the corners).
     for (auto* vsw : { m_ui->versionList, m_ui->loaderVersionList }) {
         if (auto* view = vsw->view()) {
             view->setHeaderHidden(true);
             view->setRootIsDecorated(false);
             view->setObjectName("verList");
+            view->setItemDelegate(new RowFillDelegate(view));
+            EdgeFilter::apply(view, 14, QColor(255, 255, 255, 23));
             view->style()->unpolish(view);
             view->style()->polish(view);
         }
+        EdgeFilter::apply(vsw->searchField(), 10, QColor(255, 255, 255, 54));
     }
+    for (auto* cb : filters)
+        EdgeFilter::apply(cb, 13, QColor(255, 255, 255, 26));
+    for (auto* b : { m_ui->refreshBtn, m_ui->loaderRefreshBtn })
+        EdgeFilter::apply(b, 17, QColor(255, 255, 255, 56));
 }
 
 void CustomPage::openedImpl()

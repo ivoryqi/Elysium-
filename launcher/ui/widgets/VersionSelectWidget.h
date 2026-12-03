@@ -50,6 +50,8 @@ class QProgressBar;
 class VersionSelectWidget : public QWidget {
     Q_OBJECT
    public:
+    QLineEdit* searchField() const { return search; }
+
     explicit VersionSelectWidget(QWidget* parent);
     ~VersionSelectWidget();
 

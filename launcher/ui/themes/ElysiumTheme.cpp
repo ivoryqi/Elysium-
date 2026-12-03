@@ -810,9 +810,10 @@ QLabel#wizStepNum { min-width: 22px; max-width: 22px; min-height: 22px; max-heig
 QLabel#wizStepText { background: transparent; color: @muted@; font-size: 13px; }
 QWidget#wizStep[active="true"] QLabel#wizStepNum { background: #EDEDEF; color: #141416; font-weight: 600; }
 QWidget#wizStep[active="true"] QLabel#wizStepText { color: @text@; font-weight: 600; }
-QLineEdit#bigField { min-height: 46px; border-radius: 12px; font-size: 16px; padding: 0 16px; }
+QLineEdit#bigField, QLineEdit#bigField:focus { min-height: 46px; border-radius: 12px; font-size: 16px; padding: 0 16px; border: none; }
+NewInstanceDialog QPushButton#ghostPill { border: none; }
 /* Sources: one panel of hairline rows, the Settings-section shape. */
-QWidget#sourcePanel { background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; }
+QWidget#sourcePanel { background: rgba(255,255,255,0.055); border: none; border-radius: 14px; }
 QPushButton#srcRow { background: transparent; border: none; border-top: 1px solid @rowDiv@; border-radius: 0; text-align: left; padding: 10px 16px; min-height: 22px; font-size: 13px; color: @text@; }
 QPushButton#srcRow[first="true"] { border-top: 0; border-top-left-radius: 13px; border-top-right-radius: 13px; }
 QPushButton#srcRow[last="true"] { border-bottom-left-radius: 13px; border-bottom-right-radius: 13px; }
@@ -820,14 +821,13 @@ QPushButton#srcRow:hover { background: rgba(255,255,255,0.06); }
 QPushButton#srcRow:checked { background: rgba(255,255,255,0.11); font-weight: 600; }
 QPushButton#srcRow:disabled { color: @muted@; background: transparent; }
 /* Version step: filters as pills, version lists as panels of hairline rows. */
-QCheckBox#filterPill { spacing: 0; padding: 5px 13px; min-height: 24px; border-radius: 13px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10); color: #B4B4BA; font-size: 12px; }
+QCheckBox#filterPill { spacing: 0; padding: 5px 13px; min-height: 24px; border-radius: 13px; background: rgba(255,255,255,0.06); border: none; color: #B4B4BA; font-size: 12px; }
 QCheckBox#filterPill::indicator { width: 0; height: 0; }
+QLineEdit#verSearch, QLineEdit#verSearch:focus { border: none; }
 QCheckBox#filterPill:hover { background: rgba(255,255,255,0.10); }
-QCheckBox#filterPill:checked { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.18); color: #EDEDEF; }
-QTreeView#verList { background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; padding: 4px; }
-QTreeView#verList::item { background-color: transparent; padding: 7px 10px; border: none; border-bottom: 1px solid @rowDiv@; border-radius: 0; }
-QTreeView#verList::item:selected { background: @selBg@; color: @text@; }
-QTreeView#verList::item:hover { background: rgba(255,255,255,0.05); }
+QCheckBox#filterPill:checked { background: rgba(255,255,255,0.16); color: #EDEDEF; }
+QTreeView#verList { background: rgba(255,255,255,0.045); border: none; border-radius: 14px; padding: 4px; }
+QTreeView#verList::item { background-color: transparent; border: none; }
 QTreeView#verList QScrollBar:vertical { background: transparent; border: none; width: 8px; margin: 6px 4px 6px 0; }
 QTreeView#verList QScrollBar::handle:vertical { background: rgba(255,255,255,0.18); border-radius: 4px; min-height: 24px; }
 QTreeView#verList QScrollBar::add-line:vertical, QTreeView#verList QScrollBar::sub-line:vertical { height: 0; }
