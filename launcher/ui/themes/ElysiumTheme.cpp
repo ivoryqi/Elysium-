@@ -754,8 +754,6 @@ QMessageBox QLabel { color: @text@; background: transparent; font-size: 13px; }
 QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px; min-height: 30px; max-height: 30px; font-weight: 500; }
 /* Check and radio marks: an unchecked control has to be visible on the glass. */
 )QSS";
-    qDebug("THEMEDBG bg=%s rail=%s surface=%s surfaceHi=%s accent=%s dark=%d", qPrintable(p.bg.name()), qPrintable(p.rail.name()),
-           qPrintable(p.surface.name()), qPrintable(p.surfaceHi.name()), qPrintable(p.accent.name()), int(p.dark));
     QString s = QString::fromUtf8(tmpl);
     auto sub = [&s](const char* token, const QColor& c) { s.replace(QString("@%1@").arg(token), c.name()); };
     auto mixc = [](const QColor& a, const QColor& b, double f) { return QColor(int(a.red() + (b.red() - a.red()) * f), int(a.green() + (b.green() - a.green()) * f), int(a.blue() + (b.blue() - a.blue()) * f)); };

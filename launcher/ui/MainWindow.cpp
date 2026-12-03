@@ -374,7 +374,6 @@ class ContentHost : public QWidget {
     QMap<QWidget*, QWidget*> m_raw;  // card -> the page widget inside it
 };
 
-static void elysiumDumpWidgetAt(const QPoint& pt);
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWindow)
 {
@@ -388,8 +387,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
     // Translucent window: the desktop compositor (for example Hyprland) blurs what shows through.
     // The attribute has to be set before the native window exists; toggling later re-creates it.
     setAttribute(Qt::WA_TranslucentBackground, ElysiumTheme::translucent());
-    if (qEnvironmentVariableIsSet("ELYSIUM_WIDGETDBG"))
-        QTimer::singleShot(7000, this, [] { elysiumDumpWidgetAt(QPoint(700, 600)); });
     connect(APPLICATION->settings()->getSetting("WindowTranslucent").get(), &Setting::SettingChanged, this, [this] {
         const bool want = ElysiumTheme::translucent();
         if (testAttribute(Qt::WA_TranslucentBackground) == want)
@@ -1768,15 +1765,6 @@ void MainWindow::konamiTriggered()
 }
 
 // TEMP DEBUG: dump the widget chain under a point so we can name the blue panel.
-static void elysiumDumpWidgetAt(const QPoint& pt)
-{
-    QWidget* w = QApplication::widgetAt(pt);
-    while (w) {
-        qDebug("WIDGETDBG %s class=%s geom=%d,%d %dx%d", qPrintable(w->objectName()), w->metaObject()->className(), w->mapToGlobal(QPoint(0, 0)).x(),
-               w->mapToGlobal(QPoint(0, 0)).y(), w->width(), w->height());
-        w = w->parentWidget();
-    }
-}
 
 void MainWindow::showInstanceContextMenu(const QPoint& pos)
 {
@@ -1800,6 +1788,20 @@ void MainWindow::showInstanceContextMenu(const QPoint& pos)
         actions.prepend(ui->actionChangeInstIcon);
         actions.prepend(ui->actionRenameInstance);
 
+        // HIG menus group by what the actions do, with a separator between groups.
+        {
+            auto insertSepAfter = [&](QAction* after) {
+                const int at = actions.indexOf(after);
+                if (at < 0)
+                    return;
+                auto* sep = new QAction(menu);
+                sep->setSeparator(true);
+                actions.insert(at + 1, sep);
+            };
+            insertSepAfter(ui->actionChangeInstIcon);
+            insertSepAfter(ui->actionChangeInstGroup);
+        }
+
         // Elysium: the right-hand detail card that used to hold these is gone (the page is sidebar
         // and top bar only), so the three instance tools live in this menu instead of nowhere.
         {
@@ -1810,6 +1812,9 @@ void MainWindow::showInstanceContextMenu(const QPoint& pos)
                 else
                     actions.append(act);
             };
+            auto* toolsSep = new QAction(menu);
+            toolsSep->setSeparator(true);
+            insertBeforeDelete(toolsSep);
             auto* storageAct = new QAction(tr("Storage..."), menu);
             connect(storageAct, &QAction::triggered, this, [this] {
                 if (!m_selectedInstance)
@@ -1817,20 +1822,29 @@ void MainWindow::showInstanceContextMenu(const QPoint& pos)
                 SheetOverlay::present(new StorageDialog(m_selectedInstance->name(), m_selectedInstance->gameRoot(), this), ui->centralWidget);
             });
             insertBeforeDelete(storageAct);
-            auto* healthAct = new QAction(tr("Health check..."), menu);
+            auto* healthAct = new QAction(tr("Health Check..."), menu);
             connect(healthAct, &QAction::triggered, this, [this] {
                 if (!m_selectedInstance)
                     return;
                 SheetOverlay::present(new HealthDialog(m_selectedInstance, this), ui->centralWidget);
             });
             insertBeforeDelete(healthAct);
-            auto* compareAct = new QAction(tr("Compare mods..."), menu);
+            auto* compareAct = new QAction(tr("Compare Mods..."), menu);
             connect(compareAct, &QAction::triggered, this, [this] {
                 if (!m_selectedInstance)
                     return;
                 SheetOverlay::present(new CompareDialog(m_selectedInstance, this), ui->centralWidget);
             });
             insertBeforeDelete(compareAct);
+            // The destructive action sits on its own, never in a group with a harmless one.
+            {
+                const int at = actions.indexOf(ui->actionDeleteInstance);
+                if (at >= 0) {
+                    auto* sep = new QAction(menu);
+                    sep->setSeparator(true);
+                    actions.insert(at, sep);
+                }
+            }
         }
 
         // add header
