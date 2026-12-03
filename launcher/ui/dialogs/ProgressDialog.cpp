@@ -34,6 +34,7 @@
  */
 
 #include "ProgressDialog.h"
+#include "ui/ActivityTracker.h"
 #include <QPoint>
 #include "ui_ProgressDialog.h"
 
@@ -143,6 +144,8 @@ void ProgressDialog::updateSize(bool recenterParent)
 int ProgressDialog::execWithTask(Task* task)
 {
     this->m_task = task;
+    // Whatever shows (or does not show) the progress, the activity tracker follows the task too.
+    ActivityTracker::instance().track(task);
 
     if (!task) {
         qDebug() << "Programmer error: Progress dialog created with null task.";

@@ -1172,6 +1172,8 @@ SET(LAUNCHER_SOURCES
     ui/widgets/ToggleSwitch.cpp
     ui/widgets/GlassPane.cpp
     ui/widgets/SheetOverlay.cpp
+    ui/ActivityTracker.cpp
+    ui/ActivityTracker.h
     ui/widgets/CoverArt.h
     ui/widgets/ToggleSwitch.h
     ui/widgets/GlassPane.h
