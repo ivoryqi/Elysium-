@@ -245,6 +245,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
         addT(tr("Window opacity"), "WindowOpacity", Tokens::windowOpacityMin, 100);
         addT(tr("Panel opacity"), "PanelOpacity", Tokens::panelOpacityMin, 100);
         addT(tr("Glass blur"), "GlassBlur", 0, Tokens::glassBlurMax);
+        addT(tr("Command bar opacity"), "CommandBarOpacity", 35, 100);
         m_ui->verticalLayout->insertWidget(1, tbox);
     }
 

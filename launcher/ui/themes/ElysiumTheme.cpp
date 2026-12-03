@@ -691,7 +691,7 @@ QLabel#emptyTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 26p
 QWidget#dropOverlay { background: rgba(0,0,0,90); }
 QFrame#dropCard { background: @glassStrong@; border: 2px dashed @fieldEdge@; border-radius: @rLg@; }
 QLabel#dropTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 26px; font-weight: 300; }
-QFrame#commandCard { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
+QFrame#commandCard { background: @cmdGlass@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
 QLineEdit#commandQuery { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rMd@; padding: 10px 16px; font-size: 15px; }
 QListWidget#commandList { background: transparent; border: none; border-radius: @rSm@; padding: 2px; }
 QListWidget#commandList::item { padding: 8px 12px; border-radius: @rSm@; }
@@ -853,6 +853,15 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
         subs("badgeInk", p.accent.name());
         subs("glass", rgba(p.surface, tier(p.dark ? Tokens::glassAlphaDark : Tokens::glassAlphaLight)));
         const int wa = int(std::lround(windowAlpha() * 255));
+        // The command bar carries its own translucency: it is a floating surface over the page, not a panel.
+        {
+            const QVariant cv = APPLICATION && APPLICATION->settings() ? APPLICATION->settings()->get("CommandBarOpacity") : QVariant();
+            const QByteArray envOp = qgetenv("ELYSIUM_CMD_OPACITY");
+            int cmdOp = cv.isValid() ? qBound(35, cv.toInt(), 100) : 78;
+            if (!envOp.isEmpty())
+                cmdOp = qBound(35, envOp.toInt(), 100);  // screenshot hook, like ELYSIUM_NOFX
+            subs("cmdGlass", rgba(p.surfaceHi, int(std::lround(cmdOp / 100.0 * 255.0))));
+        }
         // macOS dark mode has no coloured wash in the window: it is near-neutral graphite, with only the
         // faintest lift towards the rail. Light keeps a whisper of the accent.
         if (p.dark) {
