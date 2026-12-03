@@ -36,6 +36,7 @@
  */
 
 #include "NetJob.h"
+#include <QTimer>
 #include <QNetworkReply>
 #include "net/Request.h"
 #include "tasks/ConcurrentTask.h"
@@ -53,7 +54,8 @@ NetJob::NetJob(const QString& jobName, QNetworkAccessManager* network, int maxCo
         if (maxConcurrent < 0) {
             maxConcurrent = APPLICATION->settings()->get("NumberOfConcurrentDownloads").toInt();
         }
-        m_maxTries = APPLICATION->settings()->get("NetworkRetryLimit").toInt();
+        // A flaky link needs more than two goes at a library; four rounds with a pause between them.
+        m_maxTries = qMax(4, APPLICATION->settings()->get("NetworkRetryLimit").toInt());
     }
 #endif
     if (maxConcurrent > 0) {
@@ -74,7 +76,22 @@ void NetJob::executeNextSubTask()
 {
     // We're finished, check for failures and retry if we can (up to 3 times)
     if (isRunning() && m_queue.isEmpty() && m_doing.isEmpty() && !m_failed.isEmpty() && m_try <= m_maxTries) {
+        if (!m_retryPaused) {
+            // Back off before the next round (1.5 s, 3 s, 4.5 s ...) so a congested or rate limited server can recover,
+            // and ask for fewer parallel connections each round.
+            m_retryPaused = true;
+            const int delayMs = 1500 * (m_try + 1);
+            qWarning() << "NetJob" << objectName() << ": retrying" << m_failed.size() << "failed download(s) in" << delayMs << "ms, round" << (m_try + 1);
+            QTimer::singleShot(delayMs, this, [this] {
+                m_retryPaused = false;
+                if (isRunning())
+                    executeNextSubTask();
+            });
+            return;
+        }
         m_try += 1;
+        if (m_total_max_size > 2)
+            setMaxConcurrent(qMax(2, m_total_max_size / 2));
         m_failed.removeIf([this](QHash<Task*, Task::Ptr>::iterator task) {
             // there is no point in retying on 404 Not Found
             if (static_cast<Net::Request*>(task->get())->replyStatusCode() == 404) {

@@ -164,7 +164,9 @@ void Request::executeTask()
     }
 
 #ifdef LAUNCHER_APPLICATION
-    request.setTransferTimeout(APPLICATION->settings()->get("RequestTimeout").toInt() * 1000);
+    // Qt's transfer timeout is an inactivity timeout (it covers connecting too). 15 s is too tight for
+    // a busy or distant CDN, so never go below 30 s whatever an old settings file says.
+    request.setTransferTimeout(qMax(30, APPLICATION->settings()->get("RequestTimeout").toInt()) * 1000);
 #else
     request.setTransferTimeout();
 #endif
