@@ -51,6 +51,7 @@
 #include "DripSlider.h"
 #include "ToggleSwitch.h"
 #include "ui/themes/ElysiumTokens.h"
+#include <QAbstractScrollArea>
 #include <QComboBox>
 #include <QFileDialog>
 #include <QGroupBox>
@@ -82,11 +83,47 @@ class BackdropPreview : public QWidget {
         cp.addRoundedRect(QRectF(rect()), 18, 18);
         p.setClipPath(cp);
         p.fillRect(rect(), pal.color(QPalette::Active, QPalette::Base));
+        const QString kind = st->get("BackdropKind").toString();
+        if (kind.isEmpty() || kind == "none") {
+            // No art is a real choice, so say so instead of leaving a hole in the panel.
+            QPen pen(pal.color(QPalette::Active, QPalette::Mid), 1, Qt::DashLine);
+            pen.setDashPattern({ 3, 3 });
+            p.setPen(pen);
+            p.setBrush(Qt::NoBrush);
+            p.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), 18, 18);
+            p.setPen(pal.color(QPalette::Disabled, QPalette::WindowText));
+            p.drawText(rect(), Qt::AlignCenter, tr("No backdrop"));
+            return;
+        }
         p.setOpacity(st->get("BackdropOpacity").toInt() / 100.0);
-        Backdrops::paint(p, QRectF(rect()), st->get("BackdropKind").toString(), dark, 0.0, st->get("BackdropImage").toString());
+        Backdrops::paint(p, QRectF(rect()), kind, dark, 0.0, st->get("BackdropImage").toString());
     }
 };
 }  // namespace
+
+/// A settings page scrolls. A combo box under the pointer otherwise swallows the wheel and changes
+/// a setting by accident - scrolling this page used to switch the whole theme.
+class WheelGuard : public QObject {
+   public:
+    using QObject::QObject;
+
+   protected:
+    bool eventFilter(QObject* obj, QEvent* ev) override
+    {
+        if (ev->type() == QEvent::Wheel) {
+            auto* w = qobject_cast<QWidget*>(obj);
+            if (w && !w->hasFocus()) {
+                QWidget* p = w->parentWidget();
+                while (p && !qobject_cast<QAbstractScrollArea*>(p))
+                    p = p->parentWidget();
+                if (auto* area = qobject_cast<QAbstractScrollArea*>(p))
+                    QCoreApplication::sendEvent(area->viewport(), ev);
+                return true;
+            }
+        }
+        return QObject::eventFilter(obj, ev);
+    }
+};
 
 AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
     : QWidget(parent), m_ui(new Ui::AppearanceWidget), m_themesOnly(themesOnly)
@@ -147,7 +184,8 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             pv->addWidget(r);
             return r;
         };
-        auto sliderRow = [&](QVBoxLayout* pv, const QString& label, const QString& sub, const char* key, int lo, int hi, const QString&) {
+        auto sliderRow = [&](QVBoxLayout* pv, const QString& label, const QString& sub, const char* key, int lo, int hi,
+                             const QString& suffix, std::function<void(int)> extra = nullptr) {
             auto* parent = pv->parentWidget();
             auto* wrap = new QWidget(parent);
             auto* wl = new QHBoxLayout(wrap);
@@ -159,17 +197,21 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             const int v0 = cur.isValid() ? qBound(lo, cur.toInt(), hi) : hi;
             sl->setValue(v0);
             sl->setFixedWidth(132);
-            auto* val = new QLabel(QString::number(v0) + QStringLiteral("%"), wrap);
+            auto* val = new QLabel(QString::number(v0) + suffix, wrap);
             val->setObjectName("rowValue");
             val->setFixedWidth(40);
             val->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
             wl->addWidget(sl);
             wl->addWidget(val);
             row(pv, label, sub, wrap);
-            connect(sl, &QSlider::valueChanged, this, [key, val](int x) {
-                val->setText(QString::number(x) + QStringLiteral("%"));
+            connect(sl, &QSlider::valueChanged, this, [key, val, suffix, extra](int x) {
+                val->setText(QString::number(x) + suffix);
                 APPLICATION->settings()->set(key, x);
-                APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+                // A backdrop slider only repaints its own preview; everything else re-renders the theme.
+                if (extra)
+                    extra(x);
+                else
+                    APPLICATION->themeManager()->applyCurrentlySelectedTheme();
             });
             return sl;
         };
@@ -317,6 +359,73 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             });
         }
 
+        // ---- Backdrop
+        auto* bp = panel(leftCol, tr("Backdrop"));
+        {
+            auto* parent = bp->parentWidget();
+            auto* preview = new BackdropPreview(parent);
+            preview->setFixedHeight(92);
+            auto* pw = new QWidget(parent);
+            auto* pl = new QVBoxLayout(pw);
+            pl->setContentsMargins(0, 0, 0, 8);
+            pl->addWidget(preview);
+            bp->addWidget(pw);
+
+            auto* kind = new QComboBox(parent);
+            for (const auto& k : Backdrops::kinds())
+                kind->addItem(Backdrops::label(k), k);
+            kind->setCurrentIndex(qMax(0, kind->findData(st->get("BackdropKind").toString())));
+            kind->setMinimumWidth(148);
+            row(bp, tr("Style"), tr("Art behind the page"), kind);
+            connect(kind, &QComboBox::currentIndexChanged, this, [kind, preview] {
+                APPLICATION->settings()->set("BackdropKind", kind->currentData().toString());
+                preview->update();
+            });
+
+            auto* pick = new QPushButton(tr("Choose..."), parent);
+            pick->setObjectName("rowButton");
+            pick->setCursor(Qt::PointingHandCursor);
+            row(bp, tr("Custom image"), tr("PNG, JPG or WebP"), pick);
+            connect(pick, &QPushButton::clicked, this, [this, kind, preview] {
+                const QString f = QFileDialog::getOpenFileName(this, tr("Backdrop image"), QString(), tr("Images (*.png *.jpg *.jpeg *.webp)"));
+                if (f.isEmpty())
+                    return;
+                APPLICATION->settings()->set("BackdropImage", f);
+                APPLICATION->settings()->set("BackdropKind", "custom");
+                kind->setCurrentIndex(kind->findData("custom"));
+                preview->update();
+            });
+
+            auto repaintPreview = [preview](int) { preview->update(); };
+            sliderRow(bp, tr("Backdrop opacity"), tr("Strength of the art"), "BackdropOpacity", 0, 100, "%", repaintPreview);
+            sliderRow(bp, tr("Backdrop blur"), tr("Soft focus"), "BackdropBlur", 0, 30, " px", repaintPreview);
+        }
+
+        // ---- Fonts
+        auto* fp = panel(rightCol, tr("Fonts"));
+        {
+            auto* parent = fp->parentWidget();
+            auto addFont = [&](const QString& label, const QString& sub, const QStringList& choices, const char* key,
+                               const QString& current) {
+                auto* cb = new QComboBox(parent);
+                cb->addItems(choices);
+                cb->setCurrentText(current);
+                cb->setMinimumWidth(148);
+                row(fp, label, sub, cb);
+                connect(cb, &QComboBox::currentTextChanged, this, [key](const QString& t) {
+                    APPLICATION->settings()->set(key, t);
+                    APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+                });
+            };
+            addFont(tr("Headline serif"), tr("Hero and page titles"), ElysiumTheme::displayFontChoices(), "FontDisplay",
+                    ElysiumTheme::displayFont());
+            addFont(tr("Mono labels"), tr("Small caps and numbers"), ElysiumTheme::monoFontChoices(), "FontMono", ElysiumTheme::monoFont());
+            auto* note = new QLabel(tr("All bundled fonts are open source (SIL OFL). Headlines refresh fully after a restart."), parent);
+            note->setObjectName("rowSub");
+            note->setWordWrap(true);
+            fp->addWidget(note);
+        }
+
         // panels keep their rows at the top instead of stretching them to match the taller column
         for (auto* pv : panels)
             pv->addStretch(1);
@@ -325,80 +434,12 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
         m_ui->verticalLayout->insertWidget(0, host);  // the sheet opens on these controls, not on the theme picker
     }
 
-    // Elysium: font choices (Customize)
     {
-        auto* box = new QGroupBox(tr("Fonts"), this);
-        auto* g = new QVBoxLayout(box);
-        auto addCombo = [&](const QString& label, const QStringList& choices, const char* key, const QString& current) {
-            auto* h = new QHBoxLayout();
-            h->addWidget(new QLabel(label, box));
-            auto* cb = new QComboBox(box);
-            cb->addItems(choices);
-            cb->setCurrentText(current);
-            h->addWidget(cb, 1);
-            g->addLayout(h);
-            connect(cb, &QComboBox::currentTextChanged, this, [key](const QString& t) {
-                APPLICATION->settings()->set(key, t);
-                APPLICATION->themeManager()->applyCurrentlySelectedTheme();
-            });
-        };
-        addCombo(tr("Headline serif"), ElysiumTheme::displayFontChoices(), "FontDisplay", ElysiumTheme::displayFont());
-        addCombo(tr("Mono labels"), ElysiumTheme::monoFontChoices(), "FontMono", ElysiumTheme::monoFont());
-        auto* note = new QLabel(tr("All bundled fonts are open source (SIL OFL). Headlines refresh fully after a restart."), box);
-        note->setObjectName("monoLabel");
-        note->setWordWrap(true);
-        g->addWidget(note);
-        m_ui->verticalLayout->insertWidget(2, box);
+        auto* guard = new WheelGuard(this);
+        for (auto* cb : findChildren<QComboBox*>())
+            cb->installEventFilter(guard);
     }
-    // Elysium: backdrop picker (Customize)
-    {
-        auto* box = new QGroupBox(tr("Backdrop"), this);
-        auto* v = new QVBoxLayout(box);
-        auto* st = APPLICATION->settings();
-        auto* preview = new BackdropPreview(box);
-        v->addWidget(preview);
-        auto* kind = new QComboBox(box);
-        for (const auto& k : Backdrops::kinds())
-            kind->addItem(Backdrops::label(k), k);
-        kind->setCurrentIndex(qMax(0, kind->findData(st->get("BackdropKind").toString())));
-        auto* row = new QHBoxLayout();
-        row->addWidget(new QLabel(tr("Style"), box));
-        row->addWidget(kind, 1);
-        auto* pick = new QPushButton(tr("Choose image..."), box);
-        row->addWidget(pick);
-        v->addLayout(row);
-        auto addSlider = [&](const QString& name, const char* key, int maxv) {
-            auto* h = new QVBoxLayout();
-            auto* l = new QLabel(name, box);
-            l->setObjectName("monoLabel");
-            auto* sl = new DripSlider(box);
-            sl->setRange(0, maxv);
-            sl->setValue(st->get(key).toInt());
-            h->addWidget(l);
-            h->addWidget(sl);
-            v->addLayout(h);
-            connect(sl, &QSlider::valueChanged, this, [key, preview](int x) {
-                APPLICATION->settings()->set(key, x);
-                preview->update();
-            });
-        };
-        addSlider(tr("Opacity"), "BackdropOpacity", 100);
-        addSlider(tr("Blur"), "BackdropBlur", 30);
-        connect(kind, &QComboBox::currentIndexChanged, this, [=] {
-            APPLICATION->settings()->set("BackdropKind", kind->currentData().toString());
-            preview->update();
-        });
-        connect(pick, &QPushButton::clicked, this, [=] {
-            const QString f = QFileDialog::getOpenFileName(this, tr("Backdrop image"), QString(), tr("Images (*.png *.jpg *.jpeg *.webp)"));
-            if (f.isEmpty())
-                return;
-            APPLICATION->settings()->set("BackdropImage", f);
-            APPLICATION->settings()->set("BackdropKind", "custom");
-            kind->setCurrentIndex(kind->findData("custom"));
-            preview->update();
-        });
-        m_ui->verticalLayout->insertWidget(1, box);
-    }
+
     m_ui->catPreview->setGraphicsEffect(new QGraphicsOpacityEffect(this));
 
     m_defaultFormat = QTextCharFormat(m_ui->consolePreview->currentCharFormat());

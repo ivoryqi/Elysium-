@@ -632,13 +632,16 @@ QLabel#tileKey { font-size: 10px; letter-spacing: 1.3px; color: #8A8A8E; font-we
 QLabel#tileValue { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; color: #EDEDEF; }
 QLabel#tileSub { font-size: 11px; color: #9A9AA0; }
 QWidget#settingsHost { background: transparent; }
-QWidget#settingsPanel { background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; }
-QLabel#panelHead { font-size: 10px; letter-spacing: 1.4px; color: #8A8A8E; font-weight: 600; padding-bottom: 4px; }
-QWidget#settingsRow { background: transparent; border-top: 1px solid rgba(255,255,255,0.055); }
+QWidget#settingsPanel { background: @panelBg@; border: 1px solid @panelEdge@; border-radius: 12px; }
+QLabel#panelHead { font-size: 10px; letter-spacing: 1.4px; color: @muted@; font-weight: 600; padding-bottom: 4px; }
+QWidget#settingsRow { background: transparent; border-top: 1px solid @rowDiv@; }
 QWidget#settingsRow[first="true"] { border-top: 0; }
-QLabel#rowLabel { font-size: 13px; color: #EDEDEF; }
-QLabel#rowSub { font-size: 11px; color: #8A8A8E; }
-QLabel#rowValue { font-family: "JetBrains Mono", "Azeret Mono", monospace; font-size: 11px; color: #C3C3C9; }
+QLabel#rowLabel { font-size: 13px; color: @text@; }
+QLabel#rowSub { font-size: 11px; color: @muted@; }
+QLabel#rowValue { font-family: "JetBrains Mono", "Azeret Mono", monospace; font-size: 11px; color: @muted@; }
+QPushButton#rowButton { background: @pillBg@; color: @text@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 14px; font-size: 12px; min-height: 24px; }
+QPushButton#rowButton:hover { background: @pillHover@; }
+QWidget#settingsPanel QComboBox { min-height: 24px; font-size: 12px; }
 QPushButton#switchBtn { background: rgba(255,255,255,0.16); border: 0; border-radius: 11px; }
 QPushButton#switchBtn:checked { background: rgba(237,237,239,0.92); }
 QPushButton#switchBtn:hover { background: rgba(255,255,255,0.24); }
@@ -843,6 +846,11 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
     subs("scrollHandle", rgba(p.text, p.dark ? 46 : 58));
     subs("rowOn", p.dark ? "rgba(255,255,255,44)" : "rgba(0,0,0,20)");
     subs("tableHead", p.dark ? "rgba(255,255,255,16)" : "rgba(0,0,0,12)");
+    // Settings panels: a card tinted against the window, a hairline between rows, and a divider
+    // that stays visible on both appearances.
+    subs("panelBg", p.dark ? QStringLiteral("rgba(255,255,255,0.045)") : QStringLiteral("rgba(255,255,255,0.62)"));
+    subs("panelEdge", p.dark ? QStringLiteral("rgba(255,255,255,0.07)") : QStringLiteral("rgba(0,0,0,0.09)"));
+    subs("rowDiv", p.dark ? QStringLiteral("rgba(255,255,255,0.055)") : QStringLiteral("rgba(0,0,0,0.06)"));
     subs("rXs", QString::number(Tokens::radiusXs) + "px");
     subs("rSm", QString::number(Tokens::radiusSm) + "px");
     subs("rMd", QString::number(Tokens::radiusMd) + "px");

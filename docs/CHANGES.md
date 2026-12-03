@@ -55,11 +55,22 @@ where it applies, and nothing here has been verified on a real compositor yet (x
   120,130,139; sidebar 23,24,24 -> 53,58,62 -> 82,89,97). Cards stay opaque, which is the next thing to
   soften.
 
+## Settings sheet: Backdrop and Fonts
+
+- Backdrop and Fonts are panels of control rows like Window, Command bar, Appearance and Motion: a preview
+  with a dashed "No backdrop" placeholder when no art is chosen, Style and Custom image rows, opacity and
+  blur as slider rows, and the two font pickers as rows with their OFL note underneath.
+- Scrolling the settings page no longer changes a setting: a combo box under the pointer used to swallow the
+  wheel and step through its items (scrolling the Appearance page switched the whole theme). Wheel events on
+  an unfocused combo now go to the scroll area.
+- Panel tint, edge, row divider, row label and row value colours come from the palette instead of hardcoded
+  dark greys, so the sheet reads correctly in light themes too.
+
 ## Known gaps
 
 - Blur has not been verified on a compositor (xvfb has none). Translucency now is: window opacity 100 / 72 /
   45 differ measurably over a light backdrop under xfwm4's compositor.
 - The two-button alert still has no screenshot (needs a dialog that is safe to trigger).
 - Settings still lands on the General page; the Appearance rework is one click away.
-- The Backdrop block on Appearance still uses the old layout (style combo, sliders, choose image).
+- Theme, Icons, Cat Pack and the console block on Appearance still use the old form layout.
 - No motion work has landed yet beyond the switch knob; page transitions and sheet motion are next.
