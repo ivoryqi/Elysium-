@@ -840,7 +840,7 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
         subs("groupPadBot", px(10));
     }
     // fully rounded: vern asked for round buttons, not rounded rectangles
-    subs("pill", "999px");
+    subs("pill", "14px");
     // pill buttons and sidebar selection, macOS/native-settings language: white pill on light,
     // frosted white wash on dark, and a solid dark (light theme) / near-white (dark theme) primary.
     subs("pillBg", p.dark ? "rgba(255,255,255,24)" : "rgba(255,255,255,236)");

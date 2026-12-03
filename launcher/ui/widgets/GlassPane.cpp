@@ -67,7 +67,8 @@ void GlassPane::paintEvent(QPaintEvent*)
     // Glass wash: keeps text readable over a busy backdrop.
     const QColor surface = pal.color(QPalette::Active, QPalette::Base);
     const QColor window = pal.color(QPalette::Active, QPalette::Window);
-    int alpha = int((dark ? 168 : 150) * ElysiumTheme::panelScale());
+    // Glass, not a solid card: the blurred backdrop has to read through. The panel-opacity setting scales this.
+    int alpha = int((dark ? 112 : 120) * ElysiumTheme::panelScale());
     // Elysium: glass is translucent dark, never tinted. Mixing the accent into the wash turned every
     // panel navy, which reads as a colour choice nobody made.
     QColor wash = surface;
@@ -76,10 +77,10 @@ void GlassPane::paintEvent(QPaintEvent*)
         const double lum = probe.pixelColor(0, 0).lightnessF();
         if (dark && lum > 0.5) {
             wash = window;
-            alpha = int(205 * ElysiumTheme::panelScale());
+            alpha = int(140 * ElysiumTheme::panelScale());
         } else if (!dark && lum < 0.45) {
             wash = QColor(255, 255, 255);
-            alpha = int(200 * ElysiumTheme::panelScale());
+            alpha = int(150 * ElysiumTheme::panelScale());
         }
     }
     if (m_frost) {
