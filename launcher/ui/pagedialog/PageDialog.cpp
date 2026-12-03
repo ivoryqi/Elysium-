@@ -1,3 +1,5 @@
+#include <QBoxLayout>
+#include <QTimer>
 /* Copyright 2013-2021 MultiMC Contributors
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -184,7 +186,8 @@ void PageDialog::useOneScroll()
             if (tw->count() == 1 || tw->tabBar()->isHidden()) {
                 tw->tabBar()->hide();
                 tw->setDocumentMode(true);
-                tw->setStyleSheet("QTabWidget::pane{border:none;background:transparent;top:0px;margin:0;padding:0;}");
+                tw->setStyleSheet("QTabWidget::pane{border:none;background:transparent;top:0px;margin:0;padding:0;} QTabBar{height:0px;max-height:0px;border:none;}");
+                tw->tabBar()->setFixedHeight(0);
                 if (auto* cw = tw->currentWidget(); cw && cw->layout())
                     cw->layout()->setContentsMargins(0, 0, 0, 0);
             }
@@ -192,7 +195,16 @@ void PageDialog::useOneScroll()
         w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         if (w->layout())
             w->layout()->activate();
-        const int ph = qMax(w->minimumSizeHint().height(), w->sizeHint().height());
+        int ph = qMax(w->minimumSizeHint().height(), w->sizeHint().height());
+        for (auto* tw : w->findChildren<QTabWidget*>())
+            if (tw->tabBar()->isHidden() && tw->currentWidget() && tw->currentWidget()->layout()) {
+                // The hidden strip still counts in the size hint; drop it and pin content to the top.
+                ph -= tw->tabBar()->sizeHint().height();
+                if (auto* v = qobject_cast<QBoxLayout*>(tw->currentWidget()->layout()))
+                    for (int i = 0; i < v->count(); ++i)
+                        if (auto* iw = v->itemAt(i)->widget())
+                            v->setAlignment(iw, Qt::AlignTop);
+            }
         w->setMinimumHeight(ph);
         w->setMaximumHeight(ph);
         cl->addWidget(w);
