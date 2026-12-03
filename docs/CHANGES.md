@@ -135,3 +135,6 @@ Static-frame cost of the shadows is inside the noise (under 0.7 ms). Their real 
 
 ## Done/Cancel pinned
 The sheet scrolls the whole dialog, so the button row used to sit below the fold on a small window. SheetOverlay now takes the dialog's button box out of its layout, reserves room for it at the bottom, and keeps it at the bottom of the visible area while the content scrolls underneath (FooterPin). Checked in a 1180x720 window with the Settings sheet: Done, Cancel and Help are visible at the bottom edge while the page content is clipped above. Other dialogs that go through SheetOverlay use the same path and are untested individually.
+
+## Resource pack / mod list Name column floor
+The Name column is the Stretch column; on a narrow window the ResizeToContents columns squeezed it to the icon, so the name read as blank and the Version column's "Unknown" looked like the name. A 240px floor now applies (ExternalResourcesPage, any list whose column 1 is Stretch: mods, resource packs, shaders, worlds if they share the page); the list scrolls sideways when it does not fit. Checked at 1180px with three test packs (names show). The narrow case that vern hit is not reproduced in the harness.

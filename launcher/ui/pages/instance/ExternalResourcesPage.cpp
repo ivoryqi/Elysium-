@@ -34,6 +34,7 @@
  */
 
 #include "ExternalResourcesPage.h"
+#include <QTreeView>
 #include "ui/MultiDecorationItemDelegate.h"
 #include "ui/dialogs/CustomMessageBox.h"
 #include "ui_ExternalResourcesPage.h"
@@ -53,6 +54,53 @@
 #include <QMenu>
 #include <QStyledItemDelegate>
 #include <algorithm>
+
+namespace {
+/// The Name column is the stretch column, so on a narrow window the columns that size to their contents
+/// squeezed it down to the icon and the pack name was clipped to nothing. Give it a floor and let the list
+/// scroll sideways instead.
+class NameColumnFloor : public QObject {
+   public:
+    NameColumnFloor(QTreeView* view, int column, int floor) : QObject(view), m_view(view), m_column(column), m_floor(floor)
+    {
+        view->viewport()->installEventFilter(this);
+        connect(view->header(), &QHeaderView::sectionResized, this, [this](int logical, int, int) {
+            if (logical != m_column)
+                fit();
+        });
+        QTimer::singleShot(0, this, [this] { fit(); });
+    }
+    void fit()
+    {
+        if (m_busy || !m_view)
+            return;
+        m_busy = true;
+        auto* h = m_view->header();
+        int others = 0;
+        for (int i = 0; i < h->count(); ++i)
+            if (i != m_column && !h->isSectionHidden(i))
+                others += h->sectionSize(i);
+        h->setSectionResizeMode(m_column, QHeaderView::Fixed);
+        h->resizeSection(m_column, qMax(m_floor, m_view->viewport()->width() - others));
+        m_view->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        m_busy = false;
+    }
+
+   protected:
+    bool eventFilter(QObject* o, QEvent* e) override
+    {
+        if (e->type() == QEvent::Resize)
+            fit();
+        return QObject::eventFilter(o, e);
+    }
+
+   private:
+    QTreeView* m_view;
+    int m_column;
+    int m_floor;
+    bool m_busy = false;
+};
+}  // namespace
 
 ExternalResourcesPage::ExternalResourcesPage(MinecraftInstance* instance, ResourceFolderModel* model, QWidget* parent)
     : QMainWindow(parent)
@@ -78,6 +126,8 @@ ExternalResourcesPage::ExternalResourcesPage(MinecraftInstance* instance, Resour
     for (int i = 0; i < resizeModes.count(); ++i) {
         m_ui->treeView->header()->setSectionResizeMode(i, resizeModes[i]);
     }
+    if (resizeModes.count() > 1 && resizeModes[1] == QHeaderView::Stretch)
+        new NameColumnFloor(m_ui->treeView, 1, 240);
 
     m_ui->treeView->installEventFilter(this);
 
