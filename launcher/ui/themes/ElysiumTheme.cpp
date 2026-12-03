@@ -634,9 +634,14 @@ QWidget#settingsHost { background: transparent; }
 QWidget#settingsPanel { background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; }
 QLabel#panelHead { font-size: 10px; letter-spacing: 1.4px; color: #8A8A8E; font-weight: 600; padding-bottom: 4px; }
 QWidget#settingsRow { background: transparent; border-top: 1px solid rgba(255,255,255,0.055); }
+QWidget#settingsRow[first="true"] { border-top: 0; }
 QLabel#rowLabel { font-size: 13px; color: #EDEDEF; }
 QLabel#rowSub { font-size: 11px; color: #8A8A8E; }
 QLabel#rowValue { font-family: "JetBrains Mono", "Azeret Mono", monospace; font-size: 11px; color: #C3C3C9; }
+QPushButton#switchBtn { background: rgba(255,255,255,0.16); border: 0; border-radius: 11px; }
+QPushButton#switchBtn:checked { background: rgba(237,237,239,0.92); }
+QPushButton#switchBtn:hover { background: rgba(255,255,255,0.24); }
+QPushButton#switchBtn:checked:hover { background: #FFFFFF; }
 QPushButton#accentChip { border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); }
 QPushButton#accentChip[active="true"] { border: 2px solid rgba(255,255,255,0.85); }
 QWidget#segmented { background: #262626; border-radius: 8px; padding: 2px; }

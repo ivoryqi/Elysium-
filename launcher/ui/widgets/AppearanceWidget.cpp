@@ -109,6 +109,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
         cols->addLayout(leftCol, 1);
         cols->addLayout(rightCol, 1);
 
+        QList<QVBoxLayout*> panels;
         auto panel = [&](QVBoxLayout* col, const QString& title) {
             auto* p = new QWidget(host);
             p->setObjectName("settingsPanel");
@@ -119,12 +120,14 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             head->setObjectName("panelHead");
             pv->addWidget(head);
             col->addWidget(p);
+            panels.append(pv);
             return pv;
         };
         auto row = [](QVBoxLayout* pv, const QString& label, const QString& sub, QWidget* control) {
             auto* parent = pv->parentWidget();
             auto* r = new QWidget(parent);
             r->setObjectName("settingsRow");
+            r->setProperty("first", pv->count() <= 1);
             auto* rl = new QHBoxLayout(r);
             rl->setContentsMargins(0, 9, 0, 9);
             rl->setSpacing(12);
@@ -143,7 +146,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             pv->addWidget(r);
             return r;
         };
-        auto sliderRow = [&](QVBoxLayout* pv, const QString& label, const QString& sub, const char* key, int lo, int hi, const QString& suffix) {
+        auto sliderRow = [&](QVBoxLayout* pv, const QString& label, const QString& sub, const char* key, int lo, int hi, const QString&) {
             auto* parent = pv->parentWidget();
             auto* wrap = new QWidget(parent);
             auto* wl = new QHBoxLayout(wrap);
@@ -155,15 +158,9 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             const int v0 = cur.isValid() ? qBound(lo, cur.toInt(), hi) : hi;
             sl->setValue(v0);
             sl->setFixedWidth(140);
-            auto* val = new QLabel(QString::number(v0) + suffix, wrap);
-            val->setObjectName("rowValue");
-            val->setFixedWidth(48);
-            val->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
             wl->addWidget(sl);
-            wl->addWidget(val);
             row(pv, label, sub, wrap);
-            connect(sl, &QSlider::valueChanged, this, [key, val, suffix](int x) {
-                val->setText(QString::number(x) + suffix);
+            connect(sl, &QSlider::valueChanged, this, [key](int x) {
                 APPLICATION->settings()->set(key, x);
                 APPLICATION->themeManager()->applyCurrentlySelectedTheme();
             });
@@ -172,14 +169,18 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
 
         // ---- Window
         auto* wp = panel(leftCol, tr("Window"));
-        sliderRow(wp, tr("Window opacity"), tr("How much of the desktop shows through"), "WindowOpacity", Tokens::windowOpacityMin, 100, "%");
-        sliderRow(wp, tr("Panel opacity"), tr("Sidebar, cards and the top bar"), "PanelOpacity", Tokens::panelOpacityMin, 100, "%");
+        sliderRow(wp, tr("Window opacity"), tr("Desktop showing through"), "WindowOpacity", Tokens::windowOpacityMin, 100, "%");
+        sliderRow(wp, tr("Panel opacity"), tr("Sidebar, cards, top bar"), "PanelOpacity", Tokens::panelOpacityMin, 100, "%");
         sliderRow(wp, tr("Glass blur"), tr("Blur behind the window"), "GlassBlur", 0, Tokens::glassBlurMax, " px");
         {
-            auto* sw = new InkCheckBox(QString(), wp->parentWidget());
+            auto* sw = new QPushButton(wp->parentWidget());
+            sw->setObjectName("switchBtn");
+            sw->setCheckable(true);
             sw->setChecked(!st->get("WindowTranslucent").toBool());
+            sw->setFixedSize(38, 22);
+            sw->setCursor(Qt::PointingHandCursor);
             row(wp, tr("Reduce transparency"), tr("Solid surfaces, no blur"), sw);
-            connect(sw, &QCheckBox::toggled, this, [](bool on) {
+            connect(sw, &QPushButton::toggled, this, [](bool on) {
                 APPLICATION->settings()->set("WindowTranslucent", !on);
                 APPLICATION->themeManager()->applyCurrentlySelectedTheme();
             });
@@ -187,7 +188,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
 
         // ---- Command bar
         auto* cp = panel(leftCol, tr("Command bar"));
-        sliderRow(cp, tr("Command bar opacity"), tr("Its own translucency, separate from panels"), "CommandBarOpacity", 35, 100, "%");
+        sliderRow(cp, tr("Command bar opacity"), tr("Separate from panels"), "CommandBarOpacity", 35, 100, "%");
         {
             auto* key = new QLabel(tr("Ctrl K"), cp->parentWidget());
             key->setObjectName("rowValue");
@@ -238,6 +239,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             }
             auto* custom = new QPushButton(tr("Custom"), wrap);
             custom->setObjectName("ghostPill");
+            custom->setMinimumWidth(70);
             custom->setCursor(Qt::PointingHandCursor);
             connect(custom, &QPushButton::clicked, this, [this, pick, st] {
                 QColor start(st->get("AccentColor").toString());
@@ -286,13 +288,20 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
         auto* mp = panel(rightCol, tr("Motion"));
         {
             auto* parent = mp->parentWidget();
-            auto* sw = new InkCheckBox(QString(), parent);
+            auto* sw = new QPushButton(parent);
+            sw->setObjectName("switchBtn");
+            sw->setCheckable(true);
             sw->setChecked(st->get("ReduceMotion").toBool());
+            sw->setFixedSize(38, 22);
+            sw->setCursor(Qt::PointingHandCursor);
             row(mp, tr("Reduce motion"), tr("Cross-fades only, no slides or scale"), sw);
-            connect(sw, &QCheckBox::toggled, this, [](bool on) { APPLICATION->settings()->set("ReduceMotion", on); });
+            connect(sw, &QPushButton::toggled, this, [](bool on) { APPLICATION->settings()->set("ReduceMotion", on); });
         }
 
-        m_ui->verticalLayout->insertWidget(1, host);
+        // panels keep their rows at the top instead of stretching them to match the taller column
+        for (auto* pv : panels)
+            pv->addStretch(1);
+        m_ui->verticalLayout->insertWidget(0, host);  // the sheet opens on these controls, not on the theme picker
     }
 
     // Elysium: font choices (Customize)

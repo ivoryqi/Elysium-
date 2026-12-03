@@ -1,0 +1,47 @@
+# Elysium Launcher — change log
+
+A running list of what changed, newest last, so the work can be summarised without reading every commit.
+Each entry names the commit it landed in. Built = compiles and runs under xvfb; tested on Hyprland is noted
+where it applies, and nothing here has been verified on a real compositor yet (xvfb has no blur).
+
+## Appearance and chrome
+
+- `7aa06e6` Menus: rows painted by the Elysium style — dimmed shortcut column, 4px inset selection, no mnemonic
+  underlines, panel #2D2D2D with a #5A5A5A edge, radius 13, 24px row pitch, separators inset 12px.
+- `5c1b601` Alerts: full-width stacked 34px pills, light primary pill, #2C2C2E for the rest; sheet card
+  #1A1A1B with a 1px rim and 18px radius.
+- `ae9cf21` Top bar capsules #191919, 34px tall, radius 17.
+- `1018c27` Sidebar: 24px rows, 7px radius, selection at 12% white, headers #8A8A8E.
+- `187145a` A fresh profile always starts on the dark theme; the old icon rail is hidden from the first paint;
+  sidebar plane at rgba(18,18,20,0.62).
+- `1de8e7a` Top bar: 13px bottom padding.
+- `87a9db4` Settings opens as an in-window sheet instead of a separate window.
+- `8d8997c` Top bar: the page label is gone, capsules aligned to the wordmark's cap-height centre.
+- `b314383` Top bar: exactly 6px between neighbouring capsules.
+- `ec0a377` Top row 2px lower; buttons fully rounded (@pill@ 999px); command bar scrollbar hidden and the bar
+  made genuinely translucent (WA_TranslucentBackground, default opacity 58).
+- `89cac99` Command bar has its own opacity setting (35-100, default 78 at the time, 58 after ec0a377) with a
+  slider in Appearance > Translucency.
+
+## Home
+
+- `c77c762` Home A: continue-playing hero, three stat tiles (instances, last played, selected) and a four-across
+  library shelf. Cards select on click, launch on double click.
+- `d8849de` Covers: three seeded structures (gradient mesh, contour lines, faceted shards) with loader-family
+  tinting, stable per instance name.
+- `cc9df4a` Custom cover per instance: right-click a card, choose an image; stored at
+  `<instance>/.elysium/cover.<ext>`, centre-cropped for both card and hero.
+
+## Settings
+
+- Appearance rebuilt as panels of control rows (label, description, control at the trailing edge): Window
+  (opacity, panel opacity, glass blur, reduce transparency), Command bar (opacity, shortcut), Appearance
+  (accent swatches with neutral first, segmented density), Motion (reduce motion). The theme, icons, backdrop
+  and font pickers stay below.
+
+## Known gaps
+
+- Blur and translucency have not been verified on a compositor; xvfb shows translucent surfaces over black.
+- The two-button alert still has no screenshot (needs a dialog that is safe to trigger).
+- Settings still lands on the General page; the Appearance rework is one click away.
+- No motion work has landed yet beyond what already existed.
