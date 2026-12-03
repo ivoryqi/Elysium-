@@ -596,8 +596,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         library->setBare(true);  // banner cards float on the window surface, same as Home
         library->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool());
         auto* lv = new QVBoxLayout(library);
-        lv->setContentsMargins(40, 34, 40, 0);
-        lv->setSpacing(20);
+        lv->setContentsMargins(32, 32, 32, 0);
+        lv->setSpacing(24);
         auto* top = new QHBoxLayout();
         auto* titles = new QVBoxLayout();
         titles->setSpacing(0);
@@ -641,7 +641,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             card->setObjectName("emptyCard");
             card->setMaximumWidth(560);
             auto* cv = new QVBoxLayout(card);
-            cv->setContentsMargins(32, 30, 32, 28);
+            cv->setContentsMargins(32, 32, 32, 32);
             cv->setSpacing(10);
             auto* kick = new QLabel(tr("NOTHING HERE YET"), card);
             kick->setObjectName("monoAccent");
@@ -678,7 +678,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             m_noMatchCard->setObjectName("emptyCard");
             m_noMatchCard->setMaximumWidth(560);
             auto* nv = new QVBoxLayout(m_noMatchCard);
-            nv->setContentsMargins(32, 30, 32, 28);
+            nv->setContentsMargins(32, 32, 32, 32);
             nv->setSpacing(10);
             auto* nkick = new QLabel(tr("NO MATCHES"), m_noMatchCard);
             nkick->setObjectName("monoAccent");
@@ -748,7 +748,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             wl->addWidget(cardFrame);
             auto* cl = new QVBoxLayout(cardFrame);
             cl->setContentsMargins(20, 20, 20, 20);
-            cl->setSpacing(14);
+            cl->setSpacing(16);
             m_changeIconButton->setParent(cardFrame);
             m_changeIconButton->setIconSize({ 128, 128 });
             m_changeIconButton->setMinimumHeight(176);
@@ -891,14 +891,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             gridLink->hide();
             left->setMinimumWidth(520);
             auto* lvl = new QVBoxLayout(left);
-            lvl->setContentsMargins(24, 20, 24, 24);
-            lvl->setSpacing(14);
+            lvl->setContentsMargins(24, 24, 24, 24);
+            lvl->setSpacing(16);
 
             // page header: serif title, quiet subtitle, actions at the trailing edge
             auto* head = new QHBoxLayout();
-            head->setSpacing(10);
+            head->setSpacing(8);
             auto* hcol = new QVBoxLayout();
-            hcol->setSpacing(2);
+            hcol->setSpacing(4);
             auto* hello = new QLabel(tr("Welcome back"), left);
             hello->setObjectName("pageTitle");
             auto* helloSub = new QLabel(tr("Your instances, mods and packs, all in one place."), left);
@@ -928,7 +928,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             auto* recentCard = new GlassPane(left, Tokens::radiusLg);
             recentCard->setObjectName("recentCard");
             auto* rv = new QVBoxLayout(recentCard);
-            rv->setContentsMargins(12, 12, 12, 12);
+            rv->setContentsMargins(16, 16, 16, 16);
             rv->setSpacing(4);
             auto* rh = new QHBoxLayout();
             rh->setSpacing(8);
@@ -952,7 +952,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             sea->setObjectName("seaPane");
             connect(APPLICATION, &Application::globalSettingsApplied, split, [split] { split->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool()); });
             auto* sv = new QVBoxLayout(sea);
-            sv->setContentsMargins(28, 24, 28, 24);
+            sv->setContentsMargins(24, 24, 24, 24);
             sv->setSpacing(12);
             sv->addStretch(1);
             m_thumbHost = new GlassPane(sea, 24, true);
@@ -1190,12 +1190,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             m_dropOverlay->setAttribute(Qt::WA_TransparentForMouseEvents, true);
             m_dropOverlay->hide();
             auto* ol = new QVBoxLayout(m_dropOverlay);
-            ol->setContentsMargins(40, 40, 40, 40);
+            ol->setContentsMargins(32, 32, 32, 32);
             auto* card = new QFrame(m_dropOverlay);
             card->setObjectName("dropCard");
             card->setMaximumWidth(460);
             auto* cv = new QVBoxLayout(card);
-            cv->setContentsMargins(28, 24, 28, 24);
+            cv->setContentsMargins(24, 24, 24, 24);
             cv->setSpacing(8);
             auto* kick = new QLabel(tr("DROP TO IMPORT"), card);
             kick->setObjectName("monoAccent");

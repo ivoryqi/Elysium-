@@ -27,6 +27,7 @@
 #include <QMenu>
 #include <QTimer>
 #include <QLabel>
+#include <QGridLayout>
 #include <QMessageBox>
 #include "Application.h"
 #include "settings/SettingsObject.h"
@@ -125,16 +126,31 @@ class PopupGlass : public QObject {
             // pixmap that Qt draws in the platform icon theme.
             else if (auto* box = qobject_cast<QMessageBox*>(watched)) {
                 if (auto* icon = box->findChild<QLabel*>("qt_msgboxex_icon_label")) {
-                    // Hiding alone leaves the icon's column reserved, which pushes the text right and
-                    // leaves a wide empty gutter; take it out of the layout instead.
-                    if (auto* layout = box->layout())
-                        layout->removeWidget(icon);
-                    icon->hide();
-                    icon->setParent(nullptr);
+                    // The stock pixmap is wrong for a sheet, but removing the label does not work:
+                    // QMessageBox re-adds its icon in showEvent, after this filter, so the column
+                    // comes back. Collapse it in place instead - no pixmap, zero size, and no grid
+                    // spacing around column 0 - so the text starts at the sheet's own padding.
+                    icon->setPixmap(QPixmap());
+                    icon->setFixedSize(0, 0);
+                    icon->setStyleSheet("min-width:0;max-width:0;min-height:0;max-height:0;padding:0;margin:0;");
+                    if (auto* grid = qobject_cast<QGridLayout*>(box->layout())) {
+                        grid->setHorizontalSpacing(0);
+                        grid->setColumnMinimumWidth(0, 0);
+                    }
                 }
                 // With the icon gone the box has to size itself to the text again, or the sentence
                 // is clipped at the width the icon used to take.
                 QTimer::singleShot(0, box, [box] {
+                    if (auto* layout = box->layout())
+                        layout->activate();
+                    box->adjustSize();
+                    // Give the text column whatever the buttons left over, so the sentence uses the
+                    // sheet instead of wrapping early into a wide empty margin.
+                    if (auto* text = box->findChild<QLabel*>("qt_msgbox_label")) {
+                        QLayout* lay = box->layout();
+                        const int pad = lay ? lay->contentsMargins().left() + lay->contentsMargins().right() : 24;
+                        text->setMinimumWidth(qMax(0, box->width() - pad));
+                    }
                     if (auto* layout = box->layout())
                         layout->activate();
                     box->adjustSize();
@@ -372,8 +388,13 @@ QLineEdit:disabled, QSpinBox:disabled, QComboBox:disabled { color: @muted@; back
 QComboBox QAbstractItemView { background: @popup@; border: 1px solid @glassBorder@; border-radius: @rSm@; padding: 4px; selection-background-color: @accent@; selection-color: @accentText@; outline: 0; }
 
 /* ---- Lists / tables / trees ---- */
-QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @glass@; alternate-background-color: transparent; border: 1px solid @glassBorder@; border-radius: @rSm@; padding: 4px; gridline-color: @border@; }
-QListView::item, QTreeView::item, QTableView::item { padding: @itemPadY@ @itemPadX@; border-radius: @rXs@; }
+QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @glass@; alternate-background-color: transparent; border: 1px solid @glassBorder@; border-radius: @rSm@; padding: 4px; gridline-color: transparent; }
+QListView::item, QTreeView::item { padding: @itemPadY@ @itemPadX@; border-radius: @rXs@; }
+/* A table row is one band, not a row of separate pills: no per-cell radius, no gridlines, so a
+   selected row reads as a single continuous selection the way a macOS outline view does. */
+QTableView::item, QTableWidget::item { padding: 0 @itemPadX@; border: none; border-radius: 0; }
+QTreeView#treeView::item, QTreeView#treeView::branch { border: none; border-radius: 0; }
+QTreeView#treeView::item { padding: 0 @itemPadX@; }
 QListView::item:hover, QTreeView::item:hover, QTableView::item:hover { background: @surfaceHi@; }
 QListView::item:selected, QTreeView::item:selected, QTableView::item:selected { background: @selBg@; color: @text@; }
 QHeaderView { background: transparent; }
@@ -711,7 +732,7 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
     subs("rowSel", p.dark ? "rgba(255,255,255,44)" : "rgba(255,255,255,242)");
     subs("rowHover", p.dark ? "rgba(255,255,255,20)" : "rgba(0,0,0,12)");
     subs("scrollHandle", rgba(p.text, p.dark ? 46 : 58));
-    subs("rowOn", p.dark ? "rgba(255,255,255,32)" : "rgba(0,0,0,20)");
+    subs("rowOn", p.dark ? "rgba(255,255,255,44)" : "rgba(0,0,0,20)");
     subs("tableHead", p.dark ? "rgba(255,255,255,16)" : "rgba(0,0,0,12)");
     subs("rXs", QString::number(Tokens::radiusXs) + "px");
     subs("rSm", QString::number(Tokens::radiusSm) + "px");
@@ -755,7 +776,7 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
     subs("frost", p.dark ? QString("rgba(255,255,255,22)") : QString("rgba(255,255,255,150)"));
     subs("frostHi", p.dark ? QString("rgba(255,255,255,42)") : QString("rgba(255,255,255,215)"));
     // Selection is a neutral frost lift; the accent stays on controls, never on a row.
-    subs("selBg", p.dark ? QString("rgba(255,255,255,46)") : QString("rgba(0,0,0,26)"));
+    subs("selBg", p.dark ? QString("rgba(255,255,255,44)") : QString("rgba(0,0,0,26)"));
     subs("frostEdge", p.dark ? QString("rgba(255,255,255,46)") : QString("rgba(255,255,255,235)"));
     subs("glassBorder", p.dark ? QString("rgba(255,255,255,40)") : QString("rgba(255,255,255,230)"));
     s.replace("\"Crimson Pro\"", "\"" + displayFont() + "\"");
