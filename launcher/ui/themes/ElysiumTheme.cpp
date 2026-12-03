@@ -615,12 +615,12 @@ QPushButton#topAction:hover { background: @pillHover@; }
 QPushButton#topPrimary { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: 17px; padding: 0 18px; min-height: 34px; max-height: 34px; font-size: 13px; font-weight: 600; }
 QPushButton#topPrimary:hover { background: @primaryBg@; }
 QLabel#sidebarWordmark { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; color: @text@; padding: 0 8px; }
-QLabel#sidebarSection { font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @muted@; padding: 0 10px 4px 10px; }
-QPushButton#sidebarSection { background: transparent; border: 0; border-radius: @rXs@; text-align: left; font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @muted@; padding: 2px 10px 4px 10px; min-height: 16px; }
+QLabel#sidebarSection { font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @sideHeader@; padding: 0 10px 4px 10px; }
+QPushButton#sidebarSection { background: transparent; border: 0; border-radius: @rXs@; text-align: left; font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @sideHeader@; padding: 2px 10px 4px 10px; min-height: 16px; }
 QPushButton#sidebarSection:hover { color: @text@; }
-QPushButton#sidebarItem { background: transparent; border: 1px solid transparent; border-radius: @pill@; text-align: left; padding: 0 10px; min-height: 28px; max-height: 28px; font-size: 13px; color: @text@; }
+QPushButton#sidebarItem { background: transparent; border: 1px solid transparent; border-radius: 7px; text-align: left; padding: 0 10px; min-height: 24px; max-height: 24px; font-size: 13px; color: @text@; }
 QPushButton#sidebarItem:hover { background: @frost@; }
-QPushButton#sidebarItem:checked { background: @rowSel@; border: 1px solid transparent; font-weight: 500; }
+QPushButton#sidebarItem:checked { background: @sideSel@; border: 1px solid transparent; font-weight: 500; }
 QPushButton#sidebarItem:disabled { color: @muted@; background: transparent; }
 QLabel#logoDot { background: @accent@; border-radius: @rMd@; border: 1px solid transparent; }
 QLabel#monoLabel { font-family: "Manrope", "DejaVu Sans"; font-size: 10px; letter-spacing: 2px; color: @muted@; }
@@ -818,6 +818,8 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
         subs("glassStrong", rgba(p.surface, tier(p.dark ? Tokens::glassStrongAlphaDark : Tokens::glassStrongAlphaLight)));
         // A sheet is a near-opaque card in macOS: content behind it must not read through the text.
         subs("sheetFill", rgba(p.surface, p.dark ? 247 : 250));
+        subs("sideSel", p.dark ? QStringLiteral("rgba(255,255,255,0.12)") : rgba(p.border, 150));
+        subs("sideHeader", p.dark ? QStringLiteral("#8A8A8E") : rgba(p.muted, 255));
         subs("sheetCard", p.dark ? QStringLiteral("#1A1A1B") : rgba(p.surface, 252));
         subs("sheetRim", p.dark ? QStringLiteral("rgba(255,255,255,0.16)") : rgba(p.border, 200));
         // A field needs a visible bed and edge on both appearances: white on white is not a field.
