@@ -197,6 +197,30 @@ QString profileInUseFilter(const QString& profile, bool used)
 }
 }  // namespace
 
+/* Elysium: the command chip carries a keyboard hint at its trailing edge. On a narrow window the
+ * hint and the placeholder collide, so the hint is dropped before the label has to fight it. */
+class CommandChipFit : public QObject {
+   public:
+    CommandChipFit(QPushButton* chip, QLabel* key) : QObject(chip), m_chip(chip), m_key(key)
+    {
+        chip->installEventFilter(this);
+    }
+
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (watched == m_chip && event->type() == QEvent::Resize) {
+            const int textWidth = m_chip->fontMetrics().horizontalAdvance(m_chip->text());
+            const int keyWidth = m_key->sizeHint().width() + 26;
+            m_key->setVisible(m_chip->width() >= textWidth + keyWidth + 26);
+        }
+        return QObject::eventFilter(watched, event);
+    }
+
+   private:
+    QPushButton* m_chip = nullptr;
+    QLabel* m_key = nullptr;
+};
+
 /* Elysium: hosts the instance content pages (mods, resource packs, shader packs, worlds) inside the main
  * window instead of opening a separate instance window. Pages are built on first use and thrown away
  * when the selected instance changes. */
@@ -1000,7 +1024,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 chip->setObjectName("topSearch");
                 chip->setAutoDefault(false);
                 chip->setCursor(Qt::PointingHandCursor);
-                chip->setMinimumWidth(360);
+                chip->setMinimumWidth(210);
                 chip->setMinimumHeight(32);
                 auto* chipLay = new QHBoxLayout(chip);
                 chipLay->setContentsMargins(0, 0, 8, 0);
@@ -1010,6 +1034,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 key->setAttribute(Qt::WA_TransparentForMouseEvents);
                 chipLay->addWidget(key);
                 connect(chip, &QPushButton::clicked, this, &MainWindow::openCommandBar);
+                new CommandChipFit(chip, key);
                 top->addWidget(chip);
                 auto* sp = new QWidget(top);
                 sp->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);

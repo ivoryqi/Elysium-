@@ -398,8 +398,8 @@ QLabel#homeRowName { font-size: 14px; font-weight: 600; color: @text@; backgroun
 QPushButton#pillAction, QPushButton#heroGhostSmall, QPushButton#heroGhost { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 15px; min-height: 28px; max-height: 28px; color: @text@; font-size: 13px; font-weight: 500; }
 QPushButton#pillAction:hover, QPushButton#heroGhostSmall:hover, QPushButton#heroGhost:hover { background: @pillHover@; }
 QToolBar#topBar { background: transparent; border: none; spacing: 8px; padding: 10px 24px 0 24px; }
-QPushButton#topSearch { background: rgba(255,255,255,22); border: 1px solid rgba(255,255,255,38); border-radius: @rMd@; text-align: left; padding: 0 80px 0 14px; min-height: 32px; max-height: 32px; color: @text@; font-size: 13px; }
-QPushButton#topSearch:hover { background: rgba(255,255,255,36); }
+QPushButton#topSearch { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rMd@; text-align: left; padding: 0 80px 0 14px; min-height: 32px; max-height: 32px; color: @text@; font-size: 13px; }
+QPushButton#topSearch:hover { background: @frostHi@; }
 QLabel#keyChip { font-family: "Manrope", "DejaVu Sans"; font-size: 9px; letter-spacing: 1px; color: @text@; background: rgba(255,255,255,26); border: 1px solid rgba(255,255,255,30); border-radius: @rSm@; padding: 2px 6px; }
 QPushButton#topAction { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 14px; min-height: 28px; max-height: 28px; font-size: 13px; font-weight: 500; color: @text@; }
 QPushButton#topAction:hover { background: @pillHover@; }
