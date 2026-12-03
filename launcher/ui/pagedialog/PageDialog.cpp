@@ -20,6 +20,13 @@
 #include <QPushButton>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
+#include <QGridLayout>
+#include <QLabel>
+#include <QScrollArea>
+#include <QScrollBar>
+#include <QStackedLayout>
+#include <QButtonGroup>
+#include "ui/pages/BasePage.h"
 
 #include "Application.h"
 #include "settings/SettingsObject.h"
@@ -89,4 +96,137 @@ bool PageDialog::handleClose()
 
     emit applied();
     return true;
+}
+
+void PageDialog::useOneScroll()
+{
+    auto* grid = qobject_cast<QGridLayout*>(m_container->layout());
+    if (!grid)
+        return;
+    m_container->hidePageList();
+    if (auto* title = m_container->findChild<QLabel*>("pageHeader")) {
+        title->setObjectName("sheetTitle");
+        title->setText(tr("Settings"));
+        title->style()->unpolish(title);
+        title->style()->polish(title);
+    }
+    // The old stacked area stays empty and hidden.
+    if (auto* item = grid->itemAtPosition(1, 1)) {
+        if (auto* stack = qobject_cast<QStackedLayout*>(item->layout())) {
+            if (stack->count() > 0 && stack->widget(0))
+                stack->widget(0)->hide();
+        }
+        grid->removeItem(item);
+    }
+
+    auto* wrap = new QWidget(m_container);
+    auto* wl = new QHBoxLayout(wrap);
+    wl->setContentsMargins(0, 0, 0, 0);
+    wl->setSpacing(18);
+
+    auto* scroll = new QScrollArea(wrap);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scroll->setStyleSheet("QScrollArea{background:transparent;border:none;} QScrollArea > QWidget > QWidget{background:transparent;}");
+    scroll->viewport()->setAutoFillBackground(false);
+    auto* content = new QWidget();
+    content->setAttribute(Qt::WA_TranslucentBackground);
+    auto* cl = new QVBoxLayout(content);
+    cl->setContentsMargins(0, 0, 10, 0);
+    cl->setSpacing(10);
+    scroll->setWidget(content);
+    wl->addWidget(scroll, 1);
+
+    auto* index = new QVBoxLayout();
+    index->setSpacing(2);
+    auto* cap = new QLabel(tr("ON THIS PAGE"), wrap);
+    cap->setObjectName("monoLabel");
+    index->addWidget(cap);
+    index->addSpacing(6);
+    auto* group = new QButtonGroup(wrap);
+    group->setExclusive(true);
+
+    QList<QWidget*> sections;
+    QList<QPushButton*> buttons;
+    QHash<BasePage*, QWidget*> byPage;
+    for (BasePage* page : m_container->getPages()) {
+        auto* w = dynamic_cast<QWidget*>(page);
+        if (!w || !page->shouldDisplay())
+            continue;
+        auto* head = new QLabel(page->displayName(), content);
+        QFont f = head->font();
+        f.setPointSize(f.pointSize() + 4);
+        f.setWeight(QFont::DemiBold);
+        head->setFont(f);
+        cl->addSpacing(8);
+        cl->addWidget(head);
+        w->setParent(content);
+        // A page that scrolls inside itself must not: the whole sheet scrolls once. Give each inner
+        // scroll area the full height of what it holds.
+        for (auto* sa : w->findChildren<QScrollArea*>()) {
+            if (!sa->widget())
+                continue;
+            sa->setWidgetResizable(true);
+            sa->setFrameShape(QFrame::NoFrame);
+            sa->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+            sa->widget()->adjustSize();
+            const int h = sa->widget()->minimumSizeHint().height() + 4;
+            sa->setMinimumHeight(h);
+            sa->setMaximumHeight(h);
+        }
+        w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        if (w->layout())
+            w->layout()->activate();
+        const int ph = qMax(w->minimumSizeHint().height(), w->sizeHint().height());
+        w->setMinimumHeight(ph);
+        w->setMaximumHeight(ph);
+        cl->addWidget(w);
+        w->show();
+        page->opened();
+        sections.append(head);
+        byPage.insert(page, head);
+
+        auto* b = new QPushButton(page->displayName(), wrap);
+        b->setCheckable(true);
+        b->setFlat(true);
+        b->setAutoDefault(false);
+        b->setCursor(Qt::PointingHandCursor);
+        b->setStyleSheet("QPushButton{text-align:left;padding:7px 12px;border:none;border-radius:10px;background:transparent;}"
+                         "QPushButton:hover{background:rgba(255,255,255,0.07);}"
+                         "QPushButton:checked{background:rgba(255,255,255,0.16);}");
+        group->addButton(b);
+        index->addWidget(b);
+        buttons.append(b);
+        QWidget* target = head;
+        connect(b, &QPushButton::clicked, scroll, [scroll, target] { scroll->verticalScrollBar()->setValue(target->y() - 4); });
+    }
+    cl->addStretch(1);
+    index->addStretch(1);
+    auto* idxHost = new QWidget(wrap);
+    idxHost->setFixedWidth(170);
+    idxHost->setLayout(index);
+    wl->addWidget(idxHost);
+
+    connect(scroll->verticalScrollBar(), &QScrollBar::valueChanged, scroll, [scroll, sections, buttons](int v) {
+        int cur = 0;
+        for (int i = 0; i < sections.size(); ++i)
+            if (sections[i]->y() - 40 <= v)
+                cur = i;
+        if (cur < buttons.size())
+            buttons[cur]->setChecked(true);
+    });
+    if (!buttons.isEmpty())
+        buttons.first()->setChecked(true);
+
+    auto scrollTo = [scroll, byPage](BasePage* selected) {
+        if (QWidget* t = byPage.value(selected))
+            QMetaObject::invokeMethod(scroll, [scroll, t] { scroll->verticalScrollBar()->setValue(t->y() - 4); }, Qt::QueuedConnection);
+    };
+    connect(m_container, &PageContainer::selectedPageChanged, this, [scrollTo](BasePage*, BasePage* sel) { scrollTo(sel); });
+    scrollTo(m_container->selectedPage());
+
+    grid->addWidget(wrap, 1, 1, 1, 1);
+    grid->setColumnStretch(0, 0);
+    grid->setColumnStretch(1, 1);
 }

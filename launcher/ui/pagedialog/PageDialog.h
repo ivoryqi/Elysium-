@@ -27,6 +27,9 @@ class PageDialog : public QDialog {
 
     PageContainer* container() const { return m_container; }
 
+    /// One long scrolling page: every settings page under its own heading, with an "On this page" index at the right.
+    void useOneScroll();
+
    signals:
     void applied();
 

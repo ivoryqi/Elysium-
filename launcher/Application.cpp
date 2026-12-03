@@ -1846,7 +1846,7 @@ void Application::ShowGlobalSettings(class QWidget* parent, QString openPage)
     // Settings reads as a sheet with a segmented strip of pages across the top, not a window with a
     // rail down the side: nine pages do not need a whole column of the card.
     if (auto* container = dlg->container())
-        container->setTopTabs(true);
+        dlg->useOneScroll();
     // The tab strip is narrow, so without a floor the sheet shrinks to the tabs and the two panel
     // columns get squeezed. Keep the card the width the settings mockup gives it.
     dlg->setMinimumWidth(qMin(host->width() - 240, 1000));

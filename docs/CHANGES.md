@@ -174,3 +174,5 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Content lists: "Unknown" version/provider text is hidden; rows with no version centre the name.
 
 - Downloads: a failed request now reports the Qt error, seconds elapsed and the full URL, and logs the error code and HTTP status. HTTP/2 is off for launcher downloads so one stalled multiplexed connection cannot time out every library at once (hypothesis for the library timeouts, unconfirmed on the reporting network).
+
+- Settings: one scrolling sheet (concept C). All pages stacked under their own headings, one scrollbar, "On this page" index at the right that scrolls to a section and follows the scroll. Pages keep their existing forms for now; the grouped-row-panel rebuild is still to do.
