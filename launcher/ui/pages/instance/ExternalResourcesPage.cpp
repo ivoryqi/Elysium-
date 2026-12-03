@@ -44,6 +44,7 @@
 #include <QMouseEvent>
 #include "minecraft/mod/Mod.h"
 #include "ui/widgets/GlassPane.h"
+#include "ui/themes/ElysiumTokens.h"
 #include "ui/MultiDecorationItemDelegate.h"
 #include "ui/dialogs/CustomMessageBox.h"
 #include "ui_ExternalResourcesPage.h"
@@ -418,7 +419,7 @@ void ExternalResourcesPage::useInspectorLayout()
     hl->setContentsMargins(0, 0, 0, 0);
     hl->setSpacing(14);
 
-    auto* listPane = new GlassPane(wrap, 18);
+    auto* listPane = new GlassPane(wrap, Tokens::radiusLg);
     listPane->setObjectName("inspectorList");
     listPane->setFixedWidth(330);
     auto* ll = new QVBoxLayout(listPane);
@@ -471,7 +472,7 @@ void ExternalResourcesPage::useInspectorLayout()
     ll->addWidget(list);
     hl->addWidget(listPane);
 
-    auto* detail = new GlassPane(wrap, 18);
+    auto* detail = new GlassPane(wrap, Tokens::radiusLg);
     detail->setObjectName("inspectorDetail");
     auto* dl = new QVBoxLayout(detail);
     dl->setContentsMargins(28, 26, 28, 24);
@@ -624,7 +625,7 @@ void ExternalResourcesPage::useGroupsLayout()
     hl->setContentsMargins(0, 0, 0, 0);
     hl->setSpacing(14);
 
-    auto* listPane = new GlassPane(wrap, 18);
+    auto* listPane = new GlassPane(wrap, Tokens::radiusLg);
     listPane->setObjectName("inspectorList");
     auto* ll = new QVBoxLayout(listPane);
     ll->setContentsMargins(10, 8, 10, 8);
@@ -665,7 +666,7 @@ void ExternalResourcesPage::useGroupsLayout()
     ll->addWidget(list);
     hl->addWidget(listPane, 1);
 
-    auto* card = new GlassPane(wrap, 18);
+    auto* card = new GlassPane(wrap, Tokens::radiusLg);
     card->setObjectName("inspectorDetail");
     card->setFixedWidth(250);
     auto* cl = new QVBoxLayout(card);

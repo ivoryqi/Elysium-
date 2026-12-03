@@ -399,6 +399,7 @@ class ContentHost : public QWidget {
         // the page floats on its own frosted card, like every other surface in the window
         auto* card = new GlassPane(nullptr, Tokens::radiusLg);
         card->setObjectName("pageCard");
+        card->setProperty("flat", true);  // the inspector panes are the surfaces; no outer frame around them
         auto* lay = new QVBoxLayout(card);
         lay->setContentsMargins(14, 12, 14, 14);
         lay->setSpacing(0);

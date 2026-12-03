@@ -27,6 +27,8 @@ GlassPane::GlassPane(QWidget* parent, int radius, bool frost) : QWidget(parent),
 
 void GlassPane::paintEvent(QPaintEvent*)
 {
+    if (property("flat").toBool())
+        return;  // a transparent holder: the panes inside carry the glass, so there is one frame, not two
     const QPalette pal = QApplication::palette();
     const bool dark = pal.color(QPalette::Active, QPalette::Window).lightness() < 128;
 
@@ -77,7 +79,7 @@ void GlassPane::paintEvent(QPaintEvent*)
     // A pane sitting inside another pane gets less wash, so nesting stays translucent.
     bool nested = false;
     for (QWidget* w = parentWidget(); w && !nested; w = w->parentWidget())
-        nested = dynamic_cast<GlassPane*>(w) != nullptr;
+        nested = dynamic_cast<GlassPane*>(w) != nullptr && !w->property("flat").toBool();
     const double nest = nested ? Tokens::glassNestedScale : 1.0;
     int alpha = int((dark ? Tokens::glassWashDark : Tokens::glassWashLight) * nest * ElysiumTheme::panelScale());
     // Elysium: glass is translucent dark, never tinted. Mixing the accent into the wash turned every

@@ -60,6 +60,8 @@
 #include <QTreeView>
 #include <QListView>
 #include <QTimer>
+#include <QDateTime>
+#include <QLocale>
 #include <QPainter>
 #include <QPainterPath>
 #include <QStyledItemDelegate>
@@ -68,6 +70,7 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include "ui/widgets/GlassPane.h"
+#include "ui/themes/ElysiumTokens.h"
 
 #include <Qt>
 #include <algorithm>
@@ -249,7 +252,7 @@ void WorldListPage::useInspectorLayout()
     hl->setContentsMargins(0, 0, 0, 0);
     hl->setSpacing(14);
 
-    auto* listPane = new GlassPane(wrap, 18);
+    auto* listPane = new GlassPane(wrap, Tokens::radiusLg);
     listPane->setObjectName("inspectorList");
     listPane->setFixedWidth(330);
     auto* ll = new QVBoxLayout(listPane);
@@ -302,7 +305,7 @@ void WorldListPage::useInspectorLayout()
     ll->addWidget(list);
     hl->addWidget(listPane);
 
-    auto* detail = new GlassPane(wrap, 18);
+    auto* detail = new GlassPane(wrap, Tokens::radiusLg);
     detail->setObjectName("inspectorDetail");
     auto* dl = new QVBoxLayout(detail);
     dl->setContentsMargins(28, 26, 28, 24);
@@ -371,12 +374,32 @@ void WorldListPage::useInspectorLayout()
         if (nm.isEmpty())
             nm = QFileInfo(proxy->index(cur.row(), 0, cur.parent()).data(WorldList::FolderRole).toString()).fileName();
         title->setText(nm);
-        sub->setText(tr("%1  ·  last played %2").arg(col(1), col(2)));
-        facts->setText(tr("Size  %1\nSeed  %2").arg(col(3), proxy->index(cur.row(), 0, cur.parent()).data(WorldList::SeedRole).toString()));
+        const QModelIndex c0 = proxy->index(cur.row(), 0, cur.parent());
+        QStringList bits;
+        const QString mode = col(1);
+        if (!mode.isEmpty() && mode != tr("Undefined") && mode != QStringLiteral("Undefined"))
+            bits << mode;
+        const QDateTime lp = c0.data(WorldList::LastPlayedRole).toDateTime();
+        if (lp.isValid() && lp.toMSecsSinceEpoch() > 0)
+            bits << tr("last played %1").arg(QLocale().toString(lp, QLocale::ShortFormat));
+        sub->setText(bits.join(QStringLiteral("  ·  ")));
+        sub->setVisible(!bits.isEmpty());
+        QStringList fl;
+        const qlonglong bytes = c0.data(WorldList::SizeRole).toLongLong();
+        if (bytes > 0)
+            fl << tr("Size  %1").arg(col(3));
+        const QVariant seedv = c0.data(WorldList::SeedRole);
+        if (seedv.toLongLong() != 0)
+            fl << tr("Seed  %1").arg(seedv.toLongLong());
+        facts->setText(fl.join(QLatin1Char('\n')));
+        facts->setVisible(!fl.isEmpty());
     };
     connect(m_ui->worldTreeView->selectionModel(), &QItemSelectionModel::selectionChanged, this, refresh);
     connect(m_ui->worldTreeView->selectionModel(), &QItemSelectionModel::currentChanged, this, refresh);
     connect(proxy, &QAbstractItemModel::modelReset, this, refresh);
+    connect(proxy, &QAbstractItemModel::dataChanged, this, refresh);
+    connect(proxy, &QAbstractItemModel::rowsInserted, this, refresh);
+    connect(proxy, &QAbstractItemModel::layoutChanged, this, refresh);
     refresh();
     auto selectFirst = [this, proxy] {
         auto* sm = m_ui->worldTreeView->selectionModel();
