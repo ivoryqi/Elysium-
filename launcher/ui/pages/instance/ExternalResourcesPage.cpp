@@ -35,6 +35,12 @@
 
 #include "ExternalResourcesPage.h"
 #include <QTreeView>
+#include <QListView>
+#include <QPainter>
+#include <QPushButton>
+#include <QMouseEvent>
+#include "minecraft/mod/Mod.h"
+#include "ui/widgets/GlassPane.h"
 #include "ui/MultiDecorationItemDelegate.h"
 #include "ui/dialogs/CustomMessageBox.h"
 #include "ui_ExternalResourcesPage.h"
@@ -227,6 +233,251 @@ ExternalResourcesPage::ExternalResourcesPage(MinecraftInstance* instance, Resour
     connect(m_ui->treeView->header(), &QHeaderView::sectionResized, this, [this] { m_model->saveColumns(m_ui->treeView); });
     connect(m_ui->filterEdit, &QLineEdit::textChanged, this, &ExternalResourcesPage::filterTextChanged);
     updateActions();
+}
+
+
+namespace {
+/// Elysium inspector list row: art tile, name, version, and a toggle. Painted from the palette so it follows light and dark.
+class InspectorDelegate : public QStyledItemDelegate {
+   public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+    static QRectF toggleRect(const QRect& r) { return QRectF(r.right() - 46, r.center().y() - 9, 32, 18); }
+    static QColor tileColor(const QString& name)
+    {
+        return QColor::fromHsvF((qHash(name) % 360) / 360.0, 0.38, 0.62);
+    }
+    QSize sizeHint(const QStyleOptionViewItem&, const QModelIndex&) const override { return QSize(0, 52); }
+    void paint(QPainter* p, const QStyleOptionViewItem& opt, const QModelIndex& idx) const override
+    {
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing);
+        const QPalette& pal = opt.palette;
+        QColor fg = pal.color(QPalette::Text);
+        const QRect r = opt.rect.adjusted(2, 2, -2, -2);
+        const bool on = idx.siblingAtColumn(0).data(Qt::CheckStateRole).toInt() == Qt::Checked;
+        if (opt.state & QStyle::State_Selected) {
+            QColor c = fg;
+            c.setAlpha(34);
+            p->setPen(Qt::NoPen);
+            p->setBrush(c);
+            p->drawRoundedRect(r, 12, 12);
+        } else if (opt.state & QStyle::State_MouseOver) {
+            QColor c = fg;
+            c.setAlpha(14);
+            p->setPen(Qt::NoPen);
+            p->setBrush(c);
+            p->drawRoundedRect(r, 12, 12);
+        }
+        p->setOpacity(on ? 1.0 : 0.55);
+        const QString name = idx.siblingAtColumn(1).data().toString();
+        const QRectF tile(r.left() + 8, r.center().y() - 16, 32, 32);
+        QLinearGradient g(tile.topLeft(), tile.bottomRight());
+        QColor a = tileColor(name);
+        g.setColorAt(0, a.lighter(120));
+        g.setColorAt(1, a.darker(140));
+        p->setPen(Qt::NoPen);
+        p->setBrush(g);
+        p->drawRoundedRect(tile, 10, 10);
+        QFont f = opt.font;
+        f.setPixelSize(13);
+        f.setWeight(QFont::DemiBold);
+        p->setFont(f);
+        p->setPen(QColor(255, 255, 255, 235));
+        p->drawText(tile, Qt::AlignCenter, name.left(1).toUpper());
+        const int tx = int(tile.right()) + 12;
+        const int tw = r.right() - 56 - tx;
+        p->setPen(fg);
+        f.setPixelSize(13);
+        p->setFont(f);
+        p->drawText(QRect(tx, r.top() + 7, tw, 18), Qt::AlignLeft | Qt::AlignVCenter, QFontMetrics(f).elidedText(name, Qt::ElideRight, tw));
+        f.setWeight(QFont::Normal);
+        f.setPixelSize(11);
+        f.setFamily("monospace");
+        p->setFont(f);
+        QColor dim = fg;
+        dim.setAlpha(150);
+        p->setPen(dim);
+        p->drawText(QRect(tx, r.top() + 26, tw, 16), Qt::AlignLeft | Qt::AlignVCenter, idx.siblingAtColumn(2).data().toString());
+        // toggle
+        const QRectF t = toggleRect(r);
+        QColor track = on ? pal.color(QPalette::Text) : fg;
+        track.setAlpha(on ? 225 : 50);
+        p->setOpacity(1.0);
+        p->setPen(Qt::NoPen);
+        p->setBrush(track);
+        p->drawRoundedRect(t, 9, 9);
+        p->setBrush(on ? pal.color(QPalette::Base) : QColor(255, 255, 255, 235));
+        p->drawEllipse(QPointF(on ? t.right() - 9 : t.left() + 9, t.center().y()), 7, 7);
+        p->restore();
+    }
+    bool editorEvent(QEvent* ev, QAbstractItemModel* model, const QStyleOptionViewItem& opt, const QModelIndex& idx) override
+    {
+        if (ev->type() == QEvent::MouseButtonRelease) {
+            auto* me = static_cast<QMouseEvent*>(ev);
+            if (me->button() == Qt::LeftButton && toggleRect(opt.rect.adjusted(2, 2, -2, -2)).adjusted(-6, -6, 6, 6).contains(me->position())) {
+                model->setData(idx.siblingAtColumn(0), Qt::Unchecked, Qt::CheckStateRole);
+                return true;
+            }
+        }
+        return QStyledItemDelegate::editorEvent(ev, model, opt, idx);
+    }
+};
+}  // namespace
+
+void ExternalResourcesPage::useInspectorLayout()
+{
+    QWidget* host = m_ui->treeView->parentWidget();
+    auto* grid = qobject_cast<QGridLayout*>(host->layout());
+    if (!grid)
+        return;
+    m_ui->treeView->hide();
+    m_ui->frame->hide();
+    m_ui->frame->setFixedSize(0, 0);  // the inspector pane replaces the old info strip
+    if (m_emptyState)
+        m_emptyState->setProperty("elysiumInspector", true);
+
+    auto* wrap = new QWidget(host);
+    auto* hl = new QHBoxLayout(wrap);
+    hl->setContentsMargins(0, 0, 0, 0);
+    hl->setSpacing(14);
+
+    auto* listPane = new GlassPane(wrap, 18);
+    listPane->setObjectName("inspectorList");
+    listPane->setFixedWidth(330);
+    auto* ll = new QVBoxLayout(listPane);
+    ll->setContentsMargins(8, 8, 8, 8);
+    auto* list = new QListView(listPane);
+    list->setObjectName("inspectorListView");
+    list->setFrameShape(QFrame::NoFrame);
+    list->setModel(m_filterModel);
+    list->setModelColumn(1);
+    list->setSelectionModel(m_ui->treeView->selectionModel());
+    list->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    list->setItemDelegate(new InspectorDelegate(list));
+    list->setMouseTracking(true);
+    list->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    list->setContextMenuPolicy(Qt::CustomContextMenu);
+    list->setAttribute(Qt::WA_TranslucentBackground);
+    list->viewport()->setAutoFillBackground(false);
+    list->setStyleSheet("QListView{background:transparent;border:none;}");
+    connect(list, &QWidget::customContextMenuRequested, this, [this, list](const QPoint& pos) {
+        auto* menu = m_ui->actionsToolbar->createContextMenu(this, tr("Context menu"));
+        menu->exec(list->mapToGlobal(pos));
+    });
+    connect(list, &QAbstractItemView::activated, this, &ExternalResourcesPage::itemActivated);
+    ll->addWidget(list);
+    hl->addWidget(listPane);
+
+    auto* detail = new GlassPane(wrap, 18);
+    detail->setObjectName("inspectorDetail");
+    auto* dl = new QVBoxLayout(detail);
+    dl->setContentsMargins(28, 26, 28, 24);
+    dl->setSpacing(0);
+    auto* title = new QLabel(detail);
+    title->setObjectName("heroName");
+    title->setWordWrap(true);
+    auto* sub = new QLabel(detail);
+    sub->setObjectName("pageSub");
+    sub->setWordWrap(true);
+    auto* facts = new QLabel(detail);
+    facts->setObjectName("monoLabel");
+    facts->setWordWrap(true);
+    facts->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    auto* blurb = new QLabel(detail);
+    blurb->setWordWrap(true);
+    blurb->setObjectName("pageSub");
+    dl->addWidget(title);
+    dl->addSpacing(6);
+    dl->addWidget(sub);
+    dl->addSpacing(18);
+    dl->addWidget(facts);
+    dl->addSpacing(16);
+    dl->addWidget(blurb);
+    dl->addStretch(1);
+    auto* btns = new QHBoxLayout();
+    btns->setSpacing(8);
+    auto mk = [&](const QString& text, QAction* act, bool primary) {
+        auto* b = new QPushButton(text, detail);
+        b->setAutoDefault(false);
+        b->setCursor(Qt::PointingHandCursor);
+        if (primary)
+            b->setObjectName("pillLaunch");
+        connect(b, &QPushButton::clicked, act, &QAction::trigger);
+        connect(act, &QAction::changed, b, [b, act] { b->setEnabled(act->isEnabled()); });
+        b->setEnabled(act->isEnabled());
+        btns->addWidget(b);
+        return b;
+    };
+    auto* toggle = new QPushButton(tr("Turn off"), detail);
+    toggle->setObjectName("pillLaunch");
+    toggle->setAutoDefault(false);
+    toggle->setCursor(Qt::PointingHandCursor);
+    connect(toggle, &QPushButton::clicked, this, [this] {
+        const auto sel = m_ui->treeView->selectionModel()->selectedRows();
+        for (const auto& i : sel)
+            m_filterModel->setData(i.siblingAtColumn(0), Qt::Unchecked, Qt::CheckStateRole);
+    });
+    btns->addWidget(toggle);
+    mk(tr("Website"), m_ui->actionViewHomepage, false);
+    mk(tr("Show in folder"), m_ui->actionViewFolder, false);
+    btns->addStretch(1);
+    mk(tr("Remove"), m_ui->actionRemoveItem, false);
+    dl->addLayout(btns);
+    hl->addWidget(detail, 1);
+
+    grid->addWidget(wrap, 2, 1, 1, 2);
+
+    auto refresh = [this, title, sub, facts, blurb, toggle, wrap] {
+        const QModelIndex cur = m_ui->treeView->selectionModel()->currentIndex();
+        if (!cur.isValid()) {
+            title->setText(tr("Nothing selected"));
+            sub->setText(tr("Pick one from the list to see its details."));
+            facts->clear();
+            blurb->clear();
+            toggle->setEnabled(false);
+            return;
+        }
+        const int row = m_filterModel->mapToSource(cur).row();
+        const Resource& res = m_model->at(row);
+        title->setText(res.name());
+        QStringList bits;
+        if (!res.version().isEmpty())
+            bits << res.version();
+        if (!res.provider().isEmpty())
+            bits << res.provider();
+        sub->setText(bits.join(QStringLiteral(" \u00b7 ")));
+        facts->setText(tr("FILE  %1\nSIZE  %2\nADDED %3").arg(res.fileinfo().fileName(), res.sizeStr(), res.dateTimeChanged().toString("d MMM yyyy")));
+        blurb->setText(res.homepage().isEmpty() ? QString() : res.homepage());
+        if (auto* mod = dynamic_cast<const Mod*>(&res)) {
+            const QStringList au = mod->authors();
+            if (!mod->description().isEmpty())
+                blurb->setText(mod->description() + (au.isEmpty() ? QString() : tr("\n\nBy %1").arg(au.join(", "))));
+        }
+        toggle->setEnabled(true);
+        toggle->setText(res.enabled() ? tr("Turn off") : tr("Turn on"));
+    };
+    connect(m_ui->treeView->selectionModel(), &QItemSelectionModel::currentChanged, this, [refresh] { refresh(); });
+    connect(m_model, &ResourceFolderModel::dataChanged, this, [refresh] { refresh(); });
+    refresh();
+    // open on the first item so the pane is never empty while there is something to show
+    auto pickFirst = [this, list] {
+        if (m_filterModel->rowCount() > 0 && !m_ui->treeView->selectionModel()->currentIndex().isValid())
+            list->setCurrentIndex(m_filterModel->index(0, 1));
+    };
+    connect(m_filterModel, &QAbstractItemModel::rowsInserted, this, [pickFirst] { pickFirst(); });
+    connect(m_filterModel, &QAbstractItemModel::modelReset, this, [pickFirst] { pickFirst(); });
+    connect(m_filterModel, &QAbstractItemModel::layoutChanged, this, [pickFirst] { pickFirst(); });
+    QTimer::singleShot(50, this, pickFirst);
+
+    // the empty state replaces the whole inspector when there is nothing to list
+    if (m_emptyState) {
+        auto sync = [this, wrap] { wrap->setVisible(m_filterModel->rowCount() > 0); m_ui->treeView->hide(); };
+        connect(m_filterModel, &QAbstractItemModel::rowsInserted, this, [sync] { sync(); });
+        connect(m_filterModel, &QAbstractItemModel::rowsRemoved, this, [sync] { sync(); });
+        connect(m_filterModel, &QAbstractItemModel::modelReset, this, [sync] { sync(); });
+        connect(m_filterModel, &QAbstractItemModel::layoutChanged, this, [sync] { sync(); });
+        QTimer::singleShot(10, this, sync);
+    }
 }
 
 ExternalResourcesPage::~ExternalResourcesPage()

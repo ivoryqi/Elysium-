@@ -47,6 +47,10 @@ class ExternalResourcesPage : public QMainWindow, public BasePage {
     /// instance window (a window of its own) it stays a window, as before.
     void presentDialog(QDialog* dialog);
 
+    /// Elysium: concept B "Inspector". Hides the table and shows a slim list with toggles on the left
+    /// and a detail pane on the right. Same model, same selection, same actions. Call from the subclass constructor.
+    void useInspectorLayout();
+
    public slots:
     virtual void updateActions();
     virtual void updateFrame(const QModelIndex& current);

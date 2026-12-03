@@ -156,3 +156,5 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Downloads: live task cards above the file list (step list with the active step filled, slim straight bar, percent, detail line, Abort, Clear finished). Fed by ActivityTracker, which now records steps. ELYSIUM_DEMO_ACTIVITY=1 injects a fake entry for screenshots only.
 
 - Home hero: straight slim progress bar with the current step above the Play row while the selected instance is busy. No wave, no percent. Fed by ActivityTracker.
+
+- Mods and Shaders: concept B Inspector (slim list with toggles, detail pane with Turn on/off, Website, Show in folder, Remove). Same model, selection and actions as before. Not built: Needs / Needed by (no dependency data in the pane yet), real mod icons (letter tiles for now). Right pill column of actions kept.
