@@ -72,10 +72,14 @@ QList<ElysiumPalette> ElysiumTheme::builtinPalettes()
     //                  family     id         dark   bg         rail       surface    surfaceHi  border     text       muted      accent     onAccent
     // Active, selected and primary states use a translucent blue over the frost, not an opaque fill.
     // ELYSIUM_ACCENT=white switches the same states to translucent white/graphite for comparison.
-    const bool whiteAccent = qEnvironmentVariable("ELYSIUM_ACCENT").compare(QStringLiteral("white"), Qt::CaseInsensitive) == 0;
-    const char* frostDarkAccent = whiteAccent ? "#f5f5f7" : "#5f0a84ff";
-    const char* frostDarkOnAccent = whiteAccent ? "#1c1c1e" : "#ffffff";
-    const char* frostLightAccent = whiteAccent ? "#3c3c3e" : "#660a84ff";
+    // Frost is a neutral theme: its accent is light graphite on dark and dark graphite on light, the
+    // way macOS tints a checkbox in a graphite appearance. ELYSIUM_ACCENT=blue brings back the old
+    // blue for comparison, and any other ELYSIUM_ACCENT value keeps whatever AccentColor is set.
+    const QString accentEnv = qEnvironmentVariable("ELYSIUM_ACCENT").trimmed().toLower();
+    const bool blueAccent = accentEnv == "blue";
+    const char* frostDarkAccent = blueAccent ? "#5f0a84ff" : "#f5f4f2";
+    const char* frostDarkOnAccent = blueAccent ? "#ffffff" : "#1c1c1a";
+    const char* frostLightAccent = blueAccent ? "#660a84ff" : "#3a3a38";
     const char* frostLightOnAccent = "#ffffff";
     return {
         // Frost greys are neutral (R=G=B) or a touch warm. A blue channel of +1 or +2 looks like
@@ -235,7 +239,9 @@ QPalette ElysiumTheme::colorScheme()
     pal.setColor(QPalette::Button, m_p.surface);
     pal.setColor(QPalette::ButtonText, m_p.text);
     pal.setColor(QPalette::BrightText, m_p.danger);
-    pal.setColor(QPalette::Link, m_p.accent);
+    // A link is text with an underline, not a colour: the app has no blue left in it.
+    pal.setColor(QPalette::Link, m_p.text);
+    pal.setColor(QPalette::LinkVisited, m_p.text);
     pal.setColor(QPalette::Highlight, m_p.accent);
     pal.setColor(QPalette::HighlightedText, m_p.accentText);
     pal.setColor(QPalette::PlaceholderText, m_p.muted);
@@ -500,7 +506,7 @@ QToolBar#newsToolBar QToolButton { background: transparent; border: none; color:
 QListView#pageSidebar { background: @glass@; border: 1px solid @glassBorder@; border-radius: @rMd@; padding: 8px; min-width: 190px; }
 QListView#pageSidebar::item { padding: @sidePadY@ @sidePadX@; margin: 2px 0; border-radius: @rSm@; }
 QListView#pageSidebar::item:hover { background: @surfaceHi@; }
-QListView#pageSidebar::item:selected { background: transparent; color: @accentText@; font-weight: 500; }
+QListView#pageSidebar::item:selected { background: transparent; color: @text@; font-weight: 500; }
 QLabel#pageHeader { color: @text@; font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 34px; }
 /* Instance window: boxes around checkbox rows are not part of the main window's language. */
 /* The instance window drops the box, so the group title needs its own row above the contents.
@@ -684,7 +690,7 @@ QToolBar#actionsToolbar QToolButton:disabled { background: transparent; border-c
 QToolBar#actionsToolbar::separator { background: @pillEdge@; height: 1px; margin: 4px 6px; }
 /* ---- Enable/disable indicators in the resource tables: a soft rounded box, not a black glyph ---- */
 QTreeView::indicator, QTableView::indicator, QListView::indicator { width: 15px; height: 15px; border-radius: 5px; border: 1px solid @pillEdge@; background: @pillBg@; }
-QTreeView::indicator:checked, QTableView::indicator:checked, QListView::indicator:checked { background: @accent@; border: 1px solid @accent@; image: url(:/elysium/check.png); }
+QTreeView::indicator:checked, QTableView::indicator:checked, QListView::indicator:checked { background: @accent@; border: 1px solid @accent@; image: url(@checkAsset@); }
 QTreeView::indicator:disabled, QTableView::indicator:disabled { background: transparent; border-color: @pillEdge@; }
 /* The version page's package list already gets a mark from the base style; the stylesheet box
    lands on top of it and reads as a second check, so this one view keeps the native mark only. */
@@ -843,6 +849,8 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
     sub("text", p.text);
     sub("muted", p.muted);
     sub("accentText", p.accentText);
+    // A light accent needs a dark tick: a white tick on a white box is an empty box.
+    subs("checkAsset", QString(p.accent.lightnessF() > 0.62 ? ":/elysium/check_dark.png" : ":/elysium/check.png"));
     sub("accent", p.accent);
     sub("danger", p.danger);
     if (qEnvironmentVariableIsSet("ELYSIUM_DUMP_QSS")) {
