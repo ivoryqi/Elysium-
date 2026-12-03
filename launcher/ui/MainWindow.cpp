@@ -1840,48 +1840,7 @@ void MainWindow::paintEvent(QPaintEvent* event)
     // fully see-through, with light text sitting straight on whatever was behind the window. Paint
     // the window base here instead, at the alpha the user picked, so the desktop shows through by
     // exactly that amount and by nothing more.
-    if (!ElysiumTheme::translucent() || !APPLICATION || !APPLICATION->settings())
-        return;
-
-    // Looking the theme up walks every installed theme with a dynamic_cast, so do it once per theme id,
-    // not on every repaint.
-    const QString want = APPLICATION->settings()->get("ApplicationTheme").toString();
-    static QString cachedId;
-    static ElysiumPalette cachedPal;
-    static bool cachedFound = false;
-    if (want != cachedId) {
-        cachedId = want;
-        cachedFound = false;
-        for (ITheme* t : APPLICATION->themeManager()->getValidApplicationThemes()) {
-            auto* ely = dynamic_cast<ElysiumTheme*>(t);
-            if (ely && t->id() == want) {
-                cachedPal = ely->palette();
-                cachedFound = true;
-                break;
-            }
-        }
-    }
-    if (!cachedFound)
-        return;
-    const ElysiumPalette& pal = cachedPal;
-
-    const int wa = int(std::lround(ElysiumTheme::windowAlpha() * 255.0));
-    const double k = pal.dark ? 0.45 : 0.18;
-    QColor a = pal.bg;
-    a.setAlpha(wa);
-    QColor b(int(std::lround(a.red() + (pal.rail.red() - a.red()) * k)),
-             int(std::lround(a.green() + (pal.rail.green() - a.green()) * k)),
-             int(std::lround(a.blue() + (pal.rail.blue() - a.blue()) * k)), wa);
-
-    QPainter painter(this);
-    painter.setRenderHint(QPainter::Antialiasing, true);
-    QPainterPath clip;
-    clip.addRoundedRect(QRectF(rect()), 16, 16);
-    painter.setClipPath(clip);
-    QLinearGradient g(0, 0, width(), height());
-    g.setColorAt(0.0, a);
-    g.setColorAt(1.0, b);
-    painter.fillRect(rect(), g);
+    ElysiumTheme::paintWindowBase(this);
 }
 
 QMenu* MainWindow::createPopupMenu()

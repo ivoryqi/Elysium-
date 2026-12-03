@@ -35,6 +35,7 @@
  */
 
 #include "InstanceWindow.h"
+#include "ui/themes/ElysiumTheme.h"
 #include "Application.h"
 
 #include <QCloseEvent>
@@ -50,9 +51,17 @@
 
 #include "icons/IconList.h"
 
+void InstanceWindow::paintEvent(QPaintEvent* e)
+{
+    QMainWindow::paintEvent(e);
+    ElysiumTheme::paintWindowBase(this);
+}
+
 InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : QMainWindow(parent), m_instance(instance)
 {
     setAttribute(Qt::WA_DeleteOnClose);
+    // Same frosted base as the main window: the compositor blurs what shows through.
+    setAttribute(Qt::WA_TranslucentBackground, ElysiumTheme::translucent());
 
     auto icon = APPLICATION->icons()->getIcon(m_instance->iconKey());
     QString windowTitle = tr("Console window for ") + m_instance->name();
@@ -80,8 +89,7 @@ InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : Q
 
         auto btnHelp = new QPushButton(this);
         btnHelp->setText(tr("Help"));
-        horizontalLayout->addWidget(btnHelp);
-        connect(btnHelp, &QPushButton::clicked, m_container, &PageContainer::help);
+        btnHelp->hide();  // vern: no Help button anywhere
 
         auto spacer = new QSpacerItem(40, 20, QSizePolicy::Expanding, QSizePolicy::Minimum);
         horizontalLayout->addSpacerItem(spacer);

@@ -79,6 +79,7 @@ class InstanceWindow : public QMainWindow, public BasePageContainer {
 
    protected:
     void closeEvent(QCloseEvent*) override;
+    void paintEvent(QPaintEvent*) override;
 
    private:
     void updateButtons();
