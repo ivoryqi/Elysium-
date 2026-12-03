@@ -408,8 +408,10 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
             cp.addRoundedRect(card, rad, rad);
             painter->setClipPath(cp);
             QLinearGradient w(card.topLeft(), card.topRight());
+            // macOS tinting is quiet: a desaturated wash at low alpha, not a coloured slab.
             QColor c1 = tint;
-            c1.setAlpha(int((dk ? 90 : 74) * ps + 60 * t));
+            c1.setHsv(c1.hue(), int(c1.saturation() * 0.5), qMin(255, int(c1.value() * 1.04)));
+            c1.setAlpha(int((dk ? 44 : 38) * ps + 26 * t));
             w.setColorAt(0, c1);
             c1.setAlpha(0);
             w.setColorAt(0.75, c1);
@@ -433,10 +435,12 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
                     painter->drawRoundedRect(tile.adjusted(-i * 0.6, i * 1.1, i * 0.6, i * 1.4), 24 + i * 0.6, 24 + i * 0.6);
                 }
                 QLinearGradient tg(tile.topLeft(), tile.bottomRight());
-                QColor t1 = tint.lighter(dk ? 110 : 100);
-                t1.setAlpha(int(235));
-                QColor t2 = tint.darker(dk ? 230 : 150);
-                t2.setAlpha(235);
+                QColor plate = tint;
+                plate.setHsv(plate.hue(), int(plate.saturation() * 0.72), plate.value());
+                QColor t1 = plate.lighter(dk ? 108 : 102);
+                t1.setAlpha(int(228));
+                QColor t2 = plate.darker(dk ? 210 : 145);
+                t2.setAlpha(228);
                 tg.setColorAt(0, t1);
                 tg.setColorAt(1, t2);
                 painter->setBrush(tg);

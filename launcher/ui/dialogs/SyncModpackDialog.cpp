@@ -35,6 +35,7 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QScrollArea>
 #include <QTreeWidget>
 #include <QVBoxLayout>
 
@@ -59,8 +60,8 @@ SyncModpackDialog::SyncModpackDialog(QWidget* parent, const QString& preselectSo
     elysiumFitDialog(this, QSize(900, 680));
 
     auto* root = new QVBoxLayout(this);
-    root->setContentsMargins(20, 18, 20, 18);
-    root->setSpacing(12);
+    root->setContentsMargins(16, 12, 16, 12);
+    root->setSpacing(10);
 
     auto* head = new QHBoxLayout();
     auto* title = new QLabel(tr("Sync Modpack"), this);
@@ -78,6 +79,20 @@ SyncModpackDialog::SyncModpackDialog(QWidget* parent, const QString& preselectSo
     sub->setObjectName("elysiumSubtitle");
     sub->setWordWrap(true);
     root->addWidget(sub);
+
+    // The body scrolls, the action row does not: on a short window the buttons stay visible.
+    auto* scroll = new QScrollArea(this);
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scroll->viewport()->setAutoFillBackground(false);
+    auto* body = new QWidget(scroll);
+    body->setObjectName("sheetBodyInner");
+    auto* bodyLayout = new QVBoxLayout(body);
+    bodyLayout->setContentsMargins(0, 0, 0, 0);
+    bodyLayout->setSpacing(10);
+    scroll->setWidget(body);
+    root->addWidget(scroll, 1);
 
     // --- where to / from ---
     auto* card = new QGroupBox(tr("From and to"), this);
@@ -97,7 +112,7 @@ SyncModpackDialog::SyncModpackDialog(QWidget* parent, const QString& preselectSo
     form->addRow(tr("Source"), m_source);
     form->addRow(tr("Target"), m_target);
     form->addRow(tr("Mode"), m_mode);
-    root->addWidget(card);
+    bodyLayout->addWidget(card);
 
     // --- what ---
     auto* what = new QGroupBox(tr("What to sync"), this);
@@ -111,31 +126,32 @@ SyncModpackDialog::SyncModpackDialog(QWidget* parent, const QString& preselectSo
         connect(cb, &QCheckBox::toggled, this, [this] { m_planFresh = false; m_syncButton->setEnabled(false); });
         i++;
     }
-    root->addWidget(what);
+    bodyLayout->addWidget(what);
 
     m_warning = new QLabel(this);
     m_warning->setWordWrap(true);
     m_warning->setProperty("muted", true);
-    root->addWidget(m_warning);
+    bodyLayout->addWidget(m_warning);
 
     // --- preview ---
     m_tree = new QTreeWidget(this);
     m_tree->setHeaderLabels({ tr("Action"), tr("Category"), tr("File"), tr("Size") });
     m_tree->setRootIsDecorated(false);
     m_tree->setAlternatingRowColors(true);
+    m_tree->setMinimumHeight(64);
     m_tree->header()->setStretchLastSection(false);
     m_tree->header()->setSectionResizeMode(2, QHeaderView::Stretch);
-    root->addWidget(m_tree, 1);
+    bodyLayout->addWidget(m_tree, 1);
 
     m_summary = new QLabel(tr("Press Preview to see what would change. Nothing is copied until you press Sync."), this);
-    root->addWidget(m_summary);
+    bodyLayout->addWidget(m_summary);
 
     auto* limits = new QLabel(tr("Demo limits: local folders only, whole-file copies (options.txt and configs are replaced, not merged), "
                                  "no mod dependency or loader checks, symlinks are skipped."),
                               this);
     limits->setProperty("muted", true);
     limits->setWordWrap(true);
-    root->addWidget(limits);
+    bodyLayout->addWidget(limits);
 
     auto* buttons = new QHBoxLayout();
     buttons->addStretch();

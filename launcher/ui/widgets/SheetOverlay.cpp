@@ -47,7 +47,7 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
 
     // the card keeps a real width: a sheet that shrinks to its size hint squeezes its own form
     const int cardWidth = qBound(560, host->width() - 120, 920);
-    const int cardHeight = qBound(420, host->height() - 120, 700);
+    const int cardHeight = qBound(420, host->height() - 72, 720);
     dialog->setMinimumWidth(cardWidth);
     dialog->setMaximumWidth(cardWidth);
 
@@ -65,7 +65,7 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
     scroll->setMaximumHeight(cardHeight);
 
     auto* layout = new QVBoxLayout(overlay);
-    layout->setContentsMargins(40, 32, 40, 32);
+    layout->setContentsMargins(32, 20, 32, 20);
     layout->addStretch(1);
     scroll->setWidget(dialog);
     layout->addWidget(scroll, 0, Qt::AlignHCenter);
