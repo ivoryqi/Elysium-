@@ -528,6 +528,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         connect(view, &InstanceView::groupStateChanged, APPLICATION->instances(), &InstanceList::on_GroupStateChanged);
         // Elysium library layout: header (title, search) + hero card for the selected instance + grid.
         auto* library = new AnimatedHero(ui->centralWidget);
+        library->setBare(true);  // banner cards float on the window surface, same as Home
         library->setMotionEnabled(!APPLICATION->settings()->get("ReduceMotion").toBool());
         auto* lv = new QVBoxLayout(library);
         lv->setContentsMargins(40, 34, 40, 0);
@@ -840,19 +841,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             hcol->addWidget(hello);
             hcol->addWidget(helloSub);
             head->addLayout(hcol);
-            head->addStretch(1);
-            auto* headSync = new QPushButton(tr("Sync modpack"), left);
-            headSync->setObjectName("pillAction");
-            headSync->setAutoDefault(false);
-            headSync->setCursor(Qt::PointingHandCursor);
-            connect(headSync, &QPushButton::clicked, this, [this] { ui->actionSyncModpack->trigger(); });
-            auto* headNew = new QPushButton(tr("New instance"), left);
-            headNew->setObjectName("primaryPill");
-            headNew->setAutoDefault(false);
-            headNew->setCursor(Qt::PointingHandCursor);
-            connect(headNew, &QPushButton::clicked, this, [this] { ui->actionAddInstance->trigger(); });
-            head->addWidget(headSync, 0, Qt::AlignBottom);
-            head->addWidget(headNew, 0, Qt::AlignBottom);
+            head->addStretch(1);  // page actions live in the top bar only; one place per action
             lvl->addLayout(head);
             lvl->addSpacing(2);
 
@@ -926,9 +915,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             m_homeRecent = new QVBoxLayout();
             m_homeRecent->setSpacing(0);
             rv->addLayout(m_homeRecent);
-            rv->addStretch(1);
             softShadow(recentCard, 34, 10, 60);
-            lvl->addWidget(recentCard, 1);
+            lvl->addWidget(recentCard);
+            lvl->addStretch(1);
             sh->addWidget(left, 5);
 
             auto* sea = new QWidget(split);

@@ -333,8 +333,17 @@ class FrostedPopups : public QObject {
     bool eventFilter(QObject* obj, QEvent* ev) override
     {
         if (ev->type() == QEvent::Show) {
+            if (auto* menu = qobject_cast<QMenu*>(obj)) {
+                // no desktop-theme glyphs in our menus: the rows are text only
+                for (auto* act : menu->actions()) {
+                    if (act && !act->icon().isNull())
+                        act->setIcon(QIcon());
+                }
+            }
             const bool popup = qobject_cast<QMenu*>(obj) || obj->inherits("QTipLabel");
-            if (popup) {
+            // Only hand the popup an alpha window when the desktop actually composites it. Without a
+            // compositor that turns into a hard dark rectangle behind the rounded corners.
+            if (popup && ElysiumTheme::translucent()) {
                 if (auto* w = qobject_cast<QWidget*>(obj))
                     w->setAttribute(Qt::WA_TranslucentBackground);
             }
