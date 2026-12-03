@@ -100,3 +100,9 @@ where it applies, and nothing here has been verified on a real compositor yet (x
 - Settings still lands on the General page; the Appearance rework is one click away.
 - The console block on Appearance (console font, cat settings, preview) still uses the old form layout.
 - No motion work has landed yet beyond the switch knob; page transitions and sheet motion are next.
+
+## Perf baseline (ELYSIUM_BENCH)
+`ELYSIUM_BENCH=<n>` renders the main window n times and prints mean/worst ms to stderr. Software render in Xvfb, 1440x900, Home page, 40 frames, two runs each:
+- drop-shadow effects on: mean 9.29 / 8.26 ms, worst 14.4 / 13.5 ms
+- ELYSIUM_NOFX=1 (no shadows): mean 8.59 / 8.22 ms, worst 13.7 / 13.7 ms
+Static-frame cost of the shadows is inside the noise (under 0.7 ms). Their real cost is during animation, when a child repaint re-renders the whole effect source. Motion work will paint shadows in the card itself (as GlassPane already does) instead of using graphics effects on animated widgets. This is a baseline, not an optimisation.

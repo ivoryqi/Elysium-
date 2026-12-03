@@ -116,6 +116,7 @@
 #include "InstanceWindow.h"
 #include <QFrame>
 #include <QEventLoop>
+#include <QElapsedTimer>
 #include <QPainter>
 #include <QPainterPath>
 #include "ui/pages/DownloadsPage.h"
@@ -1430,6 +1431,27 @@ void MainWindow::retranslateUi()
     ui->actionToggleStatusBar->setVisible(false);
     ui->newsToolBar->toggleViewAction()->setVisible(false);
 
+    // Developer aid: ELYSIUM_BENCH=<n> renders the window n times, 12 s after start, and prints the mean and
+    // worst frame cost to stderr. It measures paint cost (shadows, translucency, stylesheet) with no
+    // compositor in the way, so before/after numbers are comparable.
+    if (qEnvironmentVariableIsSet("ELYSIUM_BENCH")) {
+        QTimer::singleShot(12000, this, [this] {
+            const int n = qMax(5, qEnvironmentVariable("ELYSIUM_BENCH").toInt());
+            QElapsedTimer t;
+            double worst = 0, total = 0;
+            for (int i = 0; i < n; ++i) {
+                t.start();
+                update();
+                QPixmap pm = grab();
+                const double ms = t.nsecsElapsed() / 1e6;
+                total += ms;
+                worst = qMax(worst, ms);
+                Q_UNUSED(pm);
+            }
+            fprintf(stderr, "ELYSIUM_BENCH frames=%d mean_ms=%.2f worst_ms=%.2f\n", n, total / n, worst);
+            QApplication::quit();
+        });
+    }
     // Developer aid: ELYSIUM_SCREENSHOT=<prefix> grabs the window once per theme in ELYSIUM_THEMES
     // (comma separated ids; default: current theme), grabs the Sync Modpack dialog, then quits.
     if (qEnvironmentVariableIsSet("ELYSIUM_SCREENSHOT")) {
