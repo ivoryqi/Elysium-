@@ -171,8 +171,14 @@ void Request::executeTask()
     request.setTransferTimeout();
 #endif
 
+    // Many parallel library downloads share one multiplexed HTTP/2 connection per host; when that single connection
+    // stalls, every stream stalls with it and they all hit the inactivity timeout together. Plain HTTP/1.1 uses
+    // separate connections, so one slow socket only costs one file. (Working hypothesis, not yet confirmed on the reporting machine.)
+    request.setAttribute(QNetworkRequest::Http2AllowedAttribute, false);
+
     m_lastProgressTime = std::chrono::steady_clock::now();
     m_lastProgressBytes = 0;
+    m_startedAt = std::chrono::steady_clock::now();
 
     auto* rep = getReply(request);
     if (rep == nullptr) {  // it failed
@@ -380,8 +386,13 @@ void Request::downloadFinished()
     if (m_state == State::Failed) {
         qCDebug(m_logCat) << getUid().toString() << "Request failed in previous step:" << m_url.toString();
         m_sink->abort();
-        m_failReason = m_reply->errorString();
-        emit failed(m_reply->errorString());
+        {
+            const auto secs = std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - m_startedAt).count();
+            m_failReason = tr("%1 (after %2 s): %3").arg(m_reply->errorString()).arg(secs).arg(m_url.toString());
+            qCCritical(m_logCat) << getUid().toString() << "Download failed:" << m_failReason << "error code" << int(m_reply->error())
+                                 << "HTTP status" << replyStatusCode();
+        }
+        emit failed(m_failReason);
         emit finished();
         return;
     }

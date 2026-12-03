@@ -172,3 +172,5 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Content pages: one frame. The outer page card is now a transparent holder (property flat) and the list/detail panes carry the glass, with radiusLg from ElysiumTokens.h. Worlds detail refreshes when model data arrives, and hides unknown fields (game mode, last played, size, seed) instead of showing Undefined/0.
 
 - Content lists: "Unknown" version/provider text is hidden; rows with no version centre the name.
+
+- Downloads: a failed request now reports the Qt error, seconds elapsed and the full URL, and logs the error code and HTTP status. HTTP/2 is off for launcher downloads so one stalled multiplexed connection cannot time out every library at once (hypothesis for the library timeouts, unconfirmed on the reporting network).

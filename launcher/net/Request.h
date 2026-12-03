@@ -174,6 +174,7 @@ class Request : public Task {
 
     LogCatFunc m_logCat = nullptr;
 
+    std::chrono::time_point<std::chrono::steady_clock> m_startedAt;
     std::chrono::time_point<std::chrono::steady_clock> m_lastProgressTime;
     qint64 m_lastProgressBytes = 0;
 
