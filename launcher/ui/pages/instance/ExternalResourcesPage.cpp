@@ -39,6 +39,7 @@
 #include <QSortFilterProxyModel>
 #include <QCoreApplication>
 #include <QPainter>
+#include <QPainterPath>
 #include <QPushButton>
 #include <QMouseEvent>
 #include "minecraft/mod/Mod.h"
@@ -245,6 +246,21 @@ class InspectorDelegate : public QStyledItemDelegate {
    public:
     using QStyledItemDelegate::QStyledItemDelegate;
     bool grouped = false;
+    ResourceFolderModel* resModel = nullptr;
+    QSortFilterProxyModel* resFilter = nullptr;
+    QPixmap realIcon(const QModelIndex& idx) const
+    {
+        if (!resModel || !resFilter)
+            return {};
+        const int row = resFilter->mapToSource(idx.siblingAtColumn(0)).row();
+        if (row < 0 || row >= resModel->rowCount())
+            return {};
+        const Resource& res = resModel->at(row);
+        QPixmap px = res.icon(QSize(96, 96));
+        if (px.isNull())
+            const_cast<Resource&>(res).loadIcon();  // async; the model's iconChanged repaints the list
+        return px;
+    }
     static bool isOn(const QModelIndex& i) { return i.siblingAtColumn(0).data(Qt::CheckStateRole).toInt() == Qt::Checked; }
     bool headerAbove(const QModelIndex& i) const
     {
@@ -300,14 +316,31 @@ class InspectorDelegate : public QStyledItemDelegate {
         g.setColorAt(0, a.lighter(120));
         g.setColorAt(1, a.darker(140));
         p->setPen(Qt::NoPen);
-        p->setBrush(g);
-        p->drawRoundedRect(tile, 10, 10);
         QFont f = opt.font;
+        const QPixmap real = realIcon(idx);
+        if (!real.isNull()) {
+            QPainterPath clip;
+            clip.addRoundedRect(tile, 9, 9);
+            p->save();
+            p->setClipPath(clip);
+            p->setRenderHint(QPainter::SmoothPixmapTransform);
+            p->drawPixmap(tile.toRect(), real);
+            p->restore();
+            p->setBrush(Qt::NoBrush);
+            p->setPen(QPen(QColor(255, 255, 255, 40), 1));
+            p->drawRoundedRect(tile.adjusted(0.5, 0.5, -0.5, -0.5), 9, 9);
+            p->setPen(Qt::NoPen);
+        } else {
+            p->setBrush(g);
+            p->drawRoundedRect(tile, 10, 10);
+            f.setPixelSize(13);
+            f.setWeight(QFont::DemiBold);
+            p->setFont(f);
+            p->setPen(QColor(255, 255, 255, 235));
+            p->drawText(tile, Qt::AlignCenter, name.left(1).toUpper());
+        }
         f.setPixelSize(13);
         f.setWeight(QFont::DemiBold);
-        p->setFont(f);
-        p->setPen(QColor(255, 255, 255, 235));
-        p->drawText(tile, Qt::AlignCenter, name.left(1).toUpper());
         const int tx = int(tile.right()) + 12;
         const int tw = r.right() - 56 - tx;
         p->setPen(fg);
@@ -417,7 +450,13 @@ void ExternalResourcesPage::useInspectorLayout()
     list->setModelColumn(1);
     list->setSelectionModel(m_ui->treeView->selectionModel());
     list->setSelectionMode(QAbstractItemView::ExtendedSelection);
-    list->setItemDelegate(new InspectorDelegate(list));
+    {
+        auto* d = new InspectorDelegate(list);
+        d->resModel = m_model;
+        d->resFilter = m_filterModel;
+        list->setItemDelegate(d);
+        connect(m_model, &ResourceFolderModel::iconChanged, list, [list] { list->viewport()->update(); });
+    }
     list->setMouseTracking(true);
     list->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     list->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -599,6 +638,9 @@ void ExternalResourcesPage::useGroupsLayout()
     list->setModelColumn(1);
     list->setSelectionMode(QAbstractItemView::ExtendedSelection);
     auto* del = new InspectorDelegate(list);
+    del->resModel = m_model;
+    del->resFilter = m_filterModel;
+    connect(m_model, &ResourceFolderModel::iconChanged, list, [list] { list->viewport()->update(); });
     del->grouped = true;
     list->setItemDelegate(del);
     list->setMouseTracking(true);
