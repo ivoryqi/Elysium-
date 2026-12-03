@@ -2956,6 +2956,11 @@ void MainWindow::changeEvent(QEvent* event)
     if (event->type() == QEvent::LanguageChange) {
         retranslateUi();
     }
+    // The search glyph is baked into a pixmap, so it has to be redrawn when the theme swaps:
+    // otherwise it keeps the ink from whichever palette was live when the window was built.
+    if (event->type() == QEvent::PaletteChange || event->type() == QEvent::StyleChange) {
+        updateTopSearch();
+    }
     QMainWindow::changeEvent(event);
 }
 
