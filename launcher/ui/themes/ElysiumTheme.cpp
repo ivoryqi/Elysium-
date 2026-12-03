@@ -801,6 +801,21 @@ QDialogButtonBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-height
 QScrollArea#sheetScroll { background: @sheetCard@; border: 1px solid @sheetRim@; border-radius: 18px; }
 QScrollArea#sheetScroll > QWidget > QWidget { background: transparent; }
 QDialog#sheetBody { background: transparent; border: none; }
+/* ---- New instance wizard (mockup B): one glass card, numbered steps down the rail ---- */
+QDialog#sheetBody[wizCard="true"] { background: rgba(28,29,32,0.88); border: 1px solid @sheetRim@; border-radius: 18px; }
+QWidget#wizRail { background: transparent; border-right: 1px solid @rowDiv@; }
+QWidget#wizBody { background: transparent; }
+QWidget#wizStep { background: transparent; }
+QLabel#wizStepNum { min-width: 22px; max-width: 22px; min-height: 22px; max-height: 22px; border-radius: 11px; background: rgba(255,255,255,0.14); color: @text@; font-size: 11px; }
+QLabel#wizStepText { background: transparent; color: @muted@; font-size: 13px; }
+QWidget#wizStep[active="true"] QLabel#wizStepNum { background: #EDEDEF; color: #141416; font-weight: 600; }
+QWidget#wizStep[active="true"] QLabel#wizStepText { color: @text@; font-weight: 600; }
+QLineEdit#bigField { min-height: 46px; border-radius: 12px; font-size: 16px; padding: 0 16px; }
+QPushButton#sourceRow { text-align: left; padding: 6px 14px; min-height: 44px; border-radius: 12px; background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.08); font-size: 13px; }
+QPushButton#sourceRow:hover { background: rgba(255,255,255,0.09); }
+QPushButton#sourceRow:checked { background: rgba(255,255,255,0.14); border-color: rgba(255,255,255,0.22); }
+QPushButton#sourceRow:disabled { color: @muted@; background: transparent; }
+QLabel#reviewValue { background: transparent; color: @text@; font-size: 13px; }
 QDialog#sheetCard QGroupBox { margin-top: 6px; }
 /* Inside the settings sheet every action is a pill, the way the mockup draws Browse and Open Folder. */
 QDialog#sheetCard QPushButton { border-radius: @pill@; padding: 0 14px; min-height: 26px; }

@@ -197,3 +197,5 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Settings: overlay dim raised so the window behind the sheet reads as plain material, not a visible ghost.
 - Settings polish: Java Detect/Browse keep natural width; pinned Java installations moved out of the Java Installation panel into their own rounded panel.
 - Settings polish: Proxy address field expands with a compact port stepper; username/password fields expand full width like General's folder fields.
+- Add Instance rebuilt as the mockup-B wizard: one floating glass card with a numbered Source / Name / Version / Review rail, a big glass name field, the provider pages embedded on the Version step, and a review sheet with group, location, icon and template options. Back/Next walk the steps; the last step creates.
+- Sheet overlay takes a per-dialog dim override, so the new-instance sheet sits on the lighter, blurred-window dim the mockup shows.

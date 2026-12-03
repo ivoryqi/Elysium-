@@ -36,17 +36,19 @@
 #pragma once
 
 #include <QDialog>
+#include <QHash>
 
 #include "InstanceTask.h"
 #include "ui/pages/BasePageProvider.h"
 
-namespace Ui {
-class NewInstanceDialog;
-}
-
 class PageContainer;
 class QCheckBox;
-class QDialogButtonBox;
+class QComboBox;
+class QLabel;
+class QLineEdit;
+class QPushButton;
+class QStackedLayout;
+class QToolButton;
 class ImportPage;
 class FlamePage;
 
@@ -58,7 +60,7 @@ class NewInstanceDialog : public QDialog, public BasePageProvider {
                                const QString& url = QString(),
                                const QMap<QString, QString>& extraInfo = {},
                                QWidget* parent = nullptr);
-    ~NewInstanceDialog() override;
+    ~NewInstanceDialog() override = default;
 
     void updateDialogState();
 
@@ -84,19 +86,39 @@ class NewInstanceDialog : public QDialog, public BasePageProvider {
     void reject() override;
 
    private slots:
-    void on_iconButton_clicked();
-    void on_instNameTextBox_textChanged(const QString& arg1);
+    void iconClicked();
+    void nameEdited(const QString& text);
     void selectedPageChanged(BasePage* previous, BasePage* selected);
 
    private:
     void importIconNow();
     bool eventFilter(QObject* watched, QEvent* event) override;
+    void goToStep(int step);
+    void stepForward();
+    void updateNav();
+    void refreshReview();
+    QWidget* makeReviewRow(const QString& label, QWidget* field, bool first);
 
    private:
-    Ui::NewInstanceDialog* ui = nullptr;
     PageContainer* m_container = nullptr;
-    QDialogButtonBox* m_buttons = nullptr;
+
+    QLineEdit* m_instNameTextBox = nullptr;
+    QComboBox* m_groupBox = nullptr;
+    QComboBox* m_instDirBox = nullptr;
+    QToolButton* m_iconButton = nullptr;
     QCheckBox* m_copyTemplateDirCheckbox = nullptr;
+
+    QStackedLayout* m_stepStack = nullptr;
+    QLabel* m_stepCap = nullptr;
+    QLabel* m_stepTitle = nullptr;
+    QPushButton* m_backButton = nullptr;
+    QPushButton* m_nextButton = nullptr;
+    QList<QWidget*> m_stepRows;
+    QHash<QString, QPushButton*> m_sourceButtons;
+    QLabel* m_reviewSource = nullptr;
+    QLabel* m_reviewName = nullptr;
+    QLabel* m_reviewVersion = nullptr;
+    int m_step = 0;
 
     QString m_instIconKey;
     ImportPage* m_importPage = nullptr;

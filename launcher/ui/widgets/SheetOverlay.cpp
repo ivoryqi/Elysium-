@@ -178,6 +178,7 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
     scroll->viewport()->setAutoFillBackground(false);
     const bool floatSheet = dialog->property("floatSheet").toBool();
     overlay->setProperty("floatSheet", floatSheet);
+    overlay->setProperty("sheetDim", dialog->property("sheetDim"));
     if (floatSheet)
         scroll->setStyleSheet("QScrollArea#sheetScroll{background:transparent;border:none;}");
     scroll->setMinimumWidth(cardWidth + 2);
@@ -290,7 +291,10 @@ void SheetOverlay::paintEvent(QPaintEvent*)
     QPainter p(this);
     if (!m_backdrop.isNull()) {
         p.drawPixmap(rect(), m_backdrop);
-        p.fillRect(rect(), QColor(8, 8, 10, property("floatSheet").toBool() ? 240 : 96));
+        int dim = property("sheetDim").toInt();
+        if (dim <= 0)
+            dim = property("floatSheet").toBool() ? 240 : 96;
+        p.fillRect(rect(), QColor(8, 8, 10, dim));
     } else {
         p.fillRect(rect(), QColor(0, 0, 0, 130));
     }
