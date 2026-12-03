@@ -617,6 +617,19 @@ QPushButton#topAction { background: #191919; border: 1px solid rgba(255,255,255,
 QPushButton#topAction:hover { background: @pillHover@; }
 QPushButton#topPrimary { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: 17px; padding: 0 18px; min-height: 34px; max-height: 34px; font-size: 13px; font-weight: 600; }
 QPushButton#topPrimary:hover { background: @primaryBg@; }
+QLabel#heroEyebrow { font-size: 10px; letter-spacing: 1.6px; color: rgba(255,255,255,0.74); font-weight: 600; }
+QLabel#heroName { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 34px; color: #FFFFFF; }
+QLabel#heroMeta { font-size: 12px; color: rgba(255,255,255,0.74); }
+QPushButton#ghostPill { background: transparent; border: 1px solid rgba(255,255,255,0.22); border-radius: 17px; padding: 0 16px; min-height: 34px; max-height: 34px; font-size: 13px; color: #EDEDEF; }
+QPushButton#ghostPill:hover { background: rgba(255,255,255,0.08); }
+QPushButton#shelfCard { background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; text-align: left; padding: 0; }
+QPushButton#shelfCard:hover { background: rgba(255,255,255,0.065); }
+QPushButton#shelfCardActive { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.22); border-radius: 14px; text-align: left; padding: 0; }
+QLabel#shelfName { font-size: 13px; font-weight: 600; color: #EDEDEF; }
+QLabel#shelfMeta { font-size: 11px; color: #9A9AA0; }
+QLabel#tileKey { font-size: 10px; letter-spacing: 1.3px; color: #8A8A8E; font-weight: 600; }
+QLabel#tileValue { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; color: #EDEDEF; }
+QLabel#tileSub { font-size: 11px; color: #9A9AA0; }
 QLabel#sidebarWordmark { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; color: @text@; padding: 0 8px; }
 QLabel#sidebarSection { font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @sideHeader@; padding: 0 10px 4px 10px; }
 QPushButton#sidebarSection { background: transparent; border: 0; border-radius: @rXs@; text-align: left; font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @sideHeader@; padding: 2px 10px 4px 10px; min-height: 16px; }

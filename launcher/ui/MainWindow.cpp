@@ -129,6 +129,7 @@
 #include "ui/widgets/ToastStack.h"
 #include "ui/widgets/ConfirmDialog.h"
 #include "ui/dialogs/CommandBar.h"
+#include "ui/widgets/CoverArt.h"
 #include "ui/widgets/GlassPane.h"
 #include <QShortcut>
 
@@ -898,7 +899,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             head->setSpacing(8);
             auto* hcol = new QVBoxLayout();
             hcol->setSpacing(4);
-            auto* hello = new QLabel(tr("Welcome back"), left);
+            auto* hello = new QLabel(tr("Library"), left);
             hello->setObjectName("pageTitle");
             auto* helloSub = new QLabel(tr("Your instances, mods and packs, all in one place."), left);
             helloSub->setObjectName("pageSub");
@@ -923,27 +924,85 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                              (QWidget*) m_heroSub, (QWidget*) m_cardIcon, (QWidget*) m_heroPlay, (QWidget*) m_heroEdit })
                 w->hide();
 
-            // recent card: the last played instances, rows on the card rather than boxes inside a box
-            auto* recentCard = new GlassPane(left, Tokens::radiusLg);
-            recentCard->setObjectName("recentCard");
-            auto* rv = new QVBoxLayout(recentCard);
-            rv->setContentsMargins(16, 16, 16, 16);
-            rv->setSpacing(4);
-            auto* rh = new QHBoxLayout();
-            rh->setSpacing(8);
-            auto* rtitle = new QLabel(tr("Recent instances"), recentCard);
-            rtitle->setObjectName("cardHead");
-            rh->addWidget(rtitle);
-            rh->addStretch(1);
-            auto* rcount = new QLabel(recentCard);
-            rcount->setObjectName("monoLabel");
-            m_recentCount = rcount;
-            rh->addWidget(rcount);
-            rv->addLayout(rh);
-            m_homeRecent = new QVBoxLayout();
-            m_homeRecent->setSpacing(0);
-            rv->addLayout(m_homeRecent);
-            lvl->addWidget(recentCard);
+            // ---- Home A (approved): a continue-playing hero over a library shelf ----
+            auto* heroRow = new QHBoxLayout();
+            heroRow->setSpacing(16);
+            m_heroCover = new CoverArt(left);
+            m_heroCover->setObjectName("heroCover");
+            m_heroCover->setCornerRadius(18);
+            m_heroCover->setScrim(true);
+            m_heroCover->setMinimumHeight(296);
+            auto* ho = new QVBoxLayout(m_heroCover);
+            ho->setContentsMargins(28, 24, 28, 24);
+            ho->setSpacing(0);
+            ho->addStretch(1);
+            m_heroBigEyebrow = new QLabel(tr("CONTINUE PLAYING"), m_heroCover);
+            m_heroBigEyebrow->setObjectName("heroEyebrow");
+            m_heroBigTitle = new QLabel(m_heroCover);
+            m_heroBigTitle->setObjectName("heroName");
+            m_heroBigMeta = new QLabel(m_heroCover);
+            m_heroBigMeta->setObjectName("heroMeta");
+            auto* hb = new QHBoxLayout();
+            hb->setSpacing(10);
+            m_heroBigPlay = new QPushButton(tr("Play"), m_heroCover);
+            m_heroBigPlay->setObjectName("pillLaunch");
+            m_heroBigPlay->setAutoDefault(false);
+            m_heroBigPlay->setCursor(Qt::PointingHandCursor);
+            m_heroBigFolder = new QPushButton(tr("Instances folder"), m_heroCover);
+            m_heroBigFolder->setObjectName("ghostPill");
+            m_heroBigFolder->setAutoDefault(false);
+            m_heroBigFolder->setCursor(Qt::PointingHandCursor);
+            connect(m_heroBigPlay, &QPushButton::clicked, ui->actionLaunchInstance, &QAction::trigger);
+            connect(m_heroBigFolder, &QPushButton::clicked, ui->actionViewInstanceFolder, &QAction::trigger);
+            hb->addWidget(m_heroBigPlay);
+            hb->addWidget(m_heroBigFolder);
+            hb->addStretch(1);
+            ho->addWidget(m_heroBigEyebrow);
+            ho->addWidget(m_heroBigTitle);
+            ho->addWidget(m_heroBigMeta);
+            ho->addSpacing(14);
+            ho->addLayout(hb);
+            heroRow->addWidget(m_heroCover, 3);
+            auto* tileCol = new QVBoxLayout();
+            tileCol->setSpacing(12);
+            auto makeTile = [&](const QString& key, QLabel** value, QLabel** sub) {
+                auto* tile = new GlassPane(left, 14);
+                tile->setObjectName("statTile");
+                auto* tv = new QVBoxLayout(tile);
+                tv->setContentsMargins(16, 12, 16, 12);
+                tv->setSpacing(2);
+                auto* k = new QLabel(key, tile);
+                k->setObjectName("tileKey");
+                auto* v = new QLabel(tile);
+                v->setObjectName("tileValue");
+                auto* s2 = new QLabel(tile);
+                s2->setObjectName("tileSub");
+                tv->addStretch(1);
+                tv->addWidget(k);
+                tv->addWidget(v);
+                tv->addWidget(s2);
+                tv->addStretch(1);
+                tileCol->addWidget(tile, 1);
+                *value = v;
+                *sub = s2;
+            };
+            makeTile(tr("INSTANCES"), &m_tileCount, &m_tileCountSub);
+            makeTile(tr("LAST PLAYED"), &m_tileLast, &m_tileLastSub);
+            makeTile(tr("SELECTED"), &m_tileSelected, &m_tileSelectedSub);
+            heroRow->addLayout(tileCol, 1);
+            lvl->addLayout(heroRow);
+            auto* shelfHead = new QLabel(tr("Your library"), left);
+            shelfHead->setObjectName("cardHead");
+            lvl->addSpacing(6);
+            lvl->addWidget(shelfHead);
+            auto* shelfWrap = new QWidget(left);
+            shelfWrap->setObjectName("shelf");
+            shelfWrap->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Minimum);
+            m_shelfGrid = new QGridLayout(shelfWrap);
+            m_shelfGrid->setContentsMargins(0, 0, 0, 0);
+            m_shelfGrid->setHorizontalSpacing(14);
+            m_shelfGrid->setVerticalSpacing(14);
+            lvl->addWidget(shelfWrap);
             lvl->addStretch(1);
             sh->addWidget(left, 5);
 
@@ -3352,6 +3411,110 @@ void MainWindow::updateHero()
                     ui->actionLaunchInstance->trigger();
                 });
                 m_homeRecent->addWidget(row);
+            }
+        }
+    }
+    if (m_shelfGrid) {
+        auto* il = APPLICATION->instances();
+        QList<MinecraftInstance*> order;
+        for (int i = 0; i < il->count(); i++)
+            order.append(il->at(i));
+        std::stable_sort(order.begin(), order.end(), [](MinecraftInstance* a, MinecraftInstance* b) { return a->lastLaunch() > b->lastLaunch(); });
+        QString sig;
+        for (int i = 0; i < qMin(8, int(order.size())); i++)
+            sig += order[i]->id() + (order[i] == m_selectedInstance ? "*" : "") + ";";
+        if (sig != m_shelfSig) {
+            m_shelfSig = sig;
+            while (auto* it = m_shelfGrid->takeAt(0)) {
+                if (it->widget())
+                    it->widget()->deleteLater();
+                delete it;
+            }
+            auto* host = m_shelfGrid->parentWidget();
+            for (int i = 0; i < qMin(8, int(order.size())); i++) {
+                auto* inst = order[i];
+                const QString iid = inst->id();
+                auto* card = new ElysiumDoubleClickRow(host);
+                card->onDoubleClick = [this, iid] {
+                    setSelectedInstanceById(iid);
+                    activateInstanceById(iid);
+                };
+                card->setObjectName(inst == m_selectedInstance ? "shelfCardActive" : "shelfCard");
+                card->setFixedHeight(196);
+                card->setAutoDefault(false);
+                card->setCursor(Qt::PointingHandCursor);
+                auto* cl = new QVBoxLayout(card);
+                cl->setContentsMargins(0, 0, 0, 0);
+                cl->setSpacing(0);
+                auto* art = new CoverArt(card);
+                art->setAttribute(Qt::WA_TransparentForMouseEvents);
+                art->setFixedHeight(128);
+                art->setCornerRadius(13);
+                art->setSeed(inst->name(), QString());
+                cl->addWidget(art);
+                auto* body = new QWidget(card);
+                body->setAttribute(Qt::WA_TransparentForMouseEvents);
+                auto* bl = new QVBoxLayout(body);
+                bl->setContentsMargins(12, 10, 12, 12);
+                bl->setSpacing(2);
+                auto* nm = new QLabel(body);
+                nm->setObjectName("shelfName");
+                nm->setAttribute(Qt::WA_TransparentForMouseEvents);
+                // a card is 250 wide with 12px of padding: elide rather than clip a long pack name
+                nm->setText(QFontMetrics(nm->font()).elidedText(inst->name(), Qt::ElideRight, 190));
+                nm->setToolTip(inst->name());
+                auto pp = inst->getPackProfile();
+                const QString mcv = pp ? pp->getComponentVersion("net.minecraft") : QString();
+                auto* mt = new QLabel(mcv.isEmpty() ? tr("No version") : mcv, body);
+                mt->setObjectName("shelfMeta");
+                mt->setAttribute(Qt::WA_TransparentForMouseEvents);
+                bl->addWidget(nm);
+                bl->addWidget(mt);
+                cl->addWidget(body);
+                connect(card, &QPushButton::clicked, this, [this, iid] { setSelectedInstanceById(iid); });
+                m_shelfGrid->addWidget(card, i / 4, i % 4);
+            }
+            const int shown = qMin(8, int(order.size()));
+            const int rows = qMax(1, (shown + 3) / 4);
+            host->setFixedHeight(rows * 196 + (rows - 1) * 14);
+        }
+        if (m_tileCount)
+            m_tileCount->setText(QString::number(il->count()));
+        if (m_tileCountSub)
+            m_tileCountSub->setText(tr("in your library"));
+        if (m_tileLast) {
+            if (!order.isEmpty() && order.first()->lastLaunch() > 0) {
+                m_tileLast->setText(QDateTime::fromSecsSinceEpoch(order.first()->lastLaunch()).toString("d MMM"));
+                if (m_tileLastSub)
+                    m_tileLastSub->setText(order.first()->name());
+            } else {
+                m_tileLast->setText(QStringLiteral("\u2014"));
+                if (m_tileLastSub)
+                    m_tileLastSub->setText(tr("nothing played yet"));
+            }
+        }
+        if (m_tileSelected) {
+            auto* sel = m_selectedInstance ? m_selectedInstance : (order.isEmpty() ? nullptr : order.first());
+            if (sel) {
+                auto pp = sel->getPackProfile();
+                const QString mcv = pp ? pp->getComponentVersion("net.minecraft") : QString();
+                m_tileSelected->setText(mcv.isEmpty() ? tr("Ready") : mcv);
+                if (m_tileSelectedSub)
+                    m_tileSelectedSub->setText(sel->name());
+                if (m_heroCover)
+                    m_heroCover->setSeed(sel->name(), QString());
+                if (m_heroBigTitle)
+                    m_heroBigTitle->setText(sel->name());
+                if (m_heroBigMeta) {
+                    QStringList bits;
+                    if (!mcv.isEmpty())
+                        bits << mcv;
+                    const qint64 last = sel->lastLaunch();
+                    bits << (last > 0 ? tr("played %1").arg(QDateTime::fromSecsSinceEpoch(last).toString("d MMM, HH:mm")) : tr("not played yet"));
+                    m_heroBigMeta->setText(bits.join(QStringLiteral(" \u00b7 ")));
+                }
+                if (m_heroBigPlay)
+                    m_heroBigPlay->setEnabled(sel->canLaunch());
             }
         }
     }

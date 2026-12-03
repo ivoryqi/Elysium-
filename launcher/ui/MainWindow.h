@@ -261,6 +261,21 @@ class MainWindow : public QMainWindow {
     QLabel* m_statRam = nullptr;
     QLabel* m_dashCount = nullptr;
     class QVBoxLayout* m_homeRecent = nullptr;
+    // Home A: continue-playing hero over a library shelf
+    class QGridLayout* m_shelfGrid = nullptr;
+    class CoverArt* m_heroCover = nullptr;
+    QLabel* m_heroBigEyebrow = nullptr;
+    QLabel* m_heroBigTitle = nullptr;
+    QLabel* m_heroBigMeta = nullptr;
+    QPushButton* m_heroBigPlay = nullptr;
+    QPushButton* m_heroBigFolder = nullptr;
+    QLabel* m_tileCount = nullptr;
+    QLabel* m_tileCountSub = nullptr;
+    QLabel* m_tileLast = nullptr;
+    QLabel* m_tileLastSub = nullptr;
+    QLabel* m_tileSelected = nullptr;
+    QLabel* m_tileSelectedSub = nullptr;
+    QString m_shelfSig;
     QString m_homeSig;
     QLabel* m_dashLast = nullptr;
     QLabel* m_dashLastCap = nullptr;
