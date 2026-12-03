@@ -69,10 +69,11 @@ ModFolderModel::ModFolderModel(const QDir& dir, MinecraftInstance* instance, boo
     m_columnSortKeys = { SortType::Enabled,  SortType::Name,       SortType::Version, SortType::Date,       SortType::Provider,
                          SortType::Size,     SortType::Side,       SortType::Loaders, SortType::McVersions, SortType::ReleaseType,
                          SortType::Requires, SortType::RequiredBy, SortType::Filename };
-    m_columnResizeModes = { QHeaderView::Fixed,       QHeaderView::Stretch,     QHeaderView::Interactive, QHeaderView::Interactive,
-                            QHeaderView::Interactive, QHeaderView::Interactive, QHeaderView::Interactive, QHeaderView::Interactive,
-                            QHeaderView::Interactive, QHeaderView::Interactive, QHeaderView::Interactive, QHeaderView::Interactive,
-                            QHeaderView::Interactive };
+        m_columnResizeModes = { QHeaderView::Fixed, QHeaderView::Stretch, QHeaderView::ResizeToContents,
+                            QHeaderView::ResizeToContents, QHeaderView::ResizeToContents,
+                            QHeaderView::ResizeToContents, QHeaderView::Interactive, QHeaderView::Interactive,
+                            QHeaderView::Interactive, QHeaderView::Interactive, QHeaderView::Interactive,
+                            QHeaderView::Interactive, QHeaderView::Interactive };
     m_columnsHideable = { false, false, true, true, true, true, true, true, true, true, true, true, true };
 
     m_dir.setFilter(QDir::Readable | QDir::NoDotAndDotDot | QDir::Files);
