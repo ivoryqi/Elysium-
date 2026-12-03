@@ -806,6 +806,11 @@ QDialog#sheetCard QGroupBox { margin-top: 6px; }
 QDialog#sheetCard QPushButton { border-radius: @pill@; padding: 0 14px; min-height: 26px; }
 QDialog#sheetCard QPushButton:default { padding: 0 20px; min-height: 30px; }
 QDialog#sheetCard QComboBox, QDialog#sheetCard QLineEdit, QDialog#sheetCard QSpinBox { min-height: 26px; border-radius: @rSm@; }
+/* Steppers: macOS-style stacked buttons split by a hairline, inset 1px so the field's radius stays clean. */
+QDialog#sheetCard QAbstractSpinBox::up-button { subcontrol-origin: border; subcontrol-position: top right; width: 20px; margin: 1px; background: rgba(255,255,255,0.05); border-left: 1px solid @fieldEdge@; border-bottom: 1px solid @fieldEdge@; }
+QDialog#sheetCard QAbstractSpinBox::down-button { subcontrol-origin: border; subcontrol-position: bottom right; width: 20px; margin: 1px; background: rgba(255,255,255,0.05); border-left: 1px solid @fieldEdge@; }
+QDialog#sheetCard QAbstractSpinBox::up-button:hover, QDialog#sheetCard QAbstractSpinBox::down-button:hover { background: rgba(255,255,255,0.12); }
+QDialog#sheetCard QAbstractSpinBox::up-button:pressed, QDialog#sheetCard QAbstractSpinBox::down-button:pressed { background: rgba(255,255,255,0.18); }
 /* A message box is its own top-level window. A radius there only reads as clean when the window is
    translucent and a compositor is running behind it, so the sheet stays square and takes the same
    hairline edge as the cards. */

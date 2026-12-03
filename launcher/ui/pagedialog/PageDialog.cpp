@@ -279,6 +279,35 @@ void PageDialog::useOneScroll()
                 QWidget* par = rbs[0]->parentWidget();
                 if (rbs.size() < 2 || !par || !par->layout())
                     continue;
+                if (it.key()->objectName() == QStringLiteral("sortingModeGroup")) {
+                    // The mockup draws instance sorting as a segmented control, not a pop-up.
+                    auto* seg = new QWidget(par);
+                    seg->setObjectName("segmented");
+                    auto* sl = new QHBoxLayout(seg);
+                    sl->setContentsMargins(0, 0, 0, 0);
+                    sl->setSpacing(2);
+                    auto* segGroup = new QButtonGroup(seg);
+                    segGroup->setExclusive(true);
+                    for (int i = 0; i < rbs.size(); ++i) {
+                        auto* b = new QPushButton(rbs[i]->text().remove('&'), seg);
+                        b->setObjectName("segBtn");
+                        b->setCheckable(true);
+                        b->setChecked(rbs[i]->isChecked());
+                        b->setCursor(Qt::PointingHandCursor);
+                        b->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+                        segGroup->addButton(b, i);
+                        sl->addWidget(b);
+                        QObject::connect(b, &QPushButton::clicked, seg, [rbs, i] { rbs[i]->setChecked(true); });
+                        QObject::connect(rbs[i], &QRadioButton::toggled, b, [b](bool on) { if (on) b->setChecked(true); });
+                    }
+                    if (!par->layout()->replaceWidget(rbs[0], seg)) {
+                        delete seg;
+                        continue;
+                    }
+                    for (auto* rb : rbs)
+                        rb->hide();
+                    continue;
+                }
                 auto* combo = new QComboBox(par);
                 int cur = 0;
                 for (int i = 0; i < rbs.size(); ++i) {

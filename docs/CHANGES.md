@@ -188,3 +188,5 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Settings: wheel over a combo, spin box or slider now scrolls the sheet instead of changing the value (fixes Instance Sorting flipping while scrolling).
 - Settings: Appearance page Density row now stacks its label above the segmented control so Roomy is no longer clipped; Custom accent button fits.
 - Settings: Minecraft page merges its General/Tweaks/Custom Commands/Environment Variables tabs into one stacked sheet of captioned panels (no tab strip).
+- Settings: Instance Sorting is a segmented control (By name / By last launched / By total time played), per mockup A.
+- Settings: spin boxes get macOS-style stacked stepper buttons with hairline separators.
