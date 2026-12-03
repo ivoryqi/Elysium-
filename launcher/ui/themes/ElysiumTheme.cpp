@@ -25,6 +25,8 @@
 #include <QGuiApplication>
 #include <QObject>
 #include <QMenu>
+#include <QLabel>
+#include <QMessageBox>
 #include "Application.h"
 #include "settings/SettingsObject.h"
 #include <QPalette>
@@ -118,6 +120,14 @@ class PopupGlass : public QObject {
         if (event->type() == QEvent::Show) {
             if (auto* menu = qobject_cast<QMenu*>(watched))
                 menu->setAttribute(Qt::WA_TranslucentBackground, true);
+            // A message box is a sheet like any other: rounded, and without the stock question-mark
+            // pixmap that Qt draws in the platform icon theme.
+            else if (auto* box = qobject_cast<QMessageBox*>(watched)) {
+                if (auto* icon = box->findChild<QLabel*>("qt_msgboxex_icon_label")) {
+                    icon->setFixedSize(0, 0);
+                    icon->hide();
+                }
+            }
         }
         return false;
     }
@@ -636,7 +646,7 @@ QScrollArea#sheetScroll { background: @sheetFill@; border: 1px solid @glassBorde
 QScrollArea#sheetScroll > QWidget > QWidget { background: transparent; }
 QDialog#sheetBody { background: transparent; border: none; }
 QDialog#sheetCard QGroupBox { margin-top: 6px; }
-QMessageBox { background: @popup@; }
+QMessageBox { background: @popup@; border: 1px solid @glassBorder@; border-radius: 18px; }
 QMessageBox QLabel { color: @text@; background: transparent; font-size: 13px; min-width: 320px; }
 QMessageBox QPushButton { border-radius: 14px; padding: 0 20px; min-width: 88px; min-height: 30px; max-height: 30px; font-weight: 500; }
 /* Check and radio marks: an unchecked control has to be visible on the glass. */
