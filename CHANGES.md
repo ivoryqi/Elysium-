@@ -1,3 +1,16 @@
+## Motion step 5: page transitions + smooth wheel
+- New PageTransition.{h,cpp} (namespace PageFx): animateStackSwitch() crossfades stack page
+  changes — the outgoing page's grab fades in place (exit easing) while the incoming grab
+  fades in and drifts up 12px (enter easing), motionBase = 200ms; the real page is revealed
+  when the group finishes. Hooked to the main window's instance-content stack (sidebar
+  Mods/Resource Packs/Shaders/Worlds/Downloads) and PageContainer's stack (Edit Instance
+  and other page dialogs). Reduce Motion and hidden stacks fall back to instant switches.
+- PageFx::smoothWheelScroll(): wheel notches ease the scrollbar over motionFast = 120ms
+  toward an accumulating target (rapid wheels extend, never restart); sub-notch remainders
+  accumulate, per-pixel touchpad deltas pass through, grabbing the scrollbar stops the
+  glide. Installed on the sheet scroll (SheetOverlay) and the flattened settings scroll
+  (PageDialog).
+
 ## Motion step 4: sliding selection highlights
 - New SlideIndicator widget (ui/widgets/SlideIndicator.{h,cpp}): a low, rounded pill
   inserted behind the buttons of a segmented control or sidebar. It tracks the checked

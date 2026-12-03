@@ -33,6 +33,7 @@
 #include <QFormLayout>
 #include <QLabel>
 #include <QScrollArea>
+#include "ui/widgets/PageTransition.h"
 #include <QScrollBar>
 #include <QStackedLayout>
 #include <QTabWidget>
@@ -220,6 +221,7 @@ void PageDialog::useOneScroll()
     scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     scroll->setStyleSheet("QScrollArea{background:transparent;border:none;} QScrollArea > QWidget > QWidget{background:transparent;}");
     scroll->viewport()->setAutoFillBackground(false);
+    PageFx::smoothWheelScroll(scroll);
     auto* content = new QWidget();
     content->setAttribute(Qt::WA_TranslucentBackground);
     auto* cl = new QVBoxLayout(content);

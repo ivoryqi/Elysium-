@@ -19,6 +19,7 @@
 #include <QFile>
 #include <QVariantAnimation>
 #include "SheetOverlay.h"
+#include "PageTransition.h"
 #include "ui/themes/ElysiumMotion.h"
 #include "ui/themes/ElysiumTokens.h"
 #include "BlurUtil.h"
@@ -186,6 +187,7 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
     overlay->setProperty("sheetDim", dialog->property("sheetDim"));
     if (floatSheet)
         scroll->setStyleSheet("QScrollArea#sheetScroll{background:transparent;border:none;}");
+    PageFx::smoothWheelScroll(scroll);
     scroll->setMinimumWidth(cardWidth + 2);
     scroll->setMaximumWidth(cardWidth + 2);
     scroll->setMinimumHeight(cardHeight);

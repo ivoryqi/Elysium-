@@ -56,6 +56,7 @@
 
 #include "ui/widgets/IconLabel.h"
 #include "ui/widgets/SettingsTabs.h"
+#include "ui/widgets/PageTransition.h"
 
 #include "Application.h"
 #include "DesktopServices.h"
@@ -336,12 +337,12 @@ void PageContainer::showPage(int row)
         m_currentPage = nullptr;
     }
     if (m_currentPage) {
-        m_pageStack->setCurrentIndex(m_currentPage->stackIndex);
+        PageFx::animateStackSwitch(m_pageStack, m_currentPage->stackIndex);
         if (!m_topTabs)
             m_header->setText(m_currentPage->displayName());
         m_currentPage->opened();
     } else {
-        m_pageStack->setCurrentIndex(0);
+        PageFx::animateStackSwitch(m_pageStack, 0);
         m_header->setText(m_topTabs ? m_containerTitle : QString());
     }
 }

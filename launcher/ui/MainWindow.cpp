@@ -125,6 +125,8 @@
 #include <QPushButton>
 #include "ui/ActivityTracker.h"
 #include <QStackedWidget>
+#include "ui/widgets/PageTransition.h"
+
 #include <QVBoxLayout>
 #include <QDialog>
 #include "ui/widgets/AppearanceWidget.h"
@@ -350,7 +352,7 @@ class ContentHost : public QWidget {
         if (m_opened && m_opened != page)
             if (auto* bp = dynamic_cast<BasePage*>(rawOf(m_opened)))
                 bp->closed();
-        m_stack->setCurrentWidget(page);
+        PageFx::animateStackSwitch(m_stack, page);
         if (auto* bp = dynamic_cast<BasePage*>(rawOf(page))) {
             if (m_opened != page)
                 bp->opened();

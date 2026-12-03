@@ -1,0 +1,41 @@
+// SPDX-License-Identifier: GPL-3.0-only
+/*
+ *  Elysium Launcher - Minecraft Launcher
+ *  Copyright (C) 2026 Elysium Launcher contributors
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation, version 3.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
+ */
+#pragma once
+
+class QStackedLayout;
+class QStackedWidget;
+class QScrollArea;
+class QWidget;
+
+/// Elysium motion helpers for navigation and scrolling. Everything here goes through the
+/// Reduce Motion gate (Motion::dur), so the whole file is inert when motion is reduced.
+namespace PageFx {
+
+/// Switch a stack to a new page with a crossfade plus a 12px upward drift (motionBase,
+/// enter easing). The outgoing page fades out over the incoming one. Under Reduce Motion,
+/// or when the stack is not visible, this is a plain setCurrent*.
+void animateStackSwitch(QStackedWidget* stack, QWidget* page);
+void animateStackSwitch(QStackedLayout* stack, int index);
+
+/// Give a scroll area's mouse wheel a 120ms/notch eased glide (touchpad per-pixel
+/// scrolling is left alone). Under Reduce Motion wheel events pass through untouched.
+void smoothWheelScroll(QScrollArea* area);
+
+}  // namespace PageFx
