@@ -125,6 +125,19 @@ class PopupGlass : public QObject {
 
 }  // namespace
 
+namespace {
+// Elysium: in a tinted family a pure white field inside a tinted card reads as a hole. Keep a
+// trace of the family tint so text areas and lists sit in the same light as their card.
+QString elysiumFieldTint(const QColor& bg)
+{
+    QColor c;
+    c.setRedF(bg.redF() + (1.0 - bg.redF()) * 0.86);
+    c.setGreenF(bg.greenF() + (1.0 - bg.greenF()) * 0.86);
+    c.setBlueF(bg.blueF() + (1.0 - bg.blueF()) * 0.86);
+    return c.name();
+}
+}  // namespace
+
 ElysiumTheme::ElysiumTheme(ElysiumPalette p) : m_p(std::move(p)) 
 {
     PopupGlass::install();
@@ -646,7 +659,7 @@ QMessageBox QPushButton { border-radius: 14px; padding: 0 20px; min-width: 88px;
         // A sheet is a near-opaque card in macOS: content behind it must not read through the text.
         subs("sheetFill", rgba(p.surface, p.dark ? 247 : 250));
         // A field needs a visible bed and edge on both appearances: white on white is not a field.
-        subs("fieldFill", p.dark ? QString("rgba(255,255,255,18)") : QString("#ffffff"));
+        subs("fieldFill", p.dark ? QString("rgba(255,255,255,18)") : elysiumFieldTint(p.bg));
         subs("fieldEdge", p.dark ? QString("rgba(255,255,255,54)") : QString("rgba(0,0,0,48)"));
         subs("scrollHandle", p.dark ? QString("rgba(255,255,255,60)") : QString("rgba(0,0,0,58)"));
         subs("scrollHandleHi", p.dark ? QString("rgba(255,255,255,96)") : QString("rgba(0,0,0,90)"));
