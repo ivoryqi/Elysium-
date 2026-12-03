@@ -24,6 +24,7 @@
 
 #include <QGuiApplication>
 #include <QObject>
+#include <QMenu>
 #include "Application.h"
 #include "settings/SettingsObject.h"
 #include <QPalette>
@@ -94,7 +95,40 @@ QList<ElysiumPalette> ElysiumTheme::builtinPalettes()
     };
 }
 
-ElysiumTheme::ElysiumTheme(ElysiumPalette p) : m_p(std::move(p)) {}
+namespace {
+
+/// A menu or combo popup can only show rounded frosted corners when its own window is
+/// translucent; otherwise Qt fills the corners square. This flips that attribute on every
+/// popup as it is shown and leaves geometry and flags alone.
+class PopupGlass : public QObject {
+   public:
+    static void install()
+    {
+        static bool done = false;
+        if (done || !qApp)
+            return;
+        done = true;
+        qApp->installEventFilter(new PopupGlass(qApp));
+    }
+
+   protected:
+    explicit PopupGlass(QObject* parent) : QObject(parent) {}
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (event->type() == QEvent::Show) {
+            if (auto* menu = qobject_cast<QMenu*>(watched))
+                menu->setAttribute(Qt::WA_TranslucentBackground, true);
+        }
+        return false;
+    }
+};
+
+}  // namespace
+
+ElysiumTheme::ElysiumTheme(ElysiumPalette p) : m_p(std::move(p)) 
+{
+    PopupGlass::install();
+}
 
 QString ElysiumTheme::id()
 {
