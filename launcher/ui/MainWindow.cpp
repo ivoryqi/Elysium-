@@ -814,8 +814,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 auto* storage = moreMenu->addAction(tr("Storage..."));
                 connect(storage, &QAction::triggered, this, [this] {
                     if (!m_selectedInstance) return;
-                    StorageDialog dlg(m_selectedInstance->name(), m_selectedInstance->gameRoot(), this);
-                    dlg.exec();
+                    SheetOverlay::present(new StorageDialog(m_selectedInstance->name(), m_selectedInstance->gameRoot(), this),
+                                         ui->centralWidget);
                 });
             }
             {
@@ -823,16 +823,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 connect(health, &QAction::triggered, this, [this] {
                     auto* mi = m_selectedInstance;
                     if (!mi) return;
-                    HealthDialog dlg(mi, this);
-                    dlg.exec();
+                    SheetOverlay::present(new HealthDialog(mi, this), ui->centralWidget);
                 });
             }
             {
                 auto* cmp = moreMenu->addAction(tr("Compare mods..."));
                 connect(cmp, &QAction::triggered, this, [this] {
                     if (!m_selectedInstance) return;
-                    CompareDialog dlg(m_selectedInstance, this);
-                    dlg.exec();
+                    SheetOverlay::present(new CompareDialog(m_selectedInstance, this), ui->centralWidget);
                 });
             }
             moreMenu->addAction(ui->actionExportInstance);
@@ -1929,7 +1927,7 @@ void MainWindow::openCommandBar()
     add(ui->actionLaunchInstance, tr("Launch instance"), tr("Start the selected instance"));
     add(ui->actionEditInstance, tr("Edit instance"), tr("Open the selected instance's settings"));
     add(ui->actionSyncModpack, tr("Sync modpack"), tr("Copy mods and config between instances"));
-    entries.append({ tr("Templates"), tr("Save a setup and apply it to other instances"), [this] { TemplatesDialog d(this, m_selectedInstance ? m_selectedInstance->id() : QString()); d.exec(); } });
+    entries.append({ tr("Templates"), tr("Save a setup and apply it to other instances"), [this] { SheetOverlay::present(new TemplatesDialog(this, m_selectedInstance ? m_selectedInstance->id() : QString()), ui->centralWidget); } });
     add(ui->actionManageAccounts, tr("Manage accounts"), tr("Sign in or switch accounts"));
     add(ui->actionSettings, tr("Settings"), tr("Launcher settings and appearance"));
     add(ui->actionFoldersButton, tr("Open folders"), tr("Data, instances and logs"));
