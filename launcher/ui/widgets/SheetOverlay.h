@@ -33,6 +33,12 @@ class SheetOverlay : public QWidget {
     // Takes ownership of the dialog and deletes itself once the dialog is finished.
     static void present(QDialog* dialog, QWidget* host);
 
+    // The two small prompts that Qt only offers as static blocking calls. They keep the same
+    // call shape as QInputDialog's statics, but the prompt is a sheet like every other dialog.
+    static QString inputText(QWidget* host, const QString& title, const QString& label, const QString& text, bool* ok = nullptr);
+    static QString inputItem(QWidget* host, const QString& title, const QString& label, const QStringList& items, int current,
+                             bool* ok = nullptr);
+
    protected:
     void paintEvent(QPaintEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;

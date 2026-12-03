@@ -19,6 +19,9 @@
 #include "SheetOverlay.h"
 
 #include <QEvent>
+#include <QEventLoop>
+#include <QInputDialog>
+#include <QStringList>
 #include <algorithm>
 #include <QKeyEvent>
 #include <QPainter>
@@ -51,7 +54,7 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
     // Height follows the content when the content is short, so a small sheet does not sit in a
     // tall empty box, and is capped by the window so it never runs past the bottom edge.
     const int contentHeight = dialog->sizeHint().height();
-    const int cardHeight = qBound(240, std::min(host->height() - 40, contentHeight + 8), 720);
+    const int cardHeight = qBound(150, std::min(host->height() - 40, contentHeight + 8), 720);
     dialog->setMinimumWidth(cardWidth);
     dialog->setMaximumWidth(cardWidth);
 
@@ -83,6 +86,57 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
     overlay->raise();
     dialog->show();
     dialog->setFocus();
+}
+
+QString SheetOverlay::inputText(QWidget* host, const QString& title, const QString& label, const QString& text, bool* ok)
+{
+    auto* dlg = new QInputDialog(host);
+    dlg->setWindowTitle(title);
+    dlg->setLabelText(label);
+    dlg->setTextValue(text);
+
+    QString value;
+    bool accepted = false;
+    QObject::connect(dlg, &QDialog::accepted, dlg, [&value, &accepted, dlg] {
+        accepted = true;
+        value = dlg->textValue();
+    });
+
+    QEventLoop loop;
+    QObject::connect(dlg, &QDialog::finished, &loop, &QEventLoop::quit);
+    present(dlg, host);
+    loop.exec();
+
+    if (ok)
+        *ok = accepted;
+    return accepted ? value : QString();
+}
+
+QString SheetOverlay::inputItem(QWidget* host, const QString& title, const QString& label, const QStringList& items, int current,
+                                bool* ok)
+{
+    auto* dlg = new QInputDialog(host);
+    dlg->setWindowTitle(title);
+    dlg->setLabelText(label);
+    dlg->setComboBoxEditable(true);
+    dlg->setComboBoxItems(items);
+    dlg->setTextValue(items.value(current));
+
+    QString value;
+    bool accepted = false;
+    QObject::connect(dlg, &QDialog::accepted, dlg, [&value, &accepted, dlg] {
+        accepted = true;
+        value = dlg->textValue();
+    });
+
+    QEventLoop loop;
+    QObject::connect(dlg, &QDialog::finished, &loop, &QEventLoop::quit);
+    present(dlg, host);
+    loop.exec();
+
+    if (ok)
+        *ok = accepted;
+    return accepted ? value : QString();
 }
 
 void SheetOverlay::paintEvent(QPaintEvent*)

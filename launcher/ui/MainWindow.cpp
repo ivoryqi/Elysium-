@@ -2627,7 +2627,7 @@ void MainWindow::on_actionChangeInstGroup_triggered()
     groups.prepend("");
     int index = groups.indexOf(src);
     bool ok = false;
-    QString dst = QInputDialog::getItem(this, tr("Group name"), tr("Enter a new group name."), groups, index, true, &ok);
+    QString dst = SheetOverlay::inputItem(ui->centralWidget, tr("Group name"), tr("Enter a new group name."), groups, index, &ok);
     dst = dst.simplified();
 
     if (ok) {
