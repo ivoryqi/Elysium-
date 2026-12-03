@@ -60,6 +60,9 @@
 #include <QTreeView>
 #include <QListView>
 #include <QTimer>
+#include <QPainter>
+#include <QPainterPath>
+#include <QStyledItemDelegate>
 #include <QFileInfo>
 #include <QLabel>
 #include <QVBoxLayout>
@@ -117,6 +120,74 @@ class WorldListProxyModel : public QSortFilterProxyModel {
         }
 
         return sourceIndex.data(role);
+    }
+};
+}  // namespace
+
+namespace {
+class WorldRowDelegate : public QStyledItemDelegate {
+   public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+    QSize sizeHint(const QStyleOptionViewItem&, const QModelIndex&) const override { return QSize(0, 60); }
+    void paint(QPainter* p, const QStyleOptionViewItem& opt, const QModelIndex& idx) const override
+    {
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing);
+        p->setRenderHint(QPainter::SmoothPixmapTransform);
+        const QColor fg = opt.palette.color(QPalette::Text);
+        QRect r = opt.rect.adjusted(2, 2, -2, -2);
+        if (opt.state & (QStyle::State_Selected | QStyle::State_MouseOver)) {
+            QColor c = fg;
+            c.setAlpha(opt.state & QStyle::State_Selected ? 34 : 14);
+            p->setPen(Qt::NoPen);
+            p->setBrush(c);
+            p->drawRoundedRect(r, 12, 12);
+        }
+        QString name = idx.data(Qt::DisplayRole).toString();
+        const QString folder = QFileInfo(idx.data(WorldList::FolderRole).toString()).fileName();
+        if (name.isEmpty())
+            name = folder;
+        const QRectF tile(r.left() + 8, r.center().y() - 20, 40, 40);
+        QPixmap px(idx.data(WorldList::IconFileRole).toString());
+        if (!px.isNull()) {
+            QPainterPath clip;
+            clip.addRoundedRect(tile, 10, 10);
+            p->save();
+            p->setClipPath(clip);
+            p->drawPixmap(tile.toRect(), px);
+            p->restore();
+        } else {
+            QLinearGradient g(tile.topLeft(), tile.bottomRight());
+            QColor a = QColor::fromHsvF((qHash(name) % 360) / 360.0, 0.38, 0.62);
+            g.setColorAt(0, a.lighter(120));
+            g.setColorAt(1, a.darker(140));
+            p->setPen(Qt::NoPen);
+            p->setBrush(g);
+            p->drawRoundedRect(tile, 10, 10);
+            QFont f = opt.font;
+            f.setPixelSize(15);
+            f.setWeight(QFont::DemiBold);
+            p->setFont(f);
+            p->setPen(QColor(255, 255, 255, 235));
+            p->drawText(tile, Qt::AlignCenter, name.left(1).toUpper());
+        }
+        const int tx = int(tile.right()) + 12;
+        const int tw = r.right() - 10 - tx;
+        QFont f = opt.font;
+        f.setPixelSize(13);
+        f.setWeight(QFont::DemiBold);
+        p->setFont(f);
+        p->setPen(fg);
+        p->drawText(QRect(tx, r.top() + 9, tw, 18), Qt::AlignLeft | Qt::AlignVCenter, QFontMetrics(f).elidedText(name, Qt::ElideRight, tw));
+        f.setWeight(QFont::Normal);
+        f.setPixelSize(11);
+        p->setFont(f);
+        QColor dim = fg;
+        dim.setAlpha(150);
+        p->setPen(dim);
+        p->drawText(QRect(tx, r.top() + 29, tw, 16), Qt::AlignLeft | Qt::AlignVCenter,
+                    idx.siblingAtColumn(1).data().toString());
+        p->restore();
     }
 };
 }  // namespace
@@ -210,7 +281,7 @@ void WorldListPage::useInspectorLayout()
     list->setFrameShape(QFrame::NoFrame);
     list->setModel(proxy);
     list->setModelColumn(0);
-    list->setIconSize(QSize(40, 40));
+    list->setItemDelegate(new WorldRowDelegate(list));
     list->setSpacing(2);
     list->setSelectionModel(m_ui->worldTreeView->selectionModel());
     list->setSelectionMode(QAbstractItemView::ExtendedSelection);
