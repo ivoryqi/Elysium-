@@ -127,3 +127,8 @@ Static-frame cost of the shadows is inside the noise (under 0.7 ms). Their real 
 - The tall dark slab (Add Instance / Sync / Folders / Settings / Help / Meow / Accounts) is the legacy icon toolbar (`mainToolBar`). It was hidden at start, but `MainWindow::updateMainToolBar()` runs after every Settings apply and set it visible again. It now always hides, and any `visibilityChanged(true)` is undone on the next event loop turn.
 - The toolbar's Help entry is hidden.
 - App-wide wheel guard: combo boxes, spin boxes and sliders ignore the wheel unless they have focus (clicked or tabbed to); the wheel scrolls the page behind them.
+
+## Alt key, top-left nudge
+- Tapping Alt no longer toggles the legacy menu bar (that was the stray strip). The menu bar is forced hidden.
+- Top-left search button inset: 14px from the rail (was 6), 26px with no rail (was 18).
+- Not done: top bar lower (a QSS padding change and a layout margin change both left it at the same y in the shot, so both were reverted). Done/Cancel pinning: a work-in-progress patch (FooterPin in SheetOverlay) is saved outside the repo and was not pushed, because the Settings sheet did not open in the test run so it is untested.

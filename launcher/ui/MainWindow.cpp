@@ -1135,7 +1135,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                     }
                     // With the rail showing, the search sits 6px off it; with no rail it would hug the window
                     // edge, so it gets a real inset instead.
-                    const int wantGap = m_sidebar->isVisible() && m_sidebar->width() > 40 ? 6 : 18;
+                    const int wantGap = m_sidebar->isVisible() && m_sidebar->width() > 40 ? 14 : 26;
                     if (qAbs(gap - wantGap) > 1)
                         m_topLead->setFixedWidth(qMax(0, m_topLead->width() + (wantGap - gap)));
                 });
@@ -1398,8 +1398,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
 #ifndef Q_OS_MACOS
 void MainWindow::keyReleaseEvent(QKeyEvent* event)
 {
-    if (event->key() == Qt::Key_Alt && !APPLICATION->settings()->get("MenuBarInsteadOfToolBar").toBool())
-        ui->menuBar->setVisible(!ui->menuBar->isVisible());
+    // Tapping Alt does nothing: it used to flip the legacy menu bar on and off, which showed up as a stray strip.
+    if (event->key() == Qt::Key_Alt)
+        event->accept();
     else
         QMainWindow::keyReleaseEvent(event);
 }
@@ -2178,7 +2179,7 @@ void MainWindow::applyRailSide()
 
 void MainWindow::updateMainToolBar()
 {
-    ui->menuBar->setVisible(APPLICATION->settings()->get("MenuBarInsteadOfToolBar").toBool());
+    ui->menuBar->setVisible(false);
     // The old icon rail is replaced by the sidebar and must stay hidden. This function ran after every
     // Settings apply and set it visible again: that was the dark slab that showed up over the sidebar.
     ui->mainToolBar->setVisible(false);
