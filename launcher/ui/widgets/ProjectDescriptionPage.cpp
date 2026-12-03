@@ -6,6 +6,8 @@
 
 ProjectDescriptionPage::ProjectDescriptionPage(QWidget* parent) : QTextBrowser(parent), m_image_text_object(new VariableSizedImageObject)
 {
+    // Elysium: an empty details panel should say what to do, not sit as a blank box.
+    setPlaceholderText(tr("Select an item from the list to see its details here."));
     m_image_text_object->setParent(this);
     document()->documentLayout()->registerHandler(QTextFormat::ImageObject, m_image_text_object.get());
 }
