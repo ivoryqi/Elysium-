@@ -538,7 +538,9 @@ QLabel#elysiumTitle { font-size: 20px; font-weight: 500; }
 QLabel#elysiumSubtitle, QLabel[muted="true"] { color: @muted@; }
 QLabel#libraryCount { font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 2.2px; color: @muted@; padding-left: 3px; }
 QWidget#leftPane { background: transparent; border: none; }
-QWidget#sidebar { background: transparent; }
+/* The sidebar keeps its own translucent dark plane, so its labels stay readable when a bright
+   backdrop or wallpaper sits behind the window. */
+QWidget#sidebar { background: rgba(18,18,20,0.62); }
 /* ---- Frost pass: every control is translucent glass with a light edge ---- */
 QPushButton, QToolButton { background: @frost@; border: 1px solid transparent; }
 QPushButton:hover, QToolButton:hover { background: @frostHi@; border-color: transparent; }
@@ -591,7 +593,7 @@ QComboBox { padding-right: 26px; }
 QComboBox::drop-down { subcontrol-origin: padding; subcontrol-position: center right; width: 26px; border: none; background: transparent; }
 QComboBox::down-arrow { image: url(@chevron@); width: 12px; height: 8px; margin-right: 9px; }
 QComboBox QAbstractItemView::item { padding: 5px 10px; border-radius: @rXs@; min-height: 20px; }
-QProgressBar { background: @frost@; border: none; border-radius: 3px; min-height: 6px; max-height: 6px; }
+QProgressBar { background: rgba(255,255,255,0.16); border: none; border-radius: 3px; min-height: 6px; max-height: 6px; }
 QProgressBar::chunk { background: @accent@; border-radius: 3px; }
 QHeaderView::section { background: transparent; border: none; border-bottom: 1px solid @pillEdge@; padding: 8px 10px; font-size: 11px; font-weight: 600; color: @muted@; }
 QHeaderView::section:hover { color: @text@; }

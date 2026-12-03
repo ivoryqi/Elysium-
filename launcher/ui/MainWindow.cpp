@@ -1017,6 +1017,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             // ---- Elysium: persistent sidebar ----
             m_sidebar = new Sidebar(ui->centralWidget);
             ui->horizontalLayout->insertWidget(0, m_sidebar);
+            // The sidebar is the only navigation now: the old icon rail stays hidden from the first
+            // paint, not just after the first page switch, which is how it leaked into a fresh run.
+            ui->mainToolBar->setVisible(false);
             connect(m_sidebar, &Sidebar::accountMenuRequested, this, [this] { ui->accountsMenu->exec(QCursor::pos()); });
             // ---- Elysium: in-stack instance content pages (mods, packs, shaders, worlds) ----
             ContentHost* contentHost = nullptr;

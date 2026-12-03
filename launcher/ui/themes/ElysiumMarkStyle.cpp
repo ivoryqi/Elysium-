@@ -15,8 +15,8 @@
 #include <QStyleOptionMenuItem>
 
 namespace {
-constexpr int kMarkSize = 15;
-constexpr qreal kRadius = 4.5;
+constexpr int kMarkSize = 16;
+constexpr qreal kRadius = 5.0;
 }  // namespace
 
 int ElysiumMarkStyle::pixelMetric(PixelMetric metric, const QStyleOption* option, const QWidget* widget) const
@@ -62,6 +62,7 @@ void ElysiumMarkStyle::drawPrimitive(PrimitiveElement element, const QStyleOptio
     }
 
     const QPalette pal = option->palette;
+    const bool dark_ = pal.color(QPalette::Window).lightnessF() < 0.5;
     const bool on = option->state & State_On;
     const bool partial = option->state & State_NoChange;
     const bool enabled = option->state & State_Enabled;
@@ -69,20 +70,22 @@ void ElysiumMarkStyle::drawPrimitive(PrimitiveElement element, const QStyleOptio
 
     const QColor accent = pal.color(QPalette::Highlight);
     const QColor onAccent = pal.color(QPalette::HighlightedText);
-    const QColor fill = pal.color(QPalette::Base).lighter(112);
-    const QColor edge = enabled ? pal.color(QPalette::Mid) : pal.color(QPalette::Mid).darker(115);
+    // Off is a plain 14% white fill with no border; on is a solid accent block. The reference has
+    // no outline at rest, and a hairline on a 16px box reads as a heavier control than it is.
+    const QColor off = dark_ ? QColor(255, 255, 255, 36) : QColor(0, 0, 0, 26);
+    const QColor edge = enabled ? QColor(0, 0, 0, 0) : off;
 
     const QRectF box = QRectF(option->rect).adjusted(0.5, 0.5, -0.5, -0.5);
 
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing, true);
-    painter->setPen(QPen(edge, 1));
-    painter->setBrush((on || partial) && enabled ? accent : fill);
+    painter->setPen(Qt::NoPen);
+    painter->setBrush((on || partial) && enabled ? accent : off);
 
     if (radio) {
         painter->drawEllipse(box);
         if (on) {
-            QRectF dot = box.adjusted(4.5, 4.5, -4.5, -4.5);
+            QRectF dot = box.adjusted(5.0, 5.0, -5.0, -5.0);
             painter->setPen(Qt::NoPen);
             painter->setBrush(enabled ? onAccent : edge);
             painter->drawEllipse(dot);
@@ -97,7 +100,7 @@ void ElysiumMarkStyle::drawPrimitive(PrimitiveElement element, const QStyleOptio
             tick.moveTo(box.left() + w * 0.24, box.top() + w * 0.52);
             tick.lineTo(box.left() + w * 0.43, box.top() + w * 0.71);
             tick.lineTo(box.left() + w * 0.76, box.top() + w * 0.31);
-            painter->setPen(QPen(enabled ? onAccent : edge, 1.8, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            painter->setPen(QPen(enabled ? onAccent : edge, 2.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
             painter->setBrush(Qt::NoBrush);
             painter->drawPath(tick);
         }
@@ -155,7 +158,7 @@ void ElysiumMarkStyle::drawControl(ControlElement element, const QStyleOption* o
         if (mi->checked) {
             QColor mark = enabled ? pal.color(QPalette::Text) : pal.color(QPalette::PlaceholderText);
             QPainterPath tick;
-            const qreal s = 11.0;
+            const qreal s = 11.5;
             const qreal x = left + 1;
             const qreal y = mid - s / 2.0;
             tick.moveTo(x, y + s * 0.52);

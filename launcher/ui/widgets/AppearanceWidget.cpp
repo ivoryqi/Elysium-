@@ -105,7 +105,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
 
     // Elysium: accent color and UI density (Customize)
     {
-        auto* box = new QGroupBox(tr("Accent & density"), this);
+        auto* box = new QGroupBox(tr("Accent and density"), this);
         auto* v = new QVBoxLayout(box);
         auto* st = APPLICATION->settings();
 

@@ -1383,7 +1383,9 @@ bool Application::createSetupWizard()
             settings()->set("IconTheme", defaultIconTheme);
         }
         if (!validWidgets) {
-const QString style = darkMode ? QStringLiteral("frost-dark") : QStringLiteral("frost-light");
+// Elysium is a dark launcher by design: a fresh install starts on the graphite theme no matter
+            // what colour scheme the desktop reports. The theme setting is how a user goes light.
+            const QString style = QStringLiteral("frost-dark");
 
             settings()->set("ApplicationTheme", style);
         }
