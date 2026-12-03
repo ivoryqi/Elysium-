@@ -6,6 +6,7 @@
 #include <QObject>
 #include <QPointer>
 #include <QString>
+#include <QStringList>
 
 class Task;
 
@@ -22,6 +23,7 @@ class ActivityTracker : public QObject {
         QString instanceId;  // empty when the work is not tied to an instance
         QString title;       // what is being done, for example "Installing Create Modpack"
         QString status;      // the current step, as the task reports it
+        QStringList steps;   // every step the task has reported, in order; the last one is active
         QString detail;      // file, size, speed and ETA lines as the task reports them
         double progress = 0.0;  // 0..1, negative while the total is unknown
         State state = State::Running;
@@ -36,11 +38,14 @@ class ActivityTracker : public QObject {
 
     QList<Entry> entries() const { return m_entries; }
     bool anyRunning() const;
+    bool canAbort(quint64 id) const;
     /// Progress of the work running for `instanceId`: -2 when idle, -1 when running with unknown total, else 0..1.
     double progressFor(const QString& instanceId) const;
     /// Aborts the running work for an instance (or the entry with this id).
     void abort(quint64 id);
     void clearFinished();
+    /// Screenshot aid (ELYSIUM_DEMO_ACTIVITY): a made-up running entry. Never called otherwise.
+    void injectDemo();
 
    signals:
     void changed();

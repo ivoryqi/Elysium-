@@ -39,6 +39,8 @@ void ActivityTracker::track(Task* task, const QString& instanceId, const QString
     connect(task, &Task::status, this, [this, id](QString s) {
         if (auto* x = find(id)) {
             x->status = s;
+            if (!s.isEmpty() && (x->steps.isEmpty() || x->steps.last() != s))
+                x->steps << s;
             emit changed();
         }
     });
@@ -103,5 +105,25 @@ void ActivityTracker::abort(quint64 id)
 void ActivityTracker::clearFinished()
 {
     m_entries.erase(std::remove_if(m_entries.begin(), m_entries.end(), [](const Entry& e) { return e.state != State::Running; }), m_entries.end());
+    emit changed();
+}
+
+bool ActivityTracker::canAbort(quint64 id) const
+{
+    auto t = m_tasks.value(id);
+    return t && t->canAbort();
+}
+
+void ActivityTracker::injectDemo()
+{
+    Entry e;
+    e.id = m_next++;
+    e.title = QStringLiteral("Create Modpack: launch");
+    e.steps = { "Resolve versions", "Fetch metadata", "Download libraries", "Download assets", "Launch" };
+    e.status = e.steps[2];
+    e.detail = QStringLiteral("fastutil-8.5.18.jar - 5.91 / 22.86 MiB - 125 KiB/s");
+    e.progress = 0.62;
+    e.started = QDateTime::currentDateTime();
+    m_entries.prepend(e);
     emit changed();
 }

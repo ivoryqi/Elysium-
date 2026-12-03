@@ -15,6 +15,7 @@
 
 class QLabel;
 class QVBoxLayout;
+class QTimer;
 
 /// Downloads: the files the launcher has fetched into its own folder, newest first.
 /// Deliberately simple: a card of rows, an empty state, and a way to open the folder.
@@ -27,10 +28,14 @@ class DownloadsPage : public QWidget {
     static QString folder();
 
     void refresh();
+    /// Rebuilds the live task cards from the ActivityTracker.
+    void rebuildActivity();
 
    private:
     QVBoxLayout* m_rows = nullptr;
     QLabel* m_empty = nullptr;
     QLabel* m_hint = nullptr;
     QLabel* m_count = nullptr;
+    QVBoxLayout* m_activity = nullptr;
+    QTimer* m_coalesce = nullptr;
 };

@@ -152,3 +152,5 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - ActivityTracker: one place that follows every running task (install, update, library download). ProgressDialog registers its task with it. Feeds the dot-to-ring, Downloads step list and Home bar next. No visible change yet.
 
 - Status dot morphs into a plain progress ring (arc sweep, spins when the total is unknown) while an instance task runs, and back when done. OutBack/OutCubic, instant under reduce-motion. Driven by ActivityTracker. Built and launched under xvfb idle; the ring itself not yet seen with a live task.
+
+- Downloads: live task cards above the file list (step list with the active step filled, slim straight bar, percent, detail line, Abort, Clear finished). Fed by ActivityTracker, which now records steps. ELYSIUM_DEMO_ACTIVITY=1 injects a fake entry for screenshots only.
