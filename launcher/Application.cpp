@@ -316,6 +316,12 @@ class DialogIconStripper : public QObject {
                         if (b)
                             b->setIcon(QIcon());
                     }
+                    // Native sheets put their buttons at the trailing edge. QDialogButtonBox spreads
+                    // them across the whole row by default, which reads as a toolbar, not a dialog.
+                    if (auto* host = box->parentWidget()) {
+                        if (auto* lay = host->layout())
+                            lay->setAlignment(box, Qt::AlignRight);
+                    }
                 });
             }
         }

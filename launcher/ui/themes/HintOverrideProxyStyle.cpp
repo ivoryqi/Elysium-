@@ -18,6 +18,9 @@
 
 #include "HintOverrideProxyStyle.h"
 
+#include <QPainter>
+#include <QPainterPath>
+
 HintOverrideProxyStyle::HintOverrideProxyStyle(QStyle* style) : QProxyStyle(style)
 {
     setObjectName(baseStyle()->objectName());
@@ -43,4 +46,64 @@ int HintOverrideProxyStyle::styleHint(QStyle::StyleHint hint,
         return 0;
 
     return QProxyStyle::styleHint(hint, option, widget, returnData);
+}
+
+namespace {
+void paintElysiumMark(const QStyleOption* option, QPainter* painter, bool radio)
+{
+    const QRectF box = option->rect.adjusted(0.5, 0.5, -0.5, -0.5);
+    const QPalette pal = option->palette;
+    const bool on = option->state & QStyle::State_On;
+    const bool off = option->state & QStyle::State_Off;
+    const bool hover = option->state & QStyle::State_MouseOver;
+    const bool enabled = option->state & QStyle::State_Enabled;
+    QColor accent = pal.color(QPalette::Highlight);
+    if (!enabled)
+        accent.setAlpha(110);
+    QColor ink = pal.color(QPalette::WindowText);
+    QColor edge = enabled ? QColor(ink.red(), ink.green(), ink.blue(), hover ? 120 : 70) : QColor(ink.red(), ink.green(), ink.blue(), 40);
+    QColor fill = on ? accent : QColor(255, 255, 255, enabled ? 150 : 40);
+    if (pal.color(QPalette::Window).lightness() < 128 && !on)
+        fill = QColor(255, 255, 255, enabled ? 22 : 10);
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    painter->setPen(QPen(on ? accent : edge, 1.4));
+    painter->setBrush(fill);
+    if (radio) {
+        const QRectF c = box.adjusted(0.7, 0.7, -0.7, -0.7);
+        painter->drawEllipse(c);
+        if (on) {
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(pal.color(QPalette::HighlightedText));
+            const qreal d = c.width() * 0.38;
+            painter->drawEllipse(c.center(), d / 2, d / 2);
+        }
+    } else {
+        painter->drawRoundedRect(box, 5, 5);
+        if (on) {
+            QPainterPath tick;
+            const qreal w = box.width();
+            tick.moveTo(box.left() + w * 0.26, box.top() + w * 0.53);
+            tick.lineTo(box.left() + w * 0.44, box.top() + w * 0.70);
+            tick.lineTo(box.left() + w * 0.75, box.top() + w * 0.32);
+            painter->setBrush(Qt::NoBrush);
+            painter->setPen(QPen(pal.color(QPalette::HighlightedText), qMax(1.4, w * 0.12), Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            painter->drawPath(tick);
+        }
+    }
+    painter->restore();
+}
+}  // namespace
+
+void HintOverrideProxyStyle::drawPrimitive(PrimitiveElement element,
+                                           const QStyleOption* option,
+                                           QPainter* painter,
+                                           const QWidget* widget) const
+{
+    if (element == PE_IndicatorCheckBox || element == PE_IndicatorRadioButton) {
+        paintElysiumMark(option, painter, element == PE_IndicatorRadioButton);
+        return;
+    }
+    QProxyStyle::drawPrimitive(element, option, painter, widget);
 }

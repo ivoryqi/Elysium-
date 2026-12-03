@@ -23,11 +23,53 @@
 #include <QPainterPath>
 #include <QVariantAnimation>
 #include <QApplication>
+#include <QSet>
 #include "Application.h"
 #include "settings/SettingsObject.h"
 
+
 class BasePage;
 const int pageIconSize = 24;
+
+// Elysium: the rail is a column of thin monochrome outline marks, not a row of app logos.
+// Recolor any icon to a single ink so every page in the sidebar reads as one set. Brand marks
+// (mod platforms) are the exception: recognition beats consistency there.
+inline QIcon elysiumMonoIcon(const QIcon& src, const QColor& ink)
+{
+    if (src.isNull())
+        return src;
+    QIcon out;
+    for (int s : {16, 20, 24, 32, 48}) {
+        QPixmap pm = src.pixmap(QSize(s, s));
+        if (pm.isNull())
+            continue;
+        pm = pm.scaled(s, s, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        QPixmap tinted(pm.size());
+        tinted.fill(Qt::transparent);
+        {
+            QPainter p(&tinted);
+            p.drawPixmap(0, 0, pm);
+            p.setCompositionMode(QPainter::CompositionMode_SourceIn);
+            p.fillRect(tinted.rect(), ink);
+        }
+        tinted.setDevicePixelRatio(pm.devicePixelRatio());
+        out.addPixmap(tinted);
+    }
+    return out;
+}
+
+inline bool elysiumKeepsBrandIcon(const QString& pageId)
+{
+    static const QSet<QString> brand = {"modrinth", "curseforge", "ftb", "technic", "atlauncher"};
+    return brand.contains(pageId);
+}
+
+inline QColor elysiumRailInk()
+{
+    QColor ink = QApplication::palette().color(QPalette::WindowText);
+    ink.setAlpha(215);
+    return ink;
+}
 
 class PageView;
 
@@ -60,9 +102,12 @@ class PageModel : public QAbstractListModel {
             case Qt::DisplayRole:
                 return m_pages.at(index.row())->displayName();
             case Qt::DecorationRole: {
-                QIcon icon = m_pages.at(index.row())->icon();
+                const auto* page = m_pages.at(index.row());
+                QIcon icon = page->icon();
                 if (icon.isNull())
                     icon = m_emptyIcon;
+                else if (!elysiumKeepsBrandIcon(page->id()))
+                    icon = elysiumMonoIcon(icon, elysiumRailInk());
                 // HACK: fixes icon stretching on windows. TODO: report Qt bug for this
                 return QIcon(icon.pixmap(QSize(48, 48)));
             }

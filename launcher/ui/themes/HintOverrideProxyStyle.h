@@ -31,4 +31,12 @@ class HintOverrideProxyStyle : public QProxyStyle {
                   const QStyleOption* option = nullptr,
                   const QWidget* widget = nullptr,
                   QStyleHintReturn* returnData = nullptr) const override;
+
+    // Elysium: draw the check and radio marks ourselves. Qt's stylesheet renderer drops an
+    // "image" on ::indicator, so the mark is painted here instead: a rounded box with a tick,
+    // and a disc with a dot, both in the palette's highlight colour.
+    void drawPrimitive(PrimitiveElement element,
+                       const QStyleOption* option,
+                       QPainter* painter,
+                       const QWidget* widget = nullptr) const override;
 };

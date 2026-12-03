@@ -1,0 +1,8 @@
+<RCC>
+  <qresource prefix="/elysium">
+    <file alias="check.png">check.png</file>
+    <file alias="check@2x.png">check@2x.png</file>
+    <file alias="dot.png">dot.png</file>
+    <file alias="dot@2x.png">dot@2x.png</file>
+  </qresource>
+</RCC>

@@ -158,7 +158,7 @@ void VisualGroup::drawHeader(QPainter* painter, const QStyleOptionViewItem& opti
 
     QPen pen;
     pen.setWidth(2);
-    QColor penColor = option.palette.highlight().color();  // Elysium: group headers use the theme accent
+    QColor penColor = option.palette.color(QPalette::Disabled, QPalette::WindowText);  // Elysium: quiet grey, not the accent
     pen.setColor(penColor);
     painter->setPen(pen);
     painter->setRenderHint(QPainter::Antialiasing);

@@ -310,10 +310,7 @@ QStatusBar::item { border: none; }
 QSplitter::handle { background: transparent; }
 QDialogButtonBox QPushButton { min-width: 84px; }
 QCheckBox, QRadioButton { spacing: 8px; background: transparent; }
-QRadioButton::indicator { width: 15px; height: 15px; border-radius: @rXs@; border: 1.5px solid @border@; background: transparent; }
-QRadioButton::indicator:hover { border-color: @accent@; }
-QRadioButton::indicator:checked { border: 5px solid @accent@; background: @surface@; }
-QDialogButtonBox QPushButton { border-radius: @rMd@; padding: 9px 20px; min-height: 20px; }
+QDialogButtonBox QPushButton { border-radius: @pill@; padding: 0 20px; min-height: 30px; max-height: 30px; font-weight: 500; }
 QCheckBox:disabled, QRadioButton:disabled { color: @muted@; }
 QAbstractScrollArea { background: transparent; }
 QScrollArea { border: none; }
@@ -337,7 +334,7 @@ QLabel#pageHeader { color: @text@; }
 /* ---- Elysium page chrome ---- */
 QLabel#elysiumTitle { font-size: 20px; font-weight: 500; }
 QLabel#elysiumSubtitle, QLabel[muted="true"] { color: @muted@; }
-QLabel#libraryCount { font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 700; letter-spacing: 2.4px; color: @accent@; padding-left: 3px; }
+QLabel#libraryCount { font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 2.2px; color: @muted@; padding-left: 3px; }
 QWidget#leftPane { background: transparent; border: none; }
 QWidget#sidebar { background: transparent; }
 /* ---- Frost pass: every control is translucent glass with a light edge ---- */
@@ -444,7 +441,7 @@ QPushButton#roundAction { min-width: 52px; max-width: 52px; min-height: 52px; ma
 QPushButton#roundAction:hover { background: @accent@; border-color: @accent@; }
 QPushButton#roundAction:disabled { color: @muted@; }
 QPushButton#roundAction::menu-indicator { image: none; width: 0; }
-QPushButton#pillSecondary { background: @bg@; color: @text@; border: 1px solid transparent; border-radius: @rLg@; padding: 9px 12px; }
+QPushButton#pillSecondary { background: @bg@; color: @text@; border: 1px solid transparent; border-radius: 16px; padding: 8px 16px; }
 QPushButton#pillSecondary:hover { background: @surfaceHi@; }
 QPushButton#pillSecondary:disabled { color: @muted@; }
 QPushButton#pillSecondary::menu-indicator { image: none; width: 0; }
@@ -465,7 +462,7 @@ QListWidget#commandList::item:selected { background: @frostHi@; border: 1px soli
 QFrame#confirmCard { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
 QLabel#confirmTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 26px; font-weight: 400; }
 QLabel#confirmBody { color: @muted@; font-size: 13px; }
-QPushButton#dangerPill { background: @danger@; color: #ffffff; border: 1px solid transparent; border-radius: @rLg@; padding: 10px 18px; font-weight: 500; }
+QPushButton#dangerPill { background: @danger@; color: #ffffff; border: 1px solid transparent; border-radius: 16px; padding: 8px 18px; font-weight: 500; }
 QPushButton#dangerPill:hover { background: @text@; color: @surface@; }
 QFrame#toast { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: @rMd@; }
 /* ---- Home: page header over separate floating cards ---- */
@@ -477,11 +474,6 @@ QLabel#cardHead { font-size: 13px; font-weight: 600; color: @text@; background: 
 QLabel#monoLabel, QLabel#monoAccent { background: transparent; }
 QLabel#cardArt { background: transparent; border: 1px solid transparent; border-radius: 20px; }
 /* ---- Checkboxes and radios: soft rounded boxes and circles, accent when on ---- */
-QCheckBox::indicator, QRadioButton::indicator { width: 16px; height: 16px; border-radius: 5px; border: 1px solid @pillEdge@; background: @pillBg@; }
-QRadioButton::indicator { border-radius: 8px; }
-QCheckBox::indicator:checked, QRadioButton::indicator:checked { background: @accent@; border: 1px solid @accent@; }
-QCheckBox::indicator:hover, QRadioButton::indicator:hover { border: 1px solid @accent@; }
-QCheckBox::indicator:disabled, QRadioButton::indicator:disabled { background: transparent; border-color: @pillEdge@; }
 QCheckBox, QRadioButton { spacing: 8px; }
 /* ---- Downloads rows ---- */
 QWidget#downloadRow { background: transparent; border-radius: 12px; }
@@ -528,12 +520,8 @@ QToolButton[widebar="true"]:checked { background: @selBg@; border-color: @frostE
 QToolButton[widebar="true"]:disabled { background: transparent; color: @muted@; border-color: transparent; }
 QToolBar QToolButton { padding: 4px 12px; min-height: 0px; }
 QToolButton#qt_toolbar_ext_button { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rSm@; }
+QDialogButtonBox QPushButton { border-radius: 14px; padding: 0 20px; min-height: 30px; max-height: 30px; font-weight: 500; }
 /* Check and radio marks: an unchecked control has to be visible on the glass. */
-QCheckBox::indicator, QRadioButton::indicator { width: 15px; height: 15px; border: 1.5px solid @frostEdge@; background: @frost@; border-radius: @rXs@; }
-QCheckBox::indicator:hover, QRadioButton::indicator:hover { border-color: @accent@; }
-QCheckBox::indicator:checked { background: @accent@; border-color: @accent@; }
-QRadioButton::indicator { border-radius: 8px; }
-QRadioButton::indicator:checked { border: 4px solid @accent@; background: @surface@; }
 )QSS";
     QString s = QString::fromUtf8(tmpl);
     auto sub = [&s](const char* token, const QColor& c) { s.replace(QString("@%1@").arg(token), c.name()); };
