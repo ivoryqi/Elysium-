@@ -178,3 +178,4 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Settings: one scrolling sheet (concept C). All pages stacked under their own headings, one scrollbar, "On this page" index at the right that scrolls to a section and follows the scroll. Pages keep their existing forms for now; the grouped-row-panel rebuild is still to do.
 
 - Settings sheet: inner scroll areas flattened so the sheet scrolls once; Java page extra frame removed (single-tab tab widgets lose their pane border).
+- Settings: Accounts uses a header row (Add Microsoft, Add offline) and a bottom action row.

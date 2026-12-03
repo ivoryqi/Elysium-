@@ -184,7 +184,9 @@ void PageDialog::useOneScroll()
             if (tw->count() == 1 || tw->tabBar()->isHidden()) {
                 tw->tabBar()->hide();
                 tw->setDocumentMode(true);
-                tw->setStyleSheet("QTabWidget::pane{border:none;background:transparent;}");
+                tw->setStyleSheet("QTabWidget::pane{border:none;background:transparent;top:0px;margin:0;padding:0;}");
+                if (auto* cw = tw->currentWidget(); cw && cw->layout())
+                    cw->layout()->setContentsMargins(0, 0, 0, 0);
             }
         }
         w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);

@@ -42,6 +42,8 @@
 #include <QItemSelectionModel>
 #include <QMenu>
 #include <QPushButton>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
 
 #include <QDebug>
 
@@ -83,6 +85,57 @@ AccountListPage::AccountListPage(QWidget* parent) : QMainWindow(parent), ui(new 
     connect(m_accounts, &AccountList::defaultAccountChanged, this, &AccountListPage::listChanged);
 
     updateButtonStates();
+
+    // Actions live in two rows around the list instead of a column of pills at the right:
+    // adding an account on top, what to do with the selected account underneath.
+    ui->toolBar->hide();
+    if (auto* hl = qobject_cast<QHBoxLayout*>(ui->centralwidget->layout())) {
+        auto* col = new QVBoxLayout();
+        col->setSpacing(10);
+        auto mkBtn = [this](const QString& text, QAction* act, bool primary) {
+            auto* b = new QPushButton(text, ui->centralwidget);
+            b->setAutoDefault(false);
+            b->setCursor(Qt::PointingHandCursor);
+            if (primary)
+                b->setObjectName("pillLaunch");
+            connect(b, &QPushButton::clicked, act, &QAction::trigger);
+            auto sync = [b, act] {
+                b->setEnabled(act->isEnabled());
+                b->setVisible(act->isVisible());
+            };
+            connect(act, &QAction::changed, b, sync);
+            sync();
+            return b;
+        };
+        auto* top = new QHBoxLayout();
+        top->setSpacing(8);
+        top->addWidget(mkBtn(tr("Add Microsoft"), ui->actionAddMicrosoft, true));
+        top->addWidget(mkBtn(tr("Add offline"), ui->actionAddOffline, false));
+        top->addStretch(1);
+        col->addLayout(top);
+        hl->removeWidget(ui->listView);
+        col->addWidget(ui->listView, 1);
+        auto* bottom = new QHBoxLayout();
+        bottom->setSpacing(8);
+        bottom->addWidget(mkBtn(tr("Set default"), ui->actionSetDefault, false));
+        bottom->addWidget(mkBtn(tr("Manage skins"), ui->actionManageSkins, false));
+        bottom->addWidget(mkBtn(tr("Refresh"), ui->actionRefresh, false));
+        auto* more = new QPushButton(tr("More"), ui->centralwidget);
+        more->setAutoDefault(false);
+        more->setCursor(Qt::PointingHandCursor);
+        connect(more, &QPushButton::clicked, this, [this, more] {
+            QMenu menu(more);
+            menu.addAction(ui->actionNoDefault);
+            menu.addAction(ui->actionMoveUp);
+            menu.addAction(ui->actionMoveDown);
+            menu.exec(more->mapToGlobal(QPoint(0, more->height())));
+        });
+        bottom->addWidget(more);
+        bottom->addStretch(1);
+        bottom->addWidget(mkBtn(tr("Remove"), ui->actionRemove, false));
+        col->addLayout(bottom);
+        hl->addLayout(col, 1);
+    }
 
     // Xbox authentication won't work without a client identifier, so disable the button if it is missing
     if (~APPLICATION->capabilities() & Application::SupportsMSA) {
