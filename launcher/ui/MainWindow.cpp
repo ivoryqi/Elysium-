@@ -845,55 +845,19 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             lvl->addLayout(head);
             lvl->addSpacing(2);
 
-            // hero card: the selected instance over a warm wash
-            auto* heroCard = new GlassPane(left, Tokens::radiusLg);
-            heroCard->setObjectName("heroCard");
-            heroCard->setWarmWash(true);
-            auto* hgl = new QHBoxLayout(heroCard);
-            hgl->setContentsMargins(22, 20, 24, 20);
-            hgl->setSpacing(18);
-            m_cardIcon = new QLabel(heroCard);
-            m_cardIcon->setObjectName("cardArt");
-            m_cardIcon->setFixedSize(92, 92);
-            m_cardIcon->setAlignment(Qt::AlignCenter);
-            hgl->addWidget(m_cardIcon, 0, Qt::AlignVCenter);
-            auto* hgcol = new QVBoxLayout();
-            hgcol->setSpacing(3);
-            m_splitKicker = new QLabel(heroCard);
-            m_splitKicker->setObjectName("monoAccent");
-            m_heroTitle = new QLabel(heroCard);
-            m_heroTitle->setObjectName("heroName");
-            m_heroTitle->setTextFormat(Qt::RichText);
-            m_heroTitle->setWordWrap(true);
-            m_cardTitle = new QLabel(heroCard);  // updateHero still writes it; the serif name is m_heroTitle
-            m_cardTitle->hide();
-            m_cardMeta = new QLabel(heroCard);
-            m_cardMeta->setObjectName("monoLabel");
-            m_heroSub = new QLabel(heroCard);  // updateHero still writes it; m_cardMeta is the visible line
-            m_heroSub->hide();
-            auto* btns = new QHBoxLayout();
-            btns->setSpacing(8);
-            m_heroPlay = new QPushButton(tr("Play"), heroCard);
-            m_heroPlay->setObjectName("primaryPill");
-            m_heroPlay->setAutoDefault(false);
-            m_heroPlay->setCursor(Qt::PointingHandCursor);
-            m_heroEdit = new QPushButton(tr("Edit"), heroCard);
-            m_heroEdit->setObjectName("pillAction");
-            m_heroEdit->setAutoDefault(false);
-            m_heroEdit->setCursor(Qt::PointingHandCursor);
-            btns->addWidget(m_heroPlay);
-            btns->addWidget(m_heroEdit);
-            btns->addStretch(1);
-            hgcol->addWidget(m_splitKicker);
-            hgcol->addWidget(m_heroTitle);
-            hgcol->addWidget(m_cardMeta);
-            hgcol->addSpacing(8);
-            hgcol->addLayout(btns);
-            hgl->addLayout(hgcol, 1);
-            connect(m_heroPlay, &QPushButton::clicked, ui->actionLaunchInstance, &QAction::trigger);
-            connect(m_heroEdit, &QPushButton::clicked, ui->actionEditInstance, &QAction::trigger);
-            softShadow(heroCard, 38, 12, 70);
-            lvl->addWidget(heroCard);
+            // The hero banner is gone: the page is the title plus the instance list. updateHero still
+            // writes these widgets, so they exist as hidden children rather than being torn out of it.
+            m_splitKicker = new QLabel(left);
+            m_heroTitle = new QLabel(left);
+            m_cardTitle = new QLabel(left);
+            m_cardMeta = new QLabel(left);
+            m_heroSub = new QLabel(left);
+            m_cardIcon = new QLabel(left);
+            m_heroPlay = new QPushButton(left);
+            m_heroEdit = new QPushButton(left);
+            for (auto* w : { (QWidget*) m_splitKicker, (QWidget*) m_heroTitle, (QWidget*) m_cardTitle, (QWidget*) m_cardMeta,
+                             (QWidget*) m_heroSub, (QWidget*) m_cardIcon, (QWidget*) m_heroPlay, (QWidget*) m_heroEdit })
+                w->hide();
 
             // recent card: the last played instances, rows on the card rather than boxes inside a box
             auto* recentCard = new GlassPane(left, Tokens::radiusLg);
