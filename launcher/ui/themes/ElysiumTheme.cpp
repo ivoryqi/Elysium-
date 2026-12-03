@@ -357,8 +357,8 @@ QPushButton, QToolButton { background: @frost@; border: 1px solid transparent; b
 QPushButton:hover, QToolButton:hover { background: @surfaceHi@; border-color: transparent; }
 QPushButton:pressed, QToolButton:pressed { background: @border@; }
 QPushButton:disabled, QToolButton:disabled { color: @muted@; background: @frost@; border-color: transparent; }
-QPushButton:default, QPushButton[primary="true"] { background: @accent@; color: @accentText@; border: 1px solid @accent@; font-weight: 500; }
-QPushButton:default:hover, QPushButton[primary="true"]:hover { background: @accent@; border-color: @text@; }
+QPushButton:default, QPushButton[primary="true"] { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; font-weight: 600; }
+QPushButton:default:hover, QPushButton[primary="true"]:hover { background: @primaryBg@; border-color: @frostEdge@; }
 QToolButton { padding: 6px 8px; }
 QToolButton::menu-indicator { image: none; width: 0; }
 QToolButton::menu-button { border: none; background: transparent; width: 18px; }
@@ -482,7 +482,7 @@ QPushButton, QToolButton { background: @frost@; border: 1px solid transparent; }
 QPushButton:hover, QToolButton:hover { background: @frostHi@; border-color: transparent; }
 QPushButton:pressed, QToolButton:pressed { background: @frost@; }
 QPushButton:disabled, QToolButton:disabled { background: transparent; }
-QPushButton:default, QPushButton[primary="true"] { background: @accent@; border: 1px solid transparent; }
+QPushButton:default, QPushButton[primary="true"] { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; }
 QToolButton:checked { background: @accent@; }
 QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QSpinBox, QDoubleSpinBox, QComboBox, QDateTimeEdit, QKeySequenceEdit { background: @fieldFill@; border: 1px solid @fieldEdge@; }
 QPlainTextEdit#logView { background: @logFill@; border: 1px solid @fieldEdge@; }
