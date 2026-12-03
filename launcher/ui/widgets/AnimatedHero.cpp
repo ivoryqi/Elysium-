@@ -23,7 +23,21 @@ AnimatedHero::AnimatedHero(QWidget* parent) : QFrame(parent)
     m_phase.setDuration(30000);
     m_phase.setLoopCount(-1);
     m_phase.setEasingCurve(QEasingCurve::Linear);
-    connect(&m_phase, &QVariantAnimation::valueChanged, this, [this] { update(); });
+    // The drift takes 30 s to go round, so it does not need 60 repaints a second. Each repaint of this
+    // widget re-composites the whole translucent window (and, on a blurring compositor, the blur behind
+    // it), which is what kept the launcher busy while nothing was happening. Repaint at about 12 fps, and
+    // not at all while the window is in the background or the user has asked for reduced motion.
+    connect(&m_phase, &QVariantAnimation::valueChanged, this, [this] {
+        if (QApplication::instance()->property("elysiumReduceMotion").toBool())
+            return;
+        QWidget* w = window();
+        if (!w || !w->isActiveWindow())
+            return;
+        if (m_frameClock.isValid() && m_frameClock.elapsed() < 80)
+            return;
+        m_frameClock.restart();
+        update();
+    });
     for (const char* key : { "BackdropKind", "BackdropOpacity", "BackdropBlur", "BackdropImage", "GlassBlur", "PanelOpacity", "WindowOpacity" })
         connect(APPLICATION->settings()->getSetting(key).get(), &Setting::SettingChanged, this, [this] { update(); });
 }

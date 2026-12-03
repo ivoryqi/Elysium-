@@ -1806,6 +1806,23 @@ MainWindow::~MainWindow() {}
 
 void MainWindow::paintEvent(QPaintEvent* event)
 {
+    static const bool perf = qEnvironmentVariableIsSet("ELYSIUM_PERF");
+    static int count = 0;
+    QElapsedTimer perfT;
+    if (perf)
+        perfT.start();
+    struct PerfLog {
+        bool on;
+        QElapsedTimer& t;
+        int& n;
+        const QRegion& r;
+        ~PerfLog()
+        {
+            if (on)
+                fprintf(stderr, "PERF MainWindow paint #%d %.2f ms rect=%dx%d\n", ++n, t.nsecsElapsed() / 1e6, r.boundingRect().width(),
+                        r.boundingRect().height());
+        }
+    } perfLog{perf, perfT, count, event->region()};
     QMainWindow::paintEvent(event);
     // A translucent top level window has no system background, and once Qt marks the window
     // translucent the style sheet's QMainWindow background is not painted at all: the page came out
@@ -1815,19 +1832,27 @@ void MainWindow::paintEvent(QPaintEvent* event)
     if (!ElysiumTheme::translucent() || !APPLICATION || !APPLICATION->settings())
         return;
 
+    // Looking the theme up walks every installed theme with a dynamic_cast, so do it once per theme id,
+    // not on every repaint.
     const QString want = APPLICATION->settings()->get("ApplicationTheme").toString();
-    ElysiumPalette pal;
-    bool found = false;
-    for (ITheme* t : APPLICATION->themeManager()->getValidApplicationThemes()) {
-        auto* ely = dynamic_cast<ElysiumTheme*>(t);
-        if (ely && t->id() == want) {
-            pal = ely->palette();
-            found = true;
-            break;
+    static QString cachedId;
+    static ElysiumPalette cachedPal;
+    static bool cachedFound = false;
+    if (want != cachedId) {
+        cachedId = want;
+        cachedFound = false;
+        for (ITheme* t : APPLICATION->themeManager()->getValidApplicationThemes()) {
+            auto* ely = dynamic_cast<ElysiumTheme*>(t);
+            if (ely && t->id() == want) {
+                cachedPal = ely->palette();
+                cachedFound = true;
+                break;
+            }
         }
     }
-    if (!found)
+    if (!cachedFound)
         return;
+    const ElysiumPalette& pal = cachedPal;
 
     const int wa = int(std::lround(ElysiumTheme::windowAlpha() * 255.0));
     const double k = pal.dark ? 0.45 : 0.18;

@@ -100,6 +100,7 @@
 #include <QAccessible>
 #include <QCommandLineParser>
 #include <QDebug>
+#include <QElapsedTimer>
 #include <QDir>
 #include <QFileInfo>
 #include <QFileOpenEvent>
@@ -1793,7 +1794,11 @@ void Application::ShowGlobalSettings(class QWidget* parent, QString openPage)
     QWidget* host = parent ? parent->window() : nullptr;
     if (!host)
         host = m_mainWindow;
+    QElapsedTimer perfT;
+    perfT.start();
     auto* dlg = new PageDialog(m_globalSettingsProvider.get(), std::move(openPage), host);
+    if (qEnvironmentVariableIsSet("ELYSIUM_PERF"))
+        fprintf(stderr, "PERF settings PageDialog construct %.1f ms\n", perfT.nsecsElapsed() / 1e6);
     connect(dlg, &PageDialog::applied, this, &Application::globalSettingsApplied);
     if (!host) {
         dlg->exec();
@@ -1814,6 +1819,8 @@ void Application::ShowGlobalSettings(class QWidget* parent, QString openPage)
     auto* lock = new SettingsObject::Lock(APPLICATION->settings());
     connect(dlg, &QDialog::finished, dlg, [lock] { delete lock; });
     SheetOverlay::present(dlg, host);
+    if (qEnvironmentVariableIsSet("ELYSIUM_PERF"))
+        fprintf(stderr, "PERF settings total to present %.1f ms\n", perfT.nsecsElapsed() / 1e6);
 }
 
 MainWindow* Application::showMainWindow(bool minimized)

@@ -2,6 +2,7 @@
 // Elysium Launcher: hero card with slowly drifting gradient light. Honors the ReduceMotion setting.
 #pragma once
 
+#include <QElapsedTimer>
 #include <QFrame>
 #include <QVariantAnimation>
 
@@ -26,6 +27,7 @@ class AnimatedHero : public QFrame {
     QSize m_blurSize;
     QString m_blurKey;
     QVariantAnimation m_phase;
+    QElapsedTimer m_frameClock;
     bool m_motion = true;
     bool m_squareLeft = false;
     bool m_bare = false;

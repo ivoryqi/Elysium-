@@ -1,3 +1,4 @@
+#include <QElapsedTimer>
 // SPDX-License-Identifier: GPL-3.0-only
 /*
  *  Prism Launcher - Minecraft Launcher
@@ -316,6 +317,16 @@ void PageContainer::useSidebarStyle(bool sidebar)
 
 void PageContainer::showPage(int row)
 {
+    QElapsedTimer perfT;
+    perfT.start();
+    struct PerfLog {
+        QElapsedTimer& t;
+        ~PerfLog()
+        {
+            if (qEnvironmentVariableIsSet("ELYSIUM_PERF"))
+                fprintf(stderr, "PERF settings showPage %.1f ms\n", t.nsecsElapsed() / 1e6);
+        }
+    } perfLog{perfT};
     if (m_currentPage) {
         m_currentPage->closed();
     }

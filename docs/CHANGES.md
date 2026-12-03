@@ -106,3 +106,10 @@ where it applies, and nothing here has been verified on a real compositor yet (x
 - drop-shadow effects on: mean 9.29 / 8.26 ms, worst 14.4 / 13.5 ms
 - ELYSIUM_NOFX=1 (no shadows): mean 8.59 / 8.22 ms, worst 13.7 / 13.7 ms
 Static-frame cost of the shadows is inside the noise (under 0.7 ms). Their real cost is during animation, when a child repaint re-renders the whole effect source. Motion work will paint shadows in the card itself (as GlassPane already does) instead of using graphics effects on animated widgets. This is a baseline, not an optimisation.
+
+## Lag fixes (measured, Xvfb software render, 1440x900; ELYSIUM_PERF=1 prints the probes)
+- Idle repaints: the AnimatedHero backdrop drift ran at about 60 fps forever. Each tick repainted the full 974x682 window region (2152 paints in a 35 s session with a few clicks, about 60/s even with nothing happening). It now ticks at about 12 fps, and not at all while the window is inactive or when `elysiumReduceMotion` is set: 380 paints in the same session. Per-paint cost of MainWindow::paintEvent is 0.8 ms, so the cost on a real machine was mostly the compositor re-blending a translucent window 60 times a second.
+- MainWindow::paintEvent looked the theme up on every paint (dynamic_cast over every installed theme). Cached per theme id.
+- Settings open: the Language page spent 100 ms in `setCurrentIndex` (non-uniform row heights sized every translation). Uniform row heights, fixed secondary columns. PageDialog construct 323 -> 125 ms, total to sheet shown 460 -> 271 ms.
+- Page build costs (ms): launcher 9.5, language 104 (now ~2), appearance 14.5, minecraft 19.9, java 9.8, accounts 2.9, apis 4.1, tools 4.0, proxy 0.5. showPage per tab switch: 0.3 to 3.7 ms.
+- Still open: the remaining ~145 ms between PageDialog constructed and sheet shown is sizeHint/polish across the nine page stack. Next step is lazy page widgets.

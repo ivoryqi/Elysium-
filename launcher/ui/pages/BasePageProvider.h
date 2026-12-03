@@ -15,6 +15,7 @@
 
 #pragma once
 
+#include <QElapsedTimer>
 #include <functional>
 #include "ui/pages/BasePage.h"
 
@@ -35,7 +36,11 @@ class GenericPageProvider : public BasePageProvider {
     {
         QList<BasePage*> pages;
         for (PageCreator creator : m_creators) {
+            QElapsedTimer t;
+            t.start();
             pages.append(creator());
+            if (qEnvironmentVariableIsSet("ELYSIUM_PERF"))
+                fprintf(stderr, "PERF page build %s %.1f ms\n", qPrintable(pages.last()->id()), t.nsecsElapsed() / 1e6);
         }
         return pages;
     }

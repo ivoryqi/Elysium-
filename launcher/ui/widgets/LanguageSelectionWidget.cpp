@@ -26,6 +26,8 @@ LanguageSelectionWidget::LanguageSelectionWidget(QWidget* parent)
     m_languageView->setRootIsDecorated(false);
     m_languageView->setItemsExpandable(false);
     m_languageView->setWordWrap(true);
+    // Without uniform row heights the first setCurrentIndex sizes every row (about 100 ms).
+    m_languageView->setUniformRowHeights(true);
     m_languageView->header()->setCascadingSectionResizes(true);
     m_languageView->header()->setStretchLastSection(false);
     m_verticalLayout->addWidget(m_languageView);
@@ -46,7 +48,10 @@ LanguageSelectionWidget::LanguageSelectionWidget(QWidget* parent)
     auto index = translations->selectedIndex();
     m_languageView->setModel(translations);
     m_languageView->setCurrentIndex(index);
-    m_languageView->header()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    // ResizeToContents measures every row of every translation, about 100 ms each time Settings opens.
+    // Only the name column needs to flex; the rest get a fixed width.
+    m_languageView->header()->setSectionResizeMode(QHeaderView::Fixed);
+    m_languageView->header()->setDefaultSectionSize(130);
     m_languageView->header()->setSectionResizeMode(0, QHeaderView::Stretch);
     connect(m_languageView->selectionModel(), &QItemSelectionModel::currentRowChanged, this, &LanguageSelectionWidget::languageRowChanged);
     m_verticalLayout->setContentsMargins(0, 0, 0, 0);
