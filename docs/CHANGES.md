@@ -80,11 +80,17 @@ where it applies, and nothing here has been verified on a real compositor yet (x
 - New widget `ui/widgets/SettingsTabs.{h,cpp}`; `PageContainer::setTopTabs(true)` is used by the settings
   sheet only, so the instance window and the other paged dialogs keep their side rail.
 
+## Settings: Theme panel
+
+- Theme, Icons, Cat Pack and the folder/reload buttons moved out of the old form grid into a Theme panel of
+  control rows. The widgets are the same objects the page already drove, so selection behaviour is unchanged;
+  the old group box is hidden.
+
 ## Known gaps
 
 - Blur has not been verified on a compositor (xvfb has none). Translucency now is: window opacity 100 / 72 /
   45 differ measurably over a light backdrop under xfwm4's compositor.
 - The two-button alert still has no screenshot (needs a dialog that is safe to trigger).
 - Settings still lands on the General page; the Appearance rework is one click away.
-- Theme, Icons, Cat Pack and the console block on Appearance still use the old form layout.
+- The console block on Appearance (console font, cat settings, preview) still uses the old form layout.
 - No motion work has landed yet beyond the switch knob; page transitions and sheet motion are next.

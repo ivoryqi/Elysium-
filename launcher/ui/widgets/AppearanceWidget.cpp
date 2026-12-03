@@ -426,6 +426,34 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             fp->addWidget(note);
         }
 
+        // ---- Theme: the old form rows, moved into the panel language. The widgets themselves are the
+        // ones the page already drives, so nothing about theme/icon/cat pack selection changes.
+        auto* tp = panel(rightCol, tr("Theme"));
+        {
+            auto* parent = tp->parentWidget();
+            auto comboRow = [&](const QString& label, const QString& sub, QComboBox* combo) {
+                combo->setParent(parent);
+                combo->setMinimumWidth(148);
+                row(tp, label, sub, combo);
+            };
+            comboRow(tr("Theme"), tr("Window and control colours"), m_ui->widgetStyleComboBox);
+            comboRow(tr("Icons"), tr("Toolbar and list icons"), m_ui->iconsComboBox);
+            comboRow(tr("Cat pack"), tr("Launcher artwork"), m_ui->catPackComboBox);
+
+            auto* actions = new QWidget(parent);
+            auto* al = new QHBoxLayout(actions);
+            al->setContentsMargins(0, 0, 0, 0);
+            al->setSpacing(8);
+            for (auto* b : { m_ui->reloadThemesButton, m_ui->widgetStyleFolder, m_ui->iconsFolder }) {
+                b->setParent(actions);
+                b->setObjectName("rowButton");
+                b->setCursor(Qt::PointingHandCursor);
+                al->addWidget(b);
+            }
+            row(tp, tr("Folders"), tr("Rescan or open the theme folders"), actions);
+            m_ui->themingBox->hide();
+        }
+
         // panels keep their rows at the top instead of stretching them to match the taller column
         for (auto* pv : panels)
             pv->addStretch(1);
