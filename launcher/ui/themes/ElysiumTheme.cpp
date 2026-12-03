@@ -480,7 +480,8 @@ QLabel#cardArt { background: transparent; border: 1px solid transparent; border-
 QWidget#pageCard QTableView, QWidget#pageCard QTreeView, QWidget#pageCard QListView, QWidget#pageCard QListWidget { background: transparent; border: none; padding: 0; }
 QWidget#pageCard QHeaderView::section { background: @tableHead@; border: none; border-bottom: 1px solid @pillEdge@; padding: 7px 10px; }
 QWidget#pageCard QLineEdit { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rMd@; padding: 7px 12px; }
-QWidget#pageCard QPushButton { border-radius: @pill@; }
+QWidget#pageCard QPushButton { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 14px; min-height: 28px; max-height: 28px; font-size: 12px; font-weight: 500; }
+QWidget#pageCard QPushButton:hover { background: @pillHover@; }
 QPushButton#primaryPill { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: @pill@; padding: 0 16px; min-height: 30px; max-height: 30px; font-size: 13px; font-weight: 600; }
 QPushButton#primaryPill:hover { background: @primaryBg@; color: @primaryText@; }
 QPushButton#primaryPill:disabled { background: @pillBg@; color: @muted@; }
