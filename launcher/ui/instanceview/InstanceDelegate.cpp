@@ -34,6 +34,9 @@
  */
 
 #include "InstanceDelegate.h"
+#include "ui/ActivityTracker.h"
+#include <QVariantAnimation>
+#include <QEasingCurve>
 #include "ui/themes/ElysiumTokens.h"
 #include <QRadialGradient>
 #include <QLinearGradient>
@@ -326,10 +329,88 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
         painter->setBrush(QColor(255, 255, 255, int(245 * a)));
         painter->drawPath(tri);
     };
+    // Elysium: the status dot becomes a plain progress ring while the instance is busy
+    // (installing, updating, fetching libraries) and morphs back when it is done. No percent, no check.
+    const QString instKey = instance ? instance->id() : QString();
+    QWidget* hostView = const_cast<QWidget*>(option.widget);
     auto dot = [&](QPointF c) {
+        struct Morph {
+            double v = 0, spin = 0, target = 0;
+            QVariantAnimation* a = nullptr;
+            QVariantAnimation* spinner = nullptr;
+        };
+        static QHash<QString, Morph> morphs;
+        static bool wired = false;
+        const double prog = ActivityTracker::instance().progressFor(instKey);
+        const double target = prog > -2.0 ? 1.0 : 0.0;
+        Morph& m = morphs[instKey];
+        const bool calm = qApp->property("elysiumReduceMotion").toBool();
+        if (!wired && hostView) {
+            wired = true;
+            QObject::connect(&ActivityTracker::instance(), &ActivityTracker::changed, hostView, [hostView] { hostView->update(); });
+        }
+        if (m.target != target) {
+            m.target = target;
+            if (m.a)
+                m.a->stop();
+            if (calm || !hostView) {
+                m.v = target;
+            } else {
+                if (!m.a) {
+                    m.a = new QVariantAnimation(hostView);
+                    m.a->setDuration(320);
+                }
+                const QString key = instKey;
+                m.a->disconnect();
+                m.a->setEasingCurve(target > m.v ? QEasingCurve::OutBack : QEasingCurve::OutCubic);
+                m.a->setStartValue(m.v);
+                m.a->setEndValue(target);
+                QObject::connect(m.a, &QVariantAnimation::valueChanged, hostView, [key, hostView](const QVariant& v) {
+                    morphs[key].v = v.toDouble();
+                    hostView->update();
+                });
+                m.a->start();
+            }
+        }
+        // indeterminate spin only while there is something to spin for
+        if (target > 0.5 && prog < 0 && !calm && hostView) {
+            if (!m.spinner) {
+                m.spinner = new QVariantAnimation(hostView);
+                m.spinner->setDuration(1100);
+                m.spinner->setLoopCount(-1);
+                m.spinner->setStartValue(0.0);
+                m.spinner->setEndValue(360.0);
+                const QString key = instKey;
+                QObject::connect(m.spinner, &QVariantAnimation::valueChanged, hostView, [key, hostView](const QVariant& v) {
+                    morphs[key].spin = v.toDouble();
+                    hostView->update();
+                });
+            }
+            if (m.spinner->state() != QAbstractAnimation::Running)
+                m.spinner->start();
+        } else if (m.spinner && m.spinner->state() == QAbstractAnimation::Running) {
+            m.spinner->stop();
+        }
+        const double v = qBound(0.0, m.v, 1.0);
         painter->setPen(Qt::NoPen);
         painter->setBrush(dotColor);
-        painter->drawEllipse(c, 4, 4);
+        if (v < 0.999)
+            painter->drawEllipse(c, 4 * (1 - v), 4 * (1 - v));
+        if (v > 0.01) {
+            const double r = 4 + 4.5 * v;
+            QColor track = dotColor;
+            track.setAlpha(int(70 * v));
+            painter->setBrush(Qt::NoBrush);
+            painter->setPen(QPen(track, 2.2));
+            painter->drawEllipse(c, r, r);
+            QColor arc = dotColor;
+            arc.setAlpha(int(255 * v));
+            painter->setPen(QPen(arc, 2.2, Qt::SolidLine, Qt::RoundCap));
+            const QRectF box(c.x() - r, c.y() - r, 2 * r, 2 * r);
+            const int span = prog >= 0 ? int(qMax(0.04, prog) * 360 * 16) : 100 * 16;
+            const int start = prog >= 0 ? 90 * 16 : int(-m.spin * 16 + 90 * 16);
+            painter->drawArc(box, start, -span);
+        }
     };
 
     switch (style) {

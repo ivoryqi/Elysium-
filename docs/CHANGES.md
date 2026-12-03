@@ -150,3 +150,5 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Legibility pass ("clearer"): Frost secondary text lifted (dark #98958f to #aaa7a1, light #6e6b66 to #5c5954), sidebar section headers #8A8A8E to #A0A0A5, unselected settings tab labels alpha 150 to 190 (hover 220 to 245).
 
 - ActivityTracker: one place that follows every running task (install, update, library download). ProgressDialog registers its task with it. Feeds the dot-to-ring, Downloads step list and Home bar next. No visible change yet.
+
+- Status dot morphs into a plain progress ring (arc sweep, spins when the total is unknown) while an instance task runs, and back when done. OutBack/OutCubic, instant under reduce-motion. Driven by ActivityTracker. Built and launched under xvfb idle; the ring itself not yet seen with a live task.
