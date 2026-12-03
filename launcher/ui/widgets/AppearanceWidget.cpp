@@ -367,7 +367,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             auto* parent = mp->parentWidget();
             auto* sw = new ToggleSwitch(parent);
             sw->setChecked(st->get("ReduceMotion").toBool(), false);
-            row(mp, tr("Reduce motion"), tr("Cross-fades only, no slides or scale"), sw);
+            row(mp, tr("Reduce motion"), tr("Instant changes, no animation"), sw);
             connect(sw, &ToggleSwitch::toggled, this, [](bool on) {
                 APPLICATION->settings()->set("ReduceMotion", on);
                 if (qApp)

@@ -12,3 +12,16 @@
   navigates back), Next carries a stronger edge.
 - Instance view: Left/Right collapse/expand groups; Tab order view -> sidebar; sidebar
   Up/Down moves between items.
+
+## Motion step 1: tokens + Reduce Motion gate
+- New ElysiumMotion.h: the single source for easing (easeStandard OutCubic, easeEnter
+  OutQuart, easeExit InQuad, easeSpring = OutBack with a gentle 0.45 overshoot standing
+  in for a critically-damped spring) and the Reduce Motion gate (reduceMotion(), dur()).
+- Tokens gain motionSpring = 260 and motionKnob = 160.
+- The gate is now applied at startup: qApp "elysiumReduceMotion" is set from the
+  ReduceMotion setting, and ELYSIUM_PERF=1 forces it on. Before this, the property was
+  only set when the Appearance switch was toggled, so property-reading widgets
+  (ToggleSwitch, AnimatedHero, SettingsTabs) missed the setting after a restart.
+- ToggleSwitch knob slides with motionKnob + easeSpring instead of a hardcoded 140/OutCubic.
+- The Reduce motion switch sublabel now says what the gate actually does:
+  "Instant changes, no animation".

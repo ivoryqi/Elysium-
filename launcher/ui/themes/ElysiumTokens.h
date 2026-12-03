@@ -53,6 +53,8 @@ constexpr int fontDisplay = 34;  // hero headline only
 constexpr int motionFast = 120;
 constexpr int motionBase = 200;
 constexpr int motionSlow = 320;
+constexpr int motionSpring = 260;  // selection pills, larger knobs
+constexpr int motionKnob = 160;    // switch knob
 
 // Surfaces. Alpha is 0..255 over the blurred backdrop.
 constexpr int glassAlphaDark = 186;

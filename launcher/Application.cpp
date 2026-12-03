@@ -763,6 +763,9 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("IconTheme", QString());
         m_settings->registerSetting("ApplicationTheme", QString());
         m_settings->registerSetting("ReduceMotion", false);
+        // One global motion gate: the Appearance switch flips it live, ELYSIUM_PERF forces it.
+        setProperty("elysiumReduceMotion",
+                    m_settings->get("ReduceMotion").toBool() || qEnvironmentVariableIsSet("ELYSIUM_PERF"));
         m_settings->registerSetting("FontDisplay", QString("Instrument Serif"));
         m_settings->registerSetting("FontMono", QString("Azeret Mono"));
         m_settings->registerSetting("AccentColor", QString());

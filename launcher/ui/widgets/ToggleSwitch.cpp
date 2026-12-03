@@ -6,6 +6,8 @@
  *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
  */
 #include "ToggleSwitch.h"
+#include "ui/themes/ElysiumMotion.h"
+#include "ui/themes/ElysiumTokens.h"
 
 #include <QApplication>
 #include <QKeyEvent>
@@ -19,8 +21,8 @@ ToggleSwitch::ToggleSwitch(QWidget* parent) : QWidget(parent)
     setCursor(Qt::PointingHandCursor);
     setFocusPolicy(Qt::StrongFocus);
     m_anim = new QPropertyAnimation(this, "position", this);
-    m_anim->setDuration(140);
-    m_anim->setEasingCurve(QEasingCurve::OutCubic);
+    m_anim->setDuration(Tokens::motionKnob);
+    m_anim->setEasingCurve(Motion::easeSpring());
 }
 
 void ToggleSwitch::setPosition(qreal p)
