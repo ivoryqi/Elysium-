@@ -564,8 +564,10 @@ QMessageBox QPushButton { border-radius: 14px; padding: 0 20px; min-width: 88px;
     auto sub = [&s](const char* token, const QColor& c) { s.replace(QString("@%1@").arg(token), c.name()); };
     auto mixc = [](const QColor& a, const QColor& b, double f) { return QColor(int(a.red() + (b.red() - a.red()) * f), int(a.green() + (b.green() - a.green()) * f), int(a.blue() + (b.blue() - a.blue()) * f)); };
     QColor sec = QColor::fromHsl((p.accent.hslHue() + 40) % 360, p.accent.hslSaturation(), p.dark ? 90 : 190);
-    sub("bgA", mixc(p.bg, p.accent, p.dark ? 0.10 : 0.12));
-    sub("bgB", mixc(p.bg, sec, p.dark ? 0.26 : 0.30));
+    // Panels and cards are neutral glass. The accent never fills a surface: it is reserved for
+    // small active controls (checked marks, the primary button, focus rings).
+    sub("bgA", mixc(p.bg, p.dark ? QColor(255, 255, 255) : QColor(0, 0, 0), p.dark ? 0.05 : 0.03));
+    sub("bgB", mixc(p.bg, p.dark ? QColor(255, 255, 255) : QColor(0, 0, 0), p.dark ? 0.09 : 0.06));
     auto subs = [&s](const char* token, const QString& v) { s.replace(QString("@%1@").arg(token), v); };
     auto rgba = [](const QColor& c, int a) { return QString("rgba(%1,%2,%3,%4)").arg(c.red()).arg(c.green()).arg(c.blue()).arg(a); };
     {
@@ -640,12 +642,8 @@ QMessageBox QPushButton { border-radius: 14px; padding: 0 20px; min-width: 88px;
     subs("popup", rgba(p.surface, translucent() ? 226 : 255));
     subs("frost", p.dark ? QString("rgba(255,255,255,22)") : QString("rgba(255,255,255,150)"));
     subs("frostHi", p.dark ? QString("rgba(255,255,255,42)") : QString("rgba(255,255,255,215)"));
-    {
-        // Selected rows use the same translucent accent as the rest of the active states.
-        QColor sel = p.accent;
-        sel.setAlpha(p.dark ? 78 : 58);
-        subs("selBg", sel.name(QColor::HexArgb));
-    }
+    // Selection is a neutral frost lift; the accent stays on controls, never on a row.
+    subs("selBg", p.dark ? QString("rgba(255,255,255,46)") : QString("rgba(0,0,0,26)"));
     subs("frostEdge", p.dark ? QString("rgba(255,255,255,46)") : QString("rgba(255,255,255,235)"));
     subs("glassBorder", p.dark ? QString("rgba(255,255,255,40)") : QString("rgba(255,255,255,230)"));
     s.replace("\"Crimson Pro\"", "\"" + displayFont() + "\"");
