@@ -94,159 +94,205 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
 
     connect(m_ui->enableCatCheckBox, &QCheckBox::toggled, m_ui->catSettingsBox, &QWidget::setEnabled);
 
-    // Elysium: motion preference. Applies immediately.
+    // ---- Elysium: Appearance, laid out like the approved settings sheet: panels of control rows ----
     {
-        auto* reduce = new InkCheckBox(tr("Reduce motion (turn off animations)"), this);
-        reduce->setChecked(APPLICATION->settings()->get("ReduceMotion").toBool());
-        connect(reduce, &QCheckBox::toggled, this, [](bool on) { APPLICATION->settings()->set("ReduceMotion", on); });
-        m_ui->verticalLayout->insertWidget(1, reduce);
-    }
-
-
-    // Elysium: accent color and UI density (Customize)
-    {
-        auto* box = new QGroupBox(tr("Accent and density"), this);
-        auto* v = new QVBoxLayout(box);
         auto* st = APPLICATION->settings();
+        auto* host = new QWidget(this);
+        host->setObjectName("settingsHost");
+        auto* cols = new QHBoxLayout(host);
+        cols->setContentsMargins(0, 0, 0, 0);
+        cols->setSpacing(16);
+        auto* leftCol = new QVBoxLayout();
+        leftCol->setSpacing(16);
+        auto* rightCol = new QVBoxLayout();
+        rightCol->setSpacing(16);
+        cols->addLayout(leftCol, 1);
+        cols->addLayout(rightCol, 1);
 
-        auto* swatchRow = new QHBoxLayout();
-        swatchRow->setSpacing(8);
-        auto* custom = new QPushButton(tr("Custom..."), box);
-        auto* reset = new QPushButton(tr("Theme default"), box);
-        QList<QPushButton*> chips;
-        for (const QString& preset : ElysiumTheme::accentPresets()) {
-            auto* chip = new QPushButton(box);
-            chip->setFixedSize(28, 28);
-            chip->setCursor(Qt::PointingHandCursor);
-            chip->setProperty("accentValue", preset);
-            chips.append(chip);
-            swatchRow->addWidget(chip);
-        }
-        // Style the chips once they all exist: a filled dot for each preset, ringed when it is the active one.
-        auto restyle = [chips]() {
-            const QString cur = APPLICATION->settings()->get("AccentColor").toString();
-            const QString ink = QApplication::palette().color(QPalette::Active, QPalette::WindowText).name();
-            for (auto* c : chips) {
-                const QString v = c->property("accentValue").toString();
-                const bool on = !cur.isEmpty() && v.compare(cur, Qt::CaseInsensitive) == 0;
-                c->setStyleSheet(QString("QPushButton { background: %1; border: 2px solid %2; border-radius: 14px; padding: 0; min-width: 0; min-height: 0; }"
-                                         "QPushButton:hover { border-color: %3; }")
-                                     .arg(v, on ? ink : QString("transparent"), ink));
-                c->setToolTip(on ? tr("%1 (current accent)").arg(v) : v);
-            }
+        auto panel = [&](QVBoxLayout* col, const QString& title) {
+            auto* p = new QWidget(host);
+            p->setObjectName("settingsPanel");
+            auto* pv = new QVBoxLayout(p);
+            pv->setContentsMargins(14, 12, 14, 12);
+            pv->setSpacing(0);
+            auto* head = new QLabel(title.toUpper(), p);
+            head->setObjectName("panelHead");
+            pv->addWidget(head);
+            col->addWidget(p);
+            return pv;
         };
-        auto pick = [this, restyle](const QString& color) {
-            auto* st = APPLICATION->settings();
-            const QString before = st->get("AccentColor").toString();
-            st->set("AccentColor", color);
-            APPLICATION->themeManager()->applyCurrentlySelectedTheme();
-            restyle();
-            if (before == color)
-                return;
-            const QString label = color.isEmpty() ? tr("Accent back to the theme's own") : tr("Accent set to %1").arg(color);
-            if (auto* stack = ToastStack::of(this)) {
-                stack->toast(label, tr("Undo"), [this, before] {
-                    APPLICATION->settings()->set("AccentColor", before);
-                    APPLICATION->themeManager()->applyCurrentlySelectedTheme();
-                });
+        auto row = [](QVBoxLayout* pv, const QString& label, const QString& sub, QWidget* control) {
+            auto* parent = pv->parentWidget();
+            auto* r = new QWidget(parent);
+            r->setObjectName("settingsRow");
+            auto* rl = new QHBoxLayout(r);
+            rl->setContentsMargins(0, 9, 0, 9);
+            rl->setSpacing(12);
+            auto* lc = new QVBoxLayout();
+            lc->setSpacing(1);
+            auto* l = new QLabel(label, r);
+            l->setObjectName("rowLabel");
+            lc->addWidget(l);
+            if (!sub.isEmpty()) {
+                auto* s2 = new QLabel(sub, r);
+                s2->setObjectName("rowSub");
+                lc->addWidget(s2);
             }
+            rl->addLayout(lc, 1);
+            rl->addWidget(control, 0, Qt::AlignVCenter);
+            pv->addWidget(r);
+            return r;
         };
-        for (auto* chip : chips) {
-            const QString v = chip->property("accentValue").toString();
-            connect(chip, &QPushButton::clicked, this, [pick, v] { pick(v); });
-        }
-        swatchRow->addWidget(custom);
-        connect(custom, &QPushButton::clicked, this, [this, pick, st] {
-            QColor start(st->get("AccentColor").toString());
-            if (!start.isValid())
-                start = QColor("#2bb8d0");
-            const QColor c = QColorDialog::getColor(start, this, tr("Accent color"));
-            if (c.isValid())
-                pick(c.name());
-        });
-        connect(reset, &QPushButton::clicked, this, [pick] { pick(QString()); });
-        swatchRow->addWidget(reset);
-        swatchRow->addStretch(1);
-        v->addLayout(swatchRow);
-        restyle();
-
-        auto* drow = new QHBoxLayout();
-        drow->addWidget(new QLabel(tr("Density"), box));
-        auto* dens = new QComboBox(box);
-        dens->addItem(tr("Compact"), "compact");
-        dens->addItem(tr("Cozy"), "cozy");
-        dens->addItem(tr("Roomy"), "roomy");
-        dens->setCurrentIndex(qMax(0, dens->findData(st->get("Density").toString())));
-        drow->addWidget(dens, 1);
-        v->addLayout(drow);
-        connect(dens, &QComboBox::currentIndexChanged, this, [this, dens](int) {
-            auto* st = APPLICATION->settings();
-            const QString before = st->get("Density").toString();
-            const QString now = dens->currentData().toString();
-            if (before == now)
-                return;
-            st->set("Density", now);
-            APPLICATION->themeManager()->applyCurrentlySelectedTheme();
-            if (auto* stack = ToastStack::of(this)) {
-                stack->toast(tr("Density: %1").arg(dens->currentText()), tr("Undo"), [this, dens, before] {
-                    APPLICATION->settings()->set("Density", before);
-                    APPLICATION->themeManager()->applyCurrentlySelectedTheme();
-                    dens->setCurrentIndex(qMax(0, dens->findData(before)));
-                });
-            }
-        });
-
-        auto* rrow = new QHBoxLayout();
-        rrow->addWidget(new QLabel(tr("Rail side"), box));
-        auto* rail = new QComboBox(box);
-        rail->addItem(tr("Left"), "left");
-        rail->addItem(tr("Right"), "right");
-        rail->setCurrentIndex(qMax(0, rail->findData(st->get("RailSide").toString())));
-        rrow->addWidget(rail, 1);
-        v->addLayout(rrow);
-        connect(rail, &QComboBox::currentIndexChanged, this, [rail](int) {
-            APPLICATION->settings()->set("RailSide", rail->currentData().toString());
-        });
-
-        auto* note = new QLabel(tr("Accent recolors buttons, selections and highlights in the current theme. Density sets how tight rows and buttons sit. Rail side moves the navigation rail and the library text pane."), box);
-        note->setObjectName("monoLabel");
-        note->setWordWrap(true);
-        v->addWidget(note);
-        m_ui->verticalLayout->insertWidget(1, box);
-    }
-    // Elysium: translucency. For compositors that blur behind translucent windows (Hyprland, KWin, ...).
-    {
-        auto* tbox = new QGroupBox(tr("Translucency"), this);
-        auto* tv = new QVBoxLayout(tbox);
-        auto* st = APPLICATION->settings();
-        auto* note = new QLabel(tr("Makes the window see-through so your desktop compositor can blur what is behind it. "
-                                   "Turn it off on setups without a compositor."),
-                                tbox);
-        note->setWordWrap(true);
-        note->setObjectName("monoLabel");
-        tv->addWidget(note);
-        auto* on = new InkCheckBox(tr("Translucent window"), tbox);
-        on->setChecked(st->get("WindowTranslucent").toBool());
-        connect(on, &QCheckBox::toggled, this, [](bool v) { APPLICATION->settings()->set("WindowTranslucent", v); });
-        tv->addWidget(on);
-        auto addT = [&](const QString& name, const char* key, int lo, int hi) {
-            auto* l = new QLabel(name, tbox);
-            l->setObjectName("monoLabel");
-            auto* sl = new DripSlider(tbox);
+        auto sliderRow = [&](QVBoxLayout* pv, const QString& label, const QString& sub, const char* key, int lo, int hi, const QString& suffix) {
+            auto* parent = pv->parentWidget();
+            auto* wrap = new QWidget(parent);
+            auto* wl = new QHBoxLayout(wrap);
+            wl->setContentsMargins(0, 0, 0, 0);
+            wl->setSpacing(10);
+            auto* sl = new DripSlider(wrap);
             sl->setRange(lo, hi);
-            sl->setValue(st->get(key).toInt());
-            tv->addWidget(l);
-            tv->addWidget(sl);
-            connect(sl, &QSlider::valueChanged, this, [key](int x) {
+            const QVariant cur = st->get(key);
+            const int v0 = cur.isValid() ? qBound(lo, cur.toInt(), hi) : hi;
+            sl->setValue(v0);
+            sl->setFixedWidth(140);
+            auto* val = new QLabel(QString::number(v0) + suffix, wrap);
+            val->setObjectName("rowValue");
+            val->setFixedWidth(48);
+            val->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+            wl->addWidget(sl);
+            wl->addWidget(val);
+            row(pv, label, sub, wrap);
+            connect(sl, &QSlider::valueChanged, this, [key, val, suffix](int x) {
+                val->setText(QString::number(x) + suffix);
                 APPLICATION->settings()->set(key, x);
                 APPLICATION->themeManager()->applyCurrentlySelectedTheme();
             });
+            return sl;
         };
-        addT(tr("Window opacity"), "WindowOpacity", Tokens::windowOpacityMin, 100);
-        addT(tr("Panel opacity"), "PanelOpacity", Tokens::panelOpacityMin, 100);
-        addT(tr("Glass blur"), "GlassBlur", 0, Tokens::glassBlurMax);
-        addT(tr("Command bar opacity"), "CommandBarOpacity", 35, 100);
-        m_ui->verticalLayout->insertWidget(1, tbox);
+
+        // ---- Window
+        auto* wp = panel(leftCol, tr("Window"));
+        sliderRow(wp, tr("Window opacity"), tr("How much of the desktop shows through"), "WindowOpacity", Tokens::windowOpacityMin, 100, "%");
+        sliderRow(wp, tr("Panel opacity"), tr("Sidebar, cards and the top bar"), "PanelOpacity", Tokens::panelOpacityMin, 100, "%");
+        sliderRow(wp, tr("Glass blur"), tr("Blur behind the window"), "GlassBlur", 0, Tokens::glassBlurMax, " px");
+        {
+            auto* sw = new InkCheckBox(QString(), wp->parentWidget());
+            sw->setChecked(!st->get("WindowTranslucent").toBool());
+            row(wp, tr("Reduce transparency"), tr("Solid surfaces, no blur"), sw);
+            connect(sw, &QCheckBox::toggled, this, [](bool on) {
+                APPLICATION->settings()->set("WindowTranslucent", !on);
+                APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+            });
+        }
+
+        // ---- Command bar
+        auto* cp = panel(leftCol, tr("Command bar"));
+        sliderRow(cp, tr("Command bar opacity"), tr("Its own translucency, separate from panels"), "CommandBarOpacity", 35, 100, "%");
+        {
+            auto* key = new QLabel(tr("Ctrl K"), cp->parentWidget());
+            key->setObjectName("rowValue");
+            row(cp, tr("Open with"), tr("Keyboard shortcut"), key);
+        }
+
+        // ---- Appearance: accent + density
+        auto* ap = panel(rightCol, tr("Appearance"));
+        {
+            auto* parent = ap->parentWidget();
+            auto* wrap = new QWidget(parent);
+            auto* wl = new QHBoxLayout(wrap);
+            wl->setContentsMargins(0, 0, 0, 0);
+            wl->setSpacing(7);
+            QList<QPushButton*> chips;
+            // the neutral chip first: the theme's own greyscale, which is the default
+            QStringList presets;
+            presets << QString();
+            for (const QString& preset : ElysiumTheme::accentPresets())
+                presets << preset;
+            auto restyle = [chips]() {
+                const QString cur = APPLICATION->settings()->get("AccentColor").toString();
+                for (auto* c : chips) {
+                    const QString v = c->property("accentValue").toString();
+                    const bool on = v.compare(cur, Qt::CaseInsensitive) == 0 || (v.isEmpty() && cur.isEmpty());
+                    c->setProperty("active", on);
+                    c->style()->unpolish(c);
+                    c->style()->polish(c);
+                }
+            };
+            auto pick = [this, restyle](const QString& color) {
+                APPLICATION->settings()->set("AccentColor", color);
+                APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+                restyle();
+            };
+            for (const QString& preset : presets) {
+                auto* chip = new QPushButton(wrap);
+                chip->setObjectName("accentChip");
+                chip->setProperty("accentValue", preset);
+                chip->setFixedSize(20, 20);
+                chip->setCursor(Qt::PointingHandCursor);
+                chip->setToolTip(preset.isEmpty() ? tr("Neutral (theme default)") : preset);
+                chip->setStyleSheet(preset.isEmpty() ? QStringLiteral("QPushButton { background: #E6E6E9; }")
+                                                     : QStringLiteral("QPushButton { background: %1; }").arg(preset));
+                connect(chip, &QPushButton::clicked, this, [pick, preset] { pick(preset); });
+                chips.append(chip);
+                wl->addWidget(chip);
+            }
+            auto* custom = new QPushButton(tr("Custom"), wrap);
+            custom->setObjectName("ghostPill");
+            custom->setCursor(Qt::PointingHandCursor);
+            connect(custom, &QPushButton::clicked, this, [this, pick, st] {
+                QColor start(st->get("AccentColor").toString());
+                if (!start.isValid())
+                    start = QColor("#E6E6E9");
+                const QColor c = QColorDialog::getColor(start, this, tr("Accent color"));
+                if (c.isValid())
+                    pick(c.name());
+            });
+            wl->addWidget(custom);
+            row(ap, tr("Accent"), tr("Neutral keeps every control greyscale"), wrap);
+            restyle();
+
+            auto* segWrap = new QWidget(parent);
+            auto* sl = new QHBoxLayout(segWrap);
+            sl->setContentsMargins(0, 0, 0, 0);
+            sl->setSpacing(2);
+            segWrap->setObjectName("segmented");
+            QList<QPushButton*> segs;
+            for (const auto& pair : QList<QPair<QString, QString>>{ { tr("Compact"), "compact" }, { tr("Cozy"), "cozy" }, { tr("Roomy"), "roomy" } }) {
+                auto* b = new QPushButton(pair.first, segWrap);
+                b->setObjectName("segBtn");
+                b->setCheckable(true);
+                b->setCursor(Qt::PointingHandCursor);
+                b->setProperty("val", pair.second);
+                segs.append(b);
+                sl->addWidget(b);
+            }
+            auto syncSeg = [segs, st]() {
+                const QString cur = st->get("Density").toString();
+                for (auto* b : segs)
+                    b->setChecked(b->property("val").toString() == cur);
+            };
+            for (auto* b : segs) {
+                connect(b, &QPushButton::clicked, this, [this, b, syncSeg](bool) {
+                    APPLICATION->settings()->set("Density", b->property("val").toString());
+                    APPLICATION->themeManager()->applyCurrentlySelectedTheme();
+                    syncSeg();
+                });
+            }
+            row(ap, tr("Density"), tr("How tight rows and buttons sit"), segWrap);
+            syncSeg();
+        }
+
+        // ---- Motion
+        auto* mp = panel(rightCol, tr("Motion"));
+        {
+            auto* parent = mp->parentWidget();
+            auto* sw = new InkCheckBox(QString(), parent);
+            sw->setChecked(st->get("ReduceMotion").toBool());
+            row(mp, tr("Reduce motion"), tr("Cross-fades only, no slides or scale"), sw);
+            connect(sw, &QCheckBox::toggled, this, [](bool on) { APPLICATION->settings()->set("ReduceMotion", on); });
+        }
+
+        m_ui->verticalLayout->insertWidget(1, host);
     }
 
     // Elysium: font choices (Customize)

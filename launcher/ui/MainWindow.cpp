@@ -1151,7 +1151,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 // content column: top bar over the pages, so the sidebar runs the full window height
                 auto* column = new QWidget(ui->centralWidget);
                 auto* cv = new QVBoxLayout(column);
-                cv->setContentsMargins(0, 0, 0, 0);
+                // vern: the top row sits 2px lower than it did
+                cv->setContentsMargins(0, 2, 0, 0);
                 cv->setSpacing(0);
                 cv->addWidget(top);
                 auto* pages = new QWidget(column);

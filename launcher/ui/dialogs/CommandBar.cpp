@@ -21,6 +21,8 @@
 CommandBar::CommandBar(QWidget* parent, QList<Entry> entries) : QDialog(parent), m_entries(std::move(entries))
 {
     setWindowFlags(Qt::Dialog | Qt::FramelessWindowHint);
+    // the card is translucent: without this the dialog paints an opaque window behind it
+    setAttribute(Qt::WA_TranslucentBackground, true);
     setModal(true);
     setMinimumWidth(620);
 
@@ -48,7 +50,9 @@ CommandBar::CommandBar(QWidget* parent, QList<Entry> entries) : QDialog(parent),
     m_list = new QListWidget(card);
     m_list->setObjectName("commandList");
     m_list->setFrameShape(QFrame::NoFrame);
-    m_list->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    // no visible scrollbar: the list still scrolls with the wheel and the arrow keys
+    m_list->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_list->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     v->addWidget(m_list);
 
     connect(m_query, &QLineEdit::textChanged, this, [this] { refilter(); });

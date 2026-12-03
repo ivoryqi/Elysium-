@@ -630,6 +630,18 @@ QLabel#shelfMeta { font-size: 11px; color: #9A9AA0; }
 QLabel#tileKey { font-size: 10px; letter-spacing: 1.3px; color: #8A8A8E; font-weight: 600; }
 QLabel#tileValue { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; color: #EDEDEF; }
 QLabel#tileSub { font-size: 11px; color: #9A9AA0; }
+QWidget#settingsHost { background: transparent; }
+QWidget#settingsPanel { background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.07); border-radius: 12px; }
+QLabel#panelHead { font-size: 10px; letter-spacing: 1.4px; color: #8A8A8E; font-weight: 600; padding-bottom: 4px; }
+QWidget#settingsRow { background: transparent; border-top: 1px solid rgba(255,255,255,0.055); }
+QLabel#rowLabel { font-size: 13px; color: #EDEDEF; }
+QLabel#rowSub { font-size: 11px; color: #8A8A8E; }
+QLabel#rowValue { font-family: "JetBrains Mono", "Azeret Mono", monospace; font-size: 11px; color: #C3C3C9; }
+QPushButton#accentChip { border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); }
+QPushButton#accentChip[active="true"] { border: 2px solid rgba(255,255,255,0.85); }
+QWidget#segmented { background: #262626; border-radius: 8px; padding: 2px; }
+QPushButton#segBtn { background: transparent; border: 0; border-radius: 6px; padding: 4px 12px; font-size: 12px; color: #B4B4BA; }
+QPushButton#segBtn:checked { background: #3A3A39; color: #EDEDEF; font-weight: 500; }
 QLabel#sidebarWordmark { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; color: @text@; padding: 0 8px; }
 QLabel#sidebarSection { font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @sideHeader@; padding: 0 10px 4px 10px; }
 QPushButton#sidebarSection { background: transparent; border: 0; border-radius: @rXs@; text-align: left; font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @sideHeader@; padding: 2px 10px 4px 10px; min-height: 16px; }
@@ -810,7 +822,8 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
         subs("groupPadX", px(12));
         subs("groupPadBot", px(10));
     }
-    subs("pill", "14px");
+    // fully rounded: vern asked for round buttons, not rounded rectangles
+    subs("pill", "999px");
     // pill buttons and sidebar selection, macOS/native-settings language: white pill on light,
     // frosted white wash on dark, and a solid dark (light theme) / near-white (dark theme) primary.
     subs("pillBg", p.dark ? "rgba(255,255,255,24)" : "rgba(255,255,255,236)");
