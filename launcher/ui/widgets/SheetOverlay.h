@@ -19,6 +19,7 @@
 #pragma once
 
 #include <QDialog>
+#include <QPixmap>
 #include <QWidget>
 
 /**
@@ -53,4 +54,5 @@ class SheetOverlay : public QWidget {
 
     QWidget* m_host = nullptr;
     QDialog* m_dialog = nullptr;
+    QPixmap m_backdrop;  // blurred snapshot of the host, taken before the sheet appears
 };

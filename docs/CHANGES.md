@@ -143,3 +143,4 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 
 - Edit Instance window is translucent and painted with the same frosted base as the main window (shared ElysiumTheme::paintWindowBase). Help button removed from the Settings sheet and the instance window.
 - Instance window: denser wash (never lets text behind read through), nav rail is a glass panel with compact sidebar-sized rows, and every action-column button (Version, Mods, Resource Packs, ...) is a pill. WideBar now tags its real buttons so the theme rule matches.
+- Sheets (Settings and every dialog) blur the window content behind them in-app (snapshot, downscale, box blur), no compositor needed. Set the qApp property elysiumNoBlur to turn it off.

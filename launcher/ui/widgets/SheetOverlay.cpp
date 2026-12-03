@@ -17,6 +17,8 @@
  */
 
 #include "SheetOverlay.h"
+#include "BlurUtil.h"
+#include <QApplication>
 
 #include <QEvent>
 #include <QEventLoop>
@@ -92,6 +94,9 @@ SheetOverlay::SheetOverlay(QWidget* host) : QWidget(host), m_host(host)
     setGeometry(host->rect());
     setAttribute(Qt::WA_NoMousePropagation, false);
     host->installEventFilter(this);
+    // The sheet is not visible yet, so this grab is the window's own content: blur it for the backdrop.
+    if (!qApp->property("elysiumNoBlur").toBool())
+        m_backdrop = ElysiumBlur::blurredSnapshot(host);
 }
 
 namespace {
@@ -279,13 +284,19 @@ QString SheetOverlay::inputItem(QWidget* host, const QString& title, const QStri
 void SheetOverlay::paintEvent(QPaintEvent*)
 {
     QPainter p(this);
-    p.fillRect(rect(), QColor(0, 0, 0, 130));
+    if (!m_backdrop.isNull()) {
+        p.drawPixmap(rect(), m_backdrop);
+        p.fillRect(rect(), QColor(0, 0, 0, 96));
+    } else {
+        p.fillRect(rect(), QColor(0, 0, 0, 130));
+    }
 }
 
 bool SheetOverlay::eventFilter(QObject* watched, QEvent* event)
 {
     if (watched == m_host && event->type() == QEvent::Resize) {
         setGeometry(m_host->rect());
+        update();  // the snapshot is stretched to the new size
         return false;
     }
     if (watched == m_dialog) {
