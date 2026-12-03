@@ -33,6 +33,10 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QLayout>
+#include <QPointer>
+#include <QTimer>
+#include <QScrollBar>
 #include <QTextEdit>
 #include <QVBoxLayout>
 
@@ -90,6 +94,45 @@ SheetOverlay::SheetOverlay(QWidget* host) : QWidget(host), m_host(host)
     host->installEventFilter(this);
 }
 
+namespace {
+/// Keeps a dialog's button row (Done / Cancel / OK) glued to the bottom edge of the sheet's visible area.
+/// The sheet scrolls the whole dialog, so on a small window or a tall page the buttons used to sit below the fold.
+class FooterPin : public QObject {
+   public:
+    FooterPin(QScrollArea* scroll, QWidget* dialog, QWidget* pin) : QObject(dialog), m_scroll(scroll), m_dialog(dialog), m_pin(pin)
+    {
+        connect(scroll->verticalScrollBar(), &QScrollBar::valueChanged, this, [this] { place(); });
+        scroll->viewport()->installEventFilter(this);
+        dialog->installEventFilter(this);
+        QTimer::singleShot(0, this, [this] { place(); });
+    }
+    void place()
+    {
+        if (!m_pin || !m_dialog || !m_scroll)
+            return;
+        const QSize hint = m_pin->sizeHint().expandedTo(QSize(0, 34));
+        const int w = qMax(hint.width(), 0);
+        const int vh = m_scroll->viewport()->height();
+        const int y = m_scroll->verticalScrollBar()->value() + vh - hint.height();
+        m_pin->setGeometry(m_dialog->width() - w - 14, y, w, hint.height());
+        m_pin->raise();
+    }
+
+   protected:
+    bool eventFilter(QObject* o, QEvent* e) override
+    {
+        if (e->type() == QEvent::Resize || e->type() == QEvent::LayoutRequest || e->type() == QEvent::Show)
+            QTimer::singleShot(0, this, [this] { place(); });
+        return QObject::eventFilter(o, e);
+    }
+
+   private:
+    QPointer<QScrollArea> m_scroll;
+    QPointer<QWidget> m_dialog;
+    QPointer<QWidget> m_pin;
+};
+}  // namespace
+
 void SheetOverlay::present(QDialog* dialog, QWidget* host)
 {
     if (!dialog || !host)
@@ -141,6 +184,24 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
     layout->addStretch(1);
 
     stackAlertButtons(dialog);
+
+    // Pin the button row: take the dialog's button box out of its layout, reserve room for it at the bottom of the
+    // dialog, and keep it at the bottom of the visible part of the sheet while the content scrolls underneath.
+    if (auto* bb = dialog->findChild<QDialogButtonBox*>(); bb && dialog->layout() && !bb->property("alertStack").toBool()) {
+        QWidget* pin = bb;
+        if (bb->parentWidget() && bb->parentWidget() != dialog && bb->parentWidget()->parentWidget() != dialog)
+            pin = bb->parentWidget();  // PageDialog wraps its buttons in a footer row
+        if (pin->parentWidget() && pin->parentWidget()->layout()) {
+            const int ph = qMax(pin->sizeHint().height(), 34);
+            pin->parentWidget()->layout()->removeWidget(pin);
+            pin->setParent(dialog);
+            pin->setAutoFillBackground(true);
+            pin->show();
+            QMargins m = dialog->layout()->contentsMargins();
+            dialog->layout()->setContentsMargins(m.left(), m.top(), m.right(), m.bottom() + ph + 6);
+            new FooterPin(scroll, dialog, pin);
+        }
+    }
 
     overlay->m_dialog = dialog;
     dialog->installEventFilter(overlay);

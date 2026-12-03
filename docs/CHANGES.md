@@ -132,3 +132,6 @@ Static-frame cost of the shadows is inside the noise (under 0.7 ms). Their real 
 - Tapping Alt no longer toggles the legacy menu bar (that was the stray strip). The menu bar is forced hidden.
 - Top-left search button inset: 14px from the rail (was 6), 26px with no rail (was 18).
 - Not done: top bar lower (a QSS padding change and a layout margin change both left it at the same y in the shot, so both were reverted). Done/Cancel pinning: a work-in-progress patch (FooterPin in SheetOverlay) is saved outside the repo and was not pushed, because the Settings sheet did not open in the test run so it is untested.
+
+## Done/Cancel pinned
+The sheet scrolls the whole dialog, so the button row used to sit below the fold on a small window. SheetOverlay now takes the dialog's button box out of its layout, reserves room for it at the bottom, and keeps it at the bottom of the visible area while the content scrolls underneath (FooterPin). Checked in a 1180x720 window with the Settings sheet: Done, Cancel and Help are visible at the bottom edge while the page content is clipped above. Other dialogs that go through SheetOverlay use the same path and are untested individually.
