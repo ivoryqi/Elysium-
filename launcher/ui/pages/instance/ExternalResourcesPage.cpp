@@ -548,6 +548,19 @@ void ExternalResourcesPage::useInspectorLayout()
     hl->addWidget(detail, 1);
 
     grid->addWidget(wrap, 2, 1, 1, 2);
+    {
+        // "N installed" and Search sit together in one soft card above the list.
+        auto* bar = new GlassPane(host, Tokens::radiusLg);
+        auto* bl = new QHBoxLayout(bar);
+        bl->setContentsMargins(16, 8, 10, 8);
+        bl->setSpacing(12);
+        m_ui->counts->setMinimumWidth(0);
+        bl->addWidget(m_ui->counts);
+        bl->addStretch(1);
+        m_ui->filterEdit->setMinimumWidth(240);
+        bl->addWidget(m_ui->filterEdit);
+        grid->addWidget(bar, 1, 1, 1, 2);
+    }
 
     auto refresh = [this, title, sub, facts, blurb, toggle, wrap] {
         const QModelIndex cur = m_ui->treeView->selectionModel()->currentIndex();
@@ -708,6 +721,19 @@ void ExternalResourcesPage::useGroupsLayout()
     cl->addStretch(1);
     hl->addWidget(card);
     grid->addWidget(wrap, 2, 1, 1, 2);
+    {
+        // "N installed" and Search sit together in one soft card above the list.
+        auto* bar = new GlassPane(host, Tokens::radiusLg);
+        auto* bl = new QHBoxLayout(bar);
+        bl->setContentsMargins(16, 8, 10, 8);
+        bl->setSpacing(12);
+        m_ui->counts->setMinimumWidth(0);
+        bl->addWidget(m_ui->counts);
+        bl->addStretch(1);
+        m_ui->filterEdit->setMinimumWidth(240);
+        bl->addWidget(m_ui->filterEdit);
+        grid->addWidget(bar, 1, 1, 1, 2);
+    }
 
     auto summary = [this, big, line] {
         int on = 0;
