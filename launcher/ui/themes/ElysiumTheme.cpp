@@ -604,13 +604,15 @@ QPushButton#homeRowActive { background: @rowOn@; border: 1px solid transparent; 
 QLabel#homeRowName { font-size: 14px; font-weight: 600; color: @text@; background: transparent; }
 QPushButton#pillAction, QPushButton#heroGhostSmall, QPushButton#heroGhost { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 15px; min-height: 28px; max-height: 28px; color: @text@; font-size: 13px; font-weight: 500; }
 QPushButton#pillAction:hover, QPushButton#heroGhostSmall:hover, QPushButton#heroGhost:hover { background: @pillHover@; }
-QToolBar#topBar { background: transparent; border: none; spacing: 6px; padding: 10px 24px 0 0; }
-QPushButton#topSearch { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rSm@; padding: 0; min-width: 30px; max-width: 30px; min-height: 30px; max-height: 30px; }
+QToolBar#topBar { background: transparent; border: none; spacing: 14px; padding: 10px 24px 0 0; }
+/* Floating capsules over the content: no bar behind them, a near-black fill, a thin outline,
+   fully round, 34px high, 14px apart. */
+QPushButton#topSearch { background: #191919; border: 1px solid rgba(255,255,255,0.10); border-radius: 17px; padding: 0; min-width: 34px; max-width: 34px; min-height: 34px; max-height: 34px; }
 QPushButton#topSearch:hover { background: @frostHi@; }
 QLabel#keyChip { font-family: "Manrope", "DejaVu Sans"; font-size: 9px; letter-spacing: 1px; color: @text@; background: rgba(255,255,255,26); border: 1px solid rgba(255,255,255,30); border-radius: @rSm@; padding: 2px 6px; }
-QPushButton#topAction { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 14px; min-height: 28px; max-height: 28px; font-size: 13px; font-weight: 500; color: @text@; }
+QPushButton#topAction { background: #191919; border: 1px solid rgba(255,255,255,0.10); border-radius: 17px; padding: 0 16px; min-height: 34px; max-height: 34px; font-size: 13px; font-weight: 500; color: @text@; }
 QPushButton#topAction:hover { background: @pillHover@; }
-QPushButton#topPrimary { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: @pill@; padding: 0 16px; min-height: 28px; max-height: 28px; font-size: 13px; font-weight: 600; }
+QPushButton#topPrimary { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: 17px; padding: 0 18px; min-height: 34px; max-height: 34px; font-size: 13px; font-weight: 600; }
 QPushButton#topPrimary:hover { background: @primaryBg@; }
 QLabel#sidebarWordmark { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; color: @text@; padding: 0 8px; }
 QLabel#sidebarSection { font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @muted@; padding: 0 10px 4px 10px; }

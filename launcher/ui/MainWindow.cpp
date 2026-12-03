@@ -1039,7 +1039,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 chip->setProperty("compact", true);
                 chip->setAutoDefault(false);
                 chip->setCursor(Qt::PointingHandCursor);
-                chip->setFixedSize(30, 30);
+                chip->setFixedSize(34, 34);
                 chip->setToolTip(tr("Search or run a command (Ctrl+K)"));
                 connect(chip, &QPushButton::clicked, this, &MainWindow::openCommandBar);
                 m_topSearch = chip;
@@ -1951,7 +1951,7 @@ void MainWindow::updateTopSearch()
     m_topSearch->setIcon(elysiumSearchGlyph(ink));
     m_topSearch->setIconSize(QSize(18, 18));
     m_topSearch->setText(QString());
-    m_topSearch->setFixedSize(30, 30);
+    m_topSearch->setFixedSize(34, 34);
     if (m_sidebar) {
         const QPoint tile = m_topSearch->mapTo(this, QPoint(0, 0));
         const int gap = tile.x() - (m_sidebar->mapTo(this, QPoint(0, 0)).x() + m_sidebar->width());
