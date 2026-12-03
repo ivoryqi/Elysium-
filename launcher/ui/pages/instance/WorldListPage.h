@@ -98,6 +98,7 @@ class WorldListPage : public QMainWindow, public BasePage {
     void on_actionData_Packs_triggered();
     void on_actionReset_Icon_triggered();
     void worldChanged();
+    void useInspectorLayout();
     void on_actionJoin_triggered();
 
     void ShowContextMenu(const QPoint& pos);

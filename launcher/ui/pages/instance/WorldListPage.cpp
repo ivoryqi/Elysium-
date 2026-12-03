@@ -58,6 +58,14 @@
 #include <QPushButton>
 #include <QSortFilterProxyModel>
 #include <QTreeView>
+#include <QListView>
+#include <QTimer>
+#include <QFileInfo>
+#include <QLabel>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include "ui/widgets/GlassPane.h"
+
 #include <Qt>
 #include <algorithm>
 #include <memory>
@@ -155,6 +163,158 @@ WorldListPage::WorldListPage(MinecraftInstance* inst, WorldList* worlds, QWidget
     connect(APPLICATION->settings()->getSetting("WorldTools").get(), &Setting::SettingChanged, this, [this] { populateWorldToolsMenu(); });
 
     worldChanged();
+    useInspectorLayout();
+}
+
+void WorldListPage::useInspectorLayout()
+{
+    QWidget* host = m_ui->worldTreeView->parentWidget();
+    auto* proxy = m_ui->worldTreeView->model();
+    m_ui->worldTreeView->hide();
+    m_ui->toolBar->hide();
+
+    auto* wrap = new QWidget(host);
+    auto* hl = new QHBoxLayout(wrap);
+    hl->setContentsMargins(0, 0, 0, 0);
+    hl->setSpacing(14);
+
+    auto* listPane = new GlassPane(wrap, 18);
+    listPane->setObjectName("inspectorList");
+    listPane->setFixedWidth(330);
+    auto* ll = new QVBoxLayout(listPane);
+    ll->setContentsMargins(8, 8, 8, 8);
+    {
+        auto* top = new QHBoxLayout();
+        top->setSpacing(6);
+        auto* addb = new QPushButton(tr("Add world"), listPane);
+        addb->setObjectName("pillLaunch");
+        addb->setAutoDefault(false);
+        addb->setCursor(Qt::PointingHandCursor);
+        connect(addb, &QPushButton::clicked, m_ui->actionAdd, &QAction::trigger);
+        auto* more = new QPushButton(tr("More"), listPane);
+        more->setAutoDefault(false);
+        more->setCursor(Qt::PointingHandCursor);
+        connect(more, &QPushButton::clicked, this, [this, more] {
+            QMenu menu(more);
+            menu.addAction(m_ui->actionRefresh);
+            menu.addAction(m_ui->actionView_Folder);
+            menu.exec(more->mapToGlobal(QPoint(0, more->height())));
+        });
+        top->addWidget(addb);
+        top->addStretch(1);
+        top->addWidget(more);
+        ll->addLayout(top);
+    }
+    auto* list = new QListView(listPane);
+    list->setObjectName("inspectorListView");
+    list->setFrameShape(QFrame::NoFrame);
+    list->setModel(proxy);
+    list->setModelColumn(0);
+    list->setIconSize(QSize(40, 40));
+    list->setSpacing(2);
+    list->setSelectionModel(m_ui->worldTreeView->selectionModel());
+    list->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    list->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    list->setContextMenuPolicy(Qt::CustomContextMenu);
+    list->setAttribute(Qt::WA_TranslucentBackground);
+    list->viewport()->setAutoFillBackground(false);
+    list->setStyleSheet("QListView{background:transparent;border:none;} QListView::item{padding:8px;border-radius:10px;} "
+                        "QListView::item:hover{background:rgba(255,255,255,0.07);} QListView::item:selected{background:rgba(255,255,255,0.16);}");
+    connect(list, &QWidget::customContextMenuRequested, this, [this, list](const QPoint& pos) {
+        auto* menu = m_ui->toolBar->createContextMenu(this, tr("Context menu"));
+        menu->exec(list->mapToGlobal(pos));
+    });
+    connect(list, &QAbstractItemView::activated, this, [this] {
+        if (m_ui->actionJoin->isEnabled())
+            on_actionJoin_triggered();
+    });
+    ll->addWidget(list);
+    hl->addWidget(listPane);
+
+    auto* detail = new GlassPane(wrap, 18);
+    detail->setObjectName("inspectorDetail");
+    auto* dl = new QVBoxLayout(detail);
+    dl->setContentsMargins(28, 26, 28, 24);
+    dl->setSpacing(0);
+    auto* title = new QLabel(detail);
+    title->setObjectName("heroName");
+    title->setWordWrap(true);
+    auto* sub = new QLabel(detail);
+    sub->setObjectName("pageSub");
+    auto* facts = new QLabel(detail);
+    facts->setObjectName("monoLabel");
+    facts->setWordWrap(true);
+    facts->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    dl->addWidget(title);
+    dl->addSpacing(6);
+    dl->addWidget(sub);
+    dl->addSpacing(18);
+    dl->addWidget(facts);
+    dl->addStretch(1);
+    auto mkRow = [&](const QList<QPair<QString, QAction*>>& items, bool firstPrimary, int stretchAt) {
+        auto* row = new QHBoxLayout();
+        row->setSpacing(8);
+        int i = 0;
+        for (const auto& it : items) {
+            if (i == stretchAt)
+                row->addStretch(1);
+            auto* b = new QPushButton(it.first, detail);
+            b->setAutoDefault(false);
+            b->setCursor(Qt::PointingHandCursor);
+            if (firstPrimary && i == 0)
+                b->setObjectName("pillLaunch");
+            QAction* act = it.second;
+            connect(b, &QPushButton::clicked, act, &QAction::trigger);
+            connect(act, &QAction::changed, b, [b, act] { b->setEnabled(act->isEnabled()); });
+            b->setEnabled(act->isEnabled());
+            row->addWidget(b);
+            ++i;
+        }
+        if (stretchAt < 0)
+            row->addStretch(1);
+        dl->addLayout(row);
+    };
+    mkRow({ { tr("Play"), m_ui->actionJoin }, { tr("Rename"), m_ui->actionRename }, { tr("Copy"), m_ui->actionCopy }, { tr("Delete"), m_ui->actionRemove } },
+          true, 3);
+    dl->addSpacing(8);
+    mkRow({ { tr("Data packs"), m_ui->actionData_Packs }, { tr("Tools"), m_ui->actionWorldTools }, { tr("Copy seed"), m_ui->actionCopy_Seed },
+            { tr("Reset icon"), m_ui->actionReset_Icon } },
+          false, -1);
+    hl->addWidget(detail, 1);
+
+    if (auto* gl = qobject_cast<QHBoxLayout*>(host->layout())) {
+        gl->addWidget(wrap, 1);
+    }
+
+    auto refresh = [this, title, sub, facts, proxy] {
+        const auto rows = m_ui->worldTreeView->selectionModel()->selectedRows();
+        const QModelIndex cur = rows.isEmpty() ? QModelIndex() : rows.first();
+        if (!cur.isValid()) {
+            title->setText(tr("Nothing selected"));
+            sub->setText(tr("Pick a world to see its details."));
+            facts->clear();
+            return;
+        }
+        auto col = [&](int c) { return proxy->index(cur.row(), c, cur.parent()).data(Qt::DisplayRole).toString(); };
+        QString nm = col(0);
+        if (nm.isEmpty())
+            nm = QFileInfo(proxy->index(cur.row(), 0, cur.parent()).data(WorldList::FolderRole).toString()).fileName();
+        title->setText(nm);
+        sub->setText(tr("%1  ·  last played %2").arg(col(1), col(2)));
+        facts->setText(tr("Size  %1\nSeed  %2").arg(col(3), proxy->index(cur.row(), 0, cur.parent()).data(WorldList::SeedRole).toString()));
+    };
+    connect(m_ui->worldTreeView->selectionModel(), &QItemSelectionModel::selectionChanged, this, refresh);
+    connect(m_ui->worldTreeView->selectionModel(), &QItemSelectionModel::currentChanged, this, refresh);
+    connect(proxy, &QAbstractItemModel::modelReset, this, refresh);
+    refresh();
+    auto selectFirst = [this, proxy] {
+        auto* sm = m_ui->worldTreeView->selectionModel();
+        if (!sm->hasSelection() && proxy->rowCount() > 0)
+            sm->setCurrentIndex(proxy->index(0, 0), QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
+    };
+    connect(proxy, &QAbstractItemModel::modelReset, this, selectFirst);
+    connect(proxy, &QAbstractItemModel::rowsInserted, this, selectFirst);
+    QTimer::singleShot(0, this, selectFirst);
 }
 
 void WorldListPage::openedImpl()

@@ -162,3 +162,5 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Removed the old right-hand action pill column on Mods/Shaders/Resource Packs. Download/Add file/More menu in the list header (Inspector), Browse/Add/Open folder/More on the Groups card, per-item actions (Turn on/off, Website, Show in folder, Remove, Change version, Lock updates) in the detail pane. Resource Packs: concept C Groups (On/Off sections, summary card). Home bar: 12 px clear air above the buttons.
 
 - Glass translucency in one place (ElysiumTokens.h): glassWashDark/Light 78/88, glassBaseAlpha 56, glassBlurOpacity 0.5, glassNestedScale 0.45. Fixes opaque slabs: pages without a blurred hero fell back to a 220-alpha base; the blurred hero was drawn fully opaque inside panes; nested panes stacked. Search field uses the field fill.
+
+- Worlds: Inspector layout (concept B). Left list with Add world and More; right detail pane with name, game mode, last played, size, seed, and Play/Rename/Copy/Delete/Data packs/Tools/Copy seed/Reset icon. Old right-hand toolbar hidden; every action kept once.
