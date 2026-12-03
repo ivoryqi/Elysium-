@@ -139,6 +139,10 @@ QModelIndex LogFormatProxyModel::find(const QModelIndex& start, const QString& v
 LogPage::LogPage(BaseInstance* instance, QWidget* parent) : QWidget(parent), ui(new Ui::LogPage), m_instance(instance)
 {
     ui->setupUi(this);
+    // Elysium: the upstream separator draws a bright line in the dark theme; make it a hairline.
+    ui->line->setFrameShape(QFrame::NoFrame);
+    ui->line->setFixedWidth(1);
+    ui->line->setObjectName(QStringLiteral("hairline"));
     // Elysium: "Analyze" button next to Copy
     {
         auto* analyze = new QPushButton(tr("Analyze"), this);

@@ -91,6 +91,24 @@ inline QIcon elysiumLineGlyph(const QString& pageId, const QColor& ink)
         kind = "sliders";
     else if (pageId == "managed_pack")
         kind = "package";
+    else if (pageId == "appearance-settings" || pageId.contains("appearance"))
+        kind = "palette";
+    else if (pageId.contains("language"))
+        kind = "speech";
+    else if (pageId.contains("java"))
+        kind = "cup";
+    else if (pageId == "accounts")
+        kind = "people";
+    else if (pageId.contains("tool"))
+        kind = "wrench";
+    else if (pageId == "apis")
+        kind = "key";
+    else if (pageId.contains("proxy") || pageId == "services")
+        kind = "globe";
+    else if (pageId == "global-settings" || pageId.contains("settings"))
+        kind = "sliders";
+    else if (pageId.contains("minecraft"))
+        kind = "cube";
     else
         return QIcon();
 
@@ -179,6 +197,49 @@ inline QIcon elysiumLineGlyph(const QString& pageId, const QColor& ink)
             p.drawEllipse(QPointF(17, 24), 3.4, 3.4);
             p.drawEllipse(QPointF(34, 35), 3.4, 3.4);
             p.setBrush(Qt::NoBrush);
+        } else if (kind == "palette") {
+            p.drawEllipse(QPointF(24, 24), 15, 15);
+            p.setBrush(ink);
+            p.drawEllipse(QPointF(17, 18), 1.8, 1.8);
+            p.drawEllipse(QPointF(24, 15), 1.8, 1.8);
+            p.drawEllipse(QPointF(31, 18), 1.8, 1.8);
+            p.setBrush(Qt::NoBrush);
+        } else if (kind == "speech") {
+            QPainterPath b;
+            b.addRoundedRect(QRectF(7, 9, 34, 24), 6, 6);
+            p.drawPath(b);
+            p.drawLine(QPointF(15, 33), QPointF(15, 41));
+            p.drawLine(QPointF(15, 41), QPointF(23, 33));
+        } else if (kind == "cup") {
+            p.drawRoundedRect(QRectF(11, 16, 19, 20), 3, 3);
+            QPainterPath h;
+            h.moveTo(30, 21);
+            h.cubicTo(38, 21, 38, 31, 30, 31);
+            p.drawPath(h);
+            p.drawLine(QPointF(8, 41), QPointF(33, 41));
+        } else if (kind == "people") {
+            p.drawEllipse(QPointF(18, 16), 6.5, 6.5);
+            QPainterPath s1;
+            s1.moveTo(7, 38);
+            s1.cubicTo(7, 28, 29, 28, 29, 38);
+            p.drawPath(s1);
+            p.drawEllipse(QPointF(33, 19), 5, 5);
+            QPainterPath s2;
+            s2.moveTo(31, 30);
+            s2.cubicTo(38, 30, 41, 34, 41, 38);
+            p.drawPath(s2);
+        } else if (kind == "wrench") {
+            p.drawLine(QPointF(12, 37), QPointF(28, 21));
+            QPainterPath j;
+            j.moveTo(26, 15);
+            j.cubicTo(26, 9, 36, 9, 36, 15);
+            j.cubicTo(36, 19, 30, 20, 30, 26);
+            p.drawPath(j);
+        } else if (kind == "key") {
+            p.drawEllipse(QPointF(15, 24), 6.5, 6.5);
+            p.drawLine(QPointF(21, 24), QPointF(39, 24));
+            p.drawLine(QPointF(32, 24), QPointF(32, 31));
+            p.drawLine(QPointF(38, 24), QPointF(38, 30));
         } else if (kind == "package") {
             p.drawRoundedRect(QRectF(8, 14, 32, 27), 3, 3);
             p.drawLine(QPointF(8, 22), QPointF(40, 22));

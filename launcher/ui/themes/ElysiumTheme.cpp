@@ -437,6 +437,7 @@ QPushButton:default, QPushButton[primary="true"] { background: @accent@; border:
 QToolButton:checked { background: @accent@; }
 QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QSpinBox, QDoubleSpinBox, QComboBox, QDateTimeEdit, QKeySequenceEdit { background: @fieldFill@; border: 1px solid @fieldEdge@; }
 QPlainTextEdit#logView { background: @logFill@; border: 1px solid @fieldEdge@; }
+QFrame#hairline { background: @border@; border: none; }
 QLineEdit:disabled, QSpinBox:disabled, QComboBox:disabled { background: transparent; }
 QTabWidget::pane { background: @frost@; border: 1px solid @frostEdge@; }
 QProgressBar { background: @frost@; border: 1px solid @frostEdge@; }
