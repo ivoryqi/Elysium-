@@ -445,6 +445,17 @@ void PageDialog::useOneScroll()
                     continue;
                 QList<QList<QWidget*>> rows;
                 harvest(src, rows);
+                // A lone label row belongs to the control row under it: merge them so the
+                // control sits right-aligned beside its label, the way the mockup draws
+                // Instance Sorting and Instance Renaming.
+                for (int i = 0; i + 1 < rows.size(); ++i) {
+                    if (rows[i].size() == 1 && qobject_cast<QLabel*>(rows[i][0]) && !rows[i + 1].isEmpty() &&
+                        !qobject_cast<QLabel*>(rows[i + 1][0])) {
+                        rows[i + 1].prepend(rows[i][0]);
+                        rows.removeAt(i);
+                        --i;
+                    }
+                }
                 while (auto* item = src->takeAt(0))
                     delete item;  // a nested layout IS its item; one delete covers both, widgets survive
                 src->setContentsMargins(0, 0, 0, 0);
@@ -486,9 +497,16 @@ void PageDialog::useOneScroll()
                                 rl->addStretch(1);
                             rl->addWidget(ww, qobject_cast<QLineEdit*>(ww) ? 1 : 0);
                         }
-                        if (allButtons) {
+                        const bool labelFirst = rowWidgets.size() > 1 && qobject_cast<QLabel*>(rowWidgets[0]);
+                        if (allButtons && !labelFirst) {
                             // button rows (Detect/Browse) keep natural width, left aligned
                             rl->addStretch(1);
+                            for (auto* ww : rowWidgets)
+                                if (auto* b = qobject_cast<QAbstractButton*>(ww))
+                                    b->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
+                        } else if (allButtons) {
+                            // a labeled row of buttons (the sorting segmented control) hugs the
+                            // right edge at natural width
                             for (auto* ww : rowWidgets)
                                 if (auto* b = qobject_cast<QAbstractButton*>(ww))
                                     b->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);

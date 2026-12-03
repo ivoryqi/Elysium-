@@ -199,3 +199,4 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Settings polish: Proxy address field expands with a compact port stepper; username/password fields expand full width like General's folder fields.
 - Add Instance rebuilt as the mockup-B wizard: one floating glass card with a numbered Source / Name / Version / Review rail, a big glass name field, the provider pages embedded on the Version step, and a review sheet with group, location, icon and template options. Back/Next walk the steps; the last step creates.
 - Sheet overlay takes a per-dialog dim override, so the new-instance sheet sits on the lighter, blurred-window dim the mockup shows.
+- Settings: a lone label row merges with the control row under it, so Instance Sorting (segmented) and Instance Renaming (pop-up) sit right-aligned beside their labels like the mockup.
