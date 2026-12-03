@@ -231,5 +231,10 @@ void HintOverrideProxyStyle::drawPrimitive(PrimitiveElement element,
         paintElysiumChevron(option, painter, element);
         return;
     }
+    // spin box steppers come through as their own primitives, not arrow primitives
+    if (element == PE_IndicatorSpinUp || element == PE_IndicatorSpinDown) {
+        paintElysiumChevron(option, painter, element == PE_IndicatorSpinUp ? PE_IndicatorArrowUp : PE_IndicatorArrowDown);
+        return;
+    }
     QProxyStyle::drawPrimitive(element, option, painter, widget);
 }
