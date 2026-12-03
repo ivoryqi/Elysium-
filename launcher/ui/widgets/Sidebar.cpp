@@ -72,6 +72,10 @@ QIcon glyph(const QString& id, const QColor& c)
         star.quadTo(7.1, 8.9, 1.8, 8);
         star.quadTo(7.1, 7.1, 8, 1.8);
         p.drawPath(star);
+    } else if (id == "downloads") {
+        p.drawLine(QPointF(8.0, 2.4), QPointF(8.0, 9.4));
+        p.drawPolyline(QPolygonF({ QPointF(4.6, 6.2), QPointF(8.0, 9.6), QPointF(11.4, 6.2) }));
+        p.drawPolyline(QPolygonF({ QPointF(3.0, 11.2), QPointF(3.0, 13.2), QPointF(13.0, 13.2), QPointF(13.0, 11.2) }));
     } else if (id == "worlds") {
         p.drawEllipse(QPointF(8, 8), 5.6, 5.6);
         p.drawLine(QPointF(2.6, 8), QPointF(13.4, 8));
@@ -116,6 +120,8 @@ Sidebar::Sidebar(QWidget* parent) : QWidget(parent)
     item("resourcepacks", tr("Resource Packs"), true);
     item("shaders", tr("Shaders"), true);
     item("worlds", tr("Worlds"), true);
+    m_layout->addSpacing(12);
+    item("downloads", tr("Downloads"), false);
     m_layout->addStretch(1);
 
     // ---- account chip, like the user chip at the foot of a native sidebar ----

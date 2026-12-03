@@ -476,6 +476,20 @@ QLabel#heroName { font-family: "Crimson Pro", "Georgia", serif; font-size: 30px;
 QLabel#cardHead { font-size: 13px; font-weight: 600; color: @text@; background: transparent; }
 QLabel#monoLabel, QLabel#monoAccent { background: transparent; }
 QLabel#cardArt { background: transparent; border: 1px solid transparent; border-radius: 20px; }
+/* ---- Downloads rows ---- */
+QWidget#downloadRow { background: transparent; border-radius: 12px; }
+QWidget#downloadRow:hover { background: @rowHover@; }
+QLabel#downloadName { font-size: 13px; font-weight: 500; color: @text@; background: transparent; }
+/* ---- The vertical action column on instance pages: every row is a pill ---- */
+QToolBar#actionsToolbar { background: transparent; border: none; padding: 30px 2px 8px 12px; spacing: 7px; }
+QToolBar#actionsToolbar QToolButton { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 12px; min-height: 28px; max-height: 28px; color: @text@; font-size: 12px; font-weight: 500; }
+QToolBar#actionsToolbar QToolButton:hover { background: @pillHover@; }
+QToolBar#actionsToolbar QToolButton:disabled { background: transparent; border-color: @pillEdge@; color: @muted@; }
+QToolBar#actionsToolbar::separator { background: @pillEdge@; height: 1px; margin: 4px 6px; }
+/* ---- Enable/disable indicators in the resource tables: a soft rounded box, not a black glyph ---- */
+QTreeView::indicator, QTableView::indicator, QListView::indicator { width: 15px; height: 15px; border-radius: 5px; border: 1px solid @pillEdge@; background: @pillBg@; }
+QTreeView::indicator:checked, QTableView::indicator:checked, QListView::indicator:checked { background: @accent@; border: 1px solid @accent@; }
+QTreeView::indicator:disabled, QTableView::indicator:disabled { background: transparent; border-color: @pillEdge@; }
 /* ---- In-stack instance pages: the card is the surface, the table is not ---- */
 QWidget#pageCard QTableView, QWidget#pageCard QTreeView, QWidget#pageCard QListView, QWidget#pageCard QListWidget { background: transparent; border: none; padding: 0; }
 QWidget#pageCard QHeaderView::section { background: @tableHead@; border: none; border-bottom: 1px solid @pillEdge@; padding: 7px 10px; }

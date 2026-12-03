@@ -120,14 +120,15 @@ void GlassPane::paintEvent(QPaintEvent*)
         inner.addRoundedRect(QRectF(rect()).adjusted(1.5, 1.5, -1.5, -1.5), m_radius - 1, m_radius - 1);
         p.setClipping(false);
         p.setClipPath(path);
-        p.setPen(QPen(dark ? QColor(255, 255, 255, 38) : QColor(255, 255, 255, 190), 1.2));
+        p.setPen(QPen(dark ? QColor(255, 255, 255, 34) : QColor(255, 255, 255, 110), 1.0));
         p.setBrush(Qt::NoBrush);
         p.drawPath(inner);
         p.setClipping(false);
     }
 
     p.setClipping(false);
-    p.setPen(QPen(dark ? QColor(255, 255, 255, 38) : QColor(255, 255, 255, 200), 1));
+    // Light glass gets a dark hairline: a white one on a white card reads as a thick ring.
+    p.setPen(QPen(dark ? QColor(255, 255, 255, 38) : QColor(0, 0, 0, 18), 1));
     p.setBrush(Qt::NoBrush);
     p.drawPath(path);
 }

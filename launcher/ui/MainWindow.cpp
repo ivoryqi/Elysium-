@@ -118,6 +118,7 @@
 #include <QEventLoop>
 #include <QPainter>
 #include <QPainterPath>
+#include "ui/pages/DownloadsPage.h"
 #include "ui/widgets/AnimatedHero.h"
 #include <QLineEdit>
 #include <QPushButton>
@@ -217,7 +218,7 @@ class ContentHost : public QWidget {
         m_title = new QLabel(this);
         m_title->setObjectName("homeTitle");
         m_sub = new QLabel(this);
-        m_sub->setObjectName("monoLabel");
+        m_sub->setObjectName("pageSub");  // a quiet grey line, not a letter-spaced mono label
         titles->addWidget(m_kicker);
         titles->addWidget(m_title);
         titles->addWidget(m_sub);
@@ -238,7 +239,7 @@ class ContentHost : public QWidget {
 
     void showPage(MinecraftInstance* inst, const QString& kind)
     {
-        if (!inst)
+        if (!inst && kind != "downloads")
             return;
         if (m_instance != inst) {
             clearPages();
@@ -260,9 +261,12 @@ class ContentHost : public QWidget {
             if (m_opened != page)
                 bp->opened();
             m_title->setText(bp->displayName());
+        } else if (kind == "downloads") {
+            m_title->setText(tr("Downloads"));
         }
         m_opened = page;
-        m_sub->setText(inst->name());
+        m_kicker->setText(kind == "downloads" ? tr("LIBRARY") : tr("INSTANCE CONTENT"));
+        m_sub->setText(inst ? inst->name() : tr("Files the launcher fetched"));
     }
 
    private:
@@ -272,9 +276,19 @@ class ContentHost : public QWidget {
     QWidget* createPage(const QString& kind)
     {
         auto* inst = m_instance;
+        QWidget* raw = nullptr;
+        if (kind == "downloads") {
+            raw = new DownloadsPage();
+            auto* card = new GlassPane(nullptr, Tokens::radiusLg);
+            card->setObjectName("pageCard");
+            auto* lay = new QVBoxLayout(card);
+            lay->setContentsMargins(14, 12, 14, 14);
+            lay->addWidget(raw);
+            m_raw.insert(card, raw);
+            return card;
+        }
         if (!inst)
             return nullptr;
-        QWidget* raw = nullptr;
         if (kind == "mods") {
             auto* page = new ModFolderPage(inst, inst->loaderModList());
             page->setFilter("%1 (*.zip *.jar *.litemod *.nilmod)");
@@ -1060,7 +1074,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             };
             // show an instance content page in the main window; false when no instance is selected
             auto showContent = [this, library, wrap, splitWrap, contentHost](const QString& kind) {
-                if (!m_selectedInstance)
+                if (!m_selectedInstance && kind != "downloads")
                     return false;
                 splitWrap->hide();
                 library->parentWidget()->hide();
@@ -1078,7 +1092,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                                                                      { "mods", tr("Mods") },
                                                                      { "resourcepacks", tr("Resource Packs") },
                                                                      { "shaders", tr("Shader Packs") },
-                                                                     { "worlds", tr("Worlds") } };
+                                                                     { "worlds", tr("Worlds") },
+                                                                     { "downloads", tr("Downloads") } };
                 if (windowTitles.contains(id))
                     winTitle->setText(windowTitles.value(id));
                 if (id == "home") {
@@ -1093,7 +1108,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 } else if (id == "about") {
                     ui->actionAbout->trigger();
                     m_sidebar->setCurrent(m_heroMode ? "home" : "instances");
-                } else if (id == "mods" || id == "resourcepacks" || id == "shaders" || id == "worlds") {
+                } else if (id == "mods" || id == "resourcepacks" || id == "shaders" || id == "worlds" || id == "downloads") {
                     // the content pages live in the main window now; with no instance selected, fall back to the picker
                     if (showContent(id)) {
                         m_sidebar->setCurrent(id);
