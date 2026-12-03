@@ -60,7 +60,8 @@ inline QIcon elysiumMonoIcon(const QIcon& src, const QColor& ink)
 
 inline bool elysiumKeepsBrandIcon(const QString& pageId)
 {
-    static const QSet<QString> brand = {"modrinth", "curseforge", "ftb", "technic", "atlauncher"};
+    static const QSet<QString> brand = {"modrinth", "curseforge", "flame", "ftb", "legacy_ftb",
+                                         "import_ftb", "technic", "atlauncher", "atl"};
     return brand.contains(pageId);
 }
 
@@ -107,8 +108,10 @@ inline QIcon elysiumLineGlyph(const QString& pageId, const QColor& ink)
         kind = "globe";
     else if (pageId == "global-settings" || pageId.contains("settings"))
         kind = "sliders";
-    else if (pageId.contains("minecraft"))
+    else if (pageId.contains("minecraft") || pageId == "vanilla")
         kind = "cube";
+    else if (pageId.contains("import"))
+        kind = "import";
     else
         return QIcon();
 
@@ -240,6 +243,16 @@ inline QIcon elysiumLineGlyph(const QString& pageId, const QColor& ink)
             p.drawLine(QPointF(21, 24), QPointF(39, 24));
             p.drawLine(QPointF(32, 24), QPointF(32, 31));
             p.drawLine(QPointF(38, 24), QPointF(38, 30));
+        } else if (kind == "import") {
+            p.drawLine(QPointF(24, 7), QPointF(24, 26));
+            p.drawLine(QPointF(17, 19), QPointF(24, 26));
+            p.drawLine(QPointF(31, 19), QPointF(24, 26));
+            QPainterPath tray;
+            tray.moveTo(8, 28);
+            tray.lineTo(8, 38);
+            tray.lineTo(40, 38);
+            tray.lineTo(40, 28);
+            p.drawPath(tray);
         } else if (kind == "package") {
             p.drawRoundedRect(QRectF(8, 14, 32, 27), 3, 3);
             p.drawLine(QPointF(8, 22), QPointF(40, 22));
