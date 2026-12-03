@@ -266,6 +266,30 @@ QStringList ElysiumTheme::accentPresets()
     return { "#ff7a45", "#2bb8d0", "#f06fa8", "#4fc16f", "#9b8cff", "#ffb627", "#cfaa5c", "#6ea8fe" };
 }
 
+namespace {
+// Elysium: a styled drop-down suppresses the style's own arrow, and resource images do not render
+// there, so the chevron is drawn once per ink colour and written out for the stylesheet to load.
+QString elysiumChevronAsset(const QColor& ink)
+{
+    QPixmap pm(24, 16);
+    pm.fill(Qt::transparent);
+    {
+        QPainter pt(&pm);
+        pt.setRenderHint(QPainter::Antialiasing, true);
+        QColor c = ink;
+        c.setAlpha(210);
+        pt.setPen(QPen(c, 3.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        pt.setBrush(Qt::NoBrush);
+        pt.drawLine(QPointF(7, 6), QPointF(12, 11));
+        pt.drawLine(QPointF(12, 11), QPointF(17, 6));
+    }
+    const QString path = QDir::tempPath() + QStringLiteral("/elysium-chevron-%1-%2.png").arg(ink.name().mid(1)).arg(pm.width());
+    if (!QFile::exists(path))
+        pm.save(path, "PNG");
+    return path;
+}
+}  // namespace
+
 QString ElysiumTheme::renderStyleSheet(const ElysiumPalette& p)
 {
     // One shared sheet. Tokens in @...@ are replaced from the palette.
@@ -449,6 +473,7 @@ QComboBox QAbstractItemView { background: @popup@; border: 1px solid @frostEdge@
 /* ---- Quiet macOS control geometry: combos, steppers, progress, headers ---- */
 QComboBox { padding-right: 26px; }
 QComboBox::drop-down { subcontrol-origin: padding; subcontrol-position: center right; width: 26px; border: none; background: transparent; }
+QComboBox::down-arrow { image: url(@chevron@); width: 12px; height: 8px; margin-right: 9px; }
 QComboBox QAbstractItemView::item { padding: 5px 10px; border-radius: @rXs@; min-height: 20px; }
 QProgressBar { background: @frost@; border: none; border-radius: 4px; min-height: 8px; max-height: 8px; }
 QProgressBar::chunk { background: @accent@; border-radius: 4px; }
@@ -625,6 +650,7 @@ QMessageBox QPushButton { border-radius: 14px; padding: 0 20px; min-width: 88px;
         subs("btnMinH", px(20));
         subs("inPadY", px(5));
         subs("inPadX", px(9));
+        subs("chevron", elysiumChevronAsset(p.muted));
         subs("inMinH", px(20));
         subs("itemPadY", px(5));
         subs("itemPadX", px(6));
