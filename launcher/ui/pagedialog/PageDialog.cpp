@@ -1,4 +1,5 @@
 #include <QGroupBox>
+#include <QMainWindow>
 #include <QBoxLayout>
 #include <QTimer>
 /* Copyright 2013-2021 MultiMC Contributors
@@ -24,6 +25,7 @@
 #include <QHBoxLayout>
 #include <QVBoxLayout>
 #include <QGridLayout>
+#include <QFormLayout>
 #include <QLabel>
 #include <QScrollArea>
 #include <QScrollBar>
@@ -228,6 +230,14 @@ void PageDialog::useOneScroll()
         cl->addSpacing(8);
         cl->addWidget(head);
         w->setParent(content);
+        // Nothing behind the panels may paint: no auto-fill palettes, and an embedded QMainWindow
+        // page (Accounts) must not paint the window gradient the theme gives top-level windows.
+        w->setAutoFillBackground(false);
+        for (auto* c : w->findChildren<QWidget*>())
+            if (c->autoFillBackground())
+                c->setAutoFillBackground(false);
+        if (qobject_cast<QMainWindow*>(w))
+            w->setStyleSheet(QStringLiteral("QMainWindow{background:transparent;}"));
         // A page that scrolls inside itself must not: the whole sheet scrolls once. Give each inner
         // scroll area the full height of what it holds.
         for (auto* sa : w->findChildren<QScrollArea*>()) {
@@ -263,6 +273,19 @@ void PageDialog::useOneScroll()
                               "border-radius:14px;margin-top:26px;padding:12px 14px 10px 14px;}"
                               "QGroupBox::title{subcontrol-origin:margin;subcontrol-position:top left;left:4px;top:0px;"
                               "padding:0;color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;}");
+        }
+        // A group box inside another panel is a sub-section: caption stays, the second frame goes.
+        for (auto* gb : w->findChildren<QGroupBox*>()) {
+            bool nested = false;
+            for (QWidget* p = gb->parentWidget(); p && p != w; p = p->parentWidget())
+                if (qobject_cast<QGroupBox*>(p)) {
+                    nested = true;
+                    break;
+                }
+            if (nested)
+                gb->setStyleSheet("QGroupBox{background:transparent;border:none;margin-top:26px;padding:0;}"
+                                  "QGroupBox::title{subcontrol-origin:margin;subcontrol-position:top left;left:4px;top:0px;"
+                                  "padding:0;color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;}");
         }
         {
             static SwitchStyle* sws = new SwitchStyle;
@@ -330,6 +353,132 @@ void PageDialog::useOneScroll()
             }
         }
         {
+            // Mockup A rows: a panel is a stack of hairline-split rows - label left, control right.
+            // Rebuild each styled group box in that shape. Controls keep their identity and
+            // connections; only their arrangement changes.
+            std::function<void(QLayout*, QList<QList<QWidget*>>&)> harvest = [&](QLayout* src, QList<QList<QWidget*>>& rows) {
+                if (qobject_cast<QHBoxLayout*>(src)) {
+                    // a horizontal run (button pairs, edit + browse) is one row
+                    QList<QWidget*> roww;
+                    for (int j = 0; j < src->count(); ++j)
+                        if (auto* ww = src->itemAt(j)->widget())
+                            roww.append(ww);
+                    if (!roww.isEmpty())
+                        rows.append(roww);
+                    return;
+                }
+                if (auto* form = qobject_cast<QFormLayout*>(src)) {
+                    for (int r = 0; r < form->rowCount(); ++r) {
+                        QList<QWidget*> roww;
+                        for (auto role : { QFormLayout::LabelRole, QFormLayout::FieldRole, QFormLayout::SpanningRole }) {
+                            auto* item = form->itemAt(r, role);
+                            if (!item)
+                                continue;
+                            if (auto* ww = item->widget()) {
+                                if (!roww.contains(ww))
+                                    roww.append(ww);
+                            } else if (auto* sl = item->layout()) {
+                                harvest(sl, rows);
+                            }
+                        }
+                        if (!roww.isEmpty())
+                            rows.append(roww);
+                    }
+                    return;
+                }
+                if (auto* grid = qobject_cast<QGridLayout*>(src)) {
+                    QSet<QLayoutItem*> seen;
+                    for (int r = 0; r < grid->rowCount(); ++r) {
+                        QList<QWidget*> roww;
+                        for (int c = 0; c < grid->columnCount(); ++c) {
+                            auto* item = grid->itemAtPosition(r, c);
+                            if (!item || seen.contains(item))
+                                continue;
+                            seen.insert(item);
+                            if (auto* ww = item->widget())
+                                roww.append(ww);
+                            else if (auto* sl = item->layout())
+                                harvest(sl, rows);
+                        }
+                        if (!roww.isEmpty())
+                            rows.append(roww);
+                    }
+                    return;
+                }
+                for (int i = 0; i < src->count(); ++i) {
+                    auto* item = src->itemAt(i);
+                    if (auto* ww = item->widget()) {
+                        rows.append({ ww });
+                    } else if (auto* sl = item->layout()) {
+                        if (qobject_cast<QHBoxLayout*>(sl)) {
+                            // a horizontal run (button pairs, edit + browse) is one row
+                            QList<QWidget*> roww;
+                            for (int j = 0; j < sl->count(); ++j)
+                                if (auto* ww = sl->itemAt(j)->widget())
+                                    roww.append(ww);
+                            if (!roww.isEmpty())
+                                rows.append(roww);
+                        } else {
+                            harvest(sl, rows);
+                        }
+                    }
+                }
+            };
+            for (auto* gb : w->findChildren<QGroupBox*>()) {
+                auto* src = gb->layout();
+                if (!src)
+                    continue;
+                QList<QList<QWidget*>> rows;
+                harvest(src, rows);
+                while (auto* item = src->takeAt(0))
+                    delete item;  // a nested layout IS its item; one delete covers both, widgets survive
+                src->setContentsMargins(0, 0, 0, 0);
+                auto* holder = new QWidget(gb);
+                auto* out = new QVBoxLayout(holder);
+                out->setContentsMargins(0, 0, 0, 0);
+                out->setSpacing(0);
+                bool first = true;
+                for (const auto& rowWidgets : rows) {
+                    auto* roww = new QWidget(holder);
+                    roww->setObjectName("settingsRow");
+                    roww->setProperty("first", first);
+                    first = false;
+                    auto* rl = new QHBoxLayout(roww);
+                    rl->setContentsMargins(0, 6, 0, 6);
+                    rl->setSpacing(8);
+                    bool anyVisible = false;
+                    for (auto* ww : rowWidgets)
+                        anyVisible = anyVisible || !ww->isHidden();
+                    if (!anyVisible)
+                        roww->hide();
+                    if (rowWidgets.size() == 1 && qobject_cast<QCheckBox*>(rowWidgets[0])) {
+                        auto* cb = qobject_cast<QCheckBox*>(rowWidgets[0]);
+                        auto* lab = new QLabel(cb->text().remove('&'), roww);
+                        lab->setObjectName("rowLabel");
+                        cb->setText(QString());
+                        rl->addWidget(lab, 1);
+                        rl->addWidget(cb);
+                    } else {
+                        for (int i = 0; i < rowWidgets.size(); ++i) {
+                            if (i == 1 && rowWidgets.size() > 1 && qobject_cast<QLabel*>(rowWidgets[0]))
+                                rl->addStretch(1);
+                            rl->addWidget(rowWidgets[i]);
+                        }
+                        // mockup labels carry no mnemonic marker and no trailing colon
+                        if (rowWidgets.size() > 1)
+                            if (auto* lab = qobject_cast<QLabel*>(rowWidgets[0])) {
+                                QString t = lab->text().remove('&');
+                                if (t.endsWith(':'))
+                                    t.chop(1);
+                                lab->setText(t);
+                            }
+                    }
+                    out->addWidget(roww);
+                }
+                src->addWidget(holder);
+            }
+        }
+        {
             auto* guard = new WheelGuard(scroll->viewport(), w);
             QTimer::singleShot(0, scroll, [scroll] {
                 if (auto* f = QApplication::focusWidget())
@@ -341,6 +490,23 @@ void PageDialog::useOneScroll()
                     c->setFocusPolicy(Qt::StrongFocus);
                     c->installEventFilter(guard);
                 }
+        }
+        if (qEnvironmentVariableIsSet("ELYSIUM_DEBUG_TREE")) {
+            std::function<void(QWidget*, int)> dump = [&](QWidget* ww, int d) {
+                if (!ww)
+                    return;
+                qDebug().noquote() << QString(d * 2, ' ') + ww->metaObject()->className() + " #" + ww->objectName() +
+                                          " geo=" + QString::number(ww->x()) + "," + QString::number(ww->y()) + " " +
+                                          QString::number(ww->width()) + "x" + QString::number(ww->height()) +
+                                          " autoFill=" + (ww->autoFillBackground() ? "1" : "0") +
+                                          " styled=" + (ww->testAttribute(Qt::WA_StyledBackground) ? "1" : "0") + " hid=" + (ww->isHidden() ? "1" : "0") +
+                                          " role=" + QString::number(int(ww->backgroundRole())) +
+                                          (ww->styleSheet().isEmpty() ? QString() : " ss=" + ww->styleSheet().left(80));
+                for (auto* c : ww->findChildren<QWidget*>(QString(), Qt::FindDirectChildrenOnly))
+                    dump(c, d + 1);
+            };
+            qDebug() << "=== page tree for" << w->metaObject()->className();
+            dump(w, 0);
         }
         w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         if (w->layout())

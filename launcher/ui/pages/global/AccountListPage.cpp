@@ -69,6 +69,8 @@ AccountListPage::AccountListPage(QWidget* parent) : QMainWindow(parent), ui(new 
     ui->listView->header()->setSectionResizeMode(AccountList::VListColumns::TypeColumn, QHeaderView::ResizeToContents);
     ui->listView->header()->setSectionResizeMode(AccountList::VListColumns::StatusColumn, QHeaderView::ResizeToContents);
     ui->listView->setSelectionMode(QAbstractItemView::SingleSelection);
+    // Mockup A: the list is one rounded panel of account rows, no table header.
+    ui->listView->setHeaderHidden(true);
 
     // Expand the account column
 
@@ -114,6 +116,11 @@ AccountListPage::AccountListPage(QWidget* parent) : QMainWindow(parent), ui(new 
         top->addStretch(1);
         col->addLayout(top);
         hl->removeWidget(ui->listView);
+        auto* cap = new QLabel(tr("ACCOUNTS"), ui->centralwidget);
+        cap->setStyleSheet("color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;background:transparent;");
+        col->addSpacing(4);
+        col->addWidget(cap);
+        col->addSpacing(2);
         col->addWidget(ui->listView, 1);
         auto* bottom = new QHBoxLayout();
         bottom->setSpacing(8);

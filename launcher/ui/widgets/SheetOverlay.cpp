@@ -290,7 +290,7 @@ void SheetOverlay::paintEvent(QPaintEvent*)
     QPainter p(this);
     if (!m_backdrop.isNull()) {
         p.drawPixmap(rect(), m_backdrop);
-        p.fillRect(rect(), QColor(8, 8, 10, property("floatSheet").toBool() ? 205 : 96));
+        p.fillRect(rect(), QColor(8, 8, 10, property("floatSheet").toBool() ? 240 : 96));
     } else {
         p.fillRect(rect(), QColor(0, 0, 0, 130));
     }

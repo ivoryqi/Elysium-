@@ -190,3 +190,8 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Settings: Minecraft page merges its General/Tweaks/Custom Commands/Environment Variables tabs into one stacked sheet of captioned panels (no tab strip).
 - Settings: Instance Sorting is a segmented control (By name / By last launched / By total time played), per mockup A.
 - Settings: spin boxes get macOS-style stacked stepper buttons with hairline separators.
+- Settings: every panel rebuilt as mockup-A rows (label left, control right, hairline splits); handles grid, form and horizontal layouts; checkboxes become label-plus-switch rows.
+- Settings: removed the square backing on Minecraft (auto-fill palette on unwrapped scroll contents) and Accounts (embedded QMainWindow painting the window gradient).
+- Settings: Accounts loses the table header, gains an ACCOUNTS caption and keeps the empty state inside the rounded list panel.
+- Settings: nested group boxes render as sub-sections without a second frame; row labels drop mnemonics and trailing colons.
+- Settings: overlay dim raised so the window behind the sheet reads as plain material, not a visible ghost.
