@@ -125,6 +125,18 @@ class PopupGlass : public QObject {
     explicit PopupGlass(QObject* parent) : QObject(parent) {}
     bool eventFilter(QObject* watched, QEvent* event) override
     {
+        // Polish runs before the native window exists, which is the only safe moment to change a
+        // popup's window flags: the frame is what squares off the corners the stylesheet rounds.
+        if (event->type() == QEvent::Polish) {
+            if (auto* w = qobject_cast<QWidget*>(watched); w && w->isWindow()) {
+                const bool popup = w->inherits("QMenu") || w->inherits("QComboBoxPrivateContainer") || w->windowFlags().testFlag(Qt::Popup);
+                if (popup && ElysiumTheme::popupTranslucent()) {
+                    w->setWindowFlag(Qt::FramelessWindowHint, true);
+                    w->setWindowFlag(Qt::NoDropShadowWindowHint, true);
+                    w->setAttribute(Qt::WA_TranslucentBackground, true);
+                }
+            }
+        }
         if (event->type() == QEvent::Show) {
             // Every popup - menu, combo dropdown, tooltip, completer - is its own top-level window.
             // Without a translucent window Qt fills the corners square, so the radius in the sheet
