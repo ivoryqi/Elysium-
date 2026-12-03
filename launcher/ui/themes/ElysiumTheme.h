@@ -68,7 +68,7 @@ class ElysiumTheme : public ITheme {
     /// False for the opaque fallback: setting off, ELYSIUM_OPAQUE set, or a platform without alpha.
     static bool translucent();
     // Paints the translucent window base (shared by the main window and the instance window).
-    static void paintWindowBase(class QWidget* w);
+    static void paintWindowBase(class QWidget* w, double minAlpha = 0.0);
     /// True when a popup (menu, combo dropdown) can be a translucent frosted panel. Popups are small
     /// and their own windows, so they stay translucent even when the main window is set opaque: a
     /// menu is where the frosted look is most visible and where an opaque fill reads as a slab.

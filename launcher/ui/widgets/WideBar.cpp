@@ -13,6 +13,7 @@ class ActionButton : public QToolButton {
         : QToolButton(parent), m_action(action), m_use_default_action(use_default_action)
     {
         setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Preferred);
+        setProperty("widebar", true);  // lets the theme style these as pills
         setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
         // workaround for breeze and breeze forks
         setProperty("_kde_toolButton_alignment", Qt::AlignLeft);

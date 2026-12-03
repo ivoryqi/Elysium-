@@ -38,6 +38,7 @@
 #include "ui/themes/ThemeManager.h"
 #include <QStringList>
 #include <cmath>
+#include <algorithm>
 
 namespace {
 ElysiumPalette make(const char* family,
@@ -568,10 +569,10 @@ QHeaderView::section { background: @tableHead@; border: none; border-bottom: 1px
 QGroupBox { background: @frost@; border: 1px solid transparent; border-radius: @rMd@; }
 QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @fieldFill@; border: 1px solid @fieldEdge@; }
 /* The instance window's page rail reads as the main window's rail: flat, no card, same pill. */
-QListView#pageSidebar { background: transparent; border: none; padding: 2px 4px; }
+QListView#pageSidebar { background: @frost@; border: 1px solid @glassBorder@; border-radius: @rMd@; padding: 8px 6px; }
 QListView#pageSidebar::item:selected, QListView#pageSidebar::item:selected:active, QListView#pageSidebar::item:selected:!active { background: transparent; border: 1px solid transparent; color: @text@; font-weight: 600; }
 QListView#pageSidebar::item:hover:!selected { background: rgba(255,255,255,26); border: 1px solid transparent; }
-QListView#pageSidebar::item { border: 1px solid transparent; padding: @sidePadY@ @sidePadX@; }
+QListView#pageSidebar::item { border: 1px solid transparent; border-radius: 7px; padding: 3px 10px; margin: 1px 0; font-size: 13px; }
 QFrame#elysiumCard, QFrame[card="true"] { background: @frost@; border: 1px solid transparent; border-radius: @rLg@; }
 QToolBar { background: transparent; spacing: 3px; padding: 2px 0; }
 QToolBar QToolButton { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rSm@; padding: 5px 12px; }
@@ -783,10 +784,10 @@ QFrame#glassCard, QFrame#detailCard, QFrame#emptyCard { background: @frost@; bor
    Anything that has to beat the frost block lives here, at the end.
    The instance pages' action columns are WideBar toolbars; WideBar tags its
    buttons with the "widebar" property, so we can match them directly. */
-QToolBar#toolBar, QToolBar#actionsToolbar { background: transparent; border: none; padding: 10px 8px; spacing: 2px; }
+QToolBar#toolBar, QToolBar#actionsToolbar { background: transparent; border: none; padding: 10px 8px; spacing: 6px; }
 QToolBar#toolBar::separator, QToolBar#actionsToolbar::separator { background: @frostEdge@; height: 1px; margin: 5px 8px; }
-QToolButton[widebar="true"] { background: @frost@; border: 1px solid transparent; border-radius: @rSm@; padding: 4px 12px; min-height: 0px; color: @text@; }
-QToolButton[widebar="true"]:hover { background: @frostHi@; border-color: @frostEdge@; }
+QToolButton[widebar="true"] { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 4px 14px; min-height: 0px; max-height: 28px; color: @text@; font-size: 13px; font-weight: 500; }
+QToolButton[widebar="true"]:hover { background: @pillHover@; border-color: @frostEdge@; }
 QToolButton[widebar="true"]:pressed { background: @frostHi@; border-color: @frostEdge@; }
 QToolButton[widebar="true"]:checked { background: @selBg@; border-color: @frostEdge@; }
 QToolButton[widebar="true"]:disabled { background: transparent; color: @muted@; border-color: transparent; }
@@ -950,7 +951,7 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
     return s;
 }
 
-void ElysiumTheme::paintWindowBase(QWidget* w)
+void ElysiumTheme::paintWindowBase(QWidget* w, double minAlpha)
 {
     if (!translucent() || !APPLICATION || !APPLICATION->settings())
         return;
@@ -976,7 +977,7 @@ void ElysiumTheme::paintWindowBase(QWidget* w)
         return;
     const ElysiumPalette& pal = cachedPal;
 
-    const int wa = int(std::lround(ElysiumTheme::windowAlpha() * 255.0));
+    const int wa = int(std::lround(std::max(ElysiumTheme::windowAlpha(), minAlpha) * 255.0));
     const double k = pal.dark ? 0.45 : 0.18;
     QColor a = pal.bg;
     a.setAlpha(wa);

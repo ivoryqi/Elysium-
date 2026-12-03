@@ -54,7 +54,9 @@
 void InstanceWindow::paintEvent(QPaintEvent* e)
 {
     QMainWindow::paintEvent(e);
-    ElysiumTheme::paintWindowBase(this);
+    // Secondary windows float over other content: keep the wash dense enough that nothing behind
+    // reads through as text, whatever the main window's opacity is.
+    ElysiumTheme::paintWindowBase(this, 0.96);
 }
 
 InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : QMainWindow(parent), m_instance(instance)
