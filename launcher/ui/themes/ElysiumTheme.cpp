@@ -25,6 +25,7 @@
 #include <QGuiApplication>
 #include <QObject>
 #include <QMenu>
+#include <QTimer>
 #include <QLabel>
 #include <QMessageBox>
 #include "Application.h"
@@ -124,9 +125,20 @@ class PopupGlass : public QObject {
             // pixmap that Qt draws in the platform icon theme.
             else if (auto* box = qobject_cast<QMessageBox*>(watched)) {
                 if (auto* icon = box->findChild<QLabel*>("qt_msgboxex_icon_label")) {
-                    icon->setFixedSize(0, 0);
+                    // Hiding alone leaves the icon's column reserved, which pushes the text right and
+                    // leaves a wide empty gutter; take it out of the layout instead.
+                    if (auto* layout = box->layout())
+                        layout->removeWidget(icon);
                     icon->hide();
+                    icon->setParent(nullptr);
                 }
+                // With the icon gone the box has to size itself to the text again, or the sentence
+                // is clipped at the width the icon used to take.
+                QTimer::singleShot(0, box, [box] {
+                    if (auto* layout = box->layout())
+                        layout->activate();
+                    box->adjustSize();
+                });
             }
         }
         return false;
@@ -646,8 +658,11 @@ QScrollArea#sheetScroll { background: @sheetFill@; border: 1px solid @glassBorde
 QScrollArea#sheetScroll > QWidget > QWidget { background: transparent; }
 QDialog#sheetBody { background: transparent; border: none; }
 QDialog#sheetCard QGroupBox { margin-top: 6px; }
-QMessageBox { background: @popup@; border: 1px solid @glassBorder@; border-radius: 18px; }
-QMessageBox QLabel { color: @text@; background: transparent; font-size: 13px; min-width: 320px; }
+/* A message box is its own top-level window. A radius there only reads as clean when the window is
+   translucent and a compositor is running behind it, so the sheet stays square and takes the same
+   hairline edge as the cards. */
+QMessageBox { background: @popup@; border: 1px solid @glassBorder@; padding: 6px; }
+QMessageBox QLabel { color: @text@; background: transparent; font-size: 13px; }
 QMessageBox QPushButton { border-radius: 14px; padding: 0 20px; min-width: 88px; min-height: 30px; max-height: 30px; font-weight: 500; }
 /* Check and radio marks: an unchecked control has to be visible on the glass. */
 )QSS";
