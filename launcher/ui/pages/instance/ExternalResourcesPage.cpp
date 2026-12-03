@@ -36,6 +36,8 @@
 #include "ExternalResourcesPage.h"
 #include <QTreeView>
 #include <QListView>
+#include <QSortFilterProxyModel>
+#include <QCoreApplication>
 #include <QPainter>
 #include <QPushButton>
 #include <QMouseEvent>
@@ -239,21 +241,43 @@ ExternalResourcesPage::ExternalResourcesPage(MinecraftInstance* instance, Resour
 namespace {
 /// Elysium inspector list row: art tile, name, version, and a toggle. Painted from the palette so it follows light and dark.
 class InspectorDelegate : public QStyledItemDelegate {
+    Q_DECLARE_TR_FUNCTIONS(InspectorDelegate)
    public:
     using QStyledItemDelegate::QStyledItemDelegate;
+    bool grouped = false;
+    static bool isOn(const QModelIndex& i) { return i.siblingAtColumn(0).data(Qt::CheckStateRole).toInt() == Qt::Checked; }
+    bool headerAbove(const QModelIndex& i) const
+    {
+        if (!grouped)
+            return false;
+        return i.row() == 0 || isOn(i.model()->index(i.row() - 1, 0)) != isOn(i);
+    }
     static QRectF toggleRect(const QRect& r) { return QRectF(r.right() - 46, r.center().y() - 9, 32, 18); }
     static QColor tileColor(const QString& name)
     {
         return QColor::fromHsvF((qHash(name) % 360) / 360.0, 0.38, 0.62);
     }
-    QSize sizeHint(const QStyleOptionViewItem&, const QModelIndex&) const override { return QSize(0, 52); }
+    QSize sizeHint(const QStyleOptionViewItem&, const QModelIndex& i) const override { return QSize(0, 52 + (headerAbove(i) ? 34 : 0)); }
     void paint(QPainter* p, const QStyleOptionViewItem& opt, const QModelIndex& idx) const override
     {
         p->save();
         p->setRenderHint(QPainter::Antialiasing);
         const QPalette& pal = opt.palette;
         QColor fg = pal.color(QPalette::Text);
-        const QRect r = opt.rect.adjusted(2, 2, -2, -2);
+        QRect r = opt.rect.adjusted(2, 2, -2, -2);
+        if (headerAbove(idx)) {
+            QFont hf = opt.font;
+            hf.setPixelSize(13);
+            hf.setWeight(QFont::DemiBold);
+            p->setFont(hf);
+            p->setPen(fg);
+            int n = 0;
+            const bool on0 = isOn(idx);
+            for (int k = idx.row(); k < idx.model()->rowCount() && isOn(idx.model()->index(k, 0)) == on0; ++k)
+                ++n;
+            p->drawText(QRect(r.left() + 6, r.top() + 2, r.width(), 26), Qt::AlignLeft | Qt::AlignVCenter, (on0 ? tr("On") : tr("Off")) + QStringLiteral("   ") + QString::number(n));
+            r.setTop(r.top() + 34);
+        }
         const bool on = idx.siblingAtColumn(0).data(Qt::CheckStateRole).toInt() == Qt::Checked;
         if (opt.state & QStyle::State_Selected) {
             QColor c = fg;
@@ -314,7 +338,7 @@ class InspectorDelegate : public QStyledItemDelegate {
     {
         if (ev->type() == QEvent::MouseButtonRelease) {
             auto* me = static_cast<QMouseEvent*>(ev);
-            if (me->button() == Qt::LeftButton && toggleRect(opt.rect.adjusted(2, 2, -2, -2)).adjusted(-6, -6, 6, 6).contains(me->position())) {
+            if (me->button() == Qt::LeftButton && toggleRect(opt.rect.adjusted(2, headerAbove(idx) ? 36 : 2, -2, -2)).adjusted(-6, -6, 6, 6).contains(me->position())) {
                 model->setData(idx.siblingAtColumn(0), Qt::Unchecked, Qt::CheckStateRole);
                 return true;
             }
@@ -322,6 +346,26 @@ class InspectorDelegate : public QStyledItemDelegate {
         return QStyledItemDelegate::editorEvent(ev, model, opt, idx);
     }
 };
+}  // namespace
+
+namespace {
+/// "More" button: every toolbar action not already shown in the page, in a menu. The toolbar itself is hidden.
+QPushButton* makeMoreButton(QWidget* parent, QWidget* bar, const QList<QAction*>& skip)
+{
+    auto* b = new QPushButton(QObject::tr("More"), parent);
+    b->setAutoDefault(false);
+    b->setCursor(Qt::PointingHandCursor);
+    QObject::connect(b, &QPushButton::clicked, b, [b, bar, skip] {
+        QMenu menu(b);
+        for (QAction* a : bar->actions()) {
+            if (skip.contains(a) || a->text().isEmpty() || a->isSeparator())
+                continue;
+            menu.addAction(a);
+        }
+        menu.exec(b->mapToGlobal(QPoint(0, b->height())));
+    });
+    return b;
+}
 }  // namespace
 
 void ExternalResourcesPage::useInspectorLayout()
@@ -346,6 +390,26 @@ void ExternalResourcesPage::useInspectorLayout()
     listPane->setFixedWidth(330);
     auto* ll = new QVBoxLayout(listPane);
     ll->setContentsMargins(8, 8, 8, 8);
+    m_ui->actionsToolbar->hide();
+    {
+        auto* top = new QHBoxLayout();
+        top->setSpacing(6);
+        auto* dlb = new QPushButton(m_ui->actionDownloadItem->text(), listPane);
+        dlb->setObjectName("pillLaunch");
+        dlb->setAutoDefault(false);
+        dlb->setCursor(Qt::PointingHandCursor);
+        connect(dlb, &QPushButton::clicked, m_ui->actionDownloadItem, &QAction::trigger);
+        auto* addb = new QPushButton(tr("Add file"), listPane);
+        addb->setAutoDefault(false);
+        addb->setCursor(Qt::PointingHandCursor);
+        connect(addb, &QPushButton::clicked, m_ui->actionAddItem, &QAction::trigger);
+        top->addWidget(dlb);
+        top->addWidget(addb);
+        top->addWidget(makeMoreButton(listPane, m_ui->actionsToolbar,
+                                    { m_ui->actionDownloadItem, m_ui->actionAddItem, m_ui->actionViewHomepage, m_ui->actionViewFolder, m_ui->actionRemoveItem,
+                                      m_ui->actionEnableItem, m_ui->actionDisableItem, m_ui->actionChangeVersion, m_ui->actionLockUpdates }));
+        ll->addLayout(top);
+    }
     auto* list = new QListView(listPane);
     list->setObjectName("inspectorListView");
     list->setFrameShape(QFrame::NoFrame);
@@ -423,6 +487,16 @@ void ExternalResourcesPage::useInspectorLayout()
     btns->addStretch(1);
     mk(tr("Remove"), m_ui->actionRemoveItem, false);
     dl->addLayout(btns);
+    {
+        auto* second = new QHBoxLayout();
+        second->setSpacing(8);
+        btns = second;
+        dl->addSpacing(8);
+        mk(tr("Change version"), m_ui->actionChangeVersion, false);
+        mk(tr("Lock updates"), m_ui->actionLockUpdates, false);
+        btns->addStretch(1);
+        dl->addLayout(second);
+    }
     hl->addWidget(detail, 1);
 
     grid->addWidget(wrap, 2, 1, 1, 2);
@@ -478,6 +552,131 @@ void ExternalResourcesPage::useInspectorLayout()
         connect(m_filterModel, &QAbstractItemModel::layoutChanged, this, [sync] { sync(); });
         QTimer::singleShot(10, this, sync);
     }
+}
+
+namespace {
+/// Orders rows On first, then Off, each by name, so the delegate can draw group headers.
+class GroupProxy : public QSortFilterProxyModel {
+   public:
+    using QSortFilterProxyModel::QSortFilterProxyModel;
+    bool lessThan(const QModelIndex& a, const QModelIndex& b) const override
+    {
+        const bool ea = a.siblingAtColumn(0).data(Qt::CheckStateRole).toInt() == Qt::Checked;
+        const bool eb = b.siblingAtColumn(0).data(Qt::CheckStateRole).toInt() == Qt::Checked;
+        if (ea != eb)
+            return ea;
+        return a.siblingAtColumn(1).data().toString().compare(b.siblingAtColumn(1).data().toString(), Qt::CaseInsensitive) < 0;
+    }
+};
+}  // namespace
+
+void ExternalResourcesPage::useGroupsLayout()
+{
+    QWidget* host = m_ui->treeView->parentWidget();
+    auto* grid = qobject_cast<QGridLayout*>(host->layout());
+    if (!grid)
+        return;
+    m_ui->treeView->hide();
+    m_ui->frame->hide();
+    m_ui->frame->setFixedSize(0, 0);
+
+    auto* wrap = new QWidget(host);
+    auto* hl = new QHBoxLayout(wrap);
+    hl->setContentsMargins(0, 0, 0, 0);
+    hl->setSpacing(14);
+
+    auto* listPane = new GlassPane(wrap, 18);
+    listPane->setObjectName("inspectorList");
+    auto* ll = new QVBoxLayout(listPane);
+    ll->setContentsMargins(10, 8, 10, 8);
+    auto* list = new QListView(listPane);
+    list->setFrameShape(QFrame::NoFrame);
+    auto* groups = new GroupProxy(list);
+    groups->setSourceModel(m_filterModel);
+    groups->setDynamicSortFilter(true);
+    groups->sort(0);
+    list->setModel(groups);
+    list->setModelColumn(1);
+    list->setSelectionMode(QAbstractItemView::ExtendedSelection);
+    auto* del = new InspectorDelegate(list);
+    del->grouped = true;
+    list->setItemDelegate(del);
+    list->setMouseTracking(true);
+    list->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+    list->setContextMenuPolicy(Qt::CustomContextMenu);
+    list->viewport()->setAutoFillBackground(false);
+    list->setStyleSheet("QListView{background:transparent;border:none;}");
+    // keep the page's own selection model in step so Remove / Enable / Disable act on what is picked here
+    connect(list->selectionModel(), &QItemSelectionModel::selectionChanged, this, [this, list, groups] {
+        auto* sm = m_ui->treeView->selectionModel();
+        sm->clearSelection();
+        for (const auto& i : list->selectionModel()->selectedRows(1)) {
+            const QModelIndex src = groups->mapToSource(i);
+            sm->select(src, QItemSelectionModel::Select | QItemSelectionModel::Rows);
+        }
+        sm->setCurrentIndex(groups->mapToSource(list->selectionModel()->currentIndex()), QItemSelectionModel::NoUpdate);
+    });
+    connect(list, &QWidget::customContextMenuRequested, this, [this, list](const QPoint& pos) {
+        auto* menu = m_ui->actionsToolbar->createContextMenu(this, tr("Context menu"));
+        menu->exec(list->mapToGlobal(pos));
+    });
+    ll->addWidget(list);
+    hl->addWidget(listPane, 1);
+
+    auto* card = new GlassPane(wrap, 18);
+    card->setObjectName("inspectorDetail");
+    card->setFixedWidth(250);
+    auto* cl = new QVBoxLayout(card);
+    cl->setContentsMargins(18, 18, 18, 18);
+    cl->setSpacing(8);
+    auto* big = new QLabel(card);
+    big->setObjectName("heroName");
+    auto* line = new QLabel(card);
+    line->setObjectName("pageSub");
+    line->setWordWrap(true);
+    cl->addWidget(big);
+    cl->addWidget(line);
+    cl->addSpacing(10);
+    auto mk = [&](const QString& text, QAction* act, bool primary) {
+        auto* b = new QPushButton(text, card);
+        b->setAutoDefault(false);
+        b->setCursor(Qt::PointingHandCursor);
+        if (primary)
+            b->setObjectName("pillLaunch");
+        connect(b, &QPushButton::clicked, act, &QAction::trigger);
+        connect(act, &QAction::changed, b, [b, act] { b->setEnabled(act->isEnabled()); });
+        b->setEnabled(act->isEnabled());
+        cl->addWidget(b);
+    };
+    mk(tr("Browse more"), m_ui->actionDownloadItem, true);
+    mk(tr("Add file"), m_ui->actionAddItem, false);
+    mk(tr("Open folder"), m_ui->actionViewFolder, false);
+    cl->addWidget(makeMoreButton(card, m_ui->actionsToolbar, { m_ui->actionDownloadItem, m_ui->actionAddItem, m_ui->actionViewFolder }));
+    m_ui->actionsToolbar->hide();
+    cl->addStretch(1);
+    hl->addWidget(card);
+    grid->addWidget(wrap, 2, 1, 1, 2);
+
+    auto summary = [this, big, line] {
+        int on = 0;
+        const int n = m_model->rowCount();
+        for (int i = 0; i < n; ++i)
+            if (m_model->at(i).enabled())
+                ++on;
+        big->setText(tr("%1 of %2 on").arg(on).arg(n));
+        line->setText(n == 0 ? tr("Nothing here yet.") : tr("Tap a switch to turn a pack on or off."));
+    };
+    connect(m_model, &ResourceFolderModel::dataChanged, this, [summary] { summary(); });
+    connect(m_model, &ResourceFolderModel::rowsInserted, this, [summary] { summary(); });
+    connect(m_model, &ResourceFolderModel::rowsRemoved, this, [summary] { summary(); });
+    summary();
+
+    auto sync = [this, wrap] { wrap->setVisible(m_filterModel->rowCount() > 0); m_ui->treeView->hide(); };
+    connect(m_filterModel, &QAbstractItemModel::rowsInserted, this, [sync] { sync(); });
+    connect(m_filterModel, &QAbstractItemModel::rowsRemoved, this, [sync] { sync(); });
+    connect(m_filterModel, &QAbstractItemModel::modelReset, this, [sync] { sync(); });
+    connect(m_filterModel, &QAbstractItemModel::layoutChanged, this, [sync] { sync(); });
+    QTimer::singleShot(10, this, sync);
 }
 
 ExternalResourcesPage::~ExternalResourcesPage()

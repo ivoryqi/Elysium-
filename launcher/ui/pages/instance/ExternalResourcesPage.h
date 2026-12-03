@@ -50,6 +50,8 @@ class ExternalResourcesPage : public QMainWindow, public BasePage {
     /// Elysium: concept B "Inspector". Hides the table and shows a slim list with toggles on the left
     /// and a detail pane on the right. Same model, same selection, same actions. Call from the subclass constructor.
     void useInspectorLayout();
+    /// Elysium: concept C "Groups". Full-width rows grouped under On and Off, with a summary card.
+    void useGroupsLayout();
 
    public slots:
     virtual void updateActions();

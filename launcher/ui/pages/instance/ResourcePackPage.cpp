@@ -72,6 +72,7 @@ ResourcePackPage::ResourcePackPage(MinecraftInstance* instance, ResourcePackFold
 
     m_ui->actionsToolbar->insertActionAfter(m_ui->actionChangeVersion, m_ui->actionLockUpdates);
     m_ui->actionsToolbar->insertActionAfter(m_ui->actionLockUpdates, m_ui->actionUnlockUpdates);
+    useGroupsLayout();
 }
 
 void ResourcePackPage::updateFrame(const QModelIndex& current)

@@ -226,7 +226,7 @@ class HeroActivityBar : public QWidget {
    public:
     explicit HeroActivityBar(QWidget* parent) : QWidget(parent)
     {
-        setFixedHeight(22);
+        setFixedHeight(34);  // 12 px of clear air under the bar, above the buttons
         setMaximumWidth(360);
         hide();
         connect(&ActivityTracker::instance(), &ActivityTracker::changed, this, [this] { sync(); });
@@ -248,7 +248,7 @@ class HeroActivityBar : public QWidget {
         f.setPixelSize(11);
         p.setFont(f);
         p.drawText(QRect(0, 0, width(), 13), Qt::AlignLeft | Qt::AlignVCenter, m_text);
-        const QRectF bar(0, height() - 5, width(), 4);
+        const QRectF bar(0, height() - 16, width(), 4);
         p.setPen(Qt::NoPen);
         p.setBrush(QColor(255, 255, 255, 55));
         p.drawRoundedRect(bar, 2, 2);

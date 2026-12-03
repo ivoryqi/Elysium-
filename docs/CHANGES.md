@@ -158,3 +158,5 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Home hero: straight slim progress bar with the current step above the Play row while the selected instance is busy. No wave, no percent. Fed by ActivityTracker.
 
 - Mods and Shaders: concept B Inspector (slim list with toggles, detail pane with Turn on/off, Website, Show in folder, Remove). Same model, selection and actions as before. Not built: Needs / Needed by (no dependency data in the pane yet), real mod icons (letter tiles for now). Right pill column of actions kept.
+
+- Removed the old right-hand action pill column on Mods/Shaders/Resource Packs. Download/Add file/More menu in the list header (Inspector), Browse/Add/Open folder/More on the Groups card, per-item actions (Turn on/off, Website, Show in folder, Remove, Change version, Lock updates) in the detail pane. Resource Packs: concept C Groups (On/Off sections, summary card). Home bar: 12 px clear air above the buttons.
