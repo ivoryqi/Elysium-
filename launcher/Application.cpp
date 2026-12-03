@@ -651,7 +651,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("IconTheme", QString());
         m_settings->registerSetting("ApplicationTheme", QString());
         m_settings->registerSetting("ReduceMotion", false);
-        m_settings->registerSetting("FontDisplay", QString("Crimson Pro"));
+        m_settings->registerSetting("FontDisplay", QString("Instrument Serif"));
         m_settings->registerSetting("FontMono", QString("Azeret Mono"));
         m_settings->registerSetting("AccentColor", QString());
         m_settings->registerSetting("Density", QString("cozy"));

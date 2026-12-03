@@ -48,7 +48,7 @@ class ElysiumTheme : public ITheme {
     // User-selectable fonts (Customize > Fonts)
     static QString displayFont();
     static QString monoFont();
-    static QStringList displayFontChoices() { return { "Crimson Pro", "Instrument Serif", "DM Serif Display" }; }
+    static QStringList displayFontChoices() { return { "Instrument Serif", "Crimson Pro", "DM Serif Display" }; }
     static QStringList monoFontChoices() { return { "Azeret Mono", "JetBrains Mono" }; }
 
    public:

@@ -363,6 +363,7 @@ QListView#pageSidebar { background: @frost@; border: 1px solid @frostEdge@; }
 QListView#pageSidebar::item:selected, QListView#pageSidebar::item:selected:active, QListView#pageSidebar::item:selected:!active { background: rgba(255,255,255,48); border: 1px solid rgba(255,255,255,44); color: @text@; font-weight: 600; }
 QListView#pageSidebar::item:hover:!selected { background: rgba(255,255,255,26); border: 1px solid transparent; }
 QListView#pageSidebar::item { border: 1px solid transparent; padding: @sidePadY@ @sidePadX@; }
+QFrame#elysiumCard, QFrame[card="true"] { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rLg@; }
 QToolBar { background: transparent; }
 QToolBar QToolButton { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rSm@; padding: 8px 12px; }
 QToolBar QToolButton:hover { background: @frostHi@; border-color: @accent@; }
@@ -463,6 +464,7 @@ QPushButton#toastAction { background: @accent@; color: @accentText@; border: non
 QPushButton#toastAction:hover { background: @text@; color: @surface@; }
 QPushButton#toastClose { background: transparent; border: 1px solid transparent; color: @muted@; font-size: 15px; padding: 0; min-width: 22px; max-width: 22px; min-height: 22px; max-height: 22px; border-radius: 11px; }
 QPushButton#toastClose:hover { background: @surfaceHi@; color: @text@; }
+QFrame#glassCard, QFrame#detailCard, QFrame#emptyCard { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rLg@; }
 )QSS";
     QString s = QString::fromUtf8(tmpl);
     auto sub = [&s](const char* token, const QColor& c) { s.replace(QString("@%1@").arg(token), c.name()); };
