@@ -57,11 +57,11 @@ void MultiDecorationItemDelegate::drawCheckBox(QPainter* painter, const QStyleOp
     const QColor accent = option.palette.color(QPalette::Highlight);
     const bool dark = option.palette.color(QPalette::Window).lightness() < 128;
 
-    QColor fill = dark ? QColor(255, 255, 255, 20) : QColor(255, 255, 255, 205);
+    QColor fill = dark ? QColor(255, 255, 255, 14) : QColor(255, 255, 255, 205);
     QColor edge = dark ? QColor(255, 255, 255, 70) : QColor(0, 0, 0, 60);
     if (on) {
         // A neutral box that lifts slightly when it is on; the accent is spent on the check only.
-        fill = dark ? QColor(255, 255, 255, 34) : QColor(255, 255, 255, 235);
+        fill = dark ? QColor(255, 255, 255, 22) : QColor(255, 255, 255, 235);
         edge = dark ? QColor(255, 255, 255, 95) : QColor(0, 0, 0, 80);
         if (disabled) {
             fill.setAlpha(20);
