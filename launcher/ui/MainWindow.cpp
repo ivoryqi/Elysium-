@@ -1782,6 +1782,50 @@ void MainWindow::retranslateUi()
 
 MainWindow::~MainWindow() {}
 
+void MainWindow::paintEvent(QPaintEvent* event)
+{
+    QMainWindow::paintEvent(event);
+    // A translucent top level window has no system background, and once Qt marks the window
+    // translucent the style sheet's QMainWindow background is not painted at all: the page came out
+    // fully see-through, with light text sitting straight on whatever was behind the window. Paint
+    // the window base here instead, at the alpha the user picked, so the desktop shows through by
+    // exactly that amount and by nothing more.
+    if (!ElysiumTheme::translucent() || !APPLICATION || !APPLICATION->settings())
+        return;
+
+    const QString want = APPLICATION->settings()->get("ApplicationTheme").toString();
+    ElysiumPalette pal;
+    bool found = false;
+    for (ITheme* t : APPLICATION->themeManager()->getValidApplicationThemes()) {
+        auto* ely = dynamic_cast<ElysiumTheme*>(t);
+        if (ely && t->id() == want) {
+            pal = ely->palette();
+            found = true;
+            break;
+        }
+    }
+    if (!found)
+        return;
+
+    const int wa = int(std::lround(ElysiumTheme::windowAlpha() * 255.0));
+    const double k = pal.dark ? 0.45 : 0.18;
+    QColor a = pal.bg;
+    a.setAlpha(wa);
+    QColor b(int(std::lround(a.red() + (pal.rail.red() - a.red()) * k)),
+             int(std::lround(a.green() + (pal.rail.green() - a.green()) * k)),
+             int(std::lround(a.blue() + (pal.rail.blue() - a.blue()) * k)), wa);
+
+    QPainter painter(this);
+    painter.setRenderHint(QPainter::Antialiasing, true);
+    QPainterPath clip;
+    clip.addRoundedRect(QRectF(rect()), 16, 16);
+    painter.setClipPath(clip);
+    QLinearGradient g(0, 0, width(), height());
+    g.setColorAt(0.0, a);
+    g.setColorAt(1.0, b);
+    painter.fillRect(rect(), g);
+}
+
 QMenu* MainWindow::createPopupMenu()
 {
     QMenu* filteredMenu = QMainWindow::createPopupMenu();

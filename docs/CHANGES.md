@@ -44,9 +44,21 @@ where it applies, and nothing here has been verified on a real compositor yet (x
   motion), round accent dots with the neutral chip first, sliders with the value at the trailing edge, panels
   sized to their content, accent moved onto its own line so the column never overflows.
 
+## Window base (translucency fix)
+
+- The window's own fill was never painted once the window was translucent: Qt skips the style-sheet
+  background for a translucent top level window, so the page was fully see-through and the light text sat
+  straight on whatever was behind the launcher. `MainWindow::paintEvent` now paints the base gradient at
+  `windowAlpha()`, clipped to the 16px window radius, so the desktop shows through by exactly the amount
+  the user picked.
+- Proof on a light backdrop at window opacity 100 / 72 / 45 (page pixel goes 28,28,27 -> 74,80,85 ->
+  120,130,139; sidebar 23,24,24 -> 53,58,62 -> 82,89,97). Cards stay opaque, which is the next thing to
+  soften.
+
 ## Known gaps
 
-- Blur and translucency have not been verified on a compositor; xvfb shows translucent surfaces over black.
+- Blur has not been verified on a compositor (xvfb has none). Translucency now is: window opacity 100 / 72 /
+  45 differ measurably over a light backdrop under xfwm4's compositor.
 - The two-button alert still has no screenshot (needs a dialog that is safe to trigger).
 - Settings still lands on the General page; the Appearance rework is one click away.
 - The Backdrop block on Appearance still uses the old layout (style combo, sliders, choose image).
