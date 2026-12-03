@@ -1,3 +1,4 @@
+#include <QGroupBox>
 #include <QBoxLayout>
 #include <QTimer>
 /* Copyright 2013-2021 MultiMC Contributors
@@ -191,6 +192,14 @@ void PageDialog::useOneScroll()
                 if (auto* cw = tw->currentWidget(); cw && cw->layout())
                     cw->layout()->setContentsMargins(0, 0, 0, 0);
             }
+        }
+        // Group boxes become soft grouped panels: hairline, generous radius, caption above.
+        for (auto* gb : w->findChildren<QGroupBox*>()) {
+            gb->setTitle(gb->title().toUpper());
+            gb->setStyleSheet("QGroupBox{background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.09);"
+                              "border-radius:14px;margin-top:26px;padding:12px 14px 10px 14px;}"
+                              "QGroupBox::title{subcontrol-origin:margin;subcontrol-position:top left;left:4px;top:0px;"
+                              "padding:0;color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;}");
         }
         w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         if (w->layout())

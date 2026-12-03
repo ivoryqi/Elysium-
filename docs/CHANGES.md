@@ -181,3 +181,4 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Settings: Accounts uses a header row (Add Microsoft, Add offline) and a bottom action row.
 - Settings: removed the blank band above pages with a hidden tab strip (Java).
 - Mods, Resource Packs, Shaders: count label and Search share one soft card above the list.
+- Settings (mockup A): sections are now small-caps labels above soft glass panels on every page.
