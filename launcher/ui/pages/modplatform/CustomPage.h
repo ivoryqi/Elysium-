@@ -77,6 +77,8 @@ class CustomPage : public QWidget, public BasePage {
    private:
     void refresh();
     void loaderRefresh();
+    // Elysium: rearrange the page for the new-instance wizard (pills, segmented loader, panels).
+    void restyleForWizard();
     void suggestCurrent();
 
    private:

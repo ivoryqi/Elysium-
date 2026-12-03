@@ -37,6 +37,13 @@
 #include "ui_CustomPage.h"
 
 #include <QTabBar>
+#include <QButtonGroup>
+#include <QCheckBox>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QPushButton>
+#include <QRadioButton>
+#include <QVBoxLayout>
 #include <utility>
 
 #include "Application.h"
@@ -66,6 +73,100 @@ CustomPage::CustomPage(NewInstanceDialog* dialog, QWidget* parent) : QWidget(par
     connect(m_ui->quiltFilter, &QRadioButton::toggled, this, &CustomPage::loaderFilterChanged);
     connect(m_ui->liteLoaderFilter, &QRadioButton::toggled, this, &CustomPage::loaderFilterChanged);
     connect(m_ui->loaderRefreshBtn, &QPushButton::clicked, this, &CustomPage::loaderRefresh);
+
+    restyleForWizard();
+}
+
+void CustomPage::restyleForWizard()
+{
+    auto* v3 = qobject_cast<QVBoxLayout*>(m_ui->content->layout());
+    if (!v3)
+        return;
+
+    // Filters become a row of pills above the list, with Refresh as a quiet button at the end.
+    m_ui->label->hide();
+    m_ui->line->hide();
+    const QList<QCheckBox*> filters = { m_ui->releaseFilter, m_ui->snapshotFilter, m_ui->betaFilter, m_ui->alphaFilter,
+                                        m_ui->experimentsFilter };
+    auto* pills = new QHBoxLayout;
+    pills->setContentsMargins(0, 0, 0, 0);
+    pills->setSpacing(8);
+    for (auto* cb : filters) {
+        m_ui->verticalLayout->removeWidget(cb);
+        cb->setObjectName("filterPill");
+        cb->setCursor(Qt::PointingHandCursor);
+        pills->addWidget(cb);
+    }
+    pills->addStretch(1);
+    m_ui->verticalLayout->removeWidget(m_ui->refreshBtn);
+    m_ui->refreshBtn->setObjectName("ghostPill");
+    m_ui->refreshBtn->setCursor(Qt::PointingHandCursor);
+    pills->addWidget(m_ui->refreshBtn);
+
+    // The loader radios become one segmented control, like instance sorting in Settings.
+    const QList<QRadioButton*> loaders = { m_ui->noneFilter, m_ui->neoForgeFilter, m_ui->forgeFilter,
+                                           m_ui->fabricFilter, m_ui->quiltFilter,   m_ui->liteLoaderFilter };
+    auto* seg = new QWidget(this);
+    seg->setObjectName("segmented");
+    auto* segLayout = new QHBoxLayout(seg);
+    segLayout->setContentsMargins(0, 0, 0, 0);
+    segLayout->setSpacing(2);
+    auto* segGroup = new QButtonGroup(seg);
+    segGroup->setExclusive(true);
+    for (int i = 0; i < loaders.size(); ++i) {
+        m_ui->verticalLayout_2->removeWidget(loaders[i]);
+        auto* b = new QPushButton(loaders[i]->text().remove('&'), seg);
+        b->setObjectName("segBtn");
+        b->setCheckable(true);
+        b->setChecked(loaders[i]->isChecked());
+        b->setCursor(Qt::PointingHandCursor);
+        segGroup->addButton(b, i);
+        segLayout->addWidget(b, 1);
+        connect(b, &QPushButton::clicked, seg, [loaders, i] { loaders[i]->setChecked(true); });
+        connect(loaders[i], &QRadioButton::toggled, b, [b](bool on) {
+            if (on)
+                b->setChecked(true);
+        });
+        loaders[i]->hide();
+    }
+    m_ui->loaderLabel->hide();
+    m_ui->verticalLayout_2->removeWidget(m_ui->loaderRefreshBtn);
+    m_ui->loaderRefreshBtn->setObjectName("ghostPill");
+    m_ui->loaderRefreshBtn->setCursor(Qt::PointingHandCursor);
+    auto* loaderRow = new QHBoxLayout;
+    loaderRow->setContentsMargins(0, 0, 0, 0);
+    loaderRow->setSpacing(8);
+    loaderRow->addWidget(seg, 1);
+    loaderRow->addWidget(m_ui->loaderRefreshBtn);
+
+    // Rebuild the page column: pills, the version panel, then the loader section.
+    m_ui->minecraftLayout->removeWidget(m_ui->versionList);
+    m_ui->loaderLayout->removeWidget(m_ui->loaderVersionList);
+    while (auto* item = v3->takeAt(0))
+        delete item;  // a layout item that wraps a nested layout IS the layout
+    v3->setSpacing(0);
+    v3->addLayout(pills);
+    v3->addSpacing(8);
+    v3->addWidget(m_ui->versionList, 1);
+    v3->addSpacing(16);
+    auto* loaderCap = new QLabel(tr("MOD LOADER"), this);
+    loaderCap->setObjectName("monoLabel");
+    v3->addWidget(loaderCap);
+    v3->addSpacing(8);
+    v3->addLayout(loaderRow);
+    v3->addSpacing(8);
+    v3->addWidget(m_ui->loaderVersionList, 1);
+
+    // Rounded panels with hairline rows, and no table headers.
+    for (auto* vsw : { m_ui->versionList, m_ui->loaderVersionList }) {
+        if (auto* view = vsw->view()) {
+            view->setHeaderHidden(true);
+            view->setRootIsDecorated(false);
+            view->setObjectName("verList");
+            view->style()->unpolish(view);
+            view->style()->polish(view);
+        }
+    }
 }
 
 void CustomPage::openedImpl()

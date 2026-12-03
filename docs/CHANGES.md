@@ -200,3 +200,5 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Add Instance rebuilt as the mockup-B wizard: one floating glass card with a numbered Source / Name / Version / Review rail, a big glass name field, the provider pages embedded on the Version step, and a review sheet with group, location, icon and template options. Back/Next walk the steps; the last step creates.
 - Sheet overlay takes a per-dialog dim override, so the new-instance sheet sits on the lighter, blurred-window dim the mockup shows.
 - Settings: a lone label row merges with the control row under it, so Instance Sorting (segmented) and Instance Renaming (pop-up) sit right-aligned beside their labels like the mockup.
+- Add Instance: Source step is one rounded panel of hairline-split provider rows (Settings-section shape) with a soft selected state.
+- Add Instance: Version step restyled - filters as pills, version list in a rounded panel with hairline rows and no table header, mod loader as a segmented control, Refresh as a quiet ghost button.

@@ -219,12 +219,24 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
     auto* sourcePage = new QWidget(this);
     auto* sourceLayout = new QVBoxLayout(sourcePage);
     sourceLayout->setContentsMargins(0, 4, 0, 0);
-    sourceLayout->setSpacing(8);
-    for (auto* page : m_container->getPages()) {
-        if (!page->shouldDisplay())
-            continue;
-        auto* button = new QPushButton(page->icon(), page->displayName(), sourcePage);
-        button->setObjectName("sourceRow");
+    sourceLayout->setSpacing(0);
+    // One rounded panel of hairline-split rows, the way Settings draws a section.
+    auto* sourcePanel = new QWidget(sourcePage);
+    sourcePanel->setObjectName("sourcePanel");
+    auto* panelLayout = new QVBoxLayout(sourcePanel);
+    panelLayout->setContentsMargins(6, 6, 6, 6);
+    panelLayout->setSpacing(0);
+    QList<BasePage*> visiblePages;
+    for (auto* page : m_container->getPages())
+        if (page->shouldDisplay())
+            visiblePages.append(page);
+    for (int i = 0; i < visiblePages.size(); ++i) {
+        auto* page = visiblePages.at(i);
+        auto* button = new QPushButton(page->icon(), page->displayName(), sourcePanel);
+        button->setObjectName("srcRow");
+        button->setProperty("first", i == 0);
+        button->setProperty("last", i == visiblePages.size() - 1);
+        button->setIconSize(QSize(18, 18));
         button->setCheckable(true);
         button->setAutoExclusive(true);
         button->setCursor(Qt::PointingHandCursor);
@@ -234,8 +246,9 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
             updateNav();
         });
         m_sourceButtons.insert(pageId, button);
-        sourceLayout->addWidget(button);
+        panelLayout->addWidget(button);
     }
+    sourceLayout->addWidget(sourcePanel);
     sourceLayout->addStretch(1);
     m_stepStack->addWidget(sourcePage);
 
