@@ -146,3 +146,4 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Sheets (Settings and every dialog) blur the window content behind them in-app (snapshot, downscale, box blur), no compositor needed. Set the qApp property elysiumNoBlur to turn it off.
 - Downloads: the request timeout is an inactivity timeout floored at 30 s (default 60, was 15), the retry limit is at least 4 with 1.5 s, 3 s, 4.5 s pauses between rounds, parallelism halves each retry round (default 4 downloads, was 6).
 - Settings tab strip is volumetric: a recessed well with a bright lower lip, and a raised glass pill with a soft shadow, a top-lit gradient and a specular top edge.
+- Settings tab strip redone the modern macOS way: flat translucent track with a hairline, selected segment a clean rounded pill with a very soft shadow. No bevel, no gradient, no specular line.

@@ -152,25 +152,11 @@ void SettingsTabs::paintEvent(QPaintEvent*)
     const QPalette pal = QApplication::palette();
     const bool dark = pal.color(QPalette::Active, QPalette::Window).lightness() < 128;
 
-    // The track is a recessed well: darker at the top, a bright hairline along the lower lip.
+    // macOS segmented control: a flat translucent track, no bevel.
     const QRectF track(0.5, 0.5, width() - 1.0, height() - 1.0);
-    QLinearGradient well(0, 0, 0, height());
-    if (dark) {
-        well.setColorAt(0.0, QColor(0, 0, 0, 70));
-        well.setColorAt(1.0, QColor(255, 255, 255, 16));
-    } else {
-        well.setColorAt(0.0, QColor(0, 0, 0, 26));
-        well.setColorAt(1.0, QColor(255, 255, 255, 170));
-    }
-    p.setPen(Qt::NoPen);
-    p.setBrush(well);
+    p.setPen(QPen(dark ? QColor(255, 255, 255, 16) : QColor(0, 0, 0, 12), 1));
+    p.setBrush(dark ? QColor(255, 255, 255, 20) : QColor(120, 120, 128, 30));
     p.drawRoundedRect(track, kTrackRadius, kTrackRadius);
-    p.setBrush(Qt::NoBrush);
-    p.setPen(QPen(dark ? QColor(255, 255, 255, 26) : QColor(0, 0, 0, 30), 1));
-    p.drawRoundedRect(track, kTrackRadius, kTrackRadius);
-    // lower lip highlight
-    p.setPen(QPen(dark ? QColor(255, 255, 255, 38) : QColor(255, 255, 255, 220), 1));
-    p.drawLine(QPointF(kTrackRadius, height() - 0.5), QPointF(width() - kTrackRadius, height() - 0.5));
 
     if (m_labels.isEmpty())
         return;
@@ -188,29 +174,17 @@ void SettingsTabs::paintEvent(QPaintEvent*)
     p.save();
     p.setClipPath(clip);
     const QRectF pill(pillX, kInset, pillW, height() - 2.0 * kInset);
-    // soft shadow under the raised pill
+    // The selected segment is a clean rounded pill with a very soft shadow.
     p.setPen(Qt::NoPen);
-    for (int i = 3; i >= 1; --i) {
-        p.setBrush(QColor(0, 0, 0, dark ? 22 : 12));
-        p.drawRoundedRect(pill.adjusted(-i * 0.5, i * 0.6, i * 0.5, i * 1.2), kPillRadius, kPillRadius);
-    }
-    // glass body: lighter at the top, the way light falls on a raised surface
-    QLinearGradient body(0, pill.top(), 0, pill.bottom());
-    if (dark) {
-        body.setColorAt(0.0, QColor(255, 255, 255, 78));
-        body.setColorAt(1.0, QColor(255, 255, 255, 36));
-    } else {
-        body.setColorAt(0.0, QColor(255, 255, 255, 255));
-        body.setColorAt(1.0, QColor(244, 246, 249, 240));
-    }
-    p.setBrush(body);
+    p.setBrush(QColor(0, 0, 0, dark ? 38 : 16));
+    p.drawRoundedRect(pill.adjusted(0, 1.0, 0, 1.5), kPillRadius, kPillRadius);
+    p.setBrush(QColor(0, 0, 0, dark ? 20 : 8));
+    p.drawRoundedRect(pill.adjusted(-0.5, 0.5, 0.5, 2.5), kPillRadius, kPillRadius);
+    p.setBrush(dark ? QColor(255, 255, 255, 58) : QColor(255, 255, 255, 255));
     p.drawRoundedRect(pill, kPillRadius, kPillRadius);
     p.setBrush(Qt::NoBrush);
-    p.setPen(QPen(dark ? QColor(255, 255, 255, 40) : QColor(0, 0, 0, 30), 1));
+    p.setPen(QPen(dark ? QColor(255, 255, 255, 26) : QColor(0, 0, 0, 14), 1));
     p.drawRoundedRect(pill.adjusted(0.5, 0.5, -0.5, -0.5), kPillRadius, kPillRadius);
-    // specular edge along the top
-    p.setPen(QPen(QColor(255, 255, 255, dark ? 90 : 255), 1));
-    p.drawLine(QPointF(pill.left() + kPillRadius * 0.8, pill.top() + 1.0), QPointF(pill.right() - kPillRadius * 0.8, pill.top() + 1.0));
     p.restore();
 
     QFont f = font();
