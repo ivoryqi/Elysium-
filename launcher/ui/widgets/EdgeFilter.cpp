@@ -27,6 +27,9 @@
 #include <QComboBox>
 #include <QKeySequenceEdit>
 #include <QLineEdit>
+#include "ui/themes/ElysiumMotion.h"
+#include "ui/themes/ElysiumTokens.h"
+
 #include <QListView>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -36,6 +39,7 @@
 #include <QToolButton>
 #include <QTextEdit>
 #include <QTreeView>
+#include <QVariantAnimation>
 #include <QWidget>
 
 namespace {
@@ -56,6 +60,41 @@ class EdgeOverlay : public QWidget {
         raise();
     }
 
+    // Animated hover/focus intensity (0..1). The edge lerps toward its hover/focus look
+    // instead of snapping; Reduce Motion jumps straight to the target.
+    void setHover(qreal target) { animateTo(m_hover, target); }
+    void setFocus(qreal target) { animateTo(m_focus, target); }
+    qreal hover() const { return m_hover; }
+    qreal focus() const { return m_focus; }
+
+   private:
+    void animateTo(qreal& member, qreal target)
+    {
+        if (qFuzzyCompare(member, target))
+            return;
+        const int ms = Motion::dur(Tokens::motionFast);
+        if (ms == 0) {
+            member = target;
+            update();
+            return;
+        }
+        auto* a = new QVariantAnimation(this);
+        a->setDuration(ms);
+        a->setEasingCurve(Motion::easeStandard());
+        a->setStartValue(member);
+        a->setEndValue(target);
+        connect(a, &QVariantAnimation::valueChanged, this, [&member, this](const QVariant& v) {
+            member = v.toDouble();
+            update();
+        });
+        a->start(QAbstractAnimation::DeleteWhenStopped);
+    }
+
+    qreal m_hover = 0.0;
+    qreal m_focus = 0.0;
+
+   public:
+
    protected:
     void paintEvent(QPaintEvent*) override
     {
@@ -72,14 +111,19 @@ class EdgeOverlay : public QWidget {
             if (b->isDown())
                 strength = 2.2;
         }
-        if (host->hasFocus()) {
-            strength = qMax(strength, 2.6);  // doubles as the visible focus ring
-            edge.setAlpha(qMax(edge.alpha(), 110));
-            if (host->objectName() == "primaryPill")
-                edge = QColor(0, 0, 0, 150);  // a light ring is invisible on the white primary pill
+        strength *= 1.0 + 0.3 * m_hover;  // hover: the edge brightens gently
+        if (m_focus > 0.0) {
+            // focus ring fades in/out with m_focus (0..1)
+            strength = qMax(strength, 1.0 + 1.6 * m_focus);
+            if (host->objectName() == "primaryPill") {
+                // a light ring is invisible on the white primary pill: blend to dark
+                const auto mix = [](int a, int b, qreal f) { return a + int((b - a) * f); };
+                edge = QColor(mix(edge.red(), 0, m_focus), mix(edge.green(), 0, m_focus), mix(edge.blue(), 0, m_focus),
+                              mix(edge.alpha(), 150, m_focus));
+            } else {
+                edge.setAlpha(qMax(edge.alpha(), int(110 * m_focus)));
+            }
         }
-        if (host->underMouse())
-            strength = qMax(strength, 1.3);
         edge.setAlpha(qMin(255, int(edge.alpha() * strength)));
         if (!host->isEnabled())
             edge.setAlpha(edge.alpha() / 2);
@@ -229,8 +273,16 @@ bool EdgeFilter::eventFilter(QObject* obj, QEvent* ev)
             break;
         case QEvent::HoverEnter:
         case QEvent::HoverLeave:
+            if (auto* eo = static_cast<EdgeOverlay*>(overlay))
+                eo->setHover(ev->type() == QEvent::HoverEnter ? 1.0 : 0.0);
+            break;
         case QEvent::FocusIn:
         case QEvent::FocusOut:
+            if (auto* eo = static_cast<EdgeOverlay*>(overlay)) {
+                eo->raise();
+                eo->setFocus(ev->type() == QEvent::FocusIn ? 1.0 : 0.0);
+            }
+            break;
         case QEvent::EnabledChange:
         case QEvent::MouseButtonPress:
         case QEvent::MouseButtonRelease:

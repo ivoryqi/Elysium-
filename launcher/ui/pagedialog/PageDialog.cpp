@@ -18,11 +18,14 @@
  */
 
 #include "PageDialog.h"
+#include "ui/themes/ElysiumMotion.h"
+#include "ui/themes/ElysiumTokens.h"
 #include "ui/widgets/EdgeFilter.h"
 
 #include <QDialogButtonBox>
 #include <QKeyEvent>
 #include <QPushButton>
+#include <QVariantAnimation>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
 #include <QGridLayout>
@@ -87,15 +90,26 @@ class SwitchStyle : public QProxyStyle {
     {
         if (e != PE_IndicatorCheckBox) return QProxyStyle::drawPrimitive(e, o, p, w);
         const bool on = o->state & State_On;
+        // knob travel 0..1, animated on toggled; absent property = settled state
+        qreal pos = on ? 1.0 : 0.0;
+        if (w) {
+            const QVariant v = w->property("elysiumSwitchPos");
+            if (v.isValid())
+                pos = v.toDouble();
+        }
+        const auto mixc = [pos](const QColor& a, const QColor& b) {
+            return QColor(a.red() + int((b.red() - a.red()) * pos), a.green() + int((b.green() - a.green()) * pos),
+                          a.blue() + int((b.blue() - a.blue()) * pos), a.alpha() + int((b.alpha() - a.alpha()) * pos));
+        };
         QRectF r = QRectF(o->rect).adjusted(1, 1, -1, -1);
         p->save();
         p->setRenderHint(QPainter::Antialiasing);
         p->setPen(Qt::NoPen);
-        p->setBrush(on ? QColor(230, 230, 234, 235) : QColor(255, 255, 255, 46));
+        p->setBrush(mixc(QColor(255, 255, 255, 46), QColor(230, 230, 234, 235)));
         p->drawRoundedRect(r, r.height() / 2, r.height() / 2);
         const qreal d = r.height() - 4;
-        const qreal x = on ? r.right() - d - 2 : r.left() + 2;
-        p->setBrush(on ? QColor(23, 24, 26) : QColor(255, 255, 255));
+        const qreal x = r.left() + 2 + (r.width() - d - 4) * pos;
+        p->setBrush(mixc(QColor(255, 255, 255), QColor(23, 24, 26)));
         p->drawEllipse(QRectF(x, r.top() + 2, d, d));
         if (o->state & State_HasFocus) {
             // keyboard focus ring hugging the track
@@ -311,8 +325,24 @@ void PageDialog::useOneScroll()
         }
         {
             static SwitchStyle* sws = new SwitchStyle;
-            for (auto* cb : w->findChildren<QCheckBox*>())
+            for (auto* cb : w->findChildren<QCheckBox*>()) {
                 cb->setStyle(sws);
+                QObject::connect(cb, &QCheckBox::toggled, cb, [cb](bool on) {
+                    auto* cb2 = cb;
+                    const QVariant cur = cb2->property("elysiumSwitchPos");
+                    const qreal from = cur.isValid() ? cur.toDouble() : (on ? 0.0 : 1.0);
+                    auto* a = new QVariantAnimation(cb2);
+                    a->setDuration(Motion::dur(Tokens::motionKnob));
+                    a->setEasingCurve(Motion::easeSpring());
+                    a->setStartValue(from);
+                    a->setEndValue(on ? 1.0 : 0.0);
+                    QObject::connect(a, &QVariantAnimation::valueChanged, cb2, [cb2](const QVariant& v) {
+                        cb2->setProperty("elysiumSwitchPos", v.toDouble());
+                        cb2->update();
+                    });
+                    a->start(QAbstractAnimation::DeleteWhenStopped);
+                });
+            }
         }
         {
             // A list of radio buttons becomes one pop-up menu that drives the same buttons.

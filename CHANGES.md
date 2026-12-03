@@ -25,3 +25,13 @@
 - ToggleSwitch knob slides with motionKnob + easeSpring instead of a hardcoded 140/OutCubic.
 - The Reduce motion switch sublabel now says what the gate actually does:
   "Instant changes, no animation".
+
+## Motion step 2: knob / focus / hover lerp
+- Settings switches (SwitchStyle checkboxes): the knob now travels and the track tint and
+  knob colour crossfade on toggle, 160ms easeSpring, driven by an elysiumSwitchPos
+  QVariantAnimation per checkbox. Settles instantly when the property is absent and under
+  Reduce Motion.
+- EdgeFilter: hover and focus are now animated intensities (0..1, 120ms easeStandard)
+  instead of on/off multipliers. Hover brightens the edge gently; the focus ring fades in
+  and out (primaryPill still blends to its dark ring). Press and checked stay instant.
+- All of it goes through Motion::dur(), so Reduce Motion makes every one instant.
