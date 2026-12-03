@@ -2269,14 +2269,14 @@ void MainWindow::addInstance(const QString& url, const QMap<QString, QString>& e
         groupName = APPLICATION->settings()->get("LastUsedGroupForNewInstance").toString();
     }
 
-    NewInstanceDialog newInstDlg(groupName, url, extra_info, this);
-    if (!newInstDlg.exec())
+    auto* newInstDlg = new NewInstanceDialog(groupName, url, extra_info, this);
+    if (!SheetOverlay::run(newInstDlg, ui->centralWidget))
         return;
 
-    APPLICATION->settings()->set("LastUsedGroupForNewInstance", newInstDlg.instGroup());
-    APPLICATION->settings()->set("LastUsedInstDirForNewInstance", newInstDlg.instDir());
+    APPLICATION->settings()->set("LastUsedGroupForNewInstance", newInstDlg->instGroup());
+    APPLICATION->settings()->set("LastUsedInstDirForNewInstance", newInstDlg->instDir());
 
-    InstanceTask* creationTask = newInstDlg.extractTask();
+    InstanceTask* creationTask = newInstDlg->extractTask();
     if (creationTask) {
         instanceFromInstanceTask(creationTask);
     }
