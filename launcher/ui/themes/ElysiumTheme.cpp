@@ -323,13 +323,13 @@ QMainWindow, QDialog, QWizard { background: qlineargradient(x1:0, y1:0, x2:1, y2
 QStackedWidget { background: transparent; }
 QScrollArea { background: transparent; border: none; }
 QScrollArea > QWidget > QWidget { background: transparent; }
-QToolTip { background: @popup@; color: @text@; border: 1px solid @glassBorder@; border-radius: 7px; padding: 4px 9px; font-size: 12px; }
+QToolTip { background: @popup@; color: @text@; border: 1px solid @glassBorder@; border-radius: @rXs@; padding: 4px 9px; font-size: 12px; }
 QLabel { background: transparent; }
 QLabel:disabled { color: @muted@; }
 
 /* ---- Cards / groups ---- */
 /* macOS box: a subtle inset rounded rect whose title sits inside the box, not on its edge. */
-QGroupBox { background: @boxFill@; border: 1px solid @boxEdge@; border-radius: 10px; margin-top: 0px; padding: 26px @groupPadX@ @groupPadBot@ @groupPadX@; }
+QGroupBox { background: @boxFill@; border: 1px solid @boxEdge@; border-radius: @rSm@; margin-top: 0px; padding: 26px @groupPadX@ @groupPadBot@ @groupPadX@; }
 QGroupBox::title { subcontrol-origin: padding; subcontrol-position: top left; left: 14px; top: 9px; padding: 0; color: @muted@; font-size: 11px; font-weight: 600; letter-spacing: 0.3px; }
 QFrame#elysiumCard, QFrame[card="true"] { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rMd@; }
 
@@ -381,7 +381,7 @@ QTableCornerButton::section { background: @bg@; border: none; }
 QTabWidget::pane { border: 1px solid @glassBorder@; border-radius: @rMd@; top: -1px; background: @glass@; }
 QTabBar { background: transparent; }
 /* macOS tab view reads as quiet segments: a soft pill for the selected tab, no underline. */
-QTabBar::tab { background: transparent; color: @muted@; padding: 6px 14px; margin: 2px 3px; border: 1px solid transparent; border-radius: 7px; }
+QTabBar::tab { background: transparent; color: @muted@; padding: 6px 14px; margin: 2px 3px; border: 1px solid transparent; border-radius: @rXs@; }
 QTabBar::tab:hover { color: @text@; }
 QTabBar::tab:selected { color: @text@; background: @segFill@; border: 1px solid @segEdge@; font-weight: 600; }
 
@@ -513,14 +513,14 @@ QHeaderView::section:hover { color: @text@; }
 QTableView { gridline-color: transparent; }
 QLabel#homeTitle { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 40px; color: @text@; }
 QLabel#homeSub { font-size: 13px; color: @muted@; }
-QPushButton#homeRow, QPushButton#homeRowActive { background: transparent; border: 1px solid transparent; border-radius: 12px; text-align: left; min-height: 46px; }
+QPushButton#homeRow, QPushButton#homeRowActive { background: transparent; border: 1px solid transparent; border-radius: @rSm@; text-align: left; min-height: 46px; }
 QPushButton#homeRow:hover { background: @rowHover@; }
 QPushButton#homeRowActive { background: @rowOn@; border: 1px solid transparent; }
 QLabel#homeRowName { font-size: 14px; font-weight: 600; color: @text@; background: transparent; }
 QPushButton#pillAction, QPushButton#heroGhostSmall, QPushButton#heroGhost { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 15px; min-height: 28px; max-height: 28px; color: @text@; font-size: 13px; font-weight: 500; }
 QPushButton#pillAction:hover, QPushButton#heroGhostSmall:hover, QPushButton#heroGhost:hover { background: @pillHover@; }
 QToolBar#topBar { background: transparent; border: none; spacing: 6px; padding: 10px 24px 0 0; }
-QPushButton#topSearch { background: @frost@; border: 1px solid @frostEdge@; border-radius: 9px; padding: 0; min-width: 30px; max-width: 30px; min-height: 30px; max-height: 30px; }
+QPushButton#topSearch { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rSm@; padding: 0; min-width: 30px; max-width: 30px; min-height: 30px; max-height: 30px; }
 QPushButton#topSearch:hover { background: @frostHi@; }
 QLabel#keyChip { font-family: "Manrope", "DejaVu Sans"; font-size: 9px; letter-spacing: 1px; color: @text@; background: rgba(255,255,255,26); border: 1px solid rgba(255,255,255,30); border-radius: @rSm@; padding: 2px 6px; }
 QPushButton#topAction { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 14px; min-height: 28px; max-height: 28px; font-size: 13px; font-weight: 500; color: @text@; }
@@ -564,14 +564,14 @@ QPushButton#dotActive { padding: 0; min-width: 0; min-height: 0; background: #ff
 QFrame#detailCard { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
 QFrame#detailCard QLabel { background: transparent; color: @text@; }
 QFrame#detailCard QLabel#pill { background: @bg@; border: 1px solid transparent; color: @muted@; border-radius: 13px; padding: 4px 12px; font-size: 10px; letter-spacing: 1px; font-family: "Manrope", "DejaVu Sans"; }
-QPushButton#pillLaunch { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: 12px; padding: 0 14px; min-height: 24px; max-height: 24px; font-size: 12px; font-weight: 600; }
+QPushButton#pillLaunch { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: @rSm@; padding: 0 14px; min-height: 24px; max-height: 24px; font-size: 12px; font-weight: 600; }
 QPushButton#pillLaunch:hover { background: @primaryBg@; color: @primaryText@; }
 QPushButton#pillLaunch:disabled { background: @border@; color: @muted@; }
 QPushButton#roundAction { min-width: 52px; max-width: 52px; min-height: 52px; max-height: 52px; background: @surfaceHi@; color: @text@; border: 1px solid @border@; border-radius: @rLg@; padding: 0; }
 QPushButton#roundAction:hover { background: @accent@; border-color: @accent@; }
 QPushButton#roundAction:disabled { color: @muted@; }
 QPushButton#roundAction::menu-indicator { image: none; width: 0; }
-QPushButton#pillSecondary { background: @bg@; color: @text@; border: 1px solid transparent; border-radius: 16px; padding: 8px 16px; }
+QPushButton#pillSecondary { background: @bg@; color: @text@; border: 1px solid transparent; border-radius: @rMd@; padding: 8px 16px; }
 QPushButton#pillSecondary:hover { background: @surfaceHi@; }
 QPushButton#pillSecondary:disabled { color: @muted@; }
 QPushButton#pillSecondary::menu-indicator { image: none; width: 0; }
@@ -592,7 +592,7 @@ QListWidget#commandList::item:selected { background: @frostHi@; border: 1px soli
 QFrame#confirmCard { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
 QLabel#confirmTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 26px; font-weight: 400; }
 QLabel#confirmBody { color: @muted@; font-size: 13px; }
-QPushButton#dangerPill { background: @danger@; color: #ffffff; border: 1px solid transparent; border-radius: 16px; padding: 8px 18px; font-weight: 500; }
+QPushButton#dangerPill { background: @danger@; color: #ffffff; border: 1px solid transparent; border-radius: @rMd@; padding: 8px 18px; font-weight: 500; }
 QPushButton#dangerPill:hover { background: @text@; color: @surface@; }
 QFrame#toast { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: @rMd@; }
 /* ---- Home: page header over separate floating cards ---- */
@@ -602,11 +602,11 @@ QLabel#pageSub { font-size: 13px; color: @muted@; background: transparent; }
 QLabel#heroName { font-family: "Crimson Pro", "Georgia", serif; font-size: 30px; font-weight: 400; color: @text@; background: transparent; }
 QLabel#cardHead { font-size: 13px; font-weight: 600; color: @text@; background: transparent; }
 QLabel#monoLabel, QLabel#monoAccent { background: transparent; }
-QLabel#cardArt { background: transparent; border: 1px solid transparent; border-radius: 20px; }
+QLabel#cardArt { background: transparent; border: 1px solid transparent; border-radius: @rLg@; }
 /* ---- Checkboxes and radios: soft rounded boxes and circles, accent when on ---- */
 QCheckBox, QRadioButton { spacing: 8px; }
 /* ---- Downloads rows ---- */
-QWidget#downloadRow { background: transparent; border-radius: 12px; }
+QWidget#downloadRow { background: transparent; border-radius: @rSm@; }
 QWidget#downloadRow:hover { background: @rowHover@; }
 QLabel#downloadName { font-size: 13px; font-weight: 500; color: @text@; background: transparent; }
 /* ---- The vertical action column on instance pages: every row is a pill ---- */
@@ -650,11 +650,11 @@ QToolButton[widebar="true"]:checked { background: @selBg@; border-color: @frostE
 QToolButton[widebar="true"]:disabled { background: transparent; color: @muted@; border-color: transparent; }
 QToolBar QToolButton { padding: 4px 12px; min-height: 0px; }
 QToolButton#qt_toolbar_ext_button { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rSm@; }
-QDialogButtonBox QPushButton { border-radius: 14px; padding: 0 20px; min-height: 30px; max-height: 30px; font-weight: 500; }
+QDialogButtonBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-height: 30px; max-height: 30px; font-weight: 500; }
 /* Message boxes are built by Qt itself, so they need their own sizing: without a width the
    text label wraps under the buttons instead of growing the sheet. */
 /* An in-window sheet: a frosted card with rounded corners floating over a dimmed backdrop. */
-QScrollArea#sheetScroll { background: @sheetFill@; border: 1px solid @glassBorder@; border-radius: 22px; }
+QScrollArea#sheetScroll { background: @sheetFill@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
 QScrollArea#sheetScroll > QWidget > QWidget { background: transparent; }
 QDialog#sheetBody { background: transparent; border: none; }
 QDialog#sheetCard QGroupBox { margin-top: 6px; }
@@ -663,7 +663,7 @@ QDialog#sheetCard QGroupBox { margin-top: 6px; }
    hairline edge as the cards. */
 QMessageBox { background: @popup@; border: 1px solid @glassBorder@; padding: 6px; }
 QMessageBox QLabel { color: @text@; background: transparent; font-size: 13px; }
-QMessageBox QPushButton { border-radius: 14px; padding: 0 20px; min-width: 88px; min-height: 30px; max-height: 30px; font-weight: 500; }
+QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px; min-height: 30px; max-height: 30px; font-weight: 500; }
 /* Check and radio marks: an unchecked control has to be visible on the glass. */
 )QSS";
     QString s = QString::fromUtf8(tmpl);
@@ -689,7 +689,7 @@ QMessageBox QPushButton { border-radius: 14px; padding: 0 20px; min-width: 88px;
         subs("inMinH", px(20));
         subs("itemPadY", px(5));
         subs("itemPadX", px(6));
-        subs("sidePadY", px(9));
+        subs("sidePadY", px(6));
         subs("sidePadX", px(12));
         subs("menuPadY", px(7));
         subs("groupPadY", px(14));
