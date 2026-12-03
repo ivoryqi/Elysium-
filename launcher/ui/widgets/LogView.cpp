@@ -40,6 +40,8 @@
 
 LogView::LogView(QWidget* parent) : QPlainTextEdit(parent)
 {
+    // Elysium: the log pane gets its own deeper glass tint, so it stops reading as a white hole.
+    setObjectName(QStringLiteral("logView"));
     setWordWrapMode(QTextOption::WrapAtWordBoundaryOrAnywhere);
     m_defaultFormat = new QTextCharFormat(currentCharFormat());
     setUndoRedoEnabled(false);

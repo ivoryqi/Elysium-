@@ -436,6 +436,7 @@ QPushButton:disabled, QToolButton:disabled { background: transparent; }
 QPushButton:default, QPushButton[primary="true"] { background: @accent@; border: 1px solid @frostEdge@; }
 QToolButton:checked { background: @accent@; }
 QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QSpinBox, QDoubleSpinBox, QComboBox, QDateTimeEdit, QKeySequenceEdit { background: @fieldFill@; border: 1px solid @fieldEdge@; }
+QPlainTextEdit#logView { background: @logFill@; border: 1px solid @fieldEdge@; }
 QLineEdit:disabled, QSpinBox:disabled, QComboBox:disabled { background: transparent; }
 QTabWidget::pane { background: @frost@; border: 1px solid @frostEdge@; }
 QProgressBar { background: @frost@; border: 1px solid @frostEdge@; }
@@ -655,6 +656,7 @@ QMessageBox QPushButton { border-radius: 14px; padding: 0 20px; min-width: 88px;
         subs("inPadY", px(5));
         subs("inPadX", px(9));
         subs("chevron", elysiumChevronAsset(p.muted));
+        subs("logFill", p.dark ? QString("rgba(0,0,0,70)") : QColor(int(p.bg.red() * 0.94), int(p.bg.green() * 0.94), int(p.bg.blue() * 0.94)).name());
         subs("inMinH", px(20));
         subs("itemPadY", px(5));
         subs("itemPadX", px(6));
