@@ -121,6 +121,7 @@ Sidebar::Sidebar(QWidget* parent) : QWidget(parent)
     item("shaders", tr("Shaders"), true);
     item("worlds", tr("Worlds"), true);
     m_layout->addSpacing(12);
+    m_sectionLayout = nullptr;
     item("downloads", tr("Downloads"), false);
     m_layout->addStretch(1);
 
@@ -170,9 +171,32 @@ Sidebar::Sidebar(QWidget* parent) : QWidget(parent)
 
 void Sidebar::section(const QString& label)
 {
-    auto* l = new QLabel(label, this);
-    l->setObjectName("sidebarSection");
-    m_layout->addWidget(l);
+    auto* header = new QPushButton(this);
+    header->setObjectName("sidebarSection");
+    header->setFlat(true);
+    header->setCheckable(true);
+    header->setChecked(true);
+    header->setAutoDefault(false);
+    header->setCursor(Qt::PointingHandCursor);
+    header->setFocusPolicy(Qt::NoFocus);
+    m_layout->addWidget(header);
+
+    auto* body = new QWidget(this);
+    body->setObjectName("sidebarSectionBody");
+    auto* bl = new QVBoxLayout(body);
+    bl->setContentsMargins(0, 0, 0, 0);
+    bl->setSpacing(2);
+    m_layout->addWidget(body);
+    m_sectionLayout = bl;
+
+    auto setLabel = [header, label](bool open) {
+        header->setText(QStringLiteral("%1  %2").arg(label, open ? QString::fromUtf8("\u2304") : QString::fromUtf8("\u203A")));
+    };
+    setLabel(true);
+    connect(header, &QPushButton::toggled, this, [header, body, setLabel](bool open) {
+        body->setVisible(open);
+        setLabel(open);
+    });
 }
 
 QPushButton* Sidebar::item(const QString& id, const QString& text, bool needsInstance)
@@ -184,7 +208,10 @@ QPushButton* Sidebar::item(const QString& id, const QString& text, bool needsIns
     b->setCursor(Qt::PointingHandCursor);
     b->setFocusPolicy(Qt::TabFocus);
     b->setIconSize(QSize(Tokens::iconSm, Tokens::iconSm));
-    m_layout->addWidget(b);
+    if (m_sectionLayout)
+        m_sectionLayout->addWidget(b);
+    else
+        m_layout->addWidget(b);
     m_items.insert(id, b);
     if (needsInstance)
         m_instanceItems.append(b);

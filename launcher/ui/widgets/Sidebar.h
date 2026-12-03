@@ -37,6 +37,8 @@ class Sidebar : public QWidget {
 
    private:
     void section(const QString& label);
+    /// Section rows live in their own container so the header chevron can fold them away.
+    QVBoxLayout* m_sectionLayout = nullptr;
     void refreshIcons();
     QPushButton* item(const QString& id, const QString& text, bool needsInstance);
     QVBoxLayout* m_layout;

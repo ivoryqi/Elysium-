@@ -609,6 +609,8 @@ QPushButton#topPrimary { background: @primaryBg@; color: @primaryText@; border: 
 QPushButton#topPrimary:hover { background: @primaryBg@; }
 QLabel#sidebarWordmark { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; color: @text@; padding: 0 8px; }
 QLabel#sidebarSection { font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @muted@; padding: 0 10px 4px 10px; }
+QPushButton#sidebarSection { background: transparent; border: 0; border-radius: @rXs@; text-align: left; font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @muted@; padding: 2px 10px 4px 10px; min-height: 16px; }
+QPushButton#sidebarSection:hover { color: @text@; }
 QPushButton#sidebarItem { background: transparent; border: 1px solid transparent; border-radius: @pill@; text-align: left; padding: 0 10px; min-height: 28px; max-height: 28px; font-size: 13px; color: @text@; }
 QPushButton#sidebarItem:hover { background: @frost@; }
 QPushButton#sidebarItem:checked { background: @rowSel@; border: 1px solid transparent; font-weight: 500; }
