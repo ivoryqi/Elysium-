@@ -224,7 +224,7 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
     auto* sourcePanel = new QWidget(sourcePage);
     sourcePanel->setObjectName("sourcePanel");
     auto* panelLayout = new QVBoxLayout(sourcePanel);
-    panelLayout->setContentsMargins(6, 6, 6, 6);
+    panelLayout->setContentsMargins(0, 0, 0, 0);
     panelLayout->setSpacing(0);
     QList<BasePage*> visiblePages;
     for (auto* page : m_container->getPages())

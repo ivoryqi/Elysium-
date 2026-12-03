@@ -147,7 +147,7 @@ void CustomPage::restyleForWizard()
     v3->setSpacing(0);
     v3->addLayout(pills);
     v3->addSpacing(8);
-    v3->addWidget(m_ui->versionList, 1);
+    v3->addWidget(m_ui->versionList, 3);
     v3->addSpacing(16);
     auto* loaderCap = new QLabel(tr("MOD LOADER"), this);
     loaderCap->setObjectName("monoLabel");
@@ -155,7 +155,11 @@ void CustomPage::restyleForWizard()
     v3->addSpacing(8);
     v3->addLayout(loaderRow);
     v3->addSpacing(8);
-    v3->addWidget(m_ui->loaderVersionList, 1);
+    v3->addWidget(m_ui->loaderVersionList, 2);
+    // The loader pane spends most of its life empty; keep its floor low so the version
+    // list above gets the room.
+    m_ui->versionList->setMinimumHeight(220);
+    m_ui->loaderVersionList->setMinimumHeight(110);
 
     // Rounded panels with hairline rows, and no table headers.
     for (auto* vsw : { m_ui->versionList, m_ui->loaderVersionList }) {

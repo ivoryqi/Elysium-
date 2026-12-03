@@ -221,6 +221,10 @@ void HintOverrideProxyStyle::drawPrimitive(PrimitiveElement element,
                                            const QWidget* widget) const
 {
     if (element == PE_IndicatorCheckBox || element == PE_IndicatorRadioButton) {
+        // A zero-size indicator is hidden on purpose (pill toggles); painting the mark anyway
+        // leaves a stray nick at the edge of the text.
+        if (option->rect.isEmpty())
+            return;
         paintElysiumMark(option, painter, element == PE_IndicatorRadioButton);
         return;
     }

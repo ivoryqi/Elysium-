@@ -60,6 +60,10 @@ void ElysiumMarkStyle::drawPrimitive(PrimitiveElement element, const QStyleOptio
         QProxyStyle::drawPrimitive(element, option, painter, widget);
         return;
     }
+    // A zero-size indicator is hidden on purpose (pill toggles); painting the mark anyway
+    // leaves a stray nick at the edge of the text.
+    if (option->rect.isEmpty())
+        return;
 
     const QPalette pal = option->palette;
     const bool dark_ = pal.color(QPalette::Window).lightnessF() < 0.5;

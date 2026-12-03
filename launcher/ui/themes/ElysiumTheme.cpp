@@ -813,9 +813,9 @@ QWidget#wizStep[active="true"] QLabel#wizStepText { color: @text@; font-weight: 
 QLineEdit#bigField { min-height: 46px; border-radius: 12px; font-size: 16px; padding: 0 16px; }
 /* Sources: one panel of hairline rows, the Settings-section shape. */
 QWidget#sourcePanel { background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; }
-QPushButton#srcRow { background: transparent; border: none; border-top: 1px solid @rowDiv@; text-align: left; padding: 10px 12px; min-height: 22px; font-size: 13px; color: @text@; }
-QPushButton#srcRow[first="true"] { border-top: 0; border-top-left-radius: 8px; border-top-right-radius: 8px; }
-QPushButton#srcRow[last="true"] { border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+QPushButton#srcRow { background: transparent; border: none; border-top: 1px solid @rowDiv@; border-radius: 0; text-align: left; padding: 10px 16px; min-height: 22px; font-size: 13px; color: @text@; }
+QPushButton#srcRow[first="true"] { border-top: 0; border-top-left-radius: 13px; border-top-right-radius: 13px; }
+QPushButton#srcRow[last="true"] { border-bottom-left-radius: 13px; border-bottom-right-radius: 13px; }
 QPushButton#srcRow:hover { background: rgba(255,255,255,0.06); }
 QPushButton#srcRow:checked { background: rgba(255,255,255,0.11); font-weight: 600; }
 QPushButton#srcRow:disabled { color: @muted@; background: transparent; }
@@ -825,9 +825,13 @@ QCheckBox#filterPill::indicator { width: 0; height: 0; }
 QCheckBox#filterPill:hover { background: rgba(255,255,255,0.10); }
 QCheckBox#filterPill:checked { background: rgba(255,255,255,0.16); border-color: rgba(255,255,255,0.18); color: #EDEDEF; }
 QTreeView#verList { background: rgba(255,255,255,0.045); border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; padding: 4px; }
-QTreeView#verList::item { padding: 7px 10px; border: none; border-bottom: 1px solid @rowDiv@; }
+QTreeView#verList::item { background-color: transparent; padding: 7px 10px; border: none; border-bottom: 1px solid @rowDiv@; border-radius: 0; }
 QTreeView#verList::item:selected { background: @selBg@; color: @text@; }
 QTreeView#verList::item:hover { background: rgba(255,255,255,0.05); }
+QTreeView#verList QScrollBar:vertical { background: transparent; border: none; width: 8px; margin: 6px 4px 6px 0; }
+QTreeView#verList QScrollBar::handle:vertical { background: rgba(255,255,255,0.18); border-radius: 4px; min-height: 24px; }
+QTreeView#verList QScrollBar::add-line:vertical, QTreeView#verList QScrollBar::sub-line:vertical { height: 0; }
+QTreeView#verList QScrollBar::add-page:vertical, QTreeView#verList QScrollBar::sub-page:vertical { background: transparent; }
 QLabel#reviewValue { background: transparent; color: @text@; font-size: 13px; }
 QDialog#sheetCard QGroupBox { margin-top: 6px; }
 /* Inside the settings sheet every action is a pill, the way the mockup draws Browse and Open Folder. */
