@@ -88,9 +88,9 @@ where it applies, and nothing here has been verified on a real compositor yet (x
 
 ## Settings: painted radios and checkboxes everywhere
 
-- Radios are a hairline ring with the mark in the text colour (a radial gradient dot, no accent tint), and
-  checkboxes are a rounded box that fills with the same mark. Both are styled in the shared sheet, so every
-  settings page gets them at once instead of one page at a time.
+- Radios and checkboxes are painted by `ElysiumMarkStyle`, which draws the box, the tick and the radio dot in
+  a colour that contrasts with the fill. No QSS indicator rules are allowed near them: a stylesheet rule hands
+  the indicator to QStyleSheetStyle, which painted a flat block with no tick.
 
 ## Known gaps
 
