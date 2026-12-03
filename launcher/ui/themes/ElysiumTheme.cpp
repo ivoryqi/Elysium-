@@ -797,6 +797,12 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
     subs("frostHi", p.dark ? QString("rgba(255,255,255,42)") : QString("rgba(255,255,255,215)"));
     // Selection is a neutral frost lift; the accent stays on controls, never on a row.
     subs("selBg", p.dark ? QString("rgba(255,255,255,44)") : QString("rgba(0,0,0,26)"));
+    // Text selection in inputs is the one place the accent may tint: a low-alpha wash, not a fill.
+    subs("selText", QString("rgba(%1,%2,%3,%4)")
+                        .arg(p.accent.red())
+                        .arg(p.accent.green())
+                        .arg(p.accent.blue())
+                        .arg(p.dark ? 110 : 70));
     subs("frostEdge", p.dark ? QString("rgba(255,255,255,46)") : QString("rgba(255,255,255,235)"));
     subs("glassBorder", p.dark ? QString("rgba(255,255,255,40)") : QString("rgba(255,255,255,230)"));
     s.replace("\"Crimson Pro\"", "\"" + displayFont() + "\"");
