@@ -31,5 +31,6 @@ class DownloadsPage : public QWidget {
    private:
     QVBoxLayout* m_rows = nullptr;
     QLabel* m_empty = nullptr;
+    QLabel* m_hint = nullptr;
     QLabel* m_count = nullptr;
 };

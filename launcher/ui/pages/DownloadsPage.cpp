@@ -54,15 +54,37 @@ DownloadsPage::DownloadsPage(QWidget* parent) : QWidget(parent)
     head->addWidget(open);
     root->addLayout(head);
 
-    m_rows = new QVBoxLayout();
-    m_rows->setSpacing(0);
-    root->addLayout(m_rows);
+    // Elysium: the files sit in one frosted list card, the way the instance pages hold their tables,
+    // instead of floating rows over the wallpaper.
+    auto* card = new QWidget(this);
+    card->setObjectName("downloadList");
+    card->setAttribute(Qt::WA_StyledBackground, true);
+    auto* cardLayout = new QVBoxLayout(card);
+    cardLayout->setContentsMargins(10, 10, 10, 10);
+    cardLayout->setSpacing(4);
 
-    m_empty = new QLabel(tr("Nothing downloaded yet. Files the launcher fetches land here."), this);
+    m_rows = new QVBoxLayout();
+    m_rows->setSpacing(4);
+    cardLayout->addLayout(m_rows);
+
+    m_empty = new QLabel(tr("Nothing downloaded yet. Files the launcher fetches land here."), card);
     m_empty->setObjectName("pageSub");
     m_empty->setWordWrap(true);
-    root->addWidget(m_empty);
-    root->addStretch(1);
+    m_empty->setAlignment(Qt::AlignCenter);
+    m_empty->setMinimumHeight(120);
+    cardLayout->addWidget(m_empty);
+
+    // A short list leaves the card mostly empty; a quiet line under the rows fills that space
+    // without pretending there is more to show.
+    m_hint = new QLabel(tr("Files stay in this folder until you remove them."), card);
+    m_hint->setObjectName("downloadHint");
+    m_hint->setWordWrap(true);
+    m_hint->setAlignment(Qt::AlignCenter);
+    m_hint->setMinimumHeight(120);
+    cardLayout->addWidget(m_hint);
+    cardLayout->addStretch(0);
+
+    root->addWidget(card, 1);
 
     refresh();
 }
@@ -78,13 +100,15 @@ void DownloadsPage::refresh()
     const QFileInfoList files = QDir(folder()).entryInfoList(QDir::Files | QDir::NoDotAndDotDot, QDir::Time);
     m_count->setText(files.isEmpty() ? tr("NO FILES") : tr("%1 FILES").arg(files.size()));
     m_empty->setVisible(files.isEmpty());
+    m_hint->setVisible(!files.isEmpty() && files.size() < 6);
 
     for (const auto& fi : files) {
         auto* row = new QWidget(this);
         row->setObjectName("downloadRow");
+        row->setAttribute(Qt::WA_StyledBackground, true);
         row->setFixedHeight(46);
         auto* rl = new QHBoxLayout(row);
-        rl->setContentsMargins(10, 0, 10, 0);
+        rl->setContentsMargins(12, 0, 10, 0);
         rl->setSpacing(10);
 
         auto* name = new QLabel(fi.fileName(), row);

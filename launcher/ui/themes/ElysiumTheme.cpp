@@ -650,9 +650,11 @@ QLabel#monoLabel, QLabel#monoAccent { background: transparent; }
 QLabel#cardArt { background: transparent; border: 1px solid transparent; border-radius: @rLg@; }
 /* ---- Checkboxes and radios: soft rounded boxes and circles, accent when on ---- */
 QCheckBox, QRadioButton { spacing: 8px; }
-/* ---- Downloads rows ---- */
-QWidget#downloadRow { background: transparent; border-radius: @rSm@; }
+/* ---- Downloads: a frosted list card whose rows are soft cards ---- */
+QWidget#downloadList { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rMd@; }
+QWidget#downloadRow { background: @rowFill@; border: 1px solid transparent; border-radius: @rSm@; }
 QWidget#downloadRow:hover { background: @rowHover@; }
+QLabel#downloadHint { font-size: 12px; color: @muted@; background: transparent; }
 QLabel#downloadName { font-size: 13px; font-weight: 500; color: @text@; background: transparent; }
 /* ---- The vertical action column on instance pages: every row is a pill ---- */
 QToolBar#actionsToolbar { background: transparent; border: none; padding: 30px 2px 8px 12px; spacing: 7px; }
@@ -754,6 +756,7 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
     subs("primaryText", p.dark ? "#111318" : "#ffffff");
     subs("rowSel", p.dark ? "rgba(255,255,255,44)" : "rgba(255,255,255,242)");
     subs("rowHover", p.dark ? "rgba(255,255,255,20)" : "rgba(0,0,0,12)");
+    subs("rowFill", p.dark ? "rgba(255,255,255,10)" : "rgba(0,0,0,6)");
     subs("scrollHandle", rgba(p.text, p.dark ? 46 : 58));
     subs("rowOn", p.dark ? "rgba(255,255,255,44)" : "rgba(0,0,0,20)");
     subs("tableHead", p.dark ? "rgba(255,255,255,16)" : "rgba(0,0,0,12)");
