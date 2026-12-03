@@ -51,7 +51,7 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
     // Height follows the content when the content is short, so a small sheet does not sit in a
     // tall empty box, and is capped by the window so it never runs past the bottom edge.
     const int contentHeight = dialog->sizeHint().height();
-    const int cardHeight = qBound(240, std::min(host->height() - 72, contentHeight + 8), 720);
+    const int cardHeight = qBound(240, std::min(host->height() - 40, contentHeight + 8), 720);
     dialog->setMinimumWidth(cardWidth);
     dialog->setMaximumWidth(cardWidth);
 
@@ -69,7 +69,7 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
     scroll->setMaximumHeight(cardHeight);
 
     auto* layout = new QVBoxLayout(overlay);
-    layout->setContentsMargins(32, 20, 32, 20);
+    layout->setContentsMargins(32, 12, 32, 12);
     layout->addStretch(1);
     scroll->setWidget(dialog);
     layout->addWidget(scroll, 0, Qt::AlignHCenter);
