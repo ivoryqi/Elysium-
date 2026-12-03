@@ -531,6 +531,11 @@ QToolButton#qt_toolbar_ext_button { background: @frost@; border: 1px solid @fros
 QDialogButtonBox QPushButton { border-radius: 14px; padding: 0 20px; min-height: 30px; max-height: 30px; font-weight: 500; }
 /* Message boxes are built by Qt itself, so they need their own sizing: without a width the
    text label wraps under the buttons instead of growing the sheet. */
+/* An in-window sheet: a frosted card with rounded corners floating over a dimmed backdrop. */
+QScrollArea#sheetScroll { background: @sheetFill@; border: 1px solid @glassBorder@; border-radius: 22px; }
+QScrollArea#sheetScroll > QWidget > QWidget { background: transparent; }
+QDialog#sheetBody { background: transparent; border: none; }
+QDialog#sheetCard QGroupBox { margin-top: 6px; }
 QMessageBox { background: @popup@; }
 QMessageBox QLabel { color: @text@; background: transparent; font-size: 13px; min-width: 320px; }
 QMessageBox QPushButton { border-radius: 14px; padding: 0 20px; min-width: 88px; min-height: 30px; max-height: 30px; font-weight: 500; }
@@ -583,6 +588,8 @@ QMessageBox QPushButton { border-radius: 14px; padding: 0 20px; min-width: 88px;
         const double ps = panelScale();
         auto tier = [ps](int a) { return qBound(0, int(std::lround(a * ps)), 255); };
         subs("glassStrong", rgba(p.surface, tier(p.dark ? Tokens::glassStrongAlphaDark : Tokens::glassStrongAlphaLight)));
+        // A sheet is a near-opaque card in macOS: content behind it must not read through the text.
+        subs("sheetFill", rgba(p.surface, p.dark ? 247 : 250));
         subs("glass", rgba(p.surface, tier(p.dark ? Tokens::glassAlphaDark : Tokens::glassAlphaLight)));
         const int wa = int(std::lround(windowAlpha() * 255));
         subs("winA", rgba(mixc(p.bg, p.accent, p.dark ? 0.10 : 0.12), wa));

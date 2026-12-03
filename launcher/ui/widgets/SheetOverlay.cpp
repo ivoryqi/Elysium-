@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: GPL-3.0-only
+/*
+ *  Elysium Launcher - Minecraft Launcher
+ *  Copyright (C) 2026 Elysium Launcher contributors
+ *
+ *  This program is free software: you can redistribute it and/or modify
+ *  it under the terms of the GNU General Public License as published by
+ *  the Free Software Foundation, version 3.
+ *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ */
+
+#include "SheetOverlay.h"
+
+#include <QEvent>
+#include <QKeyEvent>
+#include <QPainter>
+#include <QScrollArea>
+#include <QVBoxLayout>
+
+SheetOverlay::SheetOverlay(QWidget* host) : QWidget(host), m_host(host)
+{
+    setObjectName("sheetOverlay");
+    setGeometry(host->rect());
+    setAttribute(Qt::WA_NoMousePropagation, false);
+    host->installEventFilter(this);
+}
+
+void SheetOverlay::present(QDialog* dialog, QWidget* host)
+{
+    if (!dialog || !host)
+        return;
+
+    auto* overlay = new SheetOverlay(host);
+
+    // the dialog becomes a child card, not a window of its own
+    dialog->setParent(overlay);
+    dialog->setWindowFlags(Qt::Widget);
+    dialog->setModal(false);
+    dialog->setObjectName("sheetBody");
+
+    // the card keeps a real width: a sheet that shrinks to its size hint squeezes its own form
+    const int cardWidth = qBound(560, host->width() - 120, 920);
+    const int cardHeight = qBound(420, host->height() - 120, 700);
+    dialog->setMinimumWidth(cardWidth);
+    dialog->setMaximumWidth(cardWidth);
+
+    // When the window is too short for the sheet, the sheet scrolls instead of squeezing its rows
+    // on top of each other.
+    auto* scroll = new QScrollArea(overlay);
+    scroll->setObjectName("sheetScroll");
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scroll->viewport()->setAutoFillBackground(false);
+    scroll->setMinimumWidth(cardWidth + 2);
+    scroll->setMaximumWidth(cardWidth + 2);
+    scroll->setMinimumHeight(cardHeight);
+    scroll->setMaximumHeight(cardHeight);
+
+    auto* layout = new QVBoxLayout(overlay);
+    layout->setContentsMargins(40, 32, 40, 32);
+    layout->addStretch(1);
+    scroll->setWidget(dialog);
+    layout->addWidget(scroll, 0, Qt::AlignHCenter);
+    layout->addStretch(1);
+
+    overlay->m_dialog = dialog;
+    dialog->installEventFilter(overlay);
+    QObject::connect(dialog, &QDialog::finished, overlay, [overlay] { overlay->deleteLater(); });
+
+    overlay->show();
+    overlay->raise();
+    dialog->show();
+    dialog->setFocus();
+}
+
+void SheetOverlay::paintEvent(QPaintEvent*)
+{
+    QPainter p(this);
+    p.fillRect(rect(), QColor(8, 10, 14, 130));
+}
+
+bool SheetOverlay::eventFilter(QObject* watched, QEvent* event)
+{
+    if (watched == m_host && event->type() == QEvent::Resize) {
+        setGeometry(m_host->rect());
+        return false;
+    }
+    if (watched == m_dialog) {
+        if (event->type() == QEvent::KeyPress) {
+            auto* key = static_cast<QKeyEvent*>(event);
+            if (key->key() == Qt::Key_Escape) {
+                dismiss();
+                return true;
+            }
+        }
+        if (event->type() == QEvent::Close) {
+            dismiss();
+            return false;
+        }
+    }
+    return QWidget::eventFilter(watched, event);
+}
+
+void SheetOverlay::dismiss()
+{
+    if (m_dialog) {
+        auto* dialog = m_dialog;
+        m_dialog = nullptr;
+        dialog->reject();
+    }
+    deleteLater();
+}

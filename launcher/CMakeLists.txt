@@ -1166,6 +1166,7 @@ SET(LAUNCHER_SOURCES
     ui/widgets/DripSlider.cpp
     ui/widgets/DripSlider.h
     ui/widgets/GlassPane.cpp
+    ui/widgets/SheetOverlay.cpp
     ui/widgets/GlassPane.h
     ui/widgets/Sidebar.cpp
     ui/widgets/Sidebar.h

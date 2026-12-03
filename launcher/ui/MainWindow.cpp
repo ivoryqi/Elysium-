@@ -136,6 +136,7 @@
 #include "ui/dialogs/CopyInstanceDialog.h"
 #include "ui/dialogs/CreateShortcutDialog.h"
 #include "ui/dialogs/SyncModpackDialog.h"
+#include "ui/widgets/SheetOverlay.h"
 #include "ui/dialogs/TemplatesDialog.h"
 #include "ui/themes/ElysiumTokens.h"
 #include "ui/themes/ElysiumTheme.h"
@@ -2233,8 +2234,8 @@ void MainWindow::on_actionAddInstance_triggered()
 
 void MainWindow::on_actionSyncModpack_triggered()
 {
-    SyncModpackDialog dialog(this, m_selectedInstance ? m_selectedInstance->id() : QString());
-    dialog.exec();
+    // Elysium: the sync sheet belongs to the window, not to the desktop
+    SheetOverlay::present(new SyncModpackDialog(this, m_selectedInstance ? m_selectedInstance->id() : QString()), ui->centralWidget);
 }
 
 void MainWindow::processURLs(QList<QUrl> urls)

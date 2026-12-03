@@ -82,6 +82,12 @@ SyncModpackDialog::SyncModpackDialog(QWidget* parent, const QString& preselectSo
     // --- where to / from ---
     auto* card = new QGroupBox(tr("From and to"), this);
     auto* form = new QFormLayout(card);
+    form->setRowWrapPolicy(QFormLayout::DontWrapRows);
+    form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+    form->setLabelAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    form->setFormAlignment(Qt::AlignLeft | Qt::AlignTop);
+    form->setHorizontalSpacing(14);
+    form->setVerticalSpacing(10);
     m_source = new QComboBox(card);
     m_target = new QComboBox(card);
     m_mode = new QComboBox(card);
