@@ -488,7 +488,7 @@ QPushButton#homeRowActive { background: @rowOn@; border: 1px solid transparent; 
 QLabel#homeRowName { font-size: 14px; font-weight: 600; color: @text@; background: transparent; }
 QPushButton#pillAction, QPushButton#heroGhostSmall, QPushButton#heroGhost { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 15px; min-height: 28px; max-height: 28px; color: @text@; font-size: 13px; font-weight: 500; }
 QPushButton#pillAction:hover, QPushButton#heroGhostSmall:hover, QPushButton#heroGhost:hover { background: @pillHover@; }
-QToolBar#topBar { background: transparent; border: none; spacing: 8px; padding: 10px 24px 0 24px; }
+QToolBar#topBar { background: transparent; border: none; spacing: 6px; padding: 10px 24px 0 0; }
 QPushButton#topSearch { background: @frost@; border: 1px solid @frostEdge@; border-radius: 9px; padding: 0; min-width: 30px; max-width: 30px; min-height: 30px; max-height: 30px; }
 QPushButton#topSearch:hover { background: @frostHi@; }
 QLabel#keyChip { font-family: "Manrope", "DejaVu Sans"; font-size: 9px; letter-spacing: 1px; color: @text@; background: rgba(255,255,255,26); border: 1px solid rgba(255,255,255,30); border-radius: @rSm@; padding: 2px 6px; }

@@ -218,6 +218,20 @@ static QIcon elysiumSearchGlyph(const QColor& ink, int px = 18)
     return QIcon(pm);
 }
 
+/* Elysium: the recent rows are buttons, so they have no activated() of their own. A double click
+ * has to reach the same handler the instance grid uses. */
+class ElysiumDoubleClickRow : public QPushButton {
+   public:
+    using QPushButton::QPushButton;
+    std::function<void()> onDoubleClick;
+    void mouseDoubleClickEvent(QMouseEvent* event) override
+    {
+        if (onDoubleClick)
+            onDoubleClick();
+        QPushButton::mouseDoubleClickEvent(event);
+    }
+};
+
 /* Elysium: hosts the instance content pages (mods, resource packs, shader packs, worlds) inside the main
  * window instead of opening a separate instance window. Pages are built on first use and thrown away
  * when the selected instance changes. */
@@ -1019,7 +1033,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 
                 // the search pill keeps a real gutter from the sidebar edge
                 auto* lead = new QWidget(top);
-                lead->setFixedWidth(14);
+                lead->setFixedWidth(4);
+                m_topLead = lead;
                 top->addWidget(lead);
                 auto* chip = new QPushButton(top);
                 chip->setObjectName("topSearch");
@@ -1031,6 +1046,26 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 connect(chip, &QPushButton::clicked, this, &MainWindow::openCommandBar);
                 m_topSearch = chip;
                 top->addWidget(chip);
+                // The toolbar's own margins and item spacing differ between styles and displays, and the
+                // first layout pass is not the final one, so the gutter is settled from measured positions.
+                auto* gapTimer = new QTimer(this);
+                connect(gapTimer, &QTimer::timeout, this, [this, gapTimer] {
+                    if (!m_topLead || !m_sidebar || !m_topSearch) {
+                        gapTimer->stop();
+                        return;
+                    }
+                    const int railRight = m_sidebar->mapTo(this, QPoint(m_sidebar->width(), 0)).x();
+                    const int tileLeft = m_topSearch->mapTo(this, QPoint(0, 0)).x();
+                    const int gap = tileLeft - railRight;
+                    if (qEnvironmentVariableIsSet("ELYSIUM_DEBUG_GEOMETRY")) {
+                        qInfo() << "elysium geometry: railRight" << railRight << "tileLeft" << tileLeft << "gap" << gap << "lead" << m_topLead->width()
+                                << "windowWidth" << width() << "dpr" << devicePixelRatioF();
+                    }
+                    if (qAbs(gap - 6) > 1)
+                        m_topLead->setFixedWidth(qMax(0, m_topLead->width() + (6 - gap)));
+                });
+                gapTimer->start(40);
+                QTimer::singleShot(7000, gapTimer, &QTimer::stop);
                 auto* sp = new QWidget(top);
                 sp->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
                 top->addWidget(sp);
@@ -2973,7 +3008,11 @@ void MainWindow::instanceActivated(QModelIndex index)
 {
     if (!index.isValid())
         return;
-    QString id = index.data(InstanceList::InstanceIDRole).toString();
+    activateInstanceById(index.data(InstanceList::InstanceIDRole).toString());
+}
+
+void MainWindow::activateInstanceById(const QString& id)
+{
     MinecraftInstance* inst = APPLICATION->instances()->getInstanceById(id);
     if (!inst)
         return;
@@ -3216,7 +3255,11 @@ void MainWindow::updateHero()
             for (int i = 0; i < qMin(5, int(order.size())); i++) {
                 auto* inst = order[i];
                 const QString iid = inst->id();
-                auto* row = new QPushButton(host);
+                auto* row = new ElysiumDoubleClickRow(host);
+                row->onDoubleClick = [this, iid] {
+                    setSelectedInstanceById(iid);
+                    activateInstanceById(iid);
+                };
                 row->setObjectName(inst == m_selectedInstance ? "homeRowActive" : "homeRow");
                 row->setAutoDefault(false);
                 row->setFixedHeight(48);

@@ -190,6 +190,8 @@ class MainWindow : public QMainWindow {
 
     void instanceActivated(QModelIndex);
 
+    void activateInstanceById(const QString& id);
+
     void instanceChanged(const QModelIndex& current, const QModelIndex& previous);
 
     void instanceSelectRequest(QString id);
@@ -312,6 +314,7 @@ class MainWindow : public QMainWindow {
     MinecraftInstance* m_selectedInstance = nullptr;
     class Sidebar* m_sidebar = nullptr;
     QPushButton* m_topSearch = nullptr;
+    QWidget* m_topLead = nullptr;
     QString m_currentInstIcon;
 
     // managed by the application object
