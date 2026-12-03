@@ -41,7 +41,9 @@
  */
 
 #include "Application.h"
+#include <QDialogButtonBox>
 #include <QFontDatabase>
+#include <QTimer>
 #include "BuildConfig.h"
 
 #include "DataMigrationTask.h"
@@ -296,6 +298,31 @@ std::tuple<QDateTime, QString, QString, QString, QString> readLockFile(const QSt
 }
 }  // namespace
 
+namespace {
+// Elysium: the desktop theme puts emoji-ish glyphs on standard dialog buttons
+// (OK, Cancel, Yes, No...). Strip them on show so dialogs match the rest of the
+// frosted UI.
+class DialogIconStripper : public QObject {
+   public:
+    using QObject::QObject;
+
+    bool eventFilter(QObject* obj, QEvent* ev) override
+    {
+        if (ev->type() == QEvent::Show) {
+            if (auto* box = qobject_cast<QDialogButtonBox*>(obj)) {
+                QTimer::singleShot(0, box, [box] {
+                    for (auto* b : box->buttons()) {
+                        if (b)
+                            b->setIcon(QIcon());
+                    }
+                });
+            }
+        }
+        return QObject::eventFilter(obj, ev);
+    }
+};
+}  // namespace
+
 Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 {
     if (console::isConsole()) {
@@ -308,6 +335,9 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
     setApplicationDisplayName(QString("%1 %2").arg(BuildConfig.LAUNCHER_DISPLAYNAME, BuildConfig.printableVersionString()));
     setApplicationVersion(BuildConfig.printableVersionString() + "\n" + BuildConfig.GIT_COMMIT);
     setDesktopFileName(BuildConfig.LAUNCHER_APPID);
+
+    // Strip the desktop theme's button icons from dialog button boxes.
+    installEventFilter(new DialogIconStripper(this));
 
     // Don't quit on hiding the last window
     Application::setQuitOnLastWindowClosed(false);
