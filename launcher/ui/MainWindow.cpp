@@ -2888,8 +2888,8 @@ void MainWindow::onCatChanged(int)
 
 void MainWindow::on_actionAbout_triggered()
 {
-    AboutDialog dialog(this);
-    dialog.exec();
+    // Elysium: About is a sheet like every other dialog, not a window of its own.
+    SheetOverlay::present(new AboutDialog(this), ui->centralWidget);
 }
 
 void MainWindow::on_actionDeleteInstance_triggered()

@@ -137,6 +137,8 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent), ui(new Ui::AboutDia
     connect(ui->aboutQt, &QPushButton::clicked, APPLICATION, &QApplication::aboutQt);
     ui->aboutQt->setAutoDefault(false);
     ui->aboutQt->setMinimumWidth(96);
+    // Elysium: the sheet card sizes itself from this dialog's size hint, so the .ui file no longer
+    // carries a tall spacer that stretched the About tab and pushed the buttons off the card.
     resize(width(), qMin(height(), 500));
 }
 
