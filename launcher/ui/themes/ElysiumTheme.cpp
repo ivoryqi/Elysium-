@@ -606,7 +606,7 @@ QPushButton#homeRowActive { background: @rowOn@; border: 1px solid transparent; 
 QLabel#homeRowName { font-size: 14px; font-weight: 600; color: @text@; background: transparent; }
 QPushButton#pillAction, QPushButton#heroGhostSmall, QPushButton#heroGhost { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 15px; min-height: 28px; max-height: 28px; color: @text@; font-size: 13px; font-weight: 500; }
 QPushButton#pillAction:hover, QPushButton#heroGhostSmall:hover, QPushButton#heroGhost:hover { background: @pillHover@; }
-QToolBar#topBar { background: transparent; border: none; spacing: 14px; padding: 10px 24px 0 0; }
+QToolBar#topBar { background: transparent; border: none; spacing: 14px; padding: 13px 24px 13px 0; }
 /* Floating capsules over the content: no bar behind them, a near-black fill, a thin outline,
    fully round, 34px high, 14px apart. */
 QPushButton#topSearch { background: #191919; border: 1px solid rgba(255,255,255,0.10); border-radius: 17px; padding: 0; min-width: 34px; max-width: 34px; min-height: 34px; max-height: 34px; }
