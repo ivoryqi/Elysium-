@@ -409,11 +409,19 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
             painter->setClipPath(cp);
             QLinearGradient w(card.topLeft(), card.topRight());
             QColor c1 = tint;
-            c1.setAlpha(int(90 * ps + 60 * t));
+            c1.setAlpha(int((dk ? 90 : 74) * ps + 60 * t));
             w.setColorAt(0, c1);
             c1.setAlpha(0);
             w.setColorAt(0.75, c1);
             painter->fillRect(card, w);
+            if (!dk) {
+                // Light theme: the wash stays on the left, but the name and meta line sit on a
+                // quiet white bed so they never lose contrast to the tint.
+                QLinearGradient scrim(QPointF(card.left() + card.width() * 0.26, 0), QPointF(card.left() + card.width() * 0.58, 0));
+                scrim.setColorAt(0, QColor(255, 255, 255, 0));
+                scrim.setColorAt(1, QColor(255, 255, 255, 205));
+                painter->fillRect(card, scrim);
+            }
             painter->restore();
             {  // icon tile: a rounded app-icon plate in the instance tint, with gloss, rim and a drop shadow
                 const double sc = 1.0 + 0.06 * t;

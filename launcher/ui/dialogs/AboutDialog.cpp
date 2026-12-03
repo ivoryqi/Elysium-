@@ -119,6 +119,19 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent), ui(new Ui::AboutDia
 
     ui->copyLabel->setText(BuildConfig.LAUNCHER_COPYRIGHT);
 
+    // Elysium: one alignment rule for the whole sheet. The header (icon, name, version) stays
+    // centred; every fact under it is left-aligned so labels line up down a single edge.
+    if (auto* aboutLayout = ui->aboutTab->layout()) {
+        for (auto* w : {static_cast<QWidget*>(ui->aboutLabel), static_cast<QWidget*>(ui->urlLabel),
+                        static_cast<QWidget*>(ui->copyLabel), static_cast<QWidget*>(ui->platformLabel),
+                        static_cast<QWidget*>(ui->buildDateLabel), static_cast<QWidget*>(ui->commitLabel),
+                        static_cast<QWidget*>(ui->channelLabel)}) {
+            aboutLayout->setAlignment(w, Qt::AlignLeft | Qt::AlignTop);
+        }
+    }
+    for (auto* label : {ui->aboutLabel, ui->urlLabel, ui->copyLabel, ui->platformLabel, ui->buildDateLabel, ui->commitLabel, ui->channelLabel})
+        label->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+
     connect(ui->closeButton, &QPushButton::clicked, this, &AboutDialog::close);
 
     connect(ui->aboutQt, &QPushButton::clicked, APPLICATION, &QApplication::aboutQt);
