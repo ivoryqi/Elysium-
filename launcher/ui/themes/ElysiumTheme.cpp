@@ -664,6 +664,9 @@ QToolBar#actionsToolbar::separator { background: @pillEdge@; height: 1px; margin
 QTreeView::indicator, QTableView::indicator, QListView::indicator { width: 15px; height: 15px; border-radius: 5px; border: 1px solid @pillEdge@; background: @pillBg@; }
 QTreeView::indicator:checked, QTableView::indicator:checked, QListView::indicator:checked { background: @accent@; border: 1px solid @accent@; image: url(:/elysium/check.png); }
 QTreeView::indicator:disabled, QTableView::indicator:disabled { background: transparent; border-color: @pillEdge@; }
+/* The version page's package list already gets a mark from the base style; the stylesheet box
+   lands on top of it and reads as a second check, so this one view keeps the native mark only. */
+QTreeView#packageView::indicator { background: transparent; border: none; image: none; }
 /* ---- In-stack instance pages: the card is the surface, the table is not ---- */
 QWidget#pageCard QTableView, QWidget#pageCard QTreeView, QWidget#pageCard QListView, QWidget#pageCard QListWidget { background: transparent; border: none; padding: 0; }
 QWidget#pageCard QHeaderView::section { background: @tableHead@; border: none; border-bottom: 1px solid @pillEdge@; padding: 7px 10px; }
