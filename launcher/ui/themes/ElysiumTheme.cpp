@@ -282,7 +282,7 @@ QMenuBar::item { background: transparent; padding: 5px 12px; border-radius: @rXs
 QMenuBar::item:selected { background: @surfaceHi@; }
 QMenu { background: @surface@; border: 1px solid @border@; border-radius: @rSm@; padding: 6px; }
 QMenu::item { padding: @menuPadY@ 24px @menuPadY@ 14px; border-radius: @rXs@; }
-QMenu::item:selected { background: @accent@; color: @accentText@; }
+QMenu::item:selected { background: @selBg@; color: @text@; }
 QMenu::item:disabled { color: @muted@; }
 QMenu::separator { height: 1px; background: @border@; margin: 5px 8px; }
 
