@@ -39,6 +39,10 @@ class SheetOverlay : public QWidget {
     static QString inputItem(QWidget* host, const QString& title, const QString& label, const QStringList& items, int current,
                              bool* ok = nullptr);
 
+    // Same as present(), but blocks until the sheet closes and returns QDialog::exec()'s result,
+    // for the callers that act on whether the dialog was accepted.
+    static int run(QDialog* dialog, QWidget* host);
+
    protected:
     void paintEvent(QPaintEvent* event) override;
     bool eventFilter(QObject* watched, QEvent* event) override;

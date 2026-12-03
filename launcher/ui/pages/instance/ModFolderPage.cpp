@@ -39,6 +39,7 @@
 #include "ModFolderPage.h"
 #include "minecraft/mod/Resource.h"
 #include "ui/dialogs/ExportToModListDialog.h"
+#include "ui/widgets/SheetOverlay.h"
 #include "ui/dialogs/InstallLoaderDialog.h"
 #include "ui_ExternalResourcesPage.h"
 
@@ -373,8 +374,7 @@ void ModFolderPage::exportModMetadata()
     }
 
     std::ranges::sort(selectedMods, [](const Mod* a, const Mod* b) { return a->name() < b->name(); });
-    ExportToModListDialog dlg(m_instance->name(), selectedMods, this);
-    dlg.exec();
+    SheetOverlay::present(new ExportToModListDialog(m_instance->name(), selectedMods, this), window());
 }
 
 CoreModFolderPage::CoreModFolderPage(MinecraftInstance* inst, ModFolderModel* mods, QWidget* parent) : ModFolderPage(inst, mods, parent)

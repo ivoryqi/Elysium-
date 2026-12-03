@@ -36,6 +36,7 @@
 
 #include "AccountListPage.h"
 #include "ui/dialogs/skins/SkinManageDialog.h"
+#include "ui/widgets/SheetOverlay.h"
 #include "ui_AccountListPage.h"
 
 #include <QItemSelectionModel>
@@ -244,8 +245,7 @@ void AccountListPage::on_actionManageSkins_triggered()
     if (selection.size() > 0) {
         QModelIndex selected = selection.first();
         MinecraftAccountPtr account = selected.data(AccountList::PointerRole).value<MinecraftAccountPtr>();
-        SkinManageDialog dialog(this, account);
-        dialog.exec();
+        SheetOverlay::present(new SkinManageDialog(this, account), window());
     }
 }
 

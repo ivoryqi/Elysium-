@@ -2810,8 +2810,7 @@ void MainWindow::on_actionManageSkins_triggered()
     auto account = APPLICATION->accounts()->defaultAccount();
 
     if (account && (account->accountType() == AccountType::MSA) && !account->isActive()) {
-        SkinManageDialog dialog(this, account);
-        dialog.exec();
+        SheetOverlay::present(new SkinManageDialog(this, account), ui->centralWidget);
     }
 }
 
@@ -2948,8 +2947,7 @@ void MainWindow::on_actionExportInstanceZip_triggered()
 void MainWindow::on_actionExportInstanceMrPack_triggered()
 {
     if (m_selectedInstance) {
-        ExportPackDialog dlg(m_selectedInstance, this);
-        dlg.exec();
+        SheetOverlay::present(new ExportPackDialog(m_selectedInstance, this), ui->centralWidget);
     }
 }
 
@@ -2963,8 +2961,7 @@ void MainWindow::on_actionExportInstanceFlamePack_triggered()
             msgBox.exec();
             return;
         }
-        ExportPackDialog dlg(m_selectedInstance, this, ModPlatform::ResourceProvider::FLAME);
-        dlg.exec();
+        SheetOverlay::present(new ExportPackDialog(m_selectedInstance, this, ModPlatform::ResourceProvider::FLAME), ui->centralWidget);
     }
 }
 
@@ -3051,10 +3048,10 @@ void MainWindow::on_actionCreateInstanceShortcut_triggered()
     if (!m_selectedInstance)
         return;
 
-    CreateShortcutDialog shortcutDlg(m_selectedInstance, this);
-    if (!shortcutDlg.exec())
+    auto* shortcutDlg = new CreateShortcutDialog(m_selectedInstance, this);
+    if (!SheetOverlay::run(shortcutDlg, ui->centralWidget))
         return;
-    shortcutDlg.createShortcut();
+    shortcutDlg->createShortcut();
 }
 
 void MainWindow::taskEnd()

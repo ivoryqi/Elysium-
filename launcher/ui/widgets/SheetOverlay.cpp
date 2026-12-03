@@ -88,6 +88,18 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
     dialog->setFocus();
 }
 
+int SheetOverlay::run(QDialog* dialog, QWidget* host)
+{
+    if (!dialog || !host)
+        return QDialog::Rejected;
+
+    QEventLoop loop;
+    QObject::connect(dialog, &QDialog::finished, &loop, &QEventLoop::quit);
+    present(dialog, host);
+    loop.exec();
+    return dialog->result();
+}
+
 QString SheetOverlay::inputText(QWidget* host, const QString& title, const QString& label, const QString& text, bool* ok)
 {
     auto* dlg = new QInputDialog(host);
