@@ -1,3 +1,8 @@
+#include <QAbstractScrollArea>
+#include <QScrollBar>
+#include <QAbstractSlider>
+#include <QAbstractSpinBox>
+#include <QComboBox>
 // SPDX-FileCopyrightText: 2022 Sefa Eyeoglu <contact@scrumplex.net>
 //
 // SPDX-License-Identifier: GPL-3.0-only AND Apache-2.0
@@ -231,6 +236,34 @@ static const QString g_ansiLogFormat = QStringLiteral(
 #undef ansi_bold
 #undef ansi_reset_bold
 #undef ansi_reset
+
+namespace {
+/// A combo box, spin box or slider under the pointer used to swallow the wheel and change a setting while the
+/// user was only scrolling the page. Unless the control has focus (clicked or tabbed to), the wheel goes to the
+/// scroll area behind it instead.
+class WheelGuardFilter : public QObject {
+   public:
+    using QObject::QObject;
+
+   protected:
+    bool eventFilter(QObject* obj, QEvent* ev) override
+    {
+        if (ev->type() != QEvent::Wheel)
+            return false;
+        auto* w = qobject_cast<QWidget*>(obj);
+        if (!w || !(qobject_cast<QComboBox*>(w) || qobject_cast<QAbstractSpinBox*>(w) || qobject_cast<QAbstractSlider*>(w)))
+            return false;
+        if (w->hasFocus() || qobject_cast<QScrollBar*>(w))
+            return false;
+        QWidget* p = w->parentWidget();
+        while (p && !qobject_cast<QAbstractScrollArea*>(p))
+            p = p->parentWidget();
+        if (auto* area = qobject_cast<QAbstractScrollArea*>(p))
+            QCoreApplication::sendEvent(area->viewport(), ev);
+        return true;
+    }
+};
+}  // namespace
 
 namespace {
 
@@ -1019,6 +1052,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         }
 
         qInfo() << "<> Settings loaded.";
+        installEventFilter(new WheelGuardFilter(this));
     }
 
 #ifndef QT_NO_ACCESSIBILITY

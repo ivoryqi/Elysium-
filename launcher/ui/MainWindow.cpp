@@ -470,6 +470,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         ui->actionHelpButton->menu()->addActions(ui->helpMenu->actions());
         ui->actionHelpButton->menu()->removeAction(ui->actionCheckUpdate);
         helpMenuButton->setPopupMode(QToolButton::InstantPopup);
+        // Help lives in the sidebar/command bar now; the toolbar entry is gone.
+        ui->actionHelpButton->setVisible(false);
 
         auto accountMenuButton = dynamic_cast<QToolButton*>(ui->mainToolBar->widgetForAction(ui->actionAccountsButton));
         accountMenuButton->setPopupMode(QToolButton::InstantPopup);
@@ -1080,6 +1082,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             // The sidebar is the only navigation now: the old icon rail stays hidden from the first
             // paint, not just after the first page switch, which is how it leaked into a fresh run.
             ui->mainToolBar->setVisible(false);
+            // Anything else that tries to show it (restored window state, the toolbar's view toggle) is undone.
+            connect(ui->mainToolBar, &QToolBar::visibilityChanged, this, [this](bool v) {
+                if (v)
+                    QTimer::singleShot(0, this, [this] { ui->mainToolBar->setVisible(false); });
+            });
             connect(m_sidebar, &Sidebar::accountMenuRequested, this, [this] { ui->accountsMenu->exec(QCursor::pos()); });
             // ---- Elysium: in-stack instance content pages (mods, packs, shaders, worlds) ----
             ContentHost* contentHost = nullptr;
@@ -2172,7 +2179,9 @@ void MainWindow::applyRailSide()
 void MainWindow::updateMainToolBar()
 {
     ui->menuBar->setVisible(APPLICATION->settings()->get("MenuBarInsteadOfToolBar").toBool());
-    ui->mainToolBar->setVisible(ui->menuBar->isNativeMenuBar() || !APPLICATION->settings()->get("MenuBarInsteadOfToolBar").toBool());
+    // The old icon rail is replaced by the sidebar and must stay hidden. This function ran after every
+    // Settings apply and set it visible again: that was the dark slab that showed up over the sidebar.
+    ui->mainToolBar->setVisible(false);
 }
 
 void MainWindow::updateLaunchButton()

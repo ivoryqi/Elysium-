@@ -120,3 +120,10 @@ Static-frame cost of the shadows is inside the noise (under 0.7 ms). Their real 
 - All QPushButtons are pills by default; hero Play is a 34px pill.
 - Sidebar account chip shows the account's player head (skin face, rounded square) with the profile name; a drawn 8x8 default head when there is no skin. The default head is drawn in code, not a Mojang asset.
 - Progress bars in the launch dialog no longer draw the percentage through the 6px track.
+
+## Pills, toolbar slab, wheel guard
+- Pill radius was `999px`, which Qt's stylesheet does not clamp to half the height: 28px buttons rendered as near-squares. It is now 14px, and 17px on the 34px capsules. This is why Refresh, Open folder, Edit instance, Open and the Mods side buttons looked sharp.
+- GlassPane wash lowered (dark 168 -> 112, bright-backdrop guard 205 -> 140, scaled by the panel opacity setting) so the blurred backdrop reads through. Not verifiable in Xvfb (no wallpaper behind the window).
+- The tall dark slab (Add Instance / Sync / Folders / Settings / Help / Meow / Accounts) is the legacy icon toolbar (`mainToolBar`). It was hidden at start, but `MainWindow::updateMainToolBar()` runs after every Settings apply and set it visible again. It now always hides, and any `visibilityChanged(true)` is undone on the next event loop turn.
+- The toolbar's Help entry is hidden.
+- App-wide wheel guard: combo boxes, spin boxes and sliders ignore the wheel unless they have focus (clicked or tabbed to); the wheel scrolls the page behind them.
