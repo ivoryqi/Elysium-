@@ -86,6 +86,12 @@ where it applies, and nothing here has been verified on a real compositor yet (x
   control rows. The widgets are the same objects the page already drove, so selection behaviour is unchanged;
   the old group box is hidden.
 
+## Settings: painted radios and checkboxes everywhere
+
+- Radios are a hairline ring with the mark in the text colour (a radial gradient dot, no accent tint), and
+  checkboxes are a rounded box that fills with the same mark. Both are styled in the shared sheet, so every
+  settings page gets them at once instead of one page at a time.
+
 ## Known gaps
 
 - Blur has not been verified on a compositor (xvfb has none). Translucency now is: window opacity 100 / 72 /

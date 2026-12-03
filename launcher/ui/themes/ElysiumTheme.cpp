@@ -502,7 +502,13 @@ QStatusBar { background: @rail@; color: @muted@; }
 QStatusBar::item { border: none; }
 QSplitter::handle { background: transparent; }
 QDialogButtonBox QPushButton { min-width: 84px; }
-QCheckBox, QRadioButton { spacing: 7px; background: transparent; }
+QCheckBox, QRadioButton { spacing: 8px; background: transparent; }
+QRadioButton::indicator { width: 15px; height: 15px; border-radius: 8px; border: 1px solid @checkEdge@; background: transparent; }
+QRadioButton::indicator:hover { border: 1px solid @text@; }
+QRadioButton::indicator:checked { border: 1px solid @checkMark@; background: qradialgradient(cx:0.5, cy:0.5, radius:0.5, fx:0.5, fy:0.5, stop:0 @checkMark@, stop:0.46 @checkMark@, stop:0.54 transparent); }
+QCheckBox::indicator { width: 15px; height: 15px; border-radius: 4px; border: 1px solid @checkEdge@; background: transparent; }
+QCheckBox::indicator:hover { border: 1px solid @text@; }
+QCheckBox::indicator:checked { border: 1px solid @checkMark@; background: @checkMark@; }
 QDialogButtonBox QPushButton { border-radius: @pill@; padding: 0 20px; min-height: 30px; max-height: 30px; font-weight: 500; }
 /* A stacked alert: full-width pills, the primary one light, the rest on a quiet graphite fill. */
 QWidget#alertButtonStack QPushButton { background: #2C2C2E; color: @text@; border: 1px solid rgba(255,255,255,0.08); border-radius: 17px; padding: 0 16px; font-size: 13px; font-weight: 500; }
@@ -852,6 +858,10 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
     subs("panelBg", p.dark ? QStringLiteral("rgba(255,255,255,0.045)") : QStringLiteral("rgba(255,255,255,0.62)"));
     subs("panelEdge", p.dark ? QStringLiteral("rgba(255,255,255,0.07)") : QStringLiteral("rgba(0,0,0,0.09)"));
     subs("rowDiv", p.dark ? QStringLiteral("rgba(255,255,255,0.055)") : QStringLiteral("rgba(0,0,0,0.06)"));
+    // Radios and checkboxes are painted from these: a hairline ring, and the mark itself in the text
+    // colour rather than a tinted accent, so no page has a blue control on it.
+    subs("checkEdge", p.dark ? QStringLiteral("rgba(255,255,255,0.30)") : QStringLiteral("rgba(0,0,0,0.28)"));
+    subs("checkMark", p.dark ? QStringLiteral("#EDEDEF") : QStringLiteral("#17181A"));
     subs("rXs", QString::number(Tokens::radiusXs) + "px");
     subs("rSm", QString::number(Tokens::radiusSm) + "px");
     subs("rMd", QString::number(Tokens::radiusMd) + "px");
