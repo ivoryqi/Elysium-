@@ -18,6 +18,7 @@
 #include <QDialogButtonBox>
 #include <QKeyEvent>
 #include <QPushButton>
+#include <QHBoxLayout>
 #include <QVBoxLayout>
 
 #include "Application.h"
@@ -44,11 +45,20 @@ PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidge
     setLayout(mainLayout);
 
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Help | QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
-    buttons->button(QDialogButtonBox::Ok)->setText(tr("&OK"));
+    // The sheet closes with Done, the way a macOS sheet does.
+    buttons->button(QDialogButtonBox::Ok)->setText(tr("Done"));
+    buttons->button(QDialogButtonBox::Ok)->setDefault(true);
     buttons->button(QDialogButtonBox::Cancel)->setText(tr("&Cancel"));
     buttons->button(QDialogButtonBox::Help)->setText(tr("Help"));
     buttons->setContentsMargins(0, 0, 6, 6);
-    m_container->addButtons(buttons);
+    buttons->setCenterButtons(false);
+    // The footer sits at the trailing edge of the sheet, the way a macOS sheet puts its buttons.
+    auto* footer = new QWidget(this);
+    auto* footerLayout = new QHBoxLayout(footer);
+    footerLayout->setContentsMargins(0, 0, 0, 0);
+    footerLayout->addStretch(1);
+    footerLayout->addWidget(buttons);
+    m_container->addButtons(footer);
 
     connect(buttons->button(QDialogButtonBox::Ok), &QPushButton::clicked, this, &PageDialog::accept);
     connect(buttons->button(QDialogButtonBox::Cancel), &QPushButton::clicked, this, &PageDialog::reject);

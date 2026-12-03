@@ -25,6 +25,8 @@ class PageDialog : public QDialog {
     explicit PageDialog(BasePageProvider* pageProvider, QString defaultId = QString(), QWidget* parent = 0);
     virtual ~PageDialog() {}
 
+    PageContainer* container() const { return m_container; }
+
    signals:
     void applied();
 

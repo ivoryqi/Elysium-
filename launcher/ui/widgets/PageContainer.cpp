@@ -54,6 +54,7 @@
 #include "settings/SettingsObject.h"
 
 #include "ui/widgets/IconLabel.h"
+#include "ui/widgets/SettingsTabs.h"
 
 #include "Application.h"
 #include "DesktopServices.h"
@@ -81,6 +82,7 @@ PageContainer::PageContainer(BasePageProvider* pageProvider, QString defaultId, 
 {
     createUI();
     useSidebarStyle(true);
+    m_containerTitle = pageProvider->dialogTitle();
 
     int counter = 0;
     auto pages = pageProvider->getPages();
@@ -144,6 +146,7 @@ const QList<BasePage*>& PageContainer::getPages() const
 void PageContainer::refreshContainer()
 {
     m_proxyModel->invalidate();
+    syncTabsFromModel();
     if (!m_currentPage->shouldDisplay()) {
         auto index = m_proxyModel->index(0, 0);
         if (index.isValid()) {
@@ -173,6 +176,7 @@ void PageContainer::createUI()
     auto* headerHLayout = new QHBoxLayout;
     headerHLayout->addWidget(m_header);
     headerHLayout->setContentsMargins(4, 4, 0, 4);
+    m_headerLayout = headerHLayout;
 
     m_pageStack->setContentsMargins(0, 0, 0, 0);
     m_pageStack->addWidget(new QWidget(this));
@@ -182,6 +186,14 @@ void PageContainer::createUI()
     m_layout->addWidget(m_pageList, 0, 0, 3, 1);
     m_layout->addLayout(m_pageStack, 1, 1, 1, 1);
     m_layout->setColumnStretch(1, 4);
+
+    m_tabs = new SettingsTabs(this);
+    m_tabs->hide();
+    connect(m_tabs, &SettingsTabs::activated, this, [this](int row) {
+        const QModelIndex index = m_proxyModel->index(row, 0);
+        if (index.isValid())
+            m_pageList->setCurrentIndex(index);
+    });
     // Elysium: roomier page layout (sidebar + content cards)
     m_layout->setContentsMargins(16, 12, 16, 12);
     m_layout->setHorizontalSpacing(18);
@@ -202,12 +214,99 @@ void PageContainer::retranslate()
 
 void PageContainer::addButtons(QWidget* buttons)
 {
-    m_layout->addWidget(buttons, 2, 1, 1, 2);
+    m_buttonsWidget = buttons;
+    if (m_topTabs)
+        m_layout->addWidget(buttons, 3, 0, 1, 2);
+    else
+        m_layout->addWidget(buttons, 2, 1, 1, 2);
 }
 
 void PageContainer::addButtons(QLayout* buttons)
 {
-    m_layout->addLayout(buttons, 2, 1, 1, 2);
+    m_buttonsLayout = buttons;
+    if (m_topTabs)
+        m_layout->addLayout(buttons, 3, 0, 1, 2);
+    else
+        m_layout->addLayout(buttons, 2, 1, 1, 2);
+}
+
+void PageContainer::setTopTabs(bool topTabs)
+{
+    if (m_topTabs == topTabs)
+        return;
+    m_topTabs = topTabs;
+
+    if (topTabs) {
+        m_pageList->hide();
+        m_tabs->show();
+
+        // Tabs on the top row, page title under them, content full width, buttons at the bottom.
+        m_layout->removeWidget(m_pageList);
+        m_layout->removeItem(m_headerLayout);
+        m_layout->removeWidget(m_tabs);
+        // Title first, tab strip under it, then the page: the order the settings sheet mockup uses.
+        m_layout->addLayout(m_headerLayout, 0, 0, 1, 2);
+        m_layout->addWidget(m_tabs, 1, 0, 1, 2, Qt::AlignLeft);
+        m_layout->removeItem(m_pageStack);
+        m_layout->addLayout(m_pageStack, 2, 0, 1, 2);
+        m_layout->setColumnStretch(0, 0);
+        m_layout->setColumnStretch(1, 1);
+        m_layout->setContentsMargins(16, 12, 16, 12);
+        m_layout->setVerticalSpacing(10);
+        if (m_buttonsWidget) {
+            m_layout->removeWidget(m_buttonsWidget);
+            m_layout->addWidget(m_buttonsWidget, 3, 0, 1, 2);
+        }
+        if (m_buttonsLayout) {
+            m_layout->removeItem(m_buttonsLayout);
+            m_layout->addLayout(m_buttonsLayout, 3, 0, 1, 2);
+        }
+        m_headerLayout->setContentsMargins(2, 0, 2, 0);
+        // In the sheet the page name is on the tab that is selected, so the title row names the
+        // whole sheet instead of repeating the tab.
+        m_header->setObjectName("sheetTitle");
+        m_header->setText(m_containerTitle);
+        m_header->style()->unpolish(m_header);
+        m_header->style()->polish(m_header);
+        rebuildTabs();
+        m_tabs->setFocus();
+    } else {
+        m_pageList->show();
+        m_tabs->hide();
+        m_layout->removeWidget(m_tabs);
+        m_layout->removeItem(m_headerLayout);
+        m_layout->addItem(m_headerLayout, 0, 1, 1, 1);
+        m_layout->removeItem(m_pageStack);
+        m_layout->addLayout(m_pageStack, 1, 1, 1, 1);
+        m_layout->addWidget(m_pageList, 0, 0, 3, 1);
+        m_layout->setColumnStretch(0, 0);
+        m_layout->setColumnStretch(1, 4);
+        if (m_buttonsWidget) {
+            m_layout->removeWidget(m_buttonsWidget);
+            m_layout->addWidget(m_buttonsWidget, 2, 1, 1, 2);
+        }
+        if (m_buttonsLayout) {
+            m_layout->removeItem(m_buttonsLayout);
+            m_layout->addLayout(m_buttonsLayout, 2, 1, 1, 2);
+        }
+    }
+}
+
+void PageContainer::rebuildTabs()
+{
+    if (!m_tabs || !m_proxyModel)
+        return;
+    QStringList labels;
+    for (int row = 0; row < m_proxyModel->rowCount(); ++row)
+        labels << m_proxyModel->index(row, 0).data(Qt::DisplayRole).toString();
+    m_tabs->setLabels(labels);
+    m_tabs->setCurrent(m_pageList->currentIndex().row(), false);
+}
+
+void PageContainer::syncTabsFromModel()
+{
+    if (m_topTabs)
+        rebuildTabs();
 }
 
 void PageContainer::useSidebarStyle(bool sidebar)
@@ -227,11 +326,12 @@ void PageContainer::showPage(int row)
     }
     if (m_currentPage) {
         m_pageStack->setCurrentIndex(m_currentPage->stackIndex);
-        m_header->setText(m_currentPage->displayName());
+        if (!m_topTabs)
+            m_header->setText(m_currentPage->displayName());
         m_currentPage->opened();
     } else {
         m_pageStack->setCurrentIndex(0);
-        m_header->setText(QString());
+        m_header->setText(m_topTabs ? m_containerTitle : QString());
     }
 }
 
@@ -258,6 +358,8 @@ void PageContainer::currentChanged(const QModelIndex& current)
     emit selectedPageChanged(previous, selected);
 
     showPage(selectedIndex);
+    if (m_topTabs && m_tabs)
+        m_tabs->setCurrent(current.row());
 }
 
 bool PageContainer::prepareToClose()

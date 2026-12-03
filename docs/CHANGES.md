@@ -66,6 +66,20 @@ where it applies, and nothing here has been verified on a real compositor yet (x
 - Panel tint, edge, row divider, row label and row value colours come from the palette instead of hardcoded
   dark greys, so the sheet reads correctly in light themes too.
 
+## Settings sheet: pages across the top
+
+- The settings pages moved out of a left rail and into a segmented tab strip under the sheet title, the way
+  the approved settings mockup lays them out: one rounded track that hugs its tabs, a pill that slides to the
+  selected page (180 ms, skipped when Reduce motion is on), the page title on the strip instead of repeated in
+  the body, content using the full width of the card, and the footer at the trailing edge with Done as the
+  primary button.
+- Nine pages fit on one row at this width; when they do not, the strip scrolls itself to keep the selection
+  in view rather than clipping labels, and the wheel scrolls it sideways.
+- Keyboard navigation stays: arrow keys, Home and End move between pages, and the page list underneath is
+  still the source of truth for selection.
+- New widget `ui/widgets/SettingsTabs.{h,cpp}`; `PageContainer::setTopTabs(true)` is used by the settings
+  sheet only, so the instance window and the other paged dialogs keep their side rail.
+
 ## Known gaps
 
 - Blur has not been verified on a compositor (xvfb has none). Translucency now is: window opacity 100 / 72 /

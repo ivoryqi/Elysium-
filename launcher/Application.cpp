@@ -83,6 +83,7 @@
 #include "ui/dialogs/CustomMessageBox.h"
 
 #include "ui/pagedialog/PageDialog.h"
+#include "ui/widgets/PageContainer.h"
 #include "ui/widgets/SheetOverlay.h"
 
 #include "ui/themes/ThemeManager.h"
@@ -1803,6 +1804,13 @@ void Application::ShowGlobalSettings(class QWidget* parent, QString openPage)
     // Settings carries a lot of rows: give the card most of the window so the page fits and the
     // Apply/Cancel row stays on screen instead of falling below the fold.
     dlg->setMinimumHeight(qMin(host->height() - 120, 760));
+    // Settings reads as a sheet with a segmented strip of pages across the top, not a window with a
+    // rail down the side: nine pages do not need a whole column of the card.
+    if (auto* container = dlg->container())
+        container->setTopTabs(true);
+    // The tab strip is narrow, so without a floor the sheet shrinks to the tabs and the two panel
+    // columns get squeezed. Keep the card the width the settings mockup gives it.
+    dlg->setMinimumWidth(qMin(host->width() - 240, 1000));
     auto* lock = new SettingsObject::Lock(APPLICATION->settings());
     connect(dlg, &QDialog::finished, dlg, [lock] { delete lock; });
     SheetOverlay::present(dlg, host);

@@ -52,6 +52,8 @@ class QListView;
 class QLineEdit;
 class QStackedLayout;
 class QGridLayout;
+class QHBoxLayout;
+class SettingsTabs;
 
 class PageContainer : public QWidget, public BasePageContainer {
     Q_OBJECT
@@ -92,6 +94,12 @@ class PageContainer : public QWidget, public BasePageContainer {
 
     void hidePageList() { m_pageList->hide(); }
 
+    /// Move the page list out of the left column and into a segmented tab strip across the top of
+    /// the container, the way the settings sheet is laid out. The page list stays the source of
+    /// truth for selection; the strip only mirrors and drives it.
+    void setTopTabs(bool topTabs);
+    bool topTabs() const { return m_topTabs; }
+
    private:
     void createUI();
     void retranslate();
@@ -116,4 +124,12 @@ class PageContainer : public QWidget, public BasePageContainer {
     QListView* m_pageList;
     QLabel* m_header;
     QGridLayout* m_layout;
+    QHBoxLayout* m_headerLayout = nullptr;
+    QWidget* m_buttonsWidget = nullptr;
+    QLayout* m_buttonsLayout = nullptr;
+    SettingsTabs* m_tabs = nullptr;
+    bool m_topTabs = false;
+    QString m_containerTitle;
+    void rebuildTabs();
+    void syncTabsFromModel();
 };

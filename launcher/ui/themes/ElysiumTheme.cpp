@@ -527,6 +527,7 @@ QListView#pageSidebar::item { padding: @sidePadY@ @sidePadX@; margin: 2px 0; bor
 QListView#pageSidebar::item:hover { background: @surfaceHi@; }
 QListView#pageSidebar::item:selected { background: transparent; color: @text@; font-weight: 500; }
 QLabel#pageHeader { color: @text@; font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 34px; }
+QLabel#sheetTitle { color: @text@; font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; }
 /* Instance window: boxes around checkbox rows are not part of the main window's language. */
 /* The instance window drops the box, so the group title needs its own row above the contents.
    Drawing it inside a zero-padding box put it straight on top of the first checkbox. */
