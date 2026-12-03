@@ -72,7 +72,7 @@ void DataPackPage::downloadDataPacks()
     connect(this, &QObject::destroyed, m_downloadDialog, &QDialog::close);
     connect(m_downloadDialog, &QDialog::finished, this, &DataPackPage::downloadDialogFinished);
 
-    m_downloadDialog->open();
+    presentDialog(m_downloadDialog);
 }
 
 void DataPackPage::downloadDialogFinished(int result)

@@ -83,7 +83,7 @@ void ShaderPackPage::downloadShaderPack()
     connect(this, &QObject::destroyed, m_downloadDialog, &QDialog::close);
     connect(m_downloadDialog, &QDialog::finished, this, &ShaderPackPage::downloadDialogFinished);
 
-    m_downloadDialog->open();
+    presentDialog(m_downloadDialog);
 }
 
 void ShaderPackPage::downloadDialogFinished(int result)
@@ -236,5 +236,5 @@ void ShaderPackPage::changeShaderPackVersion()
     connect(m_downloadDialog, &QDialog::finished, this, &ShaderPackPage::downloadDialogFinished);
 
     m_downloadDialog->setResourceMetadata(resource.metadata());
-    m_downloadDialog->open();
+    presentDialog(m_downloadDialog);
 }

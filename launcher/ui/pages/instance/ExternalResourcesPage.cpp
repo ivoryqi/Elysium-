@@ -46,6 +46,7 @@
 #include "DesktopServices.h"
 #include "minecraft/mod/ResourceFolderModel.h"
 #include "ui/GuiUtil.h"
+#include "ui/widgets/SheetOverlay.h"
 
 #include <QHeaderView>
 #include <QKeyEvent>
@@ -251,6 +252,20 @@ bool ExternalResourcesPage::listFilter(QKeyEvent* keyEvent)
             break;
     }
     return QWidget::eventFilter(m_ui->treeView, keyEvent);
+}
+
+void ExternalResourcesPage::presentDialog(QDialog* dialog)
+{
+    if (!dialog)
+        return;
+    // The main window hosts sheets; the instance window keeps plain dialogs until its own pass.
+    if (auto* top = window(); top && top->inherits("MainWindow")) {
+        if (auto* central = top->findChild<QWidget*>(QStringLiteral("centralWidget"))) {
+            SheetOverlay::present(dialog, central);
+            return;
+        }
+    }
+    dialog->open();
 }
 
 bool ExternalResourcesPage::event(QEvent* ev)

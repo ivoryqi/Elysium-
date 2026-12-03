@@ -88,7 +88,7 @@ void ResourcePackPage::downloadResourcePacks()
     connect(this, &QObject::destroyed, m_downloadDialog, &QDialog::close);
     connect(m_downloadDialog, &QDialog::finished, this, &ResourcePackPage::downloadDialogFinished);
 
-    m_downloadDialog->open();
+    presentDialog(m_downloadDialog);
 }
 
 void ResourcePackPage::downloadDialogFinished(int result)
@@ -241,5 +241,5 @@ void ResourcePackPage::changeResourcePackVersion()
     connect(m_downloadDialog, &QDialog::finished, this, &ResourcePackPage::downloadDialogFinished);
 
     m_downloadDialog->setResourceMetadata(resource.metadata());
-    m_downloadDialog->open();
+    presentDialog(m_downloadDialog);
 }

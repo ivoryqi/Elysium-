@@ -195,7 +195,7 @@ void ModFolderPage::downloadMods()
     connect(this, &QObject::destroyed, m_downloadDialog, &QDialog::close);
     connect(m_downloadDialog, &QDialog::finished, this, &ModFolderPage::downloadDialogFinished);
 
-    m_downloadDialog->open();
+    presentDialog(m_downloadDialog);
 }
 
 void ModFolderPage::downloadDialogFinished(int result)
@@ -362,7 +362,7 @@ void ModFolderPage::changeModVersion()
     connect(m_downloadDialog, &QDialog::finished, this, &ModFolderPage::downloadDialogFinished);
 
     m_downloadDialog->setResourceMetadata((*modsList.begin())->metadata());
-    m_downloadDialog->open();
+    presentDialog(m_downloadDialog);
 }
 
 void ModFolderPage::exportModMetadata()

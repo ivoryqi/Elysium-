@@ -53,10 +53,12 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
 
     // the card keeps a real width: a sheet that shrinks to its size hint squeezes its own form
     // wide dialogs keep their own width: a card narrower than the dialog's size hint clips its form
-    const int cardWidth = qMin(host->width() - 64, qMax(560, dialog->sizeHint().width() + 2));
+    // A dialog that states a minimum size (the mod browser asks for 880x560) keeps it, otherwise the
+    // card would squeeze its rail and list into a narrower box than the dialog was built for.
+    const int cardWidth = qMin(host->width() - 64, std::max({ 560, dialog->sizeHint().width() + 2, dialog->minimumWidth() }));
     // Height follows the content when the content is short, so a small sheet does not sit in a
     // tall empty box, and is capped by the window so it never runs past the bottom edge.
-    const int contentHeight = dialog->sizeHint().height();
+    const int contentHeight = std::max(dialog->sizeHint().height(), dialog->minimumHeight());
     const int cardHeight = qBound(150, std::min(host->height() - 40, contentHeight + 8), 720);
     dialog->setMinimumWidth(cardWidth);
     dialog->setMaximumWidth(cardWidth);

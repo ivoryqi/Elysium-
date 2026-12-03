@@ -43,6 +43,10 @@ class ExternalResourcesPage : public QMainWindow, public BasePage {
     bool listFilter(QKeyEvent* keyEvent);
     QMenu* createPopupMenu() override;
 
+    /// Elysium: a dialog opened from this page becomes a sheet inside the main window. From the
+    /// instance window (a window of its own) it stays a window, as before.
+    void presentDialog(QDialog* dialog);
+
    public slots:
     virtual void updateActions();
     virtual void updateFrame(const QModelIndex& current);

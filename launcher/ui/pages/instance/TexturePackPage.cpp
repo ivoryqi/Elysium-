@@ -89,7 +89,7 @@ void TexturePackPage::downloadTexturePacks()
     m_downloadDialog = ResourceDownload::ResourceDownloadDialog::createTexturePack(this, m_model, m_instance);
     connect(this, &QObject::destroyed, m_downloadDialog, &QDialog::close);
     connect(m_downloadDialog, &QDialog::finished, this, &TexturePackPage::downloadDialogFinished);
-    m_downloadDialog->open();
+    presentDialog(m_downloadDialog);
 }
 
 void TexturePackPage::downloadDialogFinished(int result)
@@ -242,5 +242,5 @@ void TexturePackPage::changeTexturePackVersion()
     connect(m_downloadDialog, &QDialog::finished, this, &TexturePackPage::downloadDialogFinished);
 
     m_downloadDialog->setResourceMetadata(resource.metadata());
-    m_downloadDialog->open();
+    presentDialog(m_downloadDialog);
 }
