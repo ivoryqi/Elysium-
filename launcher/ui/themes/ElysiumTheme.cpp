@@ -158,13 +158,21 @@ ElysiumPalette ElysiumTheme::withUserAccent(ElysiumPalette p)
 
 bool ElysiumTheme::translucent()
 {
+    // Escape hatches for people whose compositor cannot blur: ELYSIUM_OPAQUE forces a solid
+    // window, ELYSIUM_BLUR=1 asks for the translucent window even when the setting is off.
     if (qEnvironmentVariableIsSet("ELYSIUM_OPAQUE"))
         return false;
+    const QString blurEnv = qEnvironmentVariable("ELYSIUM_BLUR").trimmed().toLower();
+    const QString platformName = QGuiApplication::platformName();
+    if (platformName == "offscreen" || platformName == "minimal")
+        return false;
+    if (blurEnv == "0" || blurEnv == "off" || blurEnv == "false")
+        return false;
+    if (blurEnv == "1" || blurEnv == "on" || blurEnv == "true")
+        return true;
     if (!APPLICATION || !APPLICATION->settings() || !APPLICATION->settings()->get("WindowTranslucent").toBool())
         return false;
-    const QString platform = QGuiApplication::platformName();
-    // offscreen and minimal platforms have no compositor to show through to
-    return platform != "offscreen" && platform != "minimal";
+    return true;
 }
 
 double ElysiumTheme::windowAlpha()

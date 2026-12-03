@@ -194,6 +194,11 @@ set(Launcher_VERSION_NAME4_COMMA "${Launcher_VERSION_MAJOR},${Launcher_VERSION_M
 
 # Build platform.
 set(Launcher_BUILD_PLATFORM "unknown" CACHE STRING "A short string identifying the platform that this build was built for. Only used to display in the about dialog.")
+# Elysium: a local build still knows what it was built for. Only fill the value in when nothing
+# more specific was passed, so release packaging can keep setting its own platform string.
+if(Launcher_BUILD_PLATFORM STREQUAL "unknown")
+    string(TOLOWER "${CMAKE_SYSTEM_NAME}-${CMAKE_SYSTEM_PROCESSOR}" Launcher_BUILD_PLATFORM)
+endif()
 
 # Github repo URL with releases for updater
 set(Launcher_UPDATER_GITHUB_REPO "https://github.com/ivoryqi/Elysium-" CACHE STRING "Base github URL for the updater.")
