@@ -662,7 +662,7 @@ QToolBar#actionsToolbar QToolButton:disabled { background: transparent; border-c
 QToolBar#actionsToolbar::separator { background: @pillEdge@; height: 1px; margin: 4px 6px; }
 /* ---- Enable/disable indicators in the resource tables: a soft rounded box, not a black glyph ---- */
 QTreeView::indicator, QTableView::indicator, QListView::indicator { width: 15px; height: 15px; border-radius: 5px; border: 1px solid @pillEdge@; background: @pillBg@; }
-QTreeView::indicator:checked, QTableView::indicator:checked, QListView::indicator:checked { background: @accent@; border: 1px solid @accent@; }
+QTreeView::indicator:checked, QTableView::indicator:checked, QListView::indicator:checked { background: @selText@; border: 1px solid @accent@; }
 QTreeView::indicator:disabled, QTableView::indicator:disabled { background: transparent; border-color: @pillEdge@; }
 /* ---- In-stack instance pages: the card is the surface, the table is not ---- */
 QWidget#pageCard QTableView, QWidget#pageCard QTreeView, QWidget#pageCard QListView, QWidget#pageCard QListWidget { background: transparent; border: none; padding: 0; }

@@ -23,6 +23,17 @@ int iconSpacing(const QStyleOptionViewItem& opt)
     QStyle* style = opt.widget != nullptr ? opt.widget->style() : QApplication::style();
     return (style->pixelMetric(QStyle::PM_FocusFrameHMargin, &opt, opt.widget) + 1) * 2;
 }
+
+// Elysium: a checkable cell draws its box at the very left of the cell, and the icons used to be
+// painted straight over it - which is why an enabled row's checkbox showed up as a clipped blue
+// sliver behind the mod's puzzle icon. Give the check box its own lane before the icons.
+int checkLead(const QStyleOptionViewItem& opt)
+{
+    if (!(opt.features & QStyleOptionViewItem::HasCheckIndicator))
+        return 0;
+    QStyle* style = opt.widget != nullptr ? opt.widget->style() : QApplication::style();
+    return style->pixelMetric(QStyle::PM_IndicatorWidth, &opt, opt.widget) + iconSpacing(opt) + 6;
+}
 }  // namespace
 
 void MultiDecorationItemDelegate::initStyleOption(QStyleOptionViewItem* option, const QModelIndex& index) const
@@ -41,7 +52,7 @@ void MultiDecorationItemDelegate::initStyleOption(QStyleOptionViewItem* option, 
         return;
     }
 
-    int width = 0;
+    int width = checkLead(*option);
     for (const auto& [icon, size] : icons.value()) {
         if (width != 0) {
             width += spacing;
@@ -64,7 +75,7 @@ void MultiDecorationItemDelegate::paint(QPainter* painter, const QStyleOptionVie
         return;
     }
 
-    int x = 0;
+    int x = checkLead(option);
     for (const auto& [icon, size] : icons.value()) {
         if (x != 0) {
             x += spacing;
