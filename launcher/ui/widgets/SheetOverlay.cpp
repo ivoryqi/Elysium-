@@ -19,6 +19,7 @@
 #include "SheetOverlay.h"
 
 #include <QEvent>
+#include <algorithm>
 #include <QKeyEvent>
 #include <QPainter>
 #include <QScrollArea>
@@ -47,7 +48,10 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
 
     // the card keeps a real width: a sheet that shrinks to its size hint squeezes its own form
     const int cardWidth = qBound(560, host->width() - 120, 920);
-    const int cardHeight = qBound(420, host->height() - 72, 720);
+    // Height follows the content when the content is short, so a small sheet does not sit in a
+    // tall empty box, and is capped by the window so it never runs past the bottom edge.
+    const int contentHeight = dialog->sizeHint().height();
+    const int cardHeight = qBound(240, std::min(host->height() - 72, contentHeight + 8), 720);
     dialog->setMinimumWidth(cardWidth);
     dialog->setMaximumWidth(cardWidth);
 

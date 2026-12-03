@@ -2235,16 +2235,18 @@ void MainWindow::on_actionCopyInstance_triggered()
     if (!m_selectedInstance)
         return;
 
-    CopyInstanceDialog copyInstDlg(m_selectedInstance, this);
-    if (!copyInstDlg.exec())
-        return;
-
-    auto copyTask = new InstanceCopyTask(m_selectedInstance, copyInstDlg.getChosenOptions());
-    copyTask->setName(copyInstDlg.instName());
-    copyTask->setGroup(copyInstDlg.instGroup());
-    copyTask->setIcon(copyInstDlg.iconKey());
-    unique_qobject_ptr<Task> task(APPLICATION->instances()->wrapInstanceTask(copyTask));
-    runModalTask(task.get());
+    // Elysium: the copy dialog is a sheet inside the window, so it returns at once and the copy
+    // itself runs from the accepted handler.
+    auto* copyInstDlg = new CopyInstanceDialog(m_selectedInstance, this);
+    connect(copyInstDlg, &QDialog::accepted, this, [this, copyInstDlg] {
+        auto copyTask = new InstanceCopyTask(m_selectedInstance, copyInstDlg->getChosenOptions());
+        copyTask->setName(copyInstDlg->instName());
+        copyTask->setGroup(copyInstDlg->instGroup());
+        copyTask->setIcon(copyInstDlg->iconKey());
+        unique_qobject_ptr<Task> task(APPLICATION->instances()->wrapInstanceTask(copyTask));
+        runModalTask(task.get());
+    });
+    SheetOverlay::present(copyInstDlg, ui->centralWidget);
 }
 
 void MainWindow::addInstance(const QString& url, const QMap<QString, QString>& extra_info)
@@ -2938,8 +2940,8 @@ void MainWindow::on_actionDeleteInstance_triggered()
 void MainWindow::on_actionExportInstanceZip_triggered()
 {
     if (m_selectedInstance) {
-        ExportInstanceDialog dlg(m_selectedInstance, this);
-        dlg.exec();
+        // Elysium: a sheet inside the window, not a separate frame over it.
+        SheetOverlay::present(new ExportInstanceDialog(m_selectedInstance, this), ui->centralWidget);
     }
 }
 
