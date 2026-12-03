@@ -1026,7 +1026,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 chip->setProperty("compact", true);
                 chip->setAutoDefault(false);
                 chip->setCursor(Qt::PointingHandCursor);
-                chip->setFixedSize(32, 32);
+                chip->setFixedSize(30, 30);
                 chip->setToolTip(tr("Search or run a command (Ctrl+K)"));
                 connect(chip, &QPushButton::clicked, this, &MainWindow::openCommandBar);
                 m_topSearch = chip;
@@ -1846,13 +1846,16 @@ void MainWindow::updateTopSearch()
     if (!m_topSearch)
         return;
     // always a small rounded-square magnifier button: no label at any window width
-    QColor ink = m_topSearch->palette().color(QPalette::ButtonText);
-    if (!ink.isValid() || ink.alpha() == 0)
-        ink = QColor(232, 234, 240);
+    // ink from the theme's own brightness, never the stylesheet palette: on a translucent
+    // window ButtonText can come through dark on dark and the magnifier disappears
+    const QColor win = palette().color(QPalette::Active, QPalette::Window);
+    const bool dark = win.lightness() < 128;
+    QColor ink = dark ? QColor(232, 234, 240) : QColor(58, 58, 60);
+    ink.setAlpha(238);
     m_topSearch->setIcon(elysiumSearchGlyph(ink));
     m_topSearch->setIconSize(QSize(16, 16));
     m_topSearch->setText(QString());
-    m_topSearch->setFixedSize(32, 32);
+    m_topSearch->setFixedSize(30, 30);
 }
 
 void MainWindow::dropEvent(QDropEvent* event)

@@ -273,7 +273,6 @@ QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QSpinBox, QDoubleSpinBox, QC
     background: @fieldFill@; border: 1px solid @fieldEdge@; border-radius: @rSm@; padding: @inPadY@ @inPadX@; min-height: @inMinH@px; }
 QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus { border: 1px solid @accent@; }
 QLineEdit:disabled, QSpinBox:disabled, QComboBox:disabled { color: @muted@; background: @bg@; }
-QComboBox::drop-down { border: none; width: 22px; }
 QComboBox QAbstractItemView { background: @popup@; border: 1px solid @glassBorder@; border-radius: @rSm@; padding: 4px; selection-background-color: @accent@; selection-color: @accentText@; outline: 0; }
 
 /* ---- Lists / tables / trees ---- */
@@ -418,7 +417,7 @@ QLabel#homeRowName { font-size: 14px; font-weight: 600; color: @text@; backgroun
 QPushButton#pillAction, QPushButton#heroGhostSmall, QPushButton#heroGhost { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 15px; min-height: 28px; max-height: 28px; color: @text@; font-size: 13px; font-weight: 500; }
 QPushButton#pillAction:hover, QPushButton#heroGhostSmall:hover, QPushButton#heroGhost:hover { background: @pillHover@; }
 QToolBar#topBar { background: transparent; border: none; spacing: 8px; padding: 10px 24px 0 24px; }
-QPushButton#topSearch { background: @frost@; border: 1px solid @frostEdge@; border-radius: 9px; padding: 0; min-width: 32px; max-width: 32px; min-height: 32px; max-height: 32px; }
+QPushButton#topSearch { background: @frost@; border: 1px solid @frostEdge@; border-radius: 9px; padding: 0; min-width: 30px; max-width: 30px; min-height: 30px; max-height: 30px; }
 QPushButton#topSearch:hover { background: @frostHi@; }
 QLabel#keyChip { font-family: "Manrope", "DejaVu Sans"; font-size: 9px; letter-spacing: 1px; color: @text@; background: rgba(255,255,255,26); border: 1px solid rgba(255,255,255,30); border-radius: @rSm@; padding: 2px 6px; }
 QPushButton#topAction { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 14px; min-height: 28px; max-height: 28px; font-size: 13px; font-weight: 500; color: @text@; }

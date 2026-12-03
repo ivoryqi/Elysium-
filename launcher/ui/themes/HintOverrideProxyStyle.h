@@ -47,6 +47,13 @@ class HintOverrideProxyStyle : public QProxyStyle {
                             QPainter* painter,
                             const QWidget* widget = nullptr) const override;
 
+    // Elysium: spin box steppers get a taller button rect than Fusion gives them, so the
+    // painted chevrons read as chevrons instead of dashes.
+    QRect subControlRect(ComplexControl control,
+                         const QStyleOptionComplex* option,
+                         SubControl subControl,
+                         const QWidget* widget = nullptr) const override;
+
     // Elysium: macOS-sized 14pt checkbox and radio marks.
     int pixelMetric(PixelMetric metric, const QStyleOption* option = nullptr, const QWidget* widget = nullptr) const override;
 };

@@ -195,6 +195,26 @@ void HintOverrideProxyStyle::drawComplexControl(ComplexControl control,
     QProxyStyle::drawComplexControl(control, option, painter, widget);
 }
 
+QRect HintOverrideProxyStyle::subControlRect(ComplexControl control,
+                                              const QStyleOptionComplex* option,
+                                              SubControl subControl,
+                                              const QWidget* widget) const
+{
+    if (control == CC_SpinBox) {
+        const QRect r = option->rect;
+        const int bw = 18;
+        const int top = r.top() + 3;
+        const int half = qMax(7, (r.height() - 6) / 2);
+        if (subControl == SC_SpinBoxUp)
+            return QRect(r.right() - bw + 1, top, bw - 3, half);
+        if (subControl == SC_SpinBoxDown)
+            return QRect(r.right() - bw + 1, top + half, bw - 3, half);
+        if (subControl == SC_SpinBoxEditField)
+            return QRect(r.left() + 6, r.top() + 2, r.width() - bw - 8, r.height() - 4);
+    }
+    return QProxyStyle::subControlRect(control, option, subControl, widget);
+}
+
 void HintOverrideProxyStyle::drawPrimitive(PrimitiveElement element,
                                            const QStyleOption* option,
                                            QPainter* painter,
