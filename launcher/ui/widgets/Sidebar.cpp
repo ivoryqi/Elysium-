@@ -34,6 +34,7 @@ Sidebar::Sidebar(QWidget* parent) : QWidget(parent)
     item("worlds", tr("Worlds"), true);
     m_layout->addStretch(1);
     item("settings", tr("Settings"), false);
+    item("about", tr("About"), false);
     setCurrent("home");
     setInstanceActionsEnabled(false);
 }

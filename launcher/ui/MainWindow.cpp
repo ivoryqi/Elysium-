@@ -941,6 +941,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 } else if (id == "settings") {
                     ui->actionSettings->trigger();
                     m_sidebar->setCurrent(m_heroMode ? "home" : "instances");
+                } else if (id == "about") {
+                    ui->actionAbout->trigger();
+                    m_sidebar->setCurrent(m_heroMode ? "home" : "instances");
                 } else if (m_selectedInstance) {
                     static const QMap<QString, QString> pages = { { "mods", "mods" }, { "resourcepacks", "resourcepacks" }, { "shaders", "shaderpacks" }, { "worlds", "worlds" } };
                     APPLICATION->showInstanceWindow(m_selectedInstance, pages.value(id));
