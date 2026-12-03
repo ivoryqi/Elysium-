@@ -22,6 +22,9 @@ class MultiDecorationItemDelegate : public QStyledItemDelegate {
 
     QSize sizeHint(const QStyleOptionViewItem &option, const QModelIndex &index) const override;
 
+    /// Elysium: the enable/disable box of a checkable row, drawn in its own lane.
+    void drawCheckBox(QPainter* painter, const QStyleOptionViewItem& option, const QModelIndex& index) const;
+
     struct Icon {
         QIcon icon;
         QSize size;

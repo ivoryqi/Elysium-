@@ -2,6 +2,7 @@
 #include <QIcon>
 #include <QModelIndex>
 #include <QPainter>
+#include <QPainterPath>
 #include <QStyle>
 #include <QStyleOption>
 #include <Qt>
@@ -27,20 +28,82 @@ int iconSpacing(const QStyleOptionViewItem& opt)
 // Elysium: a checkable cell draws its box at the very left of the cell, and the icons used to be
 // painted straight over it - which is why an enabled row's checkbox showed up as a clipped blue
 // sliver behind the mod's puzzle icon. Give the check box its own lane before the icons.
-int checkLead(const QStyleOptionViewItem& opt)
+int checkLead(const QStyleOptionViewItem& opt, const QModelIndex& index)
 {
-    if (!(opt.features & QStyleOptionViewItem::HasCheckIndicator))
+    // The option the view hands us has not been through initStyleOption, so HasCheckIndicator is
+    // not set here; ask the model instead.
+    if (!index.data(Qt::CheckStateRole).isValid())
         return 0;
     QStyle* style = opt.widget != nullptr ? opt.widget->style() : QApplication::style();
     return style->pixelMetric(QStyle::PM_IndicatorWidth, &opt, opt.widget) + iconSpacing(opt) + 6;
 }
 }  // namespace
 
+void MultiDecorationItemDelegate::drawCheckBox(QPainter* painter, const QStyleOptionViewItem& option,
+                                               const QModelIndex& index) const
+{
+    const QVariant state = index.data(Qt::CheckStateRole);
+    if (!state.isValid())
+        return;
+
+    QStyle* style = option.widget != nullptr ? option.widget->style() : QApplication::style();
+    const int w = style->pixelMetric(QStyle::PM_IndicatorWidth, &option, option.widget);
+    const int h = style->pixelMetric(QStyle::PM_IndicatorHeight, &option, option.widget);
+    const int margin = style->pixelMetric(QStyle::PM_FocusFrameHMargin, &option, option.widget) + 1;
+    const QRect box(option.rect.left() + margin, option.rect.center().y() - h / 2, w, h);
+
+    const bool on = state.toInt() == Qt::Checked;
+    const bool disabled = !(option.state & QStyle::State_Enabled);
+    const QColor accent = option.palette.color(QPalette::Highlight);
+    const bool dark = option.palette.color(QPalette::Window).lightness() < 128;
+
+    QColor fill = dark ? QColor(255, 255, 255, 20) : QColor(255, 255, 255, 205);
+    QColor edge = dark ? QColor(255, 255, 255, 70) : QColor(0, 0, 0, 60);
+    if (on) {
+        // A neutral box that lifts slightly when it is on; the accent is spent on the check only.
+        fill = dark ? QColor(255, 255, 255, 34) : QColor(255, 255, 255, 235);
+        edge = dark ? QColor(255, 255, 255, 95) : QColor(0, 0, 0, 80);
+        if (disabled) {
+            fill.setAlpha(20);
+            edge.setAlpha(60);
+        }
+    }
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    const QRectF r = QRectF(box).adjusted(0.5, 0.5, -0.5, -0.5);
+    painter->setPen(QPen(edge, 1.0));
+    painter->setBrush(fill);
+    painter->drawRoundedRect(r, 4.0, 4.0);
+
+    if (on) {
+        QColor tick = accent;
+        tick.setAlpha(disabled ? 110 : 235);
+        QPainterPath path;
+        path.moveTo(r.left() + 3.6, r.center().y() + 0.3);
+        path.lineTo(r.left() + 6.2, r.center().y() + 3.0);
+        path.lineTo(r.right() - 3.4, r.center().y() - 3.2);
+        painter->setBrush(Qt::NoBrush);
+        painter->setPen(QPen(tick, 1.7, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        painter->drawPath(path);
+    }
+    painter->restore();
+}
+
 void MultiDecorationItemDelegate::initStyleOption(QStyleOptionViewItem* option, const QModelIndex& index) const
 {
     QStyledItemDelegate::initStyleOption(option, index);
 
     const int spacing = iconSpacing(*option);
+
+    // A checkable cell gets its box drawn by us, in its own lane, so the row icon cannot sit on
+    // top of it. The stock indicator is suppressed here and the lane is added to the decoration
+    // width so the icon and the text both start after it.
+    const int lead = checkLead(*option, index);
+    if (lead != 0) {
+        option->features &= ~QStyleOptionViewItem::HasCheckIndicator;
+        option->decorationSize.setWidth(option->decorationSize.width() + lead);
+    }
 
     const auto icons = iconsAt(index);
     if (!icons.has_value()) {
@@ -52,7 +115,7 @@ void MultiDecorationItemDelegate::initStyleOption(QStyleOptionViewItem* option, 
         return;
     }
 
-    int width = checkLead(*option);
+    int width = lead;
     for (const auto& [icon, size] : icons.value()) {
         if (width != 0) {
             width += spacing;
@@ -70,12 +133,14 @@ void MultiDecorationItemDelegate::paint(QPainter* painter, const QStyleOptionVie
 
     const int spacing = iconSpacing(option);
 
+    drawCheckBox(painter, option, index);
+
     const auto icons = iconsAt(index);
     if (!icons.has_value()) {
         return;
     }
 
-    int x = checkLead(option);
+    int x = checkLead(option, index);
     for (const auto& [icon, size] : icons.value()) {
         if (x != 0) {
             x += spacing;
