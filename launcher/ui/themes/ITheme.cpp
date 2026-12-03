@@ -38,6 +38,7 @@
 #include <QStyleFactory>
 #include "Application.h"
 #include "ElysiumMarkStyle.h"
+#include "ui/widgets/PageTransition.h"
 #include "HintOverrideProxyStyle.h"
 #include "rainbow.h"
 
@@ -45,6 +46,7 @@ void ITheme::apply(bool)
 {
     APPLICATION->setStyleSheet(QString());
     QApplication::setStyle(new ElysiumMarkStyle(new HintOverrideProxyStyle(QStyleFactory::create(qtTheme()))));
+    PageFx::fadeMenus();
     QApplication::setPalette(colorScheme());
     APPLICATION->setStyleSheet(appStyleSheet());
     QDir::setSearchPaths("theme", searchPaths());

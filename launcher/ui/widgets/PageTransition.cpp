@@ -30,6 +30,8 @@
 #include <QStackedLayout>
 #include <QStackedWidget>
 #include <QVariantAnimation>
+#include <QGuiApplication>
+#include <QMenu>
 #include <QWheelEvent>
 
 #include "ui/themes/ElysiumMotion.h"
@@ -218,6 +220,67 @@ void smoothWheelScroll(QScrollArea* area)
 {
     if (area)
         new SmoothWheel(area);  // owned by the area
+}
+
+namespace {
+
+// Menu fade: in through windowOpacity, out through a grab ghost. A QMenu's hide is not
+// deferrable (the exec loop unwinds on it), so the menu hides as usual while a frameless
+// window showing its last grab fades out where it stood. The ghost needs global window
+// placement, so it is xcb-only; on Wayland the out-fade is simply skipped.
+class MenuFader : public QObject {
+   public:
+    using QObject::QObject;
+
+   protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        auto* menu = qobject_cast<QMenu*>(watched);
+        if (!menu || !menu->isWindow() || Motion::reduceMotion())
+            return false;
+        if (event->type() == QEvent::Show) {
+            auto* anim = new QPropertyAnimation(menu, "windowOpacity", menu);
+            anim->setDuration(Tokens::motionFast);  // 120 in
+            anim->setStartValue(0.0);
+            anim->setEndValue(1.0);
+            anim->setEasingCurve(Motion::easeEnter());
+            anim->start(QAbstractAnimation::DeleteWhenStopped);
+        } else if (event->type() == QEvent::Hide && QGuiApplication::platformName() == QLatin1String("xcb")) {
+            const QPixmap grab = menu->grab();
+            if (grab.isNull())
+                return false;
+            auto* ghost = new QLabel(nullptr, Qt::Tool | Qt::FramelessWindowHint | Qt::BypassWindowManagerHint |
+                                                  Qt::WindowDoesNotAcceptFocus);
+            ghost->setAttribute(Qt::WA_TranslucentBackground);
+            ghost->setAttribute(Qt::WA_TransparentForMouseEvents);
+            ghost->setAttribute(Qt::WA_ShowWithoutActivating);
+            ghost->setAttribute(Qt::WA_DeleteOnClose);
+            ghost->setPixmap(grab);
+            ghost->resize(grab.size() / grab.devicePixelRatio());
+            ghost->move(menu->mapToGlobal(QPoint(0, 0)));
+            auto* eff = new QGraphicsOpacityEffect(ghost);
+            ghost->setGraphicsEffect(eff);
+            auto* anim = new QPropertyAnimation(eff, "opacity", ghost);
+            anim->setDuration(100);  // out, faster than in
+            anim->setStartValue(1.0);
+            anim->setEndValue(0.0);
+            anim->setEasingCurve(Motion::easeExit());
+            QObject::connect(anim, &QPropertyAnimation::finished, ghost, &QLabel::close);
+            ghost->show();
+            anim->start(QAbstractAnimation::DeleteWhenStopped);
+        }
+        return false;
+    }
+};
+
+}  // namespace
+
+void fadeMenus()
+{
+    if (qApp && !qApp->property("elysiumMenuFader").toBool()) {
+        qApp->setProperty("elysiumMenuFader", true);
+        qApp->installEventFilter(new MenuFader(qApp));
+    }
 }
 
 }  // namespace PageFx

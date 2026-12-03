@@ -1,3 +1,13 @@
+## Motion step 6: menu fade
+- PageFx::fadeMenus() (installed once from ITheme::apply): every QMenu fades in over
+  120ms through windowOpacity (enter easing). The out-fade is a grab ghost: a QMenu's
+  hide cannot be deferred (the exec loop unwinds on it), so the menu hides as usual while
+  a frameless window showing its last grab fades out over 100ms where it stood (exit
+  easing). The ghost needs global window placement, so it runs on xcb only; on Wayland
+  menus still fade in, and dismiss stays instant. Reduce Motion keeps menus instant.
+- Menu panels themselves are still painted by ElysiumMarkStyle (PE_PanelMenu); this only
+  adds the motion.
+
 ## Motion step 5: page transitions + smooth wheel
 - New PageTransition.{h,cpp} (namespace PageFx): animateStackSwitch() crossfades stack page
   changes — the outgoing page's grab fades in place (exit easing) while the incoming grab

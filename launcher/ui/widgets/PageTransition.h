@@ -38,4 +38,10 @@ void animateStackSwitch(QStackedLayout* stack, int index);
 /// scrolling is left alone). Under Reduce Motion wheel events pass through untouched.
 void smoothWheelScroll(QScrollArea* area);
 
+/// Application-wide menu fade: 120ms opacity fade-in, 100ms fade-out. The out-fade is a
+/// grab ghost where the menu stood (a QMenu's hide cannot be delayed); on Wayland the
+/// ghost is skipped because windows cannot be placed at global coordinates there.
+/// Idempotent. Under Reduce Motion menus pop instantly as before.
+void fadeMenus();
+
 }  // namespace PageFx
