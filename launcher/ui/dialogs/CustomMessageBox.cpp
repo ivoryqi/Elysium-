@@ -15,6 +15,33 @@
 
 #include "CustomMessageBox.h"
 
+#include <QAbstractButton>
+#include <QIcon>
+#include <QTimer>
+
+namespace {
+// Elysium: the desktop theme puts emoji-ish glyphs on standard dialog buttons.
+// Strip them so message boxes match the rest of the frosted UI.
+class MessageBox : public QMessageBox {
+   public:
+    using QMessageBox::QMessageBox;
+
+   protected:
+    bool event(QEvent* e) override
+    {
+        if (e->type() == QEvent::Show) {
+            QTimer::singleShot(0, this, [this] {
+                for (auto* b : buttons()) {
+                    if (b)
+                        b->setIcon(QIcon());
+                }
+            });
+        }
+        return QMessageBox::event(e);
+    }
+};
+}  // namespace
+
 namespace CustomMessageBox {
 QMessageBox* selectable(QWidget* parent,
                         const QString& title,
@@ -24,7 +51,7 @@ QMessageBox* selectable(QWidget* parent,
                         QMessageBox::StandardButton defaultButton,
                         QCheckBox* checkBox)
 {
-    auto* messageBox = new QMessageBox(parent);
+    auto* messageBox = new MessageBox(parent);
     messageBox->setAttribute(Qt::WA_DeleteOnClose);
     messageBox->setWindowTitle(title);
     messageBox->setText(text);

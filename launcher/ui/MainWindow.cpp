@@ -1480,6 +1480,8 @@ void MainWindow::retranslateUi()
                         for (const auto& pg : pages) {
                             iw.selectPage(pg);
                             QApplication::processEvents();
+                            // let the selection pill glide settle before grabbing
+                            { QEventLoop settle; QTimer::singleShot(320, &settle, &QEventLoop::quit); settle.exec(); }
                             iw.grab().save(prefix + "-page-" + pg + ".png");
                         }
                     }

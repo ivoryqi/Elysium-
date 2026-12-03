@@ -67,6 +67,8 @@ void WideBar::addAction(QAction* action)
 {
     BarEntry entry;
     entry.bar_action = addWidget(new ActionButton(action, this, m_use_default_action));
+    // Elysium: tag the button with its bar so the theme can style the bar's buttons.
+    entry.bar_action->setProperty("widebar", true);
     entry.menu_action = action;
     entry.type = BarEntry::Type::Action;
 
@@ -97,6 +99,7 @@ void WideBar::insertActionBefore(QAction* before, QAction* action)
 
     BarEntry entry;
     entry.bar_action = insertWidget(iter->bar_action, new ActionButton(action, this, m_use_default_action));
+    entry.bar_action->setProperty("widebar", true);
     entry.menu_action = action;
     entry.type = BarEntry::Type::Action;
 
@@ -120,6 +123,7 @@ void WideBar::insertActionAfter(QAction* after, QAction* action)
 
     BarEntry entry;
     entry.bar_action = insertWidget(iter->bar_action, new ActionButton(action, this, m_use_default_action));
+    entry.bar_action->setProperty("widebar", true);
     entry.menu_action = action;
     entry.type = BarEntry::Type::Action;
 

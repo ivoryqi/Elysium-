@@ -19,6 +19,7 @@
  */
 
 #include "ElysiumTheme.h"
+#include <QFile>
 #include "ElysiumTokens.h"
 
 #include <QGuiApplication>
@@ -220,7 +221,7 @@ QLabel:disabled { color: @muted@; }
 
 /* ---- Cards / groups ---- */
 QGroupBox { background: @glass@; border: 1px solid @glassBorder@; border-radius: @rMd@; margin-top: 16px; padding: @groupPadY@ @groupPadX@ @groupPadBot@ @groupPadX@; }
-QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: 14px; padding: 0 6px; color: @accent@; font-weight: 500; }
+QGroupBox::title { subcontrol-origin: margin; subcontrol-position: top left; left: 14px; padding: 0 6px; color: @text@; font-weight: 600; }
 QFrame#elysiumCard, QFrame[card="true"] { background: @surface@; border: 1px solid @border@; border-radius: @rMd@; }
 
 /* ---- Buttons ---- */
@@ -320,11 +321,6 @@ QDockWidget { titlebar-close-icon: none; }
 QDockWidget::title { background: @rail@; padding: 6px; }
 
 /* ---- Main window: detail panel on the right, news strip at the bottom ---- */
-QToolBar#instanceToolBar { background: @bg@; border: none; padding: 18px 16px; spacing: 8px; }
-QToolBar#instanceToolBar QToolButton { background: transparent; border: none; text-align: left; padding: 11px 18px; border-radius: @rLg@; color: @text@; }
-QToolBar#instanceToolBar QToolButton:hover { background: @surface@; }
-QToolBar#instanceToolBar QToolButton:disabled { color: @muted@; background: transparent; }
-QToolBar#instanceToolBar::separator { background: transparent; height: 10px; }
 EditableLabel, EditableLabel QLabel { padding: 6px 4px; font-size: 16px; font-weight: 400; border: none; background: transparent; }
 QToolButton#changeIconButton { background: @surface@; border: none; border-radius: @rLg@; padding: 18px; }
 QToolButton#changeIconButton:hover { background: @surfaceHi@; }
@@ -360,12 +356,12 @@ QHeaderView::section { background: @frost@; }
 QGroupBox { background: @frost@; border: 1px solid @frostEdge@; }
 QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @frost@; border: 1px solid @frostEdge@; }
 QListView#pageSidebar { background: @frost@; border: 1px solid @frostEdge@; }
-QListView#pageSidebar::item:selected, QListView#pageSidebar::item:selected:active, QListView#pageSidebar::item:selected:!active { background: rgba(255,255,255,48); border: 1px solid rgba(255,255,255,44); color: @text@; font-weight: 600; }
+QListView#pageSidebar::item:selected, QListView#pageSidebar::item:selected:active, QListView#pageSidebar::item:selected:!active { background: transparent; border: 1px solid transparent; color: @text@; font-weight: 600; }
 QListView#pageSidebar::item:hover:!selected { background: rgba(255,255,255,26); border: 1px solid transparent; }
 QListView#pageSidebar::item { border: 1px solid transparent; padding: @sidePadY@ @sidePadX@; }
 QFrame#elysiumCard, QFrame[card="true"] { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rLg@; }
-QToolBar { background: transparent; }
-QToolBar QToolButton { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rSm@; padding: 8px 12px; }
+QToolBar { background: transparent; spacing: 3px; padding: 2px 0; }
+QToolBar QToolButton { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rSm@; padding: 5px 12px; }
 QToolBar QToolButton:hover { background: @frostHi@; border-color: @accent@; }
 QToolBar QToolButton:disabled { background: transparent; border-color: transparent; color: @muted@; }
 QToolBar QToolButton:checked, QToolBar QToolButton:pressed { background: @selBg@; color: @text@; }
@@ -465,6 +461,22 @@ QPushButton#toastAction:hover { background: @text@; color: @surface@; }
 QPushButton#toastClose { background: transparent; border: 1px solid transparent; color: @muted@; font-size: 15px; padding: 0; min-width: 22px; max-width: 22px; min-height: 22px; max-height: 22px; border-radius: 11px; }
 QPushButton#toastClose:hover { background: @surfaceHi@; color: @text@; }
 QFrame#glassCard, QFrame#detailCard, QFrame#emptyCard { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rLg@; }
+
+/* ---- Elysium final overrides ---- */
+/* Qt scores a descendant selector by its subject only, so a rule like
+   "QToolBar QToolButton" ties with the plain frost rules and the later one wins.
+   Anything that has to beat the frost block lives here, at the end.
+   The instance pages' action columns are WideBar toolbars; WideBar tags its
+   buttons with the "widebar" property, so we can match them directly. */
+QToolBar#toolBar, QToolBar#actionsToolbar { background: transparent; border: none; padding: 10px 8px; spacing: 2px; }
+QToolBar#toolBar::separator, QToolBar#actionsToolbar::separator { background: @frostEdge@; height: 1px; margin: 5px 8px; }
+QToolButton[widebar="true"] { background: @frost@; border: 1px solid transparent; border-radius: @rSm@; padding: 4px 12px; min-height: 0px; color: @text@; }
+QToolButton[widebar="true"]:hover { background: @frostHi@; border-color: @frostEdge@; }
+QToolButton[widebar="true"]:pressed { background: @frostHi@; border-color: @frostEdge@; }
+QToolButton[widebar="true"]:checked { background: @selBg@; border-color: @frostEdge@; }
+QToolButton[widebar="true"]:disabled { background: transparent; color: @muted@; border-color: transparent; }
+QToolBar QToolButton { padding: 4px 12px; min-height: 0px; }
+QToolButton#qt_toolbar_ext_button { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rSm@; }
 )QSS";
     QString s = QString::fromUtf8(tmpl);
     auto sub = [&s](const char* token, const QColor& c) { s.replace(QString("@%1@").arg(token), c.name()); };
@@ -524,5 +536,10 @@ QFrame#glassCard, QFrame#detailCard, QFrame#emptyCard { background: @frost@; bor
     sub("accentText", p.accentText);
     sub("accent", p.accent);
     sub("danger", p.danger);
+    if (qEnvironmentVariableIsSet("ELYSIUM_DUMP_QSS")) {
+        QFile f(QString::fromLocal8Bit(qgetenv("ELYSIUM_DUMP_QSS")));
+        if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+            f.write(s.toUtf8());
+    }
     return s;
 }
