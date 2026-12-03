@@ -84,6 +84,7 @@ class NewInstanceDialog : public QDialog, public BasePageProvider {
    public slots:
     void accept() override;
     void reject() override;
+    void keyPressEvent(QKeyEvent* event) override;
 
    private slots:
     void iconClicked();

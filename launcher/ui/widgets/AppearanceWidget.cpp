@@ -35,6 +35,7 @@
  */
 
 #include "AppearanceWidget.h"
+#include "ui/widgets/EdgeFilter.h"
 #include <QCheckBox>
 #include <QColorDialog>
 #include "ui_AppearanceWidget.h"
@@ -323,6 +324,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             for (const auto& pair : QList<QPair<QString, QString>>{ { tr("Compact"), "compact" }, { tr("Cozy"), "cozy" }, { tr("Roomy"), "roomy" } }) {
                 auto* b = new QPushButton(pair.first, segWrap);
                 b->setObjectName("segBtn");
+                EdgeFilter::apply(b, 6, QColor(255, 255, 255, 0));
                 b->setMinimumWidth(70);
                 b->setCheckable(true);
                 b->setCursor(Qt::PointingHandCursor);

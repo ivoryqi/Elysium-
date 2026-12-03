@@ -73,6 +73,7 @@ class InstanceView : public QAbstractItemView {
     virtual void scrollContentsBy(int dx, int dy) override;
     virtual void scrollTo(const QModelIndex& index, ScrollHint hint = EnsureVisible) override;
 
+    void keyPressEvent(QKeyEvent* event) override;
     virtual QModelIndex moveCursor(CursorAction cursorAction, Qt::KeyboardModifiers modifiers) override;
 
     virtual QRegion visualRegionForSelection(const QItemSelection& selection) const override;

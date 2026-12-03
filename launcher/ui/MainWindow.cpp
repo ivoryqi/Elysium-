@@ -620,6 +620,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
     // Create the instance list widget
     {
         view = new InstanceView(ui->centralWidget);
+        view->setFocusPolicy(Qt::StrongFocus);
 
         view->setSelectionMode(QAbstractItemView::SingleSelection);
         // FIXME: leaks ListViewDelegate
@@ -1138,6 +1139,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             ui->horizontalLayout->addWidget(splitWrap, 1);
             // ---- Elysium: persistent sidebar ----
             m_sidebar = new Sidebar(ui->centralWidget);
+            QWidget::setTabOrder(view, m_sidebar);  // grid first, then the rail
             ui->horizontalLayout->insertWidget(0, m_sidebar);
             // The sidebar is the only navigation now: the old icon rail stays hidden from the first
             // paint, not just after the first page switch, which is how it leaked into a fresh run.

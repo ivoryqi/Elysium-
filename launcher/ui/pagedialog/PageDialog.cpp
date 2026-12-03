@@ -18,6 +18,7 @@
  */
 
 #include "PageDialog.h"
+#include "ui/widgets/EdgeFilter.h"
 
 #include <QDialogButtonBox>
 #include <QKeyEvent>
@@ -96,6 +97,12 @@ class SwitchStyle : public QProxyStyle {
         const qreal x = on ? r.right() - d - 2 : r.left() + 2;
         p->setBrush(on ? QColor(23, 24, 26) : QColor(255, 255, 255));
         p->drawEllipse(QRectF(x, r.top() + 2, d, d));
+        if (o->state & State_HasFocus) {
+            // keyboard focus ring hugging the track
+            p->setPen(QPen(QColor(255, 255, 255, 150), 2));
+            p->setBrush(Qt::NoBrush);
+            p->drawRoundedRect(r.adjusted(-2, -2, 2, 2), (r.height() + 4) / 2, (r.height() + 4) / 2);
+        }
         p->restore();
     }
 };
@@ -329,6 +336,7 @@ void PageDialog::useOneScroll()
                     for (int i = 0; i < rbs.size(); ++i) {
                         auto* b = new QPushButton(rbs[i]->text().remove('&'), seg);
                         b->setObjectName("segBtn");
+                EdgeFilter::apply(b, 6, QColor(255, 255, 255, 0));
                         b->setCheckable(true);
                         b->setChecked(rbs[i]->isChecked());
                         b->setCursor(Qt::PointingHandCursor);

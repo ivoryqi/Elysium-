@@ -8,6 +8,7 @@
 #include "ToggleSwitch.h"
 
 #include <QApplication>
+#include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPropertyAnimation>
@@ -16,7 +17,7 @@ ToggleSwitch::ToggleSwitch(QWidget* parent) : QWidget(parent)
 {
     setFixedSize(38, 22);
     setCursor(Qt::PointingHandCursor);
-    setFocusPolicy(Qt::NoFocus);
+    setFocusPolicy(Qt::StrongFocus);
     m_anim = new QPropertyAnimation(this, "position", this);
     m_anim->setDuration(140);
     m_anim->setEasingCurve(QEasingCurve::OutCubic);
@@ -46,6 +47,17 @@ void ToggleSwitch::setChecked(bool on, bool animate)
     update();
 }
 
+void ToggleSwitch::keyPressEvent(QKeyEvent* event)
+{
+    if (event->key() == Qt::Key_Space || event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) {
+        setChecked(!m_on);
+        emit toggled(m_on);
+        event->accept();
+        return;
+    }
+    QWidget::keyPressEvent(event);
+}
+
 void ToggleSwitch::mouseReleaseEvent(QMouseEvent* event)
 {
     if (event->button() == Qt::LeftButton && rect().contains(event->pos())) {
@@ -71,4 +83,10 @@ void ToggleSwitch::paintEvent(QPaintEvent*)
     p.setPen(Qt::NoPen);
     p.setBrush(m_on ? QColor(23, 24, 26) : QColor(237, 237, 239));
     p.drawEllipse(knobRect);
+
+    if (hasFocus()) {  // visible focus: a second, brighter ring around the track
+        p.setPen(QPen(QColor(255, 255, 255, 120), 1.4));
+        p.setBrush(Qt::NoBrush);
+        p.drawRoundedRect(track.adjusted(-1.5, -1.5, 1.5, 1.5), (track.height() + 3.0) / 2.0, (track.height() + 3.0) / 2.0);
+    }
 }

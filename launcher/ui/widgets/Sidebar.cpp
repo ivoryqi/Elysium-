@@ -11,6 +11,7 @@
 #include <QLabel>
 #include <QPainter>
 #include <QPainterPath>
+#include <QKeyEvent>
 #include <QPushButton>
 #include <QVBoxLayout>
 
@@ -252,6 +253,29 @@ void Sidebar::section(const QString& label)
     });
 }
 
+bool Sidebar::eventFilter(QObject* watched, QEvent* event)
+{
+    // Up/Down between the rail items, wherever the focus currently sits inside one.
+    if (event->type() == QEvent::KeyPress) {
+        auto* key = static_cast<QKeyEvent*>(event);
+        if (key->key() == Qt::Key_Up || key->key() == Qt::Key_Down) {
+            QList<QPushButton*> rows;
+            for (auto* b : m_items)
+                if (b->isVisible() && b->isEnabled())
+                    rows.append(b);
+            if (!rows.isEmpty()) {
+                int i = rows.indexOf(qobject_cast<QPushButton*>(watched));
+                if (i >= 0) {
+                    i = (i + (key->key() == Qt::Key_Down ? 1 : rows.size() - 1)) % rows.size();
+                    rows[i]->setFocus(Qt::TabFocusReason);
+                    return true;
+                }
+            }
+        }
+    }
+    return QWidget::eventFilter(watched, event);
+}
+
 QPushButton* Sidebar::item(const QString& id, const QString& text, bool needsInstance)
 {
     auto* b = new QPushButton(text, this);
@@ -268,6 +292,7 @@ QPushButton* Sidebar::item(const QString& id, const QString& text, bool needsIns
     m_items.insert(id, b);
     if (needsInstance)
         m_instanceItems.append(b);
+    b->installEventFilter(this);
     connect(b, &QPushButton::clicked, this, [this, id] { emit navigate(id); });
     return b;
 }

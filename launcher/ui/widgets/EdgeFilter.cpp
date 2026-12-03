@@ -72,8 +72,12 @@ class EdgeOverlay : public QWidget {
             if (b->isDown())
                 strength = 2.2;
         }
-        if (host->hasFocus())
+        if (host->hasFocus()) {
             strength = qMax(strength, 2.6);  // doubles as the visible focus ring
+            edge.setAlpha(qMax(edge.alpha(), 110));
+            if (host->objectName() == "primaryPill")
+                edge = QColor(0, 0, 0, 150);  // a light ring is invisible on the white primary pill
+        }
         if (host->underMouse())
             strength = qMax(strength, 1.3);
         edge.setAlpha(qMin(255, int(edge.alpha() * strength)));
@@ -189,6 +193,10 @@ void autoAttach(QWidget* w)
         return;
     }
     if (qobject_cast<QPushButton*>(w)) {
+        if (name == "primaryPill") {
+            EdgeFilter::apply(w, 14, dark ? QColor(255, 255, 255, 24) : QColor(0, 0, 0, 22));
+            return;
+        }
         if (name == "ghostPill") {
             EdgeFilter::apply(w, 17, dark ? QColor(255, 255, 255, 56) : QColor(0, 0, 0, 50));
             return;

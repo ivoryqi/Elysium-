@@ -16,6 +16,7 @@
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+#include <QFile>
 #include "SheetOverlay.h"
 #include "BlurUtil.h"
 #include <QApplication>
@@ -172,6 +173,7 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
     // on top of each other.
     auto* scroll = new QScrollArea(overlay);
     scroll->setObjectName("sheetScroll");
+    scroll->setFocusPolicy(Qt::NoFocus);  // Tab moves between real controls; the sheet scrolls with the wheel
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setWidgetResizable(true);
     scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -221,6 +223,45 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
     overlay->raise();
     dialog->show();
     dialog->setFocus();
+
+    // The sheet is modal by convention, but it lives inside the main window's focus chain,
+    // so Tab would otherwise wander through the (covered) background widgets forever. Walk
+    // the chain for the dialog's own focusable widgets and wrap it: Tab on the last one
+    // returns to the first, and any widget whose natural next leaves the dialog is pinned
+    // back to the first as well. Shift+Tab wraps through the same link.
+    QWidget* first = nullptr;
+    QWidget* last = nullptr;
+    QWidget* w = dialog;
+    while ((w = w->nextInFocusChain()) != dialog) {
+        if (!dialog->isAncestorOf(w))
+            continue;
+        if (w->focusPolicy() == Qt::NoFocus || !w->isEnabled() || w->isHidden())
+            continue;
+        if (!first)
+            first = w;
+        if (last && w->nextInFocusChain() && !dialog->isAncestorOf(w->nextInFocusChain()))
+            QWidget::setTabOrder(w, first);  // chain leak back into the background
+        last = w;
+    }
+    if (first && last && first != last)
+        QWidget::setTabOrder(last, first);
+
+    // Tab containment: the sheet is modal by convention but lives in the main window's
+    // focus chain, so Qt's own traversal leaks into the covered background. Intercept
+    // Tab/Backtab application-wide while the sheet is up and walk the chain to the next
+    // widget that belongs to the dialog, wrapping around inside it.
+    qApp->installEventFilter(overlay);
+
+    // DIAG: focus tracer
+    if (qEnvironmentVariableIsSet("ELYSIUM_DEBUG_FOCUS")) {
+        QObject::connect(qApp, &QApplication::focusChanged, overlay, [](QWidget*, QWidget* now) {
+            QFile f("/tmp/focus.log");
+            if (f.open(QIODevice::Append)) {
+                f.write(now ? (QString::fromLatin1(now->metaObject()->className()) + "#" + now->objectName() + "\n").toUtf8()
+                            : "(null)\n");
+            }
+        });
+    }
 }
 
 int SheetOverlay::run(QDialog* dialog, QWidget* host)
@@ -302,6 +343,33 @@ void SheetOverlay::paintEvent(QPaintEvent*)
 
 bool SheetOverlay::eventFilter(QObject* watched, QEvent* event)
 {
+    // Application-level pass: filters installed on qApp are called with the event's receiver,
+    // not with qApp. The overlay itself is only installed on m_host, m_dialog and qApp, so any
+    // other watched object means this call came through the application filter chain.
+    if (watched != m_host && watched != m_dialog && event->type() == QEvent::KeyPress && m_dialog && m_dialog->isVisible()) {
+        auto* key = static_cast<QKeyEvent*>(event);
+        if (key->key() == Qt::Key_Tab || key->key() == Qt::Key_Backtab) {
+            const bool fwd = key->key() == Qt::Key_Tab;
+            QWidget* fw = QApplication::focusWidget();
+            if (fw && fw != m_dialog && !m_dialog->isAncestorOf(fw)) {
+                m_dialog->setFocus();  // focus escaped to the background; pull it back
+                return true;
+            }
+            QWidget* cand = fw ? fw : m_dialog;
+            for (int i = 0; i < 500; ++i) {
+                cand = fwd ? cand->nextInFocusChain() : cand->previousInFocusChain();
+                if (!cand || cand == fw)
+                    break;
+                if (cand == m_dialog || !m_dialog->isAncestorOf(cand))
+                    continue;
+                if (cand->focusPolicy() == Qt::NoFocus || !cand->isEnabled() || !cand->isVisibleTo(m_dialog))
+                    continue;
+                cand->setFocus();
+                return true;
+            }
+            return true;  // nothing else inside; swallow
+        }
+    }
     if (watched == m_host && event->type() == QEvent::Resize) {
         setGeometry(m_host->rect());
         update();  // the snapshot is stretched to the new size

@@ -34,6 +34,7 @@ class Sidebar : public QWidget {
     void accountMenuRequested();
 
    protected:
+    bool eventFilter(QObject* watched, QEvent* event) override;
     void paintEvent(QPaintEvent* event) override;
     void changeEvent(QEvent* event) override;
 

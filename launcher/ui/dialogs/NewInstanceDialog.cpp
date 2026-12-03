@@ -145,6 +145,7 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
     for (int i = 0; i < kStepCount; ++i) {
         auto* row = new QWidget(rail);
         row->setObjectName("wizStep");
+        row->setFocusPolicy(Qt::StrongFocus);
         row->setProperty("stepIndex", i);
         row->setCursor(Qt::PointingHandCursor);
         row->setFixedHeight(36);
@@ -195,7 +196,7 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
     connect(m_backButton, &QPushButton::clicked, this, [this] { goToStep(m_step - 1); });
     m_nextButton = new QPushButton(tr("Next"), body);
     m_nextButton->setObjectName("primaryPill");
-    EdgeFilter::apply(m_nextButton, 15, QColor(255, 255, 255, 0));
+    EdgeFilter::apply(m_nextButton, 15, QColor(255, 255, 255, 24));
     m_nextButton->setDefault(true);
     m_nextButton->setAutoDefault(true);
     connect(m_nextButton, &QPushButton::clicked, this, &NewInstanceDialog::stepForward);
@@ -240,6 +241,7 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
         auto* page = visiblePages.at(i);
         auto* button = new QPushButton(page->icon(), page->displayName(), sourcePanel);
         button->setObjectName("srcRow");
+        EdgeFilter::apply(button, 8, QColor(255, 255, 255, 0));
         button->setProperty("first", i == 0);
         button->setProperty("last", i == visiblePages.size() - 1);
         button->setIconSize(QSize(18, 18));
@@ -458,6 +460,21 @@ void NewInstanceDialog::refreshReview()
     m_reviewVersion->setText(version.isEmpty() ? QStringLiteral("-") : version);
 }
 
+void NewInstanceDialog::keyPressEvent(QKeyEvent* event)
+{
+    if (event->key() == Qt::Key_PageUp && m_step > 0) {
+        goToStep(m_step - 1);
+        event->accept();
+        return;
+    }
+    if (event->key() == Qt::Key_PageDown && m_step < 3) {
+        stepForward();
+        event->accept();
+        return;
+    }
+    QDialog::keyPressEvent(event);
+}
+
 void NewInstanceDialog::reject()
 {
     // This is just so that the pages get the close() call and can react to it, if needed.
@@ -668,7 +685,10 @@ bool NewInstanceDialog::eventFilter(QObject* watched, QEvent* event)
         m_nameFieldSelectedOnce = true;
         QTimer::singleShot(0, m_instNameTextBox, &QLineEdit::selectAll);
     }
-    if (event->type() == QEvent::MouseButtonRelease) {
+    if (event->type() == QEvent::MouseButtonRelease
+        || (event->type() == QEvent::KeyPress
+            && (static_cast<QKeyEvent*>(event)->key() == Qt::Key_Return || static_cast<QKeyEvent*>(event)->key() == Qt::Key_Enter
+                || static_cast<QKeyEvent*>(event)->key() == Qt::Key_Space))) {
         auto* row = qobject_cast<QWidget*>(watched);
         if (row && row->objectName() == QStringLiteral("wizStep")) {
             const int target = row->property("stepIndex").toInt();

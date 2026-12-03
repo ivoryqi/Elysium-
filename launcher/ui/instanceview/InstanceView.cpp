@@ -835,6 +835,38 @@ QRegion InstanceView::visualRegionForSelection(const QItemSelection& selection) 
     return region;
 }
 
+void InstanceView::keyPressEvent(QKeyEvent* event)
+{
+    // macOS outline habit: Left on an expanded group collapses it, Right on a collapsed one
+    // expands it. Only when the cursor sits at the group's first column, so arrow navigation
+    // between cards is untouched.
+    if (event->key() == Qt::Key_Left || event->key() == Qt::Key_Right) {
+        const auto idx = currentIndex();
+        if (idx.isValid()) {
+            if (auto* cat = category(idx)) {
+                const bool atRowStart = cat->positionOf(idx).first == 0;
+                if (event->key() == Qt::Key_Left && atRowStart && !cat->collapsed) {
+                    cat->collapsed = true;
+                    emit groupStateChanged(cat->text, true);
+                    updateGeometries();
+                    viewport()->update();
+                    event->accept();
+                    return;
+                }
+                if (event->key() == Qt::Key_Right && cat->collapsed) {
+                    cat->collapsed = false;
+                    emit groupStateChanged(cat->text, false);
+                    updateGeometries();
+                    viewport()->update();
+                    event->accept();
+                    return;
+                }
+            }
+        }
+    }
+    QAbstractItemView::keyPressEvent(event);
+}
+
 QModelIndex InstanceView::moveCursor(QAbstractItemView::CursorAction cursorAction, Qt::KeyboardModifiers modifiers)
 {
     auto current = currentIndex();
