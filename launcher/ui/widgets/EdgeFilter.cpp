@@ -30,7 +30,10 @@
 #include <QListView>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QTabBar>
+#include <QTabWidget>
 #include <QTableView>
+#include <QToolButton>
 #include <QTextEdit>
 #include <QTreeView>
 #include <QWidget>
@@ -79,11 +82,18 @@ class EdgeOverlay : public QWidget {
         if (edge.alpha() == 0)
             return;
 
+        QRectF edgeRect = QRectF(rect());
+        if (auto* tw = qobject_cast<QTabWidget*>(host)) {
+            // Only the pane gets the edge; the tab bar row stays open.
+            if (auto* bar = tw->findChild<QTabBar*>())
+                edgeRect.setTop(bar->geometry().bottom() - 1.0);
+        }
+        const bool dashed = host->property("elysiumDashed").toBool();
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing, true);
-        p.setPen(QPen(edge, 1));
+        p.setPen(QPen(edge, dashed ? 2 : 1, dashed ? Qt::DashLine : Qt::SolidLine));
         p.setBrush(Qt::NoBrush);
-        p.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), radius, radius);
+        p.drawRoundedRect(edgeRect.adjusted(0.5, 0.5, -0.5, -0.5), radius, radius);
     }
 };
 
@@ -160,6 +170,21 @@ void autoAttach(QWidget* w)
             EdgeFilter::apply(w, 16, glass);
             return;
         }
+        EdgeFilter::apply(w, 10, glass);
+        return;
+    }
+    if (name == "dropCard") {
+        w->setProperty("elysiumDashed", true);
+        EdgeFilter::apply(w, 22, field);
+        return;
+    }
+    if (qobject_cast<QTabWidget*>(w)) {
+        if (hasAncestorNamed(w, "pageCard"))
+            return;
+        EdgeFilter::apply(w, 16, glass);
+        return;
+    }
+    if (qobject_cast<QToolButton*>(w) && hasAncestorNamed(w, "instanceToolBar")) {
         EdgeFilter::apply(w, 10, glass);
         return;
     }

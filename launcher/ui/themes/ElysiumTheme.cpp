@@ -439,8 +439,8 @@ QToolBar#mainToolBar { background: @glass@; border: none; border-radius: @rLg@; 
 QToolBar#mainToolBar QToolButton { border-radius: @rLg@; padding: 10px 8px; }
 QToolBar#mainToolBar QToolButton:hover { background: @bg@; }
 QToolBar#instanceToolBar { background: @bg@; border-left: 1px solid @border@; padding: 12px; spacing: 6px; }
-QToolBar#instanceToolBar QToolButton { background: @surface@; border: 1px solid @border@; border-radius: @rSm@; padding: 9px 14px; }
-QToolBar#instanceToolBar QToolButton:hover { background: @surfaceHi@; border-color: @accent@; }
+QToolBar#instanceToolBar QToolButton { background: @surface@; border: none; border-radius: @rSm@; padding: 9px 14px; }
+QToolBar#instanceToolBar QToolButton:hover { background: @surfaceHi@; }
 QToolBar#instanceToolBar QToolButton:disabled { color: @muted@; background: @bg@; }
 
 /* ---- Inputs ---- */
@@ -464,7 +464,7 @@ QHeaderView::section { background: @bg@; color: @muted@; border: none; border-bo
 QTableCornerButton::section { background: @bg@; border: none; }
 
 /* ---- Tabs ---- */
-QTabWidget::pane { border: 1px solid @glassBorder@; border-radius: @rMd@; top: -1px; background: @glass@; }
+QTabWidget::pane { border: none; border-radius: @rMd@; top: -1px; background: @glass@; }
 QTabBar { background: transparent; }
 /* macOS tab view reads as quiet segments: a soft pill for the selected tab, no underline. */
 QTabBar::tab { background: transparent; color: @muted@; padding: 6px 14px; margin: 2px 3px; border: 1px solid transparent; border-radius: @rXs@; }
@@ -561,7 +561,7 @@ QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QSpinBox, QDoubleSpinBox, QC
 QPlainTextEdit#logView { background: @logFill@; border: 1px solid @fieldEdge@; }
 QFrame#hairline { background: @border@; border: none; }
 QLineEdit:disabled, QSpinBox:disabled, QComboBox:disabled { background: transparent; }
-QTabWidget::pane { background: @frost@; border: 1px solid @frostEdge@; }
+QTabWidget::pane { background: @frost@; border: none; }
 QProgressBar { background: @frost@; border: 1px solid @frostEdge@; }
 QScrollBar::handle:vertical, QScrollBar::handle:horizontal { background: @frostHi@; border: 1px solid @frostEdge@; }
 QHeaderView::section { background: @tableHead@; border: none; border-bottom: 1px solid @pillEdge@; padding: 6px 10px; font-size: 12px; font-weight: 600; color: @muted@; }
@@ -718,7 +718,7 @@ QLabel#emptyStateTitle { font-family: "Crimson Pro", "Georgia", serif; font-size
 QLabel#emptyStateSub { font-size: 13px; color: @muted@; background: transparent; }
 QLabel#emptyTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 26px; font-weight: 300; }
 QWidget#dropOverlay { background: rgba(0,0,0,90); }
-QFrame#dropCard { background: @glassStrong@; border: 2px dashed @fieldEdge@; border-radius: @rLg@; }
+QFrame#dropCard { background: @glassStrong@; border: none; border-radius: @rLg@; }
 QLabel#dropTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 26px; font-weight: 300; }
 QFrame#commandCard { background: @cmdGlass@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
 QLineEdit#commandQuery { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rMd@; padding: 10px 16px; font-size: 15px; }
