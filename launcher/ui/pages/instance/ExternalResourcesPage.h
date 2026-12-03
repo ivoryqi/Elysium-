@@ -35,6 +35,9 @@ class ExternalResourcesPage : public QMainWindow, public BasePage {
     void retranslate() override;
 
    protected:
+    /// Elysium: the centred "nothing here yet" panel shown in place of an empty list.
+    QWidget* m_emptyState = nullptr;
+    QString m_emptyTitle;
     bool event(QEvent* ev) override;
     bool eventFilter(QObject* obj, QEvent* ev) override;
     bool listFilter(QKeyEvent* keyEvent);

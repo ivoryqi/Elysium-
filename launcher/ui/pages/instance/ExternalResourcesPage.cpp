@@ -38,6 +38,11 @@
 #include "ui/dialogs/CustomMessageBox.h"
 #include "ui_ExternalResourcesPage.h"
 
+#include <QGridLayout>
+#include <QLabel>
+#include <QTimer>
+#include <QVBoxLayout>
+
 #include "DesktopServices.h"
 #include "minecraft/mod/ResourceFolderModel.h"
 #include "ui/GuiUtil.h"
@@ -74,6 +79,43 @@ ExternalResourcesPage::ExternalResourcesPage(MinecraftInstance* instance, Resour
     }
 
     m_ui->treeView->installEventFilter(this);
+
+    // Elysium: an empty list is not an empty page. Say what belongs here, the way a macOS view
+    // does, instead of showing a blank table under a header row. The panel is a sibling of the
+    // view in the page grid, so it gets the same space and paints without fighting the viewport.
+    {
+        QWidget* host = m_ui->treeView->parentWidget();
+        auto* holder = new QWidget(host);
+        holder->setObjectName("emptyState");
+        auto* vl = new QVBoxLayout(holder);
+        vl->setContentsMargins(32, 32, 32, 32);
+        vl->setSpacing(6);
+        vl->addStretch(1);
+        auto* title = new QLabel(holder);
+        title->setObjectName("emptyStateTitle");
+        title->setAlignment(Qt::AlignCenter);
+        auto* sub = new QLabel(tr("Use the buttons beside the list to add one, or drag files in."), holder);
+        sub->setObjectName("emptyStateSub");
+        sub->setAlignment(Qt::AlignCenter);
+        sub->setWordWrap(true);
+        vl->addWidget(title);
+        vl->addWidget(sub);
+        vl->addStretch(1);
+        if (auto* grid = qobject_cast<QGridLayout*>(host->layout()))
+            grid->addWidget(holder, 2, 1, 1, 2);
+        holder->hide();
+        m_emptyState = holder;
+        auto refresh = [this, holder] {
+            const bool empty = m_filterModel->rowCount() == 0;
+            holder->setVisible(empty);
+            m_ui->treeView->setVisible(!empty);
+        };
+        connect(m_filterModel, &QAbstractItemModel::rowsInserted, this, [refresh] { refresh(); });
+        connect(m_filterModel, &QAbstractItemModel::rowsRemoved, this, [refresh] { refresh(); });
+        connect(m_filterModel, &QAbstractItemModel::modelReset, this, [refresh] { refresh(); });
+        connect(m_filterModel, &QAbstractItemModel::layoutChanged, this, [refresh] { refresh(); });
+        QTimer::singleShot(0, this, refresh);
+    }
     m_ui->treeView->sortByColumn(1, Qt::AscendingOrder);
     m_ui->treeView->setContextMenuPolicy(Qt::CustomContextMenu);
 
@@ -213,6 +255,12 @@ bool ExternalResourcesPage::listFilter(QKeyEvent* keyEvent)
 
 bool ExternalResourcesPage::event(QEvent* ev)
 {
+    // displayName() is virtual, so it is only safe to ask once the page is fully built and shown.
+    if (ev->type() == QEvent::Show && m_emptyState) {
+        m_emptyTitle = tr("No %1 yet").arg(displayName().toLower());
+        if (auto* title = m_emptyState->findChild<QLabel*>("emptyStateTitle"))
+            title->setText(m_emptyTitle);
+    }
     if (ev->type() == QEvent::StyleChange) {
         // NOTE: style can change minimum size
         m_ui->treeView->header()->resizeSection(0, 0);
