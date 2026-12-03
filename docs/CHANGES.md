@@ -154,3 +154,5 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Status dot morphs into a plain progress ring (arc sweep, spins when the total is unknown) while an instance task runs, and back when done. OutBack/OutCubic, instant under reduce-motion. Driven by ActivityTracker. Built and launched under xvfb idle; the ring itself not yet seen with a live task.
 
 - Downloads: live task cards above the file list (step list with the active step filled, slim straight bar, percent, detail line, Abort, Clear finished). Fed by ActivityTracker, which now records steps. ELYSIUM_DEMO_ACTIVITY=1 injects a fake entry for screenshots only.
+
+- Home hero: straight slim progress bar with the current step above the Play row while the selected instance is busy. No wave, no percent. Fed by ActivityTracker.

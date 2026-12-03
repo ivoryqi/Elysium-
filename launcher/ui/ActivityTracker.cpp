@@ -119,6 +119,7 @@ void ActivityTracker::injectDemo()
     Entry e;
     e.id = m_next++;
     e.title = QStringLiteral("Create Modpack: launch");
+    e.instanceId = qEnvironmentVariable("ELYSIUM_DEMO_ACTIVITY");
     e.steps = { "Resolve versions", "Fetch metadata", "Download libraries", "Download assets", "Launch" };
     e.status = e.steps[2];
     e.detail = QStringLiteral("fastutil-8.5.18.jar - 5.91 / 22.86 MiB - 125 KiB/s");

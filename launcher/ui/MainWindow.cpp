@@ -123,6 +123,7 @@
 #include "ui/widgets/AnimatedHero.h"
 #include <QLineEdit>
 #include <QPushButton>
+#include "ui/ActivityTracker.h"
 #include <QStackedWidget>
 #include <QVBoxLayout>
 #include <QDialog>
@@ -219,6 +220,62 @@ static QIcon elysiumSearchGlyph(const QColor& ink, int px = 18)
     p.end();
     return QIcon(pm);
 }
+
+/* Elysium: a straight slim bar on the Home hero while the selected instance is busy. No wave, no percent. */
+class HeroActivityBar : public QWidget {
+   public:
+    explicit HeroActivityBar(QWidget* parent) : QWidget(parent)
+    {
+        setFixedHeight(22);
+        setMaximumWidth(360);
+        hide();
+        connect(&ActivityTracker::instance(), &ActivityTracker::changed, this, [this] { sync(); });
+        if (qEnvironmentVariableIsSet("ELYSIUM_DEMO_ACTIVITY") && ActivityTracker::instance().entries().isEmpty())
+            ActivityTracker::instance().injectDemo();
+    }
+    void setInstance(const QString& id)
+    {
+        m_id = id;
+        sync();
+    }
+   protected:
+    void paintEvent(QPaintEvent*) override
+    {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(QColor(255, 255, 255, 215));
+        QFont f = font();
+        f.setPixelSize(11);
+        p.setFont(f);
+        p.drawText(QRect(0, 0, width(), 13), Qt::AlignLeft | Qt::AlignVCenter, m_text);
+        const QRectF bar(0, height() - 5, width(), 4);
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(255, 255, 255, 55));
+        p.drawRoundedRect(bar, 2, 2);
+        p.setBrush(QColor(255, 255, 255, 235));
+        const double v = m_v < 0 ? 0.25 : m_v;
+        p.drawRoundedRect(QRectF(0, bar.top(), qMax(4.0, width() * v), 4), 2, 2);
+    }
+   private:
+    void sync()
+    {
+        const double prog = ActivityTracker::instance().progressFor(m_id);
+        if (m_id.isEmpty() || prog < -1.5) {
+            hide();
+            return;
+        }
+        m_v = prog;
+        m_text = tr("Installing");
+        for (const auto& e : ActivityTracker::instance().entries())
+            if (e.state == ActivityTracker::State::Running && e.instanceId == m_id && !e.status.isEmpty())
+                m_text = e.status;
+        show();
+        update();
+    }
+    QString m_id, m_text;
+    double m_v = -1;
+};
+static HeroActivityBar* g_heroBar = nullptr;
 
 /* Elysium: the recent rows are buttons, so they have no activated() of their own. A double click
  * has to reach the same handler the instance grid uses. */
@@ -964,6 +1021,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             ho->addWidget(m_heroBigTitle);
             ho->addWidget(m_heroBigMeta);
             ho->addSpacing(14);
+            g_heroBar = new HeroActivityBar(m_heroCover);
+            ho->addWidget(g_heroBar);
             ho->addLayout(hb);
             heroRow->addWidget(m_heroCover, 3);
             auto* tileCol = new QVBoxLayout();
@@ -3671,6 +3730,8 @@ void MainWindow::updateHero()
                 }
                 if (m_heroBigPlay)
                     m_heroBigPlay->setEnabled(sel->canLaunch());
+                if (g_heroBar)
+                    g_heroBar->setInstance(sel->id());
             }
         }
     }
