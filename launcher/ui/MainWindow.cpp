@@ -1163,7 +1163,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 auto* column = new QWidget(ui->centralWidget);
                 auto* cv = new QVBoxLayout(column);
                 // vern: the top row sits 2px lower than it did
-                cv->setContentsMargins(0, 2, 0, 0);
+                cv->setContentsMargins(0, 10, 0, 0);
                 cv->setSpacing(0);
                 cv->addWidget(top);
                 auto* pages = new QWidget(column);
