@@ -112,7 +112,10 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
     const int cardWidth = qMin(host->width() - 64, std::max({ 560, dialog->sizeHint().width() + 2, dialog->minimumWidth() }));
     // Height follows the content when the content is short, so a small sheet does not sit in a
     // tall empty box, and is capped by the window so it never runs past the bottom edge.
-    const int contentHeight = std::max(dialog->sizeHint().height(), dialog->minimumHeight());
+    // A dialog whose content is a form reports a small size hint and a large minimum size hint; taking
+    // both means the card is never shorter than the content it has to show, and the sheet scrolls
+    // instead of clipping the last rows and the button row.
+    const int contentHeight = std::max({ dialog->sizeHint().height(), dialog->minimumSizeHint().height(), dialog->minimumHeight() });
     const int cardHeight = qBound(150, std::min(host->height() - 40, contentHeight + 8), 720);
     dialog->setMinimumWidth(cardWidth);
     dialog->setMaximumWidth(cardWidth);

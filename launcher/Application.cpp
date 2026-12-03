@@ -83,6 +83,7 @@
 #include "ui/dialogs/CustomMessageBox.h"
 
 #include "ui/pagedialog/PageDialog.h"
+#include "ui/widgets/SheetOverlay.h"
 
 #include "ui/themes/ThemeManager.h"
 #include "ui/themes/ElysiumTheme.h"
@@ -1785,12 +1786,26 @@ void Application::ShowGlobalSettings(class QWidget* parent, QString openPage)
     }
     m_globalSettingsProvider->setDialogTitle(tr("Settings"));
     emit globalSettingsAboutToOpen();
-    {
-        SettingsObject::Lock lock(APPLICATION->settings());
-        PageDialog dlg(m_globalSettingsProvider.get(), std::move(openPage), parent);
-        connect(&dlg, &PageDialog::applied, this, &Application::globalSettingsApplied);
-        dlg.exec();
+
+    // Settings is a sheet inside the launcher window, not a window of its own: as a separate window
+    // it sat over the launcher, taller than the display, with its own title bar and clipped rows.
+    QWidget* host = parent ? parent->window() : nullptr;
+    if (!host)
+        host = m_mainWindow;
+    auto* dlg = new PageDialog(m_globalSettingsProvider.get(), std::move(openPage), host);
+    connect(dlg, &PageDialog::applied, this, &Application::globalSettingsApplied);
+    if (!host) {
+        dlg->exec();
+        delete dlg;
+        return;
     }
+    // The settings file stays locked while the sheet is open, the way the modal call held it.
+    // Settings carries a lot of rows: give the card most of the window so the page fits and the
+    // Apply/Cancel row stays on screen instead of falling below the fold.
+    dlg->setMinimumHeight(qMin(host->height() - 120, 760));
+    auto* lock = new SettingsObject::Lock(APPLICATION->settings());
+    connect(dlg, &QDialog::finished, dlg, [lock] { delete lock; });
+    SheetOverlay::present(dlg, host);
 }
 
 MainWindow* Application::showMainWindow(bool minimized)
