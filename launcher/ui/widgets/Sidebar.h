@@ -31,9 +31,11 @@ class Sidebar : public QWidget {
 
    protected:
     void paintEvent(QPaintEvent* event) override;
+    void changeEvent(QEvent* event) override;
 
    private:
     void section(const QString& label);
+    void refreshIcons();
     QPushButton* item(const QString& id, const QString& text, bool needsInstance);
     QVBoxLayout* m_layout;
     QMap<QString, QPushButton*> m_items;

@@ -869,6 +869,9 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 auto* hello = new QLabel(tr("Welcome back"), left);
                 hello->setObjectName("homeTitle");
                 hv->addWidget(hello);
+                auto* helloSub = new QLabel(tr("Your instances, mods and packs, all in one place."), left);
+                helloSub->setObjectName("homeSub");
+                hv->addWidget(helloSub);
                 auto* recentLabel = new QLabel(tr("RECENT"), left);
                 recentLabel->setObjectName("monoLabel");
                 hv->addSpacing(6);
@@ -977,6 +980,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             ui->horizontalLayout->insertWidget(0, m_sidebar);
             // ---- Elysium: in-stack instance content pages (mods, packs, shaders, worlds) ----
             ContentHost* contentHost = nullptr;
+            QLabel* winTitle = nullptr;
             // ---- Elysium: compact top bar (search chip, contextual actions, account) ----
             {
                 auto* top = new QToolBar(tr("Top bar"), this);
@@ -1003,6 +1007,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 auto* sp = new QWidget(top);
                 sp->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
                 top->addWidget(sp);
+                // macOS-style toolbar title: centred, small, quiet
+                winTitle = new QLabel(tr("Home"), top);
+                winTitle->setObjectName("windowTitle");
+                winTitle->setAlignment(Qt::AlignCenter);
+                top->addWidget(winTitle);
+                auto* sp2 = new QWidget(top);
+                sp2->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+                top->addWidget(sp2);
                 auto topBtn = [top](const QString& text, const QString& name) {
                     auto* b = new QPushButton(text, top);
                     b->setObjectName(name);
@@ -1068,7 +1080,15 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             };
             connect(gridLink, &QPushButton::clicked, this, [this, applyMode] { applyMode(false); m_sidebar->setCurrent("instances"); });
             connect(gridBack, &QPushButton::clicked, this, [this, applyMode] { applyMode(true); m_sidebar->setCurrent("home"); });
-            connect(m_sidebar, &Sidebar::navigate, this, [this, applyMode, showContent](const QString& id) {
+            connect(m_sidebar, &Sidebar::navigate, this, [this, applyMode, showContent, winTitle](const QString& id) {
+                static const QMap<QString, QString> windowTitles = { { "home", tr("Home") },
+                                                                     { "instances", tr("Instances") },
+                                                                     { "mods", tr("Mods") },
+                                                                     { "resourcepacks", tr("Resource Packs") },
+                                                                     { "shaders", tr("Shader Packs") },
+                                                                     { "worlds", tr("Worlds") } };
+                if (windowTitles.contains(id))
+                    winTitle->setText(windowTitles.value(id));
                 if (id == "home") {
                     applyMode(true);
                     m_sidebar->setCurrent("home");
