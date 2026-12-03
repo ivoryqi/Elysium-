@@ -334,8 +334,11 @@ QGroupBox::title { subcontrol-origin: padding; subcontrol-position: top left; le
 QFrame#elysiumCard, QFrame[card="true"] { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rMd@; }
 
 /* ---- Buttons ---- */
-QPushButton, QToolButton { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rSm@; padding: @btnPadY@ @btnPadX@; min-height: @btnMinH@px; }
-QPushButton:hover, QToolButton:hover { background: @surfaceHi@; border-color: @accent@; }
+/* macOS separates a primary action by filling it, not by outlining everything. A hairline on every button
+   made Browse, Remove and OK look like the same rank, so secondary buttons are a flat tint and the accent
+   fill is the only thing that reads as primary. */
+QPushButton, QToolButton { background: @frost@; border: 1px solid transparent; border-radius: @rSm@; padding: @btnPadY@ @btnPadX@; min-height: @btnMinH@px; }
+QPushButton:hover, QToolButton:hover { background: @surfaceHi@; border-color: transparent; }
 QPushButton:pressed, QToolButton:pressed { background: @border@; }
 QPushButton:disabled, QToolButton:disabled { color: @muted@; background: @frost@; border-color: transparent; }
 QPushButton:default, QPushButton[primary="true"] { background: @accent@; color: @accentText@; border: 1px solid @accent@; font-weight: 500; }
@@ -454,11 +457,11 @@ QLabel#libraryCount { font-family: "Manrope", "DejaVu Sans"; font-size: 11px; fo
 QWidget#leftPane { background: transparent; border: none; }
 QWidget#sidebar { background: transparent; }
 /* ---- Frost pass: every control is translucent glass with a light edge ---- */
-QPushButton, QToolButton { background: @frost@; border: 1px solid @frostEdge@; }
-QPushButton:hover, QToolButton:hover { background: @frostHi@; border-color: @accent@; }
+QPushButton, QToolButton { background: @frost@; border: 1px solid transparent; }
+QPushButton:hover, QToolButton:hover { background: @frostHi@; border-color: transparent; }
 QPushButton:pressed, QToolButton:pressed { background: @frost@; }
 QPushButton:disabled, QToolButton:disabled { background: transparent; }
-QPushButton:default, QPushButton[primary="true"] { background: @accent@; border: 1px solid @frostEdge@; }
+QPushButton:default, QPushButton[primary="true"] { background: @accent@; border: 1px solid transparent; }
 QToolButton:checked { background: @accent@; }
 QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QSpinBox, QDoubleSpinBox, QComboBox, QDateTimeEdit, QKeySequenceEdit { background: @fieldFill@; border: 1px solid @fieldEdge@; }
 QPlainTextEdit#logView { background: @logFill@; border: 1px solid @fieldEdge@; }
@@ -564,9 +567,10 @@ QPushButton#dotActive { padding: 0; min-width: 0; min-height: 0; background: #ff
 QFrame#detailCard { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
 QFrame#detailCard QLabel { background: transparent; color: @text@; }
 QFrame#detailCard QLabel#pill { background: @bg@; border: 1px solid transparent; color: @muted@; border-radius: 13px; padding: 4px 12px; font-size: 10px; letter-spacing: 1px; font-family: "Manrope", "DejaVu Sans"; }
-QPushButton#pillLaunch { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: @rSm@; padding: 0 14px; min-height: 24px; max-height: 24px; font-size: 12px; font-weight: 600; }
-QPushButton#pillLaunch:hover { background: @primaryBg@; color: @primaryText@; }
-QPushButton#pillLaunch:disabled { background: @border@; color: @muted@; }
+QPushButton#pillLaunch { background: @frost@; color: @text@; border: 1px solid transparent; border-radius: @pill@; padding: 0 14px; min-height: 24px; max-height: 24px; font-size: 12px; font-weight: 500; }
+QPushButton#pillLaunch:hover { background: @surfaceHi@; }
+QPushButton#pillLaunch:pressed { background: @border@; }
+QPushButton#pillLaunch:disabled { background: @frost@; color: @muted@; }
 QPushButton#roundAction { min-width: 52px; max-width: 52px; min-height: 52px; max-height: 52px; background: @surfaceHi@; color: @text@; border: 1px solid @border@; border-radius: @rLg@; padding: 0; }
 QPushButton#roundAction:hover { background: @accent@; border-color: @accent@; }
 QPushButton#roundAction:disabled { color: @muted@; }

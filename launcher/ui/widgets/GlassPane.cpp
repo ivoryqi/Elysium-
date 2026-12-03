@@ -22,6 +22,7 @@
 GlassPane::GlassPane(QWidget* parent, int radius, bool frost) : QWidget(parent), m_radius(radius), m_frost(frost)
 {
     setAttribute(Qt::WA_NoSystemBackground, false);
+
 }
 
 void GlassPane::paintEvent(QPaintEvent*)
@@ -112,6 +113,18 @@ void GlassPane::paintEvent(QPaintEvent*)
             warm.setColorAt(1.0, QColor(255, 255, 255, 0));
         }
         p.fillRect(rect(), warm);
+    }
+
+    // Contact shadow, painted inside the card: a soft band under the bottom edge.
+    // Painted here rather than as a QGraphicsDropShadowEffect so it never leaks
+    // outside the pane and degrades cleanly with no compositor.
+    {
+        const double band = qMin<double>(height() * 0.26, 64.0);
+        QLinearGradient contact(QPointF(0, height() - band), QPointF(0, height()));
+        contact.setColorAt(0.0, QColor(0, 0, 0, 0));
+        contact.setColorAt(0.55, QColor(0, 0, 0, dark ? 22 : 12));
+        contact.setColorAt(1.0, QColor(0, 0, 0, dark ? 56 : 30));
+        p.fillRect(QRectF(0, height() - band, width(), band), contact);
     }
 
     // Inner hairline highlight along the top edge: the tell of a real material rather than a filled rect.

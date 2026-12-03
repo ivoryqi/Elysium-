@@ -944,7 +944,6 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             m_homeRecent = new QVBoxLayout();
             m_homeRecent->setSpacing(0);
             rv->addLayout(m_homeRecent);
-            softShadow(recentCard, 34, 10, 60);
             lvl->addWidget(recentCard);
             lvl->addStretch(1);
             sh->addWidget(left, 5);
