@@ -246,10 +246,9 @@ inline void PageViewDelegate::paint(QPainter* painter, const QStyleOptionViewIte
             // frosted pill, same language as the main sidebar's selected row
             const QPalette pal = QApplication::palette();
             const bool dark = pal.color(QPalette::Active, QPalette::Window).lightness() < 128;
-            QColor hi = pal.color(QPalette::Active, QPalette::Highlight);
-            hi.setAlpha(dark ? 0 : 60);
+            // Neutral frost lift, never the accent: the accent belongs to controls, not rows.
             painter->setPen(QPen(QColor(255, 255, 255, dark ? 46 : 200), 1));
-            painter->setBrush(dark ? QColor(255, 255, 255, 48) : hi);
+            painter->setBrush(dark ? QColor(255, 255, 255, 48) : QColor(0, 0, 0, 20));
             painter->drawPath(path);
             painter->restore();
         }

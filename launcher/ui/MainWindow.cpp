@@ -201,14 +201,14 @@ QString profileInUseFilter(const QString& profile, bool used)
 /* Elysium: the command chip carries a keyboard hint at its trailing edge. On a narrow window the
  * hint and the placeholder collide, so the hint is dropped before the label has to fight it. */
 /* Elysium: a thin outline magnifier, drawn so the collapsed search button needs no asset. */
-static QIcon elysiumSearchGlyph(const QColor& ink, int px = 16)
+static QIcon elysiumSearchGlyph(const QColor& ink, int px = 18)
 {
     QPixmap pm(px * 2, px * 2);
     pm.setDevicePixelRatio(2.0);
     pm.fill(Qt::transparent);
     QPainter p(&pm);
     p.setRenderHint(QPainter::Antialiasing);
-    QPen pen(ink, 1.6);
+    QPen pen(ink, 2.2);
     pen.setCapStyle(Qt::RoundCap);
     p.setPen(pen);
     const qreal s = px;
@@ -1019,7 +1019,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 
                 // the search pill keeps a real gutter from the sidebar edge
                 auto* lead = new QWidget(top);
-                lead->setFixedWidth(Tokens::topBarPadX);
+                lead->setFixedWidth(14);
                 top->addWidget(lead);
                 auto* chip = new QPushButton(top);
                 chip->setObjectName("topSearch");
@@ -1852,12 +1852,17 @@ void MainWindow::updateTopSearch()
     // pre-theme window colour, which made the magnifier white on the white light-theme tile.
     const QString themeId = APPLICATION->settings()->get("ApplicationTheme").toString();
     const bool dark = !themeId.endsWith("-light");
-    QColor ink = dark ? QColor(255, 255, 255) : QColor(29, 29, 31);
+    QColor ink = dark ? QColor(255, 255, 255) : QColor(0, 0, 0);
     ink.setAlpha(255);
     m_topSearch->setIcon(elysiumSearchGlyph(ink));
-    m_topSearch->setIconSize(QSize(16, 16));
+    m_topSearch->setIconSize(QSize(18, 18));
     m_topSearch->setText(QString());
     m_topSearch->setFixedSize(30, 30);
+    if (m_sidebar) {
+        const QPoint tile = m_topSearch->mapTo(this, QPoint(0, 0));
+        const int gap = tile.x() - (m_sidebar->mapTo(this, QPoint(0, 0)).x() + m_sidebar->width());
+        qInfo() << "elysium search tile gap" << gap << "y" << tile.y() << "h" << m_topSearch->height();
+    }
 }
 
 void MainWindow::dropEvent(QDropEvent* event)
