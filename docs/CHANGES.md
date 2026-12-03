@@ -195,3 +195,5 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Settings: Accounts loses the table header, gains an ACCOUNTS caption and keeps the empty state inside the rounded list panel.
 - Settings: nested group boxes render as sub-sections without a second frame; row labels drop mnemonics and trailing colons.
 - Settings: overlay dim raised so the window behind the sheet reads as plain material, not a visible ghost.
+- Settings polish: Java Detect/Browse keep natural width; pinned Java installations moved out of the Java Installation panel into their own rounded panel.
+- Settings polish: Proxy address field expands with a compact port stepper; username/password fields expand full width like General's folder fields.

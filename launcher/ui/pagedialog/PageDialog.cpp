@@ -266,6 +266,21 @@ void PageDialog::useOneScroll()
                     cw->layout()->setContentsMargins(0, 0, 0, 0);
             }
         }
+        // A panel nested inside another becomes its own top-level panel right after it.
+        for (auto* gb : w->findChildren<QGroupBox*>()) {
+            QGroupBox* outer = nullptr;
+            QWidget* p = gb->parentWidget();
+            for (; p && p != w; p = p->parentWidget())
+                if ((outer = qobject_cast<QGroupBox*>(p)))
+                    break;
+            if (!outer)
+                continue;
+            auto* outerParent = outer->parentWidget();
+            auto* box = outerParent ? qobject_cast<QBoxLayout*>(outerParent->layout()) : nullptr;
+            if (!box)
+                continue;  // stays nested; the borderless sub-section style below covers it
+            box->insertWidget(box->indexOf(outer) + 1, gb);
+        }
         // Group boxes become soft grouped panels: hairline, generous radius, caption above.
         for (auto* gb : w->findChildren<QGroupBox*>()) {
             gb->setTitle(gb->title().toUpper());
@@ -459,10 +474,24 @@ void PageDialog::useOneScroll()
                         rl->addWidget(lab, 1);
                         rl->addWidget(cb);
                     } else {
+                        bool hasEdit = false, allButtons = true;
+                        for (auto* ww : rowWidgets) {
+                            hasEdit = hasEdit || qobject_cast<QLineEdit*>(ww);
+                            allButtons = allButtons && qobject_cast<QAbstractButton*>(ww);
+                        }
                         for (int i = 0; i < rowWidgets.size(); ++i) {
-                            if (i == 1 && rowWidgets.size() > 1 && qobject_cast<QLabel*>(rowWidgets[0]))
+                            QWidget* ww = rowWidgets[i];
+                            // label left, control right; a line edit takes the space between them
+                            if (i == 1 && rowWidgets.size() > 1 && qobject_cast<QLabel*>(rowWidgets[0]) && !hasEdit)
                                 rl->addStretch(1);
-                            rl->addWidget(rowWidgets[i]);
+                            rl->addWidget(ww, qobject_cast<QLineEdit*>(ww) ? 1 : 0);
+                        }
+                        if (allButtons) {
+                            // button rows (Detect/Browse) keep natural width, left aligned
+                            rl->addStretch(1);
+                            for (auto* ww : rowWidgets)
+                                if (auto* b = qobject_cast<QAbstractButton*>(ww))
+                                    b->setSizePolicy(QSizePolicy::Maximum, QSizePolicy::Fixed);
                         }
                         // mockup labels carry no mnemonic marker and no trailing colon
                         if (rowWidgets.size() > 1)
