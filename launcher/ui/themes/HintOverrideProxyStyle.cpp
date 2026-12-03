@@ -62,8 +62,9 @@ namespace {
 void paintElysiumChevron(const QStyleOption* option, QPainter* painter, QStyle::PrimitiveElement element)
 {
     const QRectF r = option->rect;
-    const qreal s = qMin(r.width(), r.height()) * 0.5;
-    if (s < 2)
+    // keep the chevron a constant, quiet size so combo and stepper arrows read the same
+    const qreal s = qMin(qMin(r.width(), r.height()) * 0.5, 6.0);
+    if (s < 2.5)
         return;
     QColor ink = option->palette.color(QPalette::ButtonText);
     if (!(option->state & QStyle::State_Enabled))
@@ -74,13 +75,13 @@ void paintElysiumChevron(const QStyleOption* option, QPainter* painter, QStyle::
     const QPointF c = r.center();
     QPainterPath p;
     if (element == QStyle::PE_IndicatorArrowDown) {
-        p.moveTo(c.x() - s, c.y() - s * 0.35);
-        p.lineTo(c.x(), c.y() + s * 0.45);
-        p.lineTo(c.x() + s, c.y() - s * 0.35);
+        p.moveTo(c.x() - s * 0.8, c.y() - s * 0.5);
+        p.lineTo(c.x(), c.y() + s * 0.55);
+        p.lineTo(c.x() + s * 0.8, c.y() - s * 0.5);
     } else if (element == QStyle::PE_IndicatorArrowUp) {
-        p.moveTo(c.x() - s, c.y() + s * 0.35);
-        p.lineTo(c.x(), c.y() - s * 0.45);
-        p.lineTo(c.x() + s, c.y() + s * 0.35);
+        p.moveTo(c.x() - s * 0.8, c.y() + s * 0.5);
+        p.lineTo(c.x(), c.y() - s * 0.55);
+        p.lineTo(c.x() + s * 0.8, c.y() + s * 0.5);
     } else if (element == QStyle::PE_IndicatorArrowLeft) {
         p.moveTo(c.x() + s * 0.35, c.y() - s);
         p.lineTo(c.x() - s * 0.45, c.y());
@@ -144,6 +145,55 @@ void paintElysiumMark(const QStyleOption* option, QPainter* painter, bool radio)
     painter->restore();
 }
 }  // namespace
+
+void HintOverrideProxyStyle::drawComplexControl(ComplexControl control,
+                                                const QStyleOptionComplex* option,
+                                                QPainter* painter,
+                                                const QWidget* widget) const
+{
+    if (control == CC_SpinBox) {
+        // Field and text from the base style, but no buttons: the stepper is two chevrons
+        // painted inside the field's right edge, the way a macOS number field reads.
+        QStyleOptionSpinBox opt;
+        opt.rect = option->rect;
+        opt.state = option->state;
+        opt.palette = option->palette;
+        opt.direction = option->direction;
+        opt.fontMetrics = option->fontMetrics;
+        opt.activeSubControls = option->activeSubControls;
+        opt.subControls = option->subControls & ~(SC_SpinBoxUp | SC_SpinBoxDown);
+        opt.buttonSymbols = QAbstractSpinBox::UpDownArrows;
+        opt.stepEnabled = QAbstractSpinBox::StepUpEnabled | QAbstractSpinBox::StepDownEnabled;
+        QProxyStyle::drawComplexControl(control, &opt, painter, widget);
+
+        const bool enabled = option->state & State_Enabled;
+        QColor ink = option->palette.color(QPalette::ButtonText);
+        ink.setAlpha(enabled ? 200 : 90);
+
+        const QRect r = option->rect;
+        const int cx = r.right() - 11;
+        const int cy = r.center().y();
+        const qreal hw = 3.6, hh = 2.2;
+        QPainterPath up;
+        up.moveTo(cx - hw, cy - hh - 1.0);
+        up.lineTo(cx, cy + hh - 1.0);
+        up.lineTo(cx + hw, cy - hh - 1.0);
+        QPainterPath down;
+        down.moveTo(cx - hw, cy - hh + 4.0);
+        down.lineTo(cx, cy + hh + 4.0);
+        down.lineTo(cx + hw, cy - hh + 4.0);
+
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        painter->setBrush(Qt::NoBrush);
+        painter->setPen(QPen(ink, 1.4, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        painter->drawPath(up);
+        painter->drawPath(down);
+        painter->restore();
+        return;
+    }
+    QProxyStyle::drawComplexControl(control, option, painter, widget);
+}
 
 void HintOverrideProxyStyle::drawPrimitive(PrimitiveElement element,
                                            const QStyleOption* option,

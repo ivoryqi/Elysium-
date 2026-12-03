@@ -275,7 +275,6 @@ QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QSpinBox:focus, QDoubleS
 QLineEdit:disabled, QSpinBox:disabled, QComboBox:disabled { color: @muted@; background: @bg@; }
 QComboBox::drop-down { border: none; width: 22px; }
 QComboBox QAbstractItemView { background: @popup@; border: 1px solid @glassBorder@; border-radius: @rSm@; padding: 4px; selection-background-color: @accent@; selection-color: @accentText@; outline: 0; }
-QSpinBox::up-button, QSpinBox::down-button, QDoubleSpinBox::up-button, QDoubleSpinBox::down-button { width: 18px; border: none; background: transparent; }
 
 /* ---- Lists / tables / trees ---- */
 QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @glass@; alternate-background-color: transparent; border: 1px solid @glassBorder@; border-radius: @rSm@; padding: 4px; gridline-color: @border@; }
@@ -400,6 +399,16 @@ QPushButton#tlZoom:hover { background: #1fae35; }
 QLabel#windowTitle { font-size: 13px; font-weight: 600; color: @muted@; background: transparent; }
 QMenu { background: @popup@; border: 1px solid @frostEdge@; }
 QComboBox QAbstractItemView { background: @popup@; border: 1px solid @frostEdge@; }
+
+/* ---- Quiet macOS control geometry: combos, steppers, progress, headers ---- */
+QComboBox { padding-right: 26px; }
+QComboBox::drop-down { subcontrol-origin: padding; subcontrol-position: center right; width: 26px; border: none; background: transparent; }
+QComboBox QAbstractItemView::item { padding: 5px 10px; border-radius: @rXs@; min-height: 20px; }
+QProgressBar { background: @frost@; border: none; border-radius: 4px; min-height: 8px; max-height: 8px; }
+QProgressBar::chunk { background: @accent@; border-radius: 4px; }
+QHeaderView::section { background: transparent; border: none; border-bottom: 1px solid @pillEdge@; padding: 8px 10px; font-size: 11px; font-weight: 600; color: @muted@; }
+QHeaderView::section:hover { color: @text@; }
+QTableView { gridline-color: transparent; }
 QLabel#homeTitle { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 40px; color: @text@; }
 QLabel#homeSub { font-size: 13px; color: @muted@; }
 QPushButton#homeRow, QPushButton#homeRowActive { background: transparent; border: 1px solid transparent; border-radius: 12px; text-align: left; min-height: 46px; }
@@ -409,10 +418,8 @@ QLabel#homeRowName { font-size: 14px; font-weight: 600; color: @text@; backgroun
 QPushButton#pillAction, QPushButton#heroGhostSmall, QPushButton#heroGhost { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 15px; min-height: 28px; max-height: 28px; color: @text@; font-size: 13px; font-weight: 500; }
 QPushButton#pillAction:hover, QPushButton#heroGhostSmall:hover, QPushButton#heroGhost:hover { background: @pillHover@; }
 QToolBar#topBar { background: transparent; border: none; spacing: 8px; padding: 10px 24px 0 24px; }
-QPushButton#topSearch { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rMd@; text-align: left; padding: 0 80px 0 14px; min-height: 32px; max-height: 32px; color: @text@; font-size: 13px; }
+QPushButton#topSearch { background: @frost@; border: 1px solid @frostEdge@; border-radius: 9px; padding: 0; min-width: 32px; max-width: 32px; min-height: 32px; max-height: 32px; }
 QPushButton#topSearch:hover { background: @frostHi@; }
-/* Collapsed to a bare magnifier on a narrow window: no text padding. */
-QPushButton#topSearch[compact="true"] { padding: 0; }
 QLabel#keyChip { font-family: "Manrope", "DejaVu Sans"; font-size: 9px; letter-spacing: 1px; color: @text@; background: rgba(255,255,255,26); border: 1px solid rgba(255,255,255,30); border-radius: @rSm@; padding: 2px 6px; }
 QPushButton#topAction { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 14px; min-height: 28px; max-height: 28px; font-size: 13px; font-weight: 500; color: @text@; }
 QPushButton#topAction:hover { background: @pillHover@; }

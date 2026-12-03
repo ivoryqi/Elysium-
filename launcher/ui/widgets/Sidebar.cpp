@@ -16,55 +16,20 @@
 
 namespace {
 
-/// Soft-tinted sidebar glyphs: each row keeps its own gentle hue, drawn as a filled,
-/// softly lit shape with a rounded stroke so the rail reads like a native coloured sidebar
-/// instead of a set of flat monochrome symbols.
-QColor hue(const QString& id, bool dark)
-{
-    struct Entry { const char* id; QRgb dark; QRgb light; };
-    static const Entry table[] = {
-        { "home", 0xff4c9bff, 0xff2e7ce0 },
-        { "instances", 0xffb07bff, 0xff8a5cd6 },
-        { "mods", 0xff4cd97b, 0xff2fa85c },
-        { "resourcepacks", 0xffffae45, 0xffd9822b },
-        { "shaders", 0xffff7da3, 0xffe05576 },
-        { "worlds", 0xff3fd0c4, 0xff1fa79c },
-        { "downloads", 0xff5ac8fa, 0xff2e9bc4 },
-        { "settings", 0xffa9a9b2, 0xff8a8a92 },
-        { "about", 0xffa9a9b2, 0xff8a8a92 },
-    };
-    for (const auto& e : table)
-        if (id == QLatin1String(e.id))
-            return QColor::fromRgba(dark ? e.dark : e.light);
-    return QColor::fromRgba(dark ? 0xffa9a9b2 : 0xff8a8a92);
-}
-
-QIcon glyph(const QString& id, const QColor& tint)
+/// Thin monochrome outline glyphs, drawn rather than loaded so they follow the theme text colour
+/// and read as native sidebar icons instead of full-colour artwork.
+QIcon glyph(const QString& id, const QColor& c)
 {
     QPixmap pm(32, 32);
     pm.fill(Qt::transparent);
     QPainter p(&pm);
     p.setRenderHint(QPainter::Antialiasing, true);
     p.scale(2, 2);
-
-    // soft vertical light: a touch brighter at the top, easing into the tint
-    QLinearGradient lit(0, 1, 0, 15);
-    QColor hi = tint.lighter(138);
-    hi.setAlpha(125);
-    QColor lo = tint.darker(122);
-    lo.setAlpha(62);
-    lit.setColorAt(0.0, hi);
-    lit.setColorAt(1.0, lo);
-    const QBrush fill(lit);
-
-    QColor ink = tint;
-    ink.setAlpha(246);
-    QPen pen(ink, 1.3);
+    QPen pen(c, 1.35);
     pen.setCapStyle(Qt::RoundCap);
     pen.setJoinStyle(Qt::RoundJoin);
-
-    const auto solid = [&] { p.setPen(pen); p.setBrush(fill); };
-    const auto open = [&] { p.setPen(pen); p.setBrush(Qt::NoBrush); };
+    p.setPen(pen);
+    p.setBrush(Qt::NoBrush);
 
     if (id == "home") {
         // a soft house: rounded shoulders on the roof line and a rounded door, matching the weight of the other rows
@@ -80,9 +45,7 @@ QIcon glyph(const QString& id, const QColor& tint)
         body.quadTo(12.4, 13.5, 11.8, 13.5);
         body.lineTo(4.2, 13.5);
         body.quadTo(3.6, 13.5, 3.6, 12.9);
-        solid();
         p.drawPath(body);
-        open();
         QPainterPath door;
         door.moveTo(6.5, 13.5);
         door.lineTo(6.5, 10.6);
@@ -92,21 +55,16 @@ QIcon glyph(const QString& id, const QColor& tint)
         door.lineTo(9.5, 13.5);
         p.drawPath(door);
     } else if (id == "instances") {
-        solid();
         for (int x : { 2.6, 8.6 })
             for (int y : { 2.6, 8.6 })
                 p.drawRoundedRect(QRectF(x, y, 4.8, 4.8), 1.4, 1.4);
     } else if (id == "mods") {
-        solid();
         p.drawRoundedRect(QRectF(3.0, 3.4, 10.0, 9.8), 2.2, 2.2);
         p.drawEllipse(QPointF(8.0, 3.4), 1.6, 1.6);
     } else if (id == "resourcepacks") {
-        solid();
         p.drawRoundedRect(QRectF(2.4, 3.6, 11.2, 8.8), 1.8, 1.8);
-        open();
         p.drawPolyline(QPolygonF({ QPointF(2.6, 11.0), QPointF(6.2, 7.4), QPointF(9.0, 10.2), QPointF(10.6, 8.6), QPointF(13.4, 11.2) }));
     } else if (id == "shaders") {
-        solid();
         QPainterPath star;
         star.moveTo(8, 1.8);
         star.quadTo(8.9, 7.1, 14.2, 8);
@@ -115,29 +73,23 @@ QIcon glyph(const QString& id, const QColor& tint)
         star.quadTo(7.1, 7.1, 8, 1.8);
         p.drawPath(star);
     } else if (id == "downloads") {
-        open();
         p.drawLine(QPointF(8.0, 2.4), QPointF(8.0, 9.4));
         p.drawPolyline(QPolygonF({ QPointF(4.6, 6.2), QPointF(8.0, 9.6), QPointF(11.4, 6.2) }));
         p.drawPolyline(QPolygonF({ QPointF(3.0, 11.2), QPointF(3.0, 13.2), QPointF(13.0, 13.2), QPointF(13.0, 11.2) }));
     } else if (id == "worlds") {
-        solid();
         p.drawEllipse(QPointF(8, 8), 5.6, 5.6);
-        open();
         p.drawLine(QPointF(2.6, 8), QPointF(13.4, 8));
         p.drawEllipse(QPointF(8, 8), 2.6, 5.6);
     } else if (id == "settings") {
-        open();
         p.drawLine(QPointF(2.6, 5.2), QPointF(13.4, 5.2));
         p.drawLine(QPointF(2.6, 10.8), QPointF(13.4, 10.8));
-        solid();
+        p.setBrush(c);
         p.drawEllipse(QPointF(5.6, 5.2), 1.5, 1.5);
         p.drawEllipse(QPointF(10.4, 10.8), 1.5, 1.5);
     } else if (id == "about") {
-        solid();
         p.drawEllipse(QPointF(8, 8), 5.6, 5.6);
-        open();
         p.drawLine(QPointF(8, 7.2), QPointF(8, 11.2));
-        solid();
+        p.setBrush(c);
         p.drawEllipse(QPointF(8, 4.9), 0.8, 0.8);
     }
     p.end();
@@ -257,8 +209,10 @@ void Sidebar::refreshIcons()
 {
     const QPalette pal = QApplication::palette();
     const bool dark = pal.color(QPalette::Active, QPalette::Window).lightness() < 128;
+    QColor c = pal.color(QPalette::Active, QPalette::WindowText);
+    c.setAlpha(dark ? 190 : 170);
     for (auto it = m_items.begin(); it != m_items.end(); ++it)
-        it.value()->setIcon(glyph(it.key(), hue(it.key(), dark)));
+        it.value()->setIcon(glyph(it.key(), c));
 }
 
 void Sidebar::changeEvent(QEvent* event)

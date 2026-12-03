@@ -40,6 +40,13 @@ class HintOverrideProxyStyle : public QProxyStyle {
                        QPainter* painter,
                        const QWidget* widget = nullptr) const override;
 
+    // Elysium: spin boxes get a quiet two-chevron stepper inside the field instead of
+    // Qt's stacked bevel buttons, which sit outside the rounded border.
+    void drawComplexControl(ComplexControl control,
+                            const QStyleOptionComplex* option,
+                            QPainter* painter,
+                            const QWidget* widget = nullptr) const override;
+
     // Elysium: macOS-sized 14pt checkbox and radio marks.
     int pixelMetric(PixelMetric metric, const QStyleOption* option = nullptr, const QWidget* widget = nullptr) const override;
 };

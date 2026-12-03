@@ -1019,14 +1019,14 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                 
                 // the search pill keeps a real gutter from the sidebar edge
                 auto* lead = new QWidget(top);
-                lead->setFixedWidth(18);
+                lead->setFixedWidth(8);
                 top->addWidget(lead);
-                auto* chip = new QPushButton(tr("Search or run a command"), top);
+                auto* chip = new QPushButton(top);
                 chip->setObjectName("topSearch");
+                chip->setProperty("compact", true);
                 chip->setAutoDefault(false);
                 chip->setCursor(Qt::PointingHandCursor);
-                chip->setMinimumWidth(210);
-                chip->setMinimumHeight(32);
+                chip->setFixedSize(32, 32);
                 chip->setToolTip(tr("Search or run a command (Ctrl+K)"));
                 connect(chip, &QPushButton::clicked, this, &MainWindow::openCommandBar);
                 m_topSearch = chip;
@@ -1845,26 +1845,14 @@ void MainWindow::updateTopSearch()
 {
     if (!m_topSearch)
         return;
-    const bool compact = width() < 1060;
+    // always a small rounded-square magnifier button: no label at any window width
     QColor ink = m_topSearch->palette().color(QPalette::ButtonText);
     if (!ink.isValid() || ink.alpha() == 0)
         ink = QColor(232, 234, 240);
-    if (compact) {
-        m_topSearch->setIcon(elysiumSearchGlyph(ink));
-        m_topSearch->setIconSize(QSize(16, 16));
-        m_topSearch->setText(QString());
-        m_topSearch->setFixedWidth(36);
-    } else {
-        m_topSearch->setIcon(QIcon());
-        m_topSearch->setText(tr("Search or run a command"));
-        m_topSearch->setMinimumWidth(210);
-        m_topSearch->setMaximumWidth(QWIDGETSIZE_MAX);
-    }
-    if (m_topSearch->property("compact").toBool() != compact) {
-        m_topSearch->setProperty("compact", compact);
-        m_topSearch->style()->unpolish(m_topSearch);
-        m_topSearch->style()->polish(m_topSearch);
-    }
+    m_topSearch->setIcon(elysiumSearchGlyph(ink));
+    m_topSearch->setIconSize(QSize(16, 16));
+    m_topSearch->setText(QString());
+    m_topSearch->setFixedSize(32, 32);
 }
 
 void MainWindow::dropEvent(QDropEvent* event)
