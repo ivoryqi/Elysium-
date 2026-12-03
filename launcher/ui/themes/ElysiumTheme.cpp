@@ -445,13 +445,12 @@ QToolBar#instanceToolBar QToolButton:disabled { color: @muted@; background: @bg@
 
 /* ---- Inputs ---- */
 QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QSpinBox, QDoubleSpinBox, QComboBox, QDateTimeEdit, QKeySequenceEdit {
-    background: @fieldFill@; border: 1px solid @fieldEdge@; border-radius: @rSm@; padding: @inPadY@ @inPadX@; min-height: @inMinH@px; }
-QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus, QSpinBox:focus, QDoubleSpinBox:focus, QComboBox:focus { border: 1px solid @accent@; }
+    background: @fieldFill@; border: none; border-radius: @rSm@; padding: @inPadY@ @inPadX@; min-height: @inMinH@px; }
 QLineEdit:disabled, QSpinBox:disabled, QComboBox:disabled { color: @muted@; background: @bg@; }
-QComboBox QAbstractItemView { background: @popup@; border: 1px solid @glassBorder@; border-radius: @rSm@; padding: 4px; selection-background-color: @selBg@; selection-color: @text@; outline: 0; }
+QComboBox QAbstractItemView { background: @popup@; border: none; border-radius: @rSm@; padding: 4px; selection-background-color: @selBg@; selection-color: @text@; outline: 0; }
 
 /* ---- Lists / tables / trees ---- */
-QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @glass@; alternate-background-color: transparent; border: 1px solid @glassBorder@; border-radius: @rSm@; padding: 4px; gridline-color: transparent; }
+QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @glass@; alternate-background-color: transparent; border: none; border-radius: @rSm@; padding: 4px; gridline-color: transparent; }
 QListView::item, QTreeView::item { padding: @itemPadY@ @itemPadX@; border-radius: @rXs@; }
 /* A table row is one band, not a row of separate pills: no per-cell radius, no gridlines, so a
    selected row reads as a single continuous selection the way a macOS outline view does. */
@@ -530,7 +529,7 @@ QToolBar#newsToolBar { background: @bg@; border-top: 1px solid @border@; padding
 QToolBar#newsToolBar QToolButton { background: transparent; border: none; color: @muted@; padding: 2px 6px; }
 
 /* ---- Settings / instance page sidebar ---- */
-QListView#pageSidebar { background: @glass@; border: 1px solid @glassBorder@; border-radius: @rMd@; padding: 8px; min-width: 190px; }
+QListView#pageSidebar { background: @glass@; border: none; border-radius: @rMd@; padding: 8px; min-width: 190px; }
 QListView#pageSidebar::item { padding: @sidePadY@ @sidePadX@; margin: 2px 0; border-radius: @rSm@; }
 QListView#pageSidebar::item:hover { background: @surfaceHi@; }
 QListView#pageSidebar::item:selected { background: transparent; color: @text@; font-weight: 500; }
@@ -558,7 +557,7 @@ QPushButton:pressed, QToolButton:pressed { background: @frost@; }
 QPushButton:disabled, QToolButton:disabled { background: transparent; }
 QPushButton:default, QPushButton[primary="true"] { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; }
 QToolButton:checked { background: @selBg@; color: @text@; }
-QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QSpinBox, QDoubleSpinBox, QComboBox, QDateTimeEdit, QKeySequenceEdit { background: @fieldFill@; border: 1px solid @fieldEdge@; }
+QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QSpinBox, QDoubleSpinBox, QComboBox, QDateTimeEdit, QKeySequenceEdit { background: @fieldFill@; border: none; }
 QPlainTextEdit#logView { background: @logFill@; border: 1px solid @fieldEdge@; }
 QFrame#hairline { background: @border@; border: none; }
 QLineEdit:disabled, QSpinBox:disabled, QComboBox:disabled { background: transparent; }
@@ -569,7 +568,7 @@ QHeaderView::section { background: @tableHead@; border: none; border-bottom: 1px
 QGroupBox { background: @frost@; border: 1px solid transparent; border-radius: @rMd@; }
 QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @fieldFill@; border: 1px solid @fieldEdge@; }
 /* The instance window's page rail reads as the main window's rail: flat, no card, same pill. */
-QListView#pageSidebar { background: @frost@; border: 1px solid @glassBorder@; border-radius: @rMd@; padding: 8px 6px; }
+QListView#pageSidebar { background: @frost@; border: none; border-radius: @rMd@; padding: 8px 6px; }
 QListView#pageSidebar::item:selected, QListView#pageSidebar::item:selected:active, QListView#pageSidebar::item:selected:!active { background: transparent; border: 1px solid transparent; color: @text@; font-weight: 600; }
 QListView#pageSidebar::item:hover:!selected { background: rgba(255,255,255,26); border: 1px solid transparent; }
 QListView#pageSidebar::item { border: 1px solid transparent; border-radius: 7px; padding: 3px 10px; margin: 1px 0; font-size: 13px; }
@@ -630,7 +629,7 @@ QPushButton#topPrimary:hover { background: @primaryBg@; }
 QLabel#heroEyebrow { font-size: 10px; letter-spacing: 1.6px; color: rgba(255,255,255,0.74); font-weight: 600; }
 QLabel#heroName { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 34px; color: #FFFFFF; }
 QLabel#heroMeta { font-size: 12px; color: rgba(255,255,255,0.74); }
-QPushButton#ghostPill { background: transparent; border: 1px solid rgba(255,255,255,0.22); border-radius: 17px; padding: 0 16px; min-height: 34px; max-height: 34px; font-size: 13px; color: #EDEDEF; }
+QPushButton#ghostPill { background: transparent; border: none; border-radius: 17px; padding: 0 16px; min-height: 34px; max-height: 34px; font-size: 13px; color: #EDEDEF; }
 QPushButton#ghostPill:hover { background: rgba(255,255,255,0.08); }
 QPushButton#shelfCard { background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; text-align: left; padding: 0; }
 QPushButton#shelfCard:hover { background: rgba(255,255,255,0.065); }
@@ -765,8 +764,8 @@ QTreeView#packageView::indicator { background: transparent; border: none; image:
 /* ---- In-stack instance pages: the card is the surface, the table is not ---- */
 QWidget#pageCard QTableView, QWidget#pageCard QTreeView, QWidget#pageCard QListView, QWidget#pageCard QListWidget { background: transparent; border: none; padding: 0; }
 QWidget#pageCard QHeaderView::section { background: @tableHead@; border: none; border-bottom: 1px solid @pillEdge@; padding: 7px 10px; }
-QWidget#pageCard QLineEdit { background: @fieldFill@; border: 1px solid @frostEdge@; border-radius: @rMd@; padding: 7px 12px; }
-QWidget#pageCard QPushButton { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 14px; min-height: 28px; max-height: 28px; font-size: 12px; font-weight: 500; }
+QWidget#pageCard QLineEdit { background: @fieldFill@; border: none; border-radius: @rMd@; padding: 7px 12px; }
+QWidget#pageCard QPushButton { background: @pillBg@; border: none; border-radius: @pill@; padding: 0 14px; min-height: 28px; max-height: 28px; font-size: 12px; font-weight: 500; }
 QWidget#pageCard QPushButton:hover { background: @pillHover@; }
 QPushButton#primaryPill { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: @pill@; padding: 0 16px; min-height: 30px; max-height: 30px; font-size: 13px; font-weight: 600; }
 QPushButton#primaryPill:hover { background: @primaryBg@; color: @primaryText@; }

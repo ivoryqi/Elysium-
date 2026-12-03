@@ -23,6 +23,16 @@
 #include <QEvent>
 #include <QPainter>
 #include <QPalette>
+#include <QAbstractSpinBox>
+#include <QComboBox>
+#include <QKeySequenceEdit>
+#include <QLineEdit>
+#include <QListView>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QTableView>
+#include <QTextEdit>
+#include <QTreeView>
 #include <QWidget>
 
 namespace {
@@ -81,21 +91,100 @@ class EdgeOverlay : public QWidget {
 
 EdgeFilter::EdgeFilter(QObject* parent) : QObject(parent) {}
 
+EdgeFilter* EdgeFilter::autoFilter()
+{
+    static EdgeFilter* filter = new EdgeFilter(qApp);
+    return filter;
+}
+
 void EdgeFilter::apply(QWidget* w, qreal radius, const QColor& edge)
 {
     if (!w)
         return;
     w->setProperty("elysiumRadius", radius);
     w->setProperty("elysiumEdge", edge);
-    static EdgeFilter* filter = new EdgeFilter(qApp);
-    w->installEventFilter(filter);
-    new EdgeOverlay(w);
+    w->installEventFilter(autoFilter());
+    if (!w->findChild<QWidget*>("elysiumEdgeOverlay", Qt::FindDirectChildrenOnly))
+        new EdgeOverlay(w);
 }
+
+namespace {
+
+bool hasAncestorNamed(QWidget* w, const char* name)
+{
+    for (auto* p = w->parentWidget(); p; p = p->parentWidget())
+        if (p->objectName() == QLatin1String(name))
+            return true;
+    return false;
+}
+
+bool isEdgeExempt(const QString& name)
+{
+    return name == "librarySearch" || name == "verSearch" || name == "bigField" || name == "commandQuery" || name == "verList";
+}
+
+/// Give the widget the rounded edge its stylesheet rule implies. Colours mirror the theme
+/// tokens (ElysiumTheme.cpp subs()): fieldEdge, glassBorder, pillEdge, frostEdge.
+void autoAttach(QWidget* w)
+{
+    if (w->property("elysiumRadius").isValid())
+        return;  // hand-placed edge wins
+    const QString name = w->objectName();
+    const bool dark = w->palette().color(QPalette::Window).lightnessF() < 0.5;
+    const QColor field = dark ? QColor(255, 255, 255, 54) : QColor(0, 0, 0, 48);
+    const QColor glass = dark ? QColor(255, 255, 255, 40) : QColor(255, 255, 255, 230);
+    const QColor frost = dark ? QColor(255, 255, 255, 46) : QColor(255, 255, 255, 235);
+    const QColor pill = dark ? QColor(255, 255, 255, 30) : QColor(0, 0, 0, 18);
+
+    if (qobject_cast<QLineEdit*>(w)) {
+        if (isEdgeExempt(name))
+            return;
+        if (qobject_cast<QComboBox*>(w->parentWidget()) || qobject_cast<QAbstractSpinBox*>(w->parentWidget()))
+            return;  // the composite control carries the edge
+        if (hasAncestorNamed(w, "pageCard")) {
+            EdgeFilter::apply(w, 16, frost);
+            return;
+        }
+        EdgeFilter::apply(w, 10, field);
+        return;
+    }
+    if (qobject_cast<QComboBox*>(w) || qobject_cast<QAbstractSpinBox*>(w) || qobject_cast<QKeySequenceEdit*>(w)
+        || qobject_cast<QPlainTextEdit*>(w) || qobject_cast<QTextEdit*>(w)) {
+        EdgeFilter::apply(w, 10, field);
+        return;
+    }
+    if (qobject_cast<QListView*>(w) || qobject_cast<QTreeView*>(w) || qobject_cast<QTableView*>(w)) {
+        if (isEdgeExempt(name) || hasAncestorNamed(w, "pageCard"))
+            return;  // pageCard lists are borderless
+        if (name == "pageSidebar") {
+            EdgeFilter::apply(w, 16, glass);
+            return;
+        }
+        EdgeFilter::apply(w, 10, glass);
+        return;
+    }
+    if (qobject_cast<QPushButton*>(w)) {
+        if (name == "ghostPill") {
+            EdgeFilter::apply(w, 17, dark ? QColor(255, 255, 255, 56) : QColor(0, 0, 0, 50));
+            return;
+        }
+        if (hasAncestorNamed(w, "pageCard"))
+            EdgeFilter::apply(w, 14, pill);
+        return;
+    }
+}
+
+}  // namespace
 
 bool EdgeFilter::eventFilter(QObject* obj, QEvent* ev)
 {
+    if (ev->type() == QEvent::Polish) {
+        if (auto* w = qobject_cast<QWidget*>(obj))
+            autoAttach(w);
+        return false;
+    }
     auto* w = qobject_cast<QWidget*>(obj);
-    if (!w)
+    if (!w || !w->property("elysiumRadius").isValid())
         return false;
     // Keep the overlay stacked over the host's rect and repaint it whenever the visual
     // state the stroke depends on could have changed.

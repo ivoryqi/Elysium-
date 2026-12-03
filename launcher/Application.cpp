@@ -46,6 +46,8 @@
  */
 
 #include "Application.h"
+
+#include "ui/widgets/EdgeFilter.h"
 #include <QDialogButtonBox>
 #include <QMenu>
 #include <QFontDatabase>
@@ -415,6 +417,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 
     // Strip the desktop theme's button icons from dialog button boxes.
     installEventFilter(new DialogIconStripper(this));
+    installEventFilter(EdgeFilter::autoFilter());
     // Frosted menus, tooltips and combo popups.
     installEventFilter(new FrostedPopups(this));
 

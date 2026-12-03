@@ -35,6 +35,9 @@ class EdgeFilter : public QObject {
     Q_OBJECT
    public:
     static void apply(QWidget* w, qreal radius, const QColor& edge);
+    /// Shared instance; install it on QApplication to auto-attach edges to the standard
+    /// rounded surfaces (inputs, views, page cards, sidebars, ghost pills) as they polish.
+    static EdgeFilter* autoFilter();
 
    protected:
     bool eventFilter(QObject* obj, QEvent* ev) override;
