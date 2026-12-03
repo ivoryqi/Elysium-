@@ -42,6 +42,10 @@
 #include <QStyleOption>
 #include <QPainter>
 #include <QCheckBox>
+#include <QComboBox>
+#include <QRadioButton>
+#include <QButtonGroup>
+#include <QMap>
 namespace {
 // Draws a check box as a small switch: translucent track, light knob.
 class SwitchStyle : public QProxyStyle {
@@ -240,6 +244,37 @@ void PageDialog::useOneScroll()
             static SwitchStyle* sws = new SwitchStyle;
             for (auto* cb : w->findChildren<QCheckBox*>())
                 cb->setStyle(sws);
+        }
+        {
+            // A list of radio buttons becomes one pop-up menu that drives the same buttons.
+            QMap<QObject*, QList<QRadioButton*>> groups;
+            for (auto* rb : w->findChildren<QRadioButton*>())
+                groups[rb->group() ? static_cast<QObject*>(rb->group()) : static_cast<QObject*>(rb->parentWidget())].append(rb);
+            for (auto it = groups.begin(); it != groups.end(); ++it) {
+                const auto rbs = it.value();
+                QWidget* par = rbs[0]->parentWidget();
+                if (rbs.size() < 2 || !par || !par->layout())
+                    continue;
+                auto* combo = new QComboBox(par);
+                int cur = 0;
+                for (int i = 0; i < rbs.size(); ++i) {
+                    combo->addItem(rbs[i]->text().remove('&'));
+                    if (rbs[i]->isChecked())
+                        cur = i;
+                }
+                combo->setCurrentIndex(cur);
+                if (!par->layout()->replaceWidget(rbs[0], combo)) {
+                    delete combo;
+                    continue;
+                }
+                for (int i = 0; i < rbs.size(); ++i) {
+                    if (i > 0)
+                        rbs[i]->hide();
+                    QObject::connect(rbs[i], &QRadioButton::toggled, combo, [combo, i](bool on) { if (on) combo->setCurrentIndex(i); });
+                }
+                rbs[0]->hide();
+                QObject::connect(combo, &QComboBox::activated, combo, [rbs](int i) { rbs[i]->setChecked(true); });
+            }
         }
         w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         if (w->layout())

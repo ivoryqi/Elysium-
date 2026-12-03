@@ -183,3 +183,4 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Mods, Resource Packs, Shaders: count label and Search share one soft card above the list.
 - Settings (mockup A): sections are now small-caps labels above soft glass panels on every page.
 - Settings: check boxes drawn as switches.
+- Settings: radio lists become pop-up menus that drive the same buttons.
