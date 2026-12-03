@@ -18,6 +18,7 @@
  *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
  */
 
+#include "DialogFit.h"
 #include "TemplatesDialog.h"
 
 #include <QComboBox>
@@ -48,7 +49,7 @@ using namespace ModpackSync;
 TemplatesDialog::TemplatesDialog(QWidget* parent, const QString& preselectInstanceId) : QDialog(parent)
 {
     setWindowTitle(tr("Templates"));
-    resize(640, 460);
+    elysiumFitDialog(this, QSize(640, 460));
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(22, 20, 22, 18);
     root->setSpacing(14);

@@ -18,6 +18,7 @@
  *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
  */
 
+#include "DialogFit.h"
 #include "HealthDialog.h"
 
 #include <QDialogButtonBox>
@@ -69,7 +70,7 @@ static HealthCheck::Inputs gather(MinecraftInstance* inst)
 HealthDialog::HealthDialog(MinecraftInstance* inst, QWidget* parent) : QDialog(parent)
 {
     setWindowTitle(tr("Health check"));
-    resize(600, 520);
+    elysiumFitDialog(this, QSize(600, 520));
     const auto checks = HealthCheck::run(gather(inst));
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 22, 24, 18);

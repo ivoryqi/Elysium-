@@ -18,6 +18,7 @@
  *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
  */
 
+#include "DialogFit.h"
 #include "ui/themes/ElysiumTheme.h"
 #include "CrashAnalysisDialog.h"
 
@@ -33,7 +34,7 @@
 CrashAnalysisDialog::CrashAnalysisDialog(const QList<CrashAnalyzer::Finding>& findings, const QStringList& sources, QWidget* parent) : QDialog(parent)
 {
     setWindowTitle(tr("What went wrong"));
-    resize(640, 560);
+    elysiumFitDialog(this, QSize(640, 560));
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 22, 24, 18);
     root->setSpacing(12);

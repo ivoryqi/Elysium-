@@ -18,6 +18,7 @@
  *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
  */
 
+#include "DialogFit.h"
 #include "CompareDialog.h"
 
 #include <QComboBox>
@@ -47,7 +48,7 @@ static QStringList modsOf(BaseInstance* inst)
 CompareDialog::CompareDialog(BaseInstance* current, QWidget* parent) : QDialog(parent)
 {
     setWindowTitle(tr("Compare mods"));
-    resize(640, 560);
+    elysiumFitDialog(this, QSize(640, 560));
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 22, 24, 18);
     root->setSpacing(12);

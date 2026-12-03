@@ -18,6 +18,7 @@
  *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
  */
 
+#include "DialogFit.h"
 #include "StorageDialog.h"
 
 #include <QDesktopServices>
@@ -36,7 +37,7 @@
 StorageDialog::StorageDialog(const QString& instanceName, const QString& gameRoot, QWidget* parent) : QDialog(parent)
 {
     setWindowTitle(tr("Storage"));
-    resize(560, 520);
+    elysiumFitDialog(this, QSize(560, 520));
     const auto rep = StorageAnalysis::analyze(gameRoot);
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(24, 22, 24, 18);

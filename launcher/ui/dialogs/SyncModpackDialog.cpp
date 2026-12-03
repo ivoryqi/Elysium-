@@ -18,6 +18,7 @@
  *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
  */
 
+#include "DialogFit.h"
 #include "SyncModpackDialog.h"
 
 #include <QCheckBox>
@@ -55,7 +56,7 @@ static QSet<QString> uncheckedPaths(QTreeWidget* tree);
 SyncModpackDialog::SyncModpackDialog(QWidget* parent, const QString& preselectSourceInstanceId) : QDialog(parent)
 {
     setWindowTitle(tr("Sync Modpack"));
-    resize(900, 680);
+    elysiumFitDialog(this, QSize(900, 680));
 
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(20, 18, 20, 18);
