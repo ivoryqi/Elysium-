@@ -38,6 +38,41 @@
 
 #include "ui/widgets/PageContainer.h"
 
+#include <QProxyStyle>
+#include <QStyleOption>
+#include <QPainter>
+#include <QCheckBox>
+namespace {
+// Draws a check box as a small switch: translucent track, light knob.
+class SwitchStyle : public QProxyStyle {
+  public:
+    SwitchStyle() : QProxyStyle("fusion") {}
+    int pixelMetric(PixelMetric m, const QStyleOption* o, const QWidget* w) const override
+    {
+        if (m == PM_IndicatorWidth) return 40;
+        if (m == PM_IndicatorHeight) return 24;
+        if (m == PM_CheckBoxLabelSpacing) return 12;
+        return QProxyStyle::pixelMetric(m, o, w);
+    }
+    void drawPrimitive(PrimitiveElement e, const QStyleOption* o, QPainter* p, const QWidget* w) const override
+    {
+        if (e != PE_IndicatorCheckBox) return QProxyStyle::drawPrimitive(e, o, p, w);
+        const bool on = o->state & State_On;
+        QRectF r = QRectF(o->rect).adjusted(1, 1, -1, -1);
+        p->save();
+        p->setRenderHint(QPainter::Antialiasing);
+        p->setPen(Qt::NoPen);
+        p->setBrush(on ? QColor(230, 230, 234, 235) : QColor(255, 255, 255, 46));
+        p->drawRoundedRect(r, r.height() / 2, r.height() / 2);
+        const qreal d = r.height() - 4;
+        const qreal x = on ? r.right() - d - 2 : r.left() + 2;
+        p->setBrush(on ? QColor(23, 24, 26) : QColor(255, 255, 255));
+        p->drawEllipse(QRectF(x, r.top() + 2, d, d));
+        p->restore();
+    }
+};
+}
+
 PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidget* parent) : QDialog(parent)
 {
     setWindowTitle(pageProvider->dialogTitle());
@@ -200,6 +235,11 @@ void PageDialog::useOneScroll()
                               "border-radius:14px;margin-top:26px;padding:12px 14px 10px 14px;}"
                               "QGroupBox::title{subcontrol-origin:margin;subcontrol-position:top left;left:4px;top:0px;"
                               "padding:0;color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;}");
+        }
+        {
+            static SwitchStyle* sws = new SwitchStyle;
+            for (auto* cb : w->findChildren<QCheckBox*>())
+                cb->setStyle(sws);
         }
         w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
         if (w->layout())
