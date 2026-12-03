@@ -469,11 +469,13 @@ QTabBar::tab:selected { color: @text@; background: @segFill@; border: 1px solid 
 QMenuBar { background: @rail@; padding: 3px; }
 QMenuBar::item { background: transparent; padding: 5px 12px; border-radius: @rXs@; }
 QMenuBar::item:selected { background: @surfaceHi@; }
-QMenu { background: @popup@; border: 1px solid @glassBorder@; border-radius: @rSm@; padding: 6px; }
-QMenu::item { padding: @menuPadY@ 24px @menuPadY@ 14px; border-radius: @rXs@; }
-QMenu::item:selected { background: @selBg@; color: @text@; }
-QMenu::item:disabled { color: @muted@; }
-QMenu::separator { height: 1px; background: @border@; margin: 5px 8px; }
+/* No QMenu rule at all: a stylesheet rule for QMenu hands every row to QStyleSheetStyle, which then
+   draws the labels itself - mnemonic underlines, selection to the panel edge, undimmed shortcuts.
+   The panel and the rows are painted by ElysiumMarkStyle instead. */
+/* Menu rows, separators, ticks and shortcuts are painted by ElysiumMarkStyle: a stylesheet cannot
+   dim the shortcut column against the labels, drop the mnemonic underlines, or keep the selection
+   inside the panel's padding, and the reference menus need all three. Leaving no QMenu::item rule
+   is what hands the rows to the style. */
 
 /* ---- Scrollbars ---- */
 /* macOS overlay scrollbar: a thin grey capsule in a transparent track, no arrows, no groove. */
@@ -578,7 +580,6 @@ QPushButton#tlClose:hover { background: #ff4136; }
 QPushButton#tlMin:hover { background: #f5a623; }
 QPushButton#tlZoom:hover { background: #1fae35; }
 QLabel#windowTitle { font-size: 13px; font-weight: 600; color: @muted@; background: transparent; }
-QMenu { background: @popup@; border: 1px solid @frostEdge@; }
 QComboBox QAbstractItemView { background: @popup@; border: 1px solid @frostEdge@; }
 
 /* ---- Quiet macOS control geometry: combos, steppers, progress, headers ---- */
@@ -781,7 +782,7 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
         subs("itemPadX", px(6));
         subs("sidePadY", px(6));
         subs("sidePadX", px(12));
-        subs("menuPadY", px(7));
+        subs("menuPadY", px(5));
         subs("groupPadY", px(14));
         subs("groupPadX", px(12));
         subs("groupPadBot", px(10));

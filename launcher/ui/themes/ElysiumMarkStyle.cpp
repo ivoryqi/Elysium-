@@ -12,6 +12,7 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QStyleOption>
+#include <QStyleOptionMenuItem>
 
 namespace {
 constexpr int kMarkSize = 15;
@@ -26,6 +27,11 @@ int ElysiumMarkStyle::pixelMetric(PixelMetric metric, const QStyleOption* option
         case PM_ExclusiveIndicatorWidth:
         case PM_ExclusiveIndicatorHeight:
             return kMarkSize;
+        case PM_MenuHMargin:
+        case PM_MenuVMargin:
+            return 4;
+        case PM_MenuPanelWidth:
+            return 0;
         default:
             return QProxyStyle::pixelMetric(metric, option, widget);
     }
@@ -33,6 +39,23 @@ int ElysiumMarkStyle::pixelMetric(PixelMetric metric, const QStyleOption* option
 
 void ElysiumMarkStyle::drawPrimitive(PrimitiveElement element, const QStyleOption* option, QPainter* painter, const QWidget* widget) const
 {
+    if (element == PE_PanelMenu) {
+        // The stylesheet no longer styles QMenu, so the panel is painted here: the same translucent
+        // fill and hairline the other floating surfaces use.
+        const QPalette pal = option->palette;
+        const bool dark = pal.color(QPalette::Window).lightnessF() < 0.5;
+        QColor fill = dark ? QColor(45, 45, 45) : pal.color(QPalette::Window);
+        QColor edge = dark ? QColor(90, 90, 90) : pal.color(QPalette::Mid);
+        edge.setAlpha(dark ? 255 : 90);
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, true);
+        painter->setPen(QPen(edge, 1));
+        painter->setBrush(fill);
+        painter->drawRoundedRect(QRectF(option->rect).adjusted(0.5, 0.5, -0.5, -0.5), 13, 13);
+        painter->restore();
+        return;
+    }
+
     if (element != PE_IndicatorCheckBox && element != PE_IndicatorRadioButton) {
         QProxyStyle::drawPrimitive(element, option, painter, widget);
         return;
@@ -80,4 +103,138 @@ void ElysiumMarkStyle::drawPrimitive(PrimitiveElement element, const QStyleOptio
         }
     }
     painter->restore();
+}
+
+void ElysiumMarkStyle::drawControl(ControlElement element, const QStyleOption* option, QPainter* painter, const QWidget* widget) const
+{
+    if (element != CE_MenuItem) {
+        QProxyStyle::drawControl(element, option, painter, widget);
+        return;
+    }
+    const auto* mi = qstyleoption_cast<const QStyleOptionMenuItem*>(option);
+    if (!mi) {
+        QProxyStyle::drawControl(element, option, painter, widget);
+        return;
+    }
+
+    const QPalette pal = mi->palette;
+    const bool dark = pal.color(QPalette::Window).lightnessF() < 0.5;
+    const bool enabled = mi->state & State_Enabled;
+    const bool selected = (mi->state & State_Selected) && enabled;
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+
+    if (mi->menuItemType == QStyleOptionMenuItem::Separator) {
+        // The rule stops short of both edges, the way the reference groups separate.
+        QColor line = dark ? QColor(65, 65, 65) : pal.color(QPalette::Mid);
+        if (!dark)
+            line.setAlpha(90);
+        const int y = mi->rect.center().y();
+        painter->setPen(QPen(line, 1));
+        painter->drawLine(mi->rect.left() + 12, y, mi->rect.right() - 12, y);
+        painter->restore();
+        return;
+    }
+
+    // The selection sits inside the panel's own padding instead of running edge to edge.
+    const QRectF row = QRectF(mi->rect).adjusted(4, 1, -4, -1);
+    if (selected) {
+        QColor fill = pal.color(QPalette::Highlight);
+        fill.setAlpha(dark ? 34 : 26);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(fill);
+        painter->drawRoundedRect(row, 5, 5);
+    }
+
+    int left = mi->rect.left() + 12;
+    const int mid = mi->rect.center().y();
+
+    // Check column: a drawn tick, in the label's own colour, never the stock glyph.
+    if (mi->checkType != QStyleOptionMenuItem::NotCheckable) {
+        if (mi->checked) {
+            QColor mark = enabled ? pal.color(QPalette::Text) : pal.color(QPalette::PlaceholderText);
+            QPainterPath tick;
+            const qreal s = 11.0;
+            const qreal x = left + 1;
+            const qreal y = mid - s / 2.0;
+            tick.moveTo(x, y + s * 0.52);
+            tick.lineTo(x + s * 0.34, y + s * 0.82);
+            tick.lineTo(x + s * 0.92, y + s * 0.18);
+            painter->setPen(QPen(mark, 1.7, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+            painter->setBrush(Qt::NoBrush);
+            painter->drawPath(tick);
+        }
+        left += 20;
+    }
+
+    if (!mi->icon.isNull()) {
+        const int side = mi->maxIconWidth > 0 ? mi->maxIconWidth - 6 : 16;
+        const QRect iconRect(left, mid - side / 2, side, side);
+        mi->icon.paint(painter, iconRect, Qt::AlignCenter, enabled ? QIcon::Normal : QIcon::Disabled);
+        left += side + 8;
+    }
+
+    // Shortcut column: right-aligned, and quieter than the label, which is the point of it.
+    QRect textRect(mi->rect.left() + left - mi->rect.left(), mi->rect.top(), 0, mi->rect.height());
+    textRect.setLeft(left);
+    textRect.setRight(mi->rect.right() - 14);
+    if (mi->menuItemType == QStyleOptionMenuItem::SubMenu)
+        textRect.setRight(textRect.right() - 18);
+
+    const int tabAt = mi->text.indexOf(QLatin1Char('\t'));
+    if (mi->reservedShortcutWidth > 0 && tabAt > 0) {
+        QRect sc = textRect;
+        sc.setLeft(sc.right() - mi->reservedShortcutWidth);
+        textRect.setRight(sc.left() - 12);
+        QColor shortcut = dark ? QColor(142, 142, 147) : pal.color(QPalette::PlaceholderText);
+        if (!enabled)
+            shortcut.setAlpha(dark ? 120 : 150);
+        painter->setFont(mi->font);
+        painter->setPen(shortcut);
+        painter->drawText(sc, Qt::AlignRight | Qt::AlignVCenter, mi->text.mid(tabAt + 1).trimmed());
+    }
+
+    QString label = mi->text;
+    const int tab = label.indexOf(QLatin1Char('\t'));
+    if (tab >= 0)
+        label = label.left(tab);
+    label.replace(QLatin1Char('&'), QString());
+
+    painter->setFont(mi->font);
+    painter->setPen(enabled ? pal.color(QPalette::Text) : pal.color(QPalette::PlaceholderText));
+    const QString elided = painter->fontMetrics().elidedText(label, Qt::ElideRight, textRect.width());
+    painter->drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter, elided);
+
+    if (mi->menuItemType == QStyleOptionMenuItem::SubMenu) {
+        // A chevron, not the platform arrow glyph.
+        const qreal cx = mi->rect.right() - 15;
+        const qreal cy = mid;
+        QColor mark = enabled ? pal.color(QPalette::Text) : pal.color(QPalette::PlaceholderText);
+        QPainterPath chev;
+        chev.moveTo(cx - 2, cy - 4);
+        chev.lineTo(cx + 2, cy);
+        chev.lineTo(cx - 2, cy + 4);
+        painter->setPen(QPen(mark, 1.6, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+        painter->setBrush(Qt::NoBrush);
+        painter->drawPath(chev);
+    }
+
+    painter->restore();
+}
+
+QSize ElysiumMarkStyle::sizeFromContents(ContentsType type, const QStyleOption* option, const QSize& size, const QWidget* widget) const
+{
+    QSize out = QProxyStyle::sizeFromContents(type, option, size, widget);
+    if (type == CT_MenuItem) {
+        const auto* mi = qstyleoption_cast<const QStyleOptionMenuItem*>(option);
+        if (!mi)
+            return out;
+        if (mi->menuItemType == QStyleOptionMenuItem::Separator)
+            return QSize(out.width(), 9);
+        // 13px text with 3px of air above and below lands on the reference row pitch (~24px).
+        const int textHeight = mi->fontMetrics.height();
+        out.setHeight(qMax(out.height(), textHeight + 6));
+    }
+    return out;
 }

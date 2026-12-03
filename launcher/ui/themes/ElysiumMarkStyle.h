@@ -18,11 +18,18 @@
  *  The mark is drawn here instead, in the palette's own colours, so it follows the accent of
  *  whatever theme is applied: a neutral box, a tick that inverts against the accent, and a
  *  radio that fills from the middle out.
+ *
+ *  Menu rows are painted here too. A stylesheet cannot make a menu's shortcut column quieter
+ *  than its labels, and matching the reference menus needs that: same-size labels, dimmer
+ *  shortcut, a selection that sits inside the panel's padding rather than filling it edge to
+ *  edge, and separators that stop short of both edges.
  */
 class ElysiumMarkStyle : public QProxyStyle {
    public:
     explicit ElysiumMarkStyle(QStyle* base) : QProxyStyle(base) {}
 
     void drawPrimitive(PrimitiveElement element, const QStyleOption* option, QPainter* painter, const QWidget* widget = nullptr) const override;
+    void drawControl(ControlElement element, const QStyleOption* option, QPainter* painter, const QWidget* widget = nullptr) const override;
+    QSize sizeFromContents(ContentsType type, const QStyleOption* option, const QSize& size, const QWidget* widget = nullptr) const override;
     int pixelMetric(PixelMetric metric, const QStyleOption* option = nullptr, const QWidget* widget = nullptr) const override;
 };
