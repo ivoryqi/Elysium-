@@ -62,6 +62,7 @@
 #include "ui/dialogs/NewComponentDialog.h"
 #include "ui/dialogs/ProgressDialog.h"
 #include "ui/dialogs/VersionSelectDialog.h"
+#include "ui/widgets/SheetOverlay.h"
 
 #include "ui/GuiUtil.h"
 
@@ -367,37 +368,45 @@ void VersionPage::on_actionChange_version_triggered()
         }
     }
 
-    VersionSelectDialog vselect(list.get(), tr("Change %1 version").arg(name), this);
+    // Elysium: the version picker is a sheet inside the window, not a separate frame floating over
+    // it. That means it returns immediately, so the work that used to follow exec() moves into the
+    // accepted handler.
+    auto* vselect = new VersionSelectDialog(list.get(), tr("Change %1 version").arg(name), this);
     if (uid == "net.fabricmc.intermediary" || uid == "org.quiltmc.hashed") {
-        vselect.setEmptyString(tr("No intermediary mappings versions are currently available."));
-        vselect.setEmptyErrorString(tr("Couldn't load or download the intermediary mappings version lists!"));
+        vselect->setEmptyString(tr("No intermediary mappings versions are currently available."));
+        vselect->setEmptyErrorString(tr("Couldn't load or download the intermediary mappings version lists!"));
     }
-    vselect.setExactIfPresentFilter(BaseVersionList::ParentVersionRole, m_profile->getComponentVersion("net.minecraft"));
+    vselect->setExactIfPresentFilter(BaseVersionList::ParentVersionRole, m_profile->getComponentVersion("net.minecraft"));
 
     auto currentVersion = patch->getVersion();
     if (!currentVersion.isEmpty()) {
-        vselect.setCurrentVersion(currentVersion);
+        vselect->setCurrentVersion(currentVersion);
     }
-    if ((vselect.exec() == 0) || !vselect.selectedVersion()) {
-        return;
-    }
+    vselect->setAttribute(Qt::WA_DeleteOnClose, true);
 
-    qDebug() << "Change" << uid << "to" << vselect.selectedVersion()->descriptor();
-    bool important = false;
-    if (uid == "net.minecraft") {
-        important = true;
-        if (APPLICATION->settings()->get("AutomaticJavaSwitch").toBool() && m_inst->settings()->get("AutomaticJava").toBool() &&
-            m_inst->settings()->get("OverrideJavaLocation").toBool()) {
-            m_inst->settings()->set("OverrideJavaLocation", false);
-            m_inst->settings()->set("JavaPath", "");
+    connect(vselect, &QDialog::accepted, this, [this, uid, vselect] {
+        auto version = vselect->selectedVersion();
+        if (!version)
+            return;
+        qDebug() << "Change" << uid << "to" << version->descriptor();
+        bool important = false;
+        if (uid == "net.minecraft") {
+            important = true;
+            if (APPLICATION->settings()->get("AutomaticJavaSwitch").toBool() && m_inst->settings()->get("AutomaticJava").toBool() &&
+                m_inst->settings()->get("OverrideJavaLocation").toBool()) {
+                m_inst->settings()->set("OverrideJavaLocation", false);
+                m_inst->settings()->set("JavaPath", "");
+            }
+            if (m_inst->settings()->get("UseLatestMinecraftVersion").toBool()) {
+                m_inst->settings()->set("UseLatestMinecraftVersion", false);
+            }
         }
-        if (m_inst->settings()->get("UseLatestMinecraftVersion").toBool()) {
-            m_inst->settings()->set("UseLatestMinecraftVersion", false);
-        }
-    }
-    m_profile->setComponentVersion(uid, vselect.selectedVersion()->descriptor(), important);
-    m_profile->resolve(Net::Mode::Online);
-    m_container->refreshContainer();
+        m_profile->setComponentVersion(uid, version->descriptor(), important);
+        m_profile->resolve(Net::Mode::Online);
+        m_container->refreshContainer();
+    });
+
+    SheetOverlay::present(vselect, window());
 }
 
 void VersionPage::on_actionDownload_All_triggered()
