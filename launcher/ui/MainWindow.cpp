@@ -253,10 +253,10 @@ class ContentHost : public QWidget {
             m_stack->addWidget(page);
         }
         if (m_opened && m_opened != page)
-            if (auto* bp = dynamic_cast<BasePage*>(m_opened))
+            if (auto* bp = dynamic_cast<BasePage*>(rawOf(m_opened)))
                 bp->closed();
         m_stack->setCurrentWidget(page);
-        if (auto* bp = dynamic_cast<BasePage*>(page)) {
+        if (auto* bp = dynamic_cast<BasePage*>(rawOf(page))) {
             if (m_opened != page)
                 bp->opened();
             m_title->setText(bp->displayName());
@@ -266,29 +266,43 @@ class ContentHost : public QWidget {
     }
 
    private:
+    /// The page itself, unwrapped: the stack holds a frosted card around it.
+    QWidget* rawOf(QWidget* w) const { return m_raw.value(w, w); }
+
     QWidget* createPage(const QString& kind)
     {
         auto* inst = m_instance;
         if (!inst)
             return nullptr;
+        QWidget* raw = nullptr;
         if (kind == "mods") {
             auto* page = new ModFolderPage(inst, inst->loaderModList());
             page->setFilter("%1 (*.zip *.jar *.litemod *.nilmod)");
-            return page;
+            raw = page;
+        } else if (kind == "resourcepacks") {
+            raw = new ResourcePackPage(inst, inst->resourcePackList());
+        } else if (kind == "shaders") {
+            raw = new ShaderPackPage(inst, inst->shaderPackList());
+        } else if (kind == "worlds") {
+            raw = new WorldListPage(inst, inst->worldList());
         }
-        if (kind == "resourcepacks")
-            return new ResourcePackPage(inst, inst->resourcePackList());
-        if (kind == "shaders")
-            return new ShaderPackPage(inst, inst->shaderPackList());
-        if (kind == "worlds")
-            return new WorldListPage(inst, inst->worldList());
-        return nullptr;
+        if (!raw)
+            return nullptr;
+        // the page floats on its own frosted card, like every other surface in the window
+        auto* card = new GlassPane(nullptr, Tokens::radiusLg);
+        card->setObjectName("pageCard");
+        auto* lay = new QVBoxLayout(card);
+        lay->setContentsMargins(14, 12, 14, 14);
+        lay->setSpacing(0);
+        lay->addWidget(raw);
+        m_raw.insert(card, raw);
+        return card;
     }
 
     void clearPages()
     {
         if (m_opened)
-            if (auto* bp = dynamic_cast<BasePage*>(m_opened))
+            if (auto* bp = dynamic_cast<BasePage*>(rawOf(m_opened)))
                 bp->closed();
         m_opened = nullptr;
         for (auto* page : m_pages) {
@@ -296,6 +310,7 @@ class ContentHost : public QWidget {
             page->deleteLater();
         }
         m_pages.clear();
+        m_raw.clear();
         m_instance = nullptr;
     }
 
@@ -307,6 +322,7 @@ class ContentHost : public QWidget {
     MinecraftInstance* m_instance = nullptr;
     QWidget* m_opened = nullptr;
     QMap<QString, QWidget*> m_pages;
+    QMap<QWidget*, QWidget*> m_raw;  // card -> the page widget inside it
 };
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWindow)
