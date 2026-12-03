@@ -477,6 +477,12 @@ QToolButton[widebar="true"]:checked { background: @selBg@; border-color: @frostE
 QToolButton[widebar="true"]:disabled { background: transparent; color: @muted@; border-color: transparent; }
 QToolBar QToolButton { padding: 4px 12px; min-height: 0px; }
 QToolButton#qt_toolbar_ext_button { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rSm@; }
+/* Check and radio marks: an unchecked control has to be visible on the glass. */
+QCheckBox::indicator, QRadioButton::indicator { width: 15px; height: 15px; border: 1.5px solid @frostEdge@; background: @frost@; border-radius: @rXs@; }
+QCheckBox::indicator:hover, QRadioButton::indicator:hover { border-color: @accent@; }
+QCheckBox::indicator:checked { background: @accent@; border-color: @accent@; }
+QRadioButton::indicator { border-radius: 8px; }
+QRadioButton::indicator:checked { border: 4px solid @accent@; background: @surface@; }
 )QSS";
     QString s = QString::fromUtf8(tmpl);
     auto sub = [&s](const char* token, const QColor& c) { s.replace(QString("@%1@").arg(token), c.name()); };
