@@ -160,3 +160,5 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Mods and Shaders: concept B Inspector (slim list with toggles, detail pane with Turn on/off, Website, Show in folder, Remove). Same model, selection and actions as before. Not built: Needs / Needed by (no dependency data in the pane yet), real mod icons (letter tiles for now). Right pill column of actions kept.
 
 - Removed the old right-hand action pill column on Mods/Shaders/Resource Packs. Download/Add file/More menu in the list header (Inspector), Browse/Add/Open folder/More on the Groups card, per-item actions (Turn on/off, Website, Show in folder, Remove, Change version, Lock updates) in the detail pane. Resource Packs: concept C Groups (On/Off sections, summary card). Home bar: 12 px clear air above the buttons.
+
+- Glass translucency in one place (ElysiumTokens.h): glassWashDark/Light 78/88, glassBaseAlpha 56, glassBlurOpacity 0.5, glassNestedScale 0.45. Fixes opaque slabs: pages without a blurred hero fell back to a 220-alpha base; the blurred hero was drawn fully opaque inside panes; nested panes stacked. Search field uses the field fill.

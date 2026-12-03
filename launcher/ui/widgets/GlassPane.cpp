@@ -52,15 +52,21 @@ void GlassPane::paintEvent(QPaintEvent*)
             const double sx = double(blur.width()) / hero->width();
             const double sy = double(blur.height()) / hero->height();
             const QRectF src(g.left() * sx, g.top() * sy, g.width() * sx, g.height() * sy);
+            p.setOpacity(Tokens::glassBlurOpacity);
             p.drawImage(QRectF(rect()), blur, src);
+            p.setOpacity(1.0);
             m_sample = blur.copy(src.toRect());
             painted = true;
         }
     }
     if (!painted) {
         QColor base = pal.color(QPalette::Active, QPalette::Base);
-        if (ElysiumTheme::translucent())
-            base.setAlpha(int(Tokens::glassStrongAlphaDark * ElysiumTheme::panelScale()));
+        if (ElysiumTheme::translucent()) {
+            bool inside = false;
+            for (QWidget* w = parentWidget(); w && !inside; w = w->parentWidget())
+                inside = dynamic_cast<GlassPane*>(w) != nullptr;
+            base.setAlpha(int(Tokens::glassBaseAlpha * (inside ? Tokens::glassNestedScale : 1.0) * ElysiumTheme::panelScale()));
+        }
         p.fillRect(rect(), base);
     }
 
@@ -68,7 +74,12 @@ void GlassPane::paintEvent(QPaintEvent*)
     const QColor surface = pal.color(QPalette::Active, QPalette::Base);
     const QColor window = pal.color(QPalette::Active, QPalette::Window);
     // Glass, not a solid card: the blurred backdrop has to read through. The panel-opacity setting scales this.
-    int alpha = int((dark ? 112 : 120) * ElysiumTheme::panelScale());
+    // A pane sitting inside another pane gets less wash, so nesting stays translucent.
+    bool nested = false;
+    for (QWidget* w = parentWidget(); w && !nested; w = w->parentWidget())
+        nested = dynamic_cast<GlassPane*>(w) != nullptr;
+    const double nest = nested ? Tokens::glassNestedScale : 1.0;
+    int alpha = int((dark ? Tokens::glassWashDark : Tokens::glassWashLight) * nest * ElysiumTheme::panelScale());
     // Elysium: glass is translucent dark, never tinted. Mixing the accent into the wash turned every
     // panel navy, which reads as a colour choice nobody made.
     QColor wash = surface;
@@ -77,10 +88,10 @@ void GlassPane::paintEvent(QPaintEvent*)
         const double lum = probe.pixelColor(0, 0).lightnessF();
         if (dark && lum > 0.5) {
             wash = window;
-            alpha = int(140 * ElysiumTheme::panelScale());
+            alpha = int(110 * nest * ElysiumTheme::panelScale());
         } else if (!dark && lum < 0.45) {
             wash = QColor(255, 255, 255);
-            alpha = int(150 * ElysiumTheme::panelScale());
+            alpha = int(120 * nest * ElysiumTheme::panelScale());
         }
     }
     if (m_frost) {
