@@ -296,6 +296,8 @@ class MainWindow : public QMainWindow {
     class QPushButton* m_heroPlay = nullptr;
     class QPushButton* m_heroEdit = nullptr;
     void updateHero();
+    /// Pick, store and apply a custom cover image for one instance.
+    void chooseCoverForInstance(const QString& id);
     /// Show the first-run card when the library has no instances.
     void updateEmptyState();
     /// Move the main rail (and the library home text pane) to the side chosen in Customize.

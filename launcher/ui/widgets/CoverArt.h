@@ -11,6 +11,9 @@
  */
 #pragma once
 
+#include <QImage>
+
+class QPainter;
 #include <QWidget>
 
 /// Generated cover art for an instance: a layered gradient mesh seeded by the instance name and tinted by its
@@ -25,13 +28,20 @@ class CoverArt : public QWidget {
     void setCornerRadius(int r);
     /// Darken the lower half for text legibility (the hero puts its copy over the art).
     void setScrim(bool on);
+    /// Show a user-chosen image instead of the generated art. Empty path returns to the generated cover.
+    void setCustomImage(const QString& path);
 
    protected:
     void paintEvent(QPaintEvent* event) override;
 
    private:
+    void paintGenerated(QPainter& p);
+
+   private:
     QString m_name;
     QString m_loader;
+    QImage m_image;
+    bool m_hasCustom = false;
     int m_radius = 14;
     bool m_scrim = false;
 };

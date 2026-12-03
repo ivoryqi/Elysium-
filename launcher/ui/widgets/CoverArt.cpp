@@ -64,6 +64,13 @@ void CoverArt::setCornerRadius(int r)
     update();
 }
 
+void CoverArt::setCustomImage(const QString& path)
+{
+    m_image = path.isEmpty() ? QImage() : QImage(path);
+    m_hasCustom = !m_image.isNull();
+    update();
+}
+
 void CoverArt::setScrim(bool on)
 {
     m_scrim = on;
@@ -82,6 +89,46 @@ void CoverArt::paintEvent(QPaintEvent*)
     clip.addRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), m_radius, m_radius);
     p.setClipPath(clip);
 
+    if (m_hasCustom) {
+        // centre-crop to the widget's aspect so the same file serves the card and the hero
+        const double targetAspect = double(width()) / double(qMax(1, height()));
+        const double srcAspect = double(m_image.width()) / double(qMax(1, m_image.height()));
+        QRect src(0, 0, m_image.width(), m_image.height());
+        if (srcAspect > targetAspect) {
+            const int w = int(m_image.height() * targetAspect);
+            src = QRect((m_image.width() - w) / 2, 0, w, m_image.height());
+        } else if (srcAspect < targetAspect) {
+            const int h = int(m_image.width() / targetAspect);
+            src = QRect(0, (m_image.height() - h) / 2, m_image.width(), h);
+        }
+        p.drawImage(rect(), m_image, src);
+    } else {
+        paintGenerated(p);
+    }
+
+    // a soft light from the top-left, so the surface reads as glass rather than paint
+    QRadialGradient sheen(QPointF(width() * 0.15, 0), qMax(width(), height()) * 0.9);
+    sheen.setColorAt(0.0, QColor(255, 255, 255, 16));
+    sheen.setColorAt(1.0, QColor(255, 255, 255, 0));
+    p.fillRect(rect(), sheen);
+
+    if (m_scrim) {
+        QLinearGradient scrim(0, 0, 0, height());
+        scrim.setColorAt(0.0, QColor(10, 10, 12, 0));
+        scrim.setColorAt(0.45, QColor(10, 10, 12, 70));
+        scrim.setColorAt(1.0, QColor(10, 10, 12, 190));
+        p.fillRect(rect(), scrim);
+    }
+
+    // hairline rim
+    p.setClipping(false);
+    p.setPen(QPen(QColor(255, 255, 255, 26), 1));
+    p.setBrush(Qt::NoBrush);
+    p.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), m_radius, m_radius);
+}
+
+void CoverArt::paintGenerated(QPainter& p)
+{
     const QString seed = m_name.isEmpty() ? QStringLiteral("instance") : m_name;
     QColor tint = loaderTint(m_loader);
     // the same loader still gives each instance its own colour, a little off the family hue
@@ -154,24 +201,4 @@ void CoverArt::paintEvent(QPaintEvent*)
             p.drawPolygon(poly);
         }
     }
-
-    // a soft light from the top-left, so the surface reads as glass rather than paint
-    QRadialGradient sheen(QPointF(width() * 0.15, 0), qMax(width(), height()) * 0.9);
-    sheen.setColorAt(0.0, QColor(255, 255, 255, 16));
-    sheen.setColorAt(1.0, QColor(255, 255, 255, 0));
-    p.fillRect(rect(), sheen);
-
-    if (m_scrim) {
-        QLinearGradient scrim(0, 0, 0, height());
-        scrim.setColorAt(0.0, QColor(10, 10, 12, 0));
-        scrim.setColorAt(0.45, QColor(10, 10, 12, 70));
-        scrim.setColorAt(1.0, QColor(10, 10, 12, 190));
-        p.fillRect(rect(), scrim);
-    }
-
-    // hairline rim
-    p.setClipping(false);
-    p.setPen(QPen(QColor(255, 255, 255, 26), 1));
-    p.setBrush(Qt::NoBrush);
-    p.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), m_radius, m_radius);
 }

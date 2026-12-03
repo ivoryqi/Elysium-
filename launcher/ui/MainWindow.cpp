@@ -3276,7 +3276,45 @@ void MainWindow::updateEmptyState()
         m_detailWrap->setVisible(false);  // no right detail panel: sidebar and top bar only
 }
 
+void MainWindow::chooseCoverForInstance(const QString& id)
+{
+    auto* inst = APPLICATION->instances()->getInstanceById(id);
+    if (!inst)
+        return;
+    const QString file = QFileDialog::getOpenFileName(this, tr("Choose a cover image"), QString(),
+                                                      tr("Images (*.png *.jpg *.jpeg *.webp *.bmp)"));
+    if (file.isEmpty())
+        return;
+    const QFileInfo src(file);
+    const QString dir = inst->instanceRoot() + QStringLiteral("/.elysium");
+    QDir().mkpath(dir);
+    const QString dest = dir + QStringLiteral("/cover.") + src.suffix().toLower();
+    for (const QString& ext : { QStringLiteral("png"), QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("webp"), QStringLiteral("bmp") }) {
+        const QString old = dir + QStringLiteral("/cover.") + ext;
+        if (old != dest && QFile::exists(old))
+            QFile::remove(old);
+    }
+    if (!QFile::exists(dest) && !QFile::copy(file, dest))
+        return;
+    m_shelfSig.clear();  // force the shelf to rebuild with the new art
+    updateHero();
+}
+
 namespace {
+/// A custom cover lives beside the instance, so it needs no settings key and survives a settings rewrite.
+QString coverForInstance(BaseInstance* inst)
+{
+    if (!inst)
+        return QString();
+    const QString dir = inst->instanceRoot() + QStringLiteral("/.elysium");
+    for (const QString& ext : { QStringLiteral("png"), QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("webp"), QStringLiteral("bmp") }) {
+        const QString path = dir + QStringLiteral("/cover.") + ext;
+        if (QFile::exists(path))
+            return path;
+    }
+    return QString();
+}
+
 /// The loader family drives the cover tint; unknown packs fall back to the neutral vanilla sand.
 QString loaderTag(BaseInstance* inst)
 {
@@ -3477,6 +3515,7 @@ void MainWindow::updateHero()
                 art->setFixedHeight(128);
                 art->setCornerRadius(13);
                 art->setSeed(inst->name(), loaderTag(inst));
+                art->setCustomImage(coverForInstance(inst));
                 cl->addWidget(art);
                 auto* body = new QWidget(card);
                 body->setAttribute(Qt::WA_TransparentForMouseEvents);
@@ -3498,6 +3537,25 @@ void MainWindow::updateHero()
                 bl->addWidget(mt);
                 cl->addWidget(body);
                 connect(card, &QPushButton::clicked, this, [this, iid] { setSelectedInstanceById(iid); });
+                card->setContextMenuPolicy(Qt::CustomContextMenu);
+                connect(card, &QWidget::customContextMenuRequested, this, [this, iid, card](const QPoint& pos) {
+                    QMenu menu(this);
+                    auto* pick = menu.addAction(tr("Choose cover image\u2026"));
+                    auto* reset = menu.addAction(tr("Use generated cover"));
+                    auto* chosen = menu.exec(card->mapToGlobal(pos));
+                    if (chosen == pick) {
+                        chooseCoverForInstance(iid);
+                    } else if (chosen == reset) {
+                        auto* inst = APPLICATION->instances()->getInstanceById(iid);
+                        if (inst) {
+                            const QString dir = inst->instanceRoot() + QStringLiteral("/.elysium");
+                            for (const QString& ext : { QStringLiteral("png"), QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("webp"), QStringLiteral("bmp") })
+                                QFile::remove(dir + QStringLiteral("/cover.") + ext);
+                            m_shelfSig.clear();
+                            updateHero();
+                        }
+                    }
+                });
                 m_shelfGrid->addWidget(card, i / 4, i % 4);
             }
             const int shown = qMin(8, int(order.size()));
@@ -3527,8 +3585,10 @@ void MainWindow::updateHero()
                 m_tileSelected->setText(mcv.isEmpty() ? tr("Ready") : mcv);
                 if (m_tileSelectedSub)
                     m_tileSelectedSub->setText(sel->name());
-                if (m_heroCover)
+                if (m_heroCover) {
                     m_heroCover->setSeed(sel->name(), loaderTag(sel));
+                    m_heroCover->setCustomImage(coverForInstance(sel));
+                }
                 if (m_heroBigTitle)
                     m_heroBigTitle->setText(sel->name());
                 if (m_heroBigMeta) {
