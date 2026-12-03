@@ -184,3 +184,4 @@ The Name column is the Stretch column; on a narrow window the ResizeToContents c
 - Settings (mockup A): sections are now small-caps labels above soft glass panels on every page.
 - Settings: check boxes drawn as switches.
 - Settings: radio lists become pop-up menus that drive the same buttons.
+- Settings: no card behind the sheet; sections float on a dimmed blurred window.
