@@ -463,7 +463,7 @@ QListView#pageSidebar { background: @glass@; border: 1px solid @glassBorder@; bo
 QListView#pageSidebar::item { padding: @sidePadY@ @sidePadX@; margin: 2px 0; border-radius: @rSm@; }
 QListView#pageSidebar::item:hover { background: @surfaceHi@; }
 QListView#pageSidebar::item:selected { background: transparent; color: @accentText@; font-weight: 500; }
-QLabel#pageHeader { color: @text@; font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; }
+QLabel#pageHeader { color: @text@; font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 34px; }
 /* Instance window: boxes around checkbox rows are not part of the main window's language. */
 /* The instance window drops the box, so the group title needs its own row above the contents.
    Drawing it inside a zero-padding box put it straight on top of the first checkbox. */
@@ -535,7 +535,7 @@ QProgressBar::chunk { background: @accent@; border-radius: 4px; }
 QHeaderView::section { background: transparent; border: none; border-bottom: 1px solid @pillEdge@; padding: 8px 10px; font-size: 11px; font-weight: 600; color: @muted@; }
 QHeaderView::section:hover { color: @text@; }
 QTableView { gridline-color: transparent; }
-QLabel#homeTitle { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 40px; color: @text@; }
+QLabel#homeTitle { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 34px; color: @text@; }
 QLabel#homeSub { font-size: 13px; color: @muted@; }
 QPushButton#homeRow, QPushButton#homeRowActive { background: transparent; border: 1px solid transparent; border-radius: @rSm@; text-align: left; min-height: 46px; }
 QPushButton#homeRow:hover { background: @rowHover@; }
@@ -560,7 +560,7 @@ QPushButton#sidebarItem:disabled { color: @muted@; background: transparent; }
 QLabel#logoDot { background: @accent@; border-radius: @rMd@; border: 1px solid transparent; }
 QLabel#monoLabel { font-family: "Manrope", "DejaVu Sans"; font-size: 10px; letter-spacing: 2px; color: @muted@; }
 QLabel#monoAccent { font-family: "Manrope", "DejaVu Sans"; font-size: 11px; letter-spacing: 2px; color: @accent@; }
-QLabel#splitTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 76px; font-weight: 300; color: @text@; }
+QLabel#splitTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 44px; font-weight: 300; color: @text@; }
 QLabel#splitSub { font-size: 14px; color: @muted@; }
 QPushButton#navLink, QPushButton#navLinkActive { background: transparent; border: 1px solid transparent; text-align: left; padding: 3px 0; font-family: "Manrope", "DejaVu Sans"; font-size: 13px; color: @muted@; }
 QPushButton#navLinkActive { color: @text@; }
@@ -575,11 +575,11 @@ QPushButton#heroGhostSmall { background: transparent; color: @text@; border: 1px
 QLabel#glassPill { background: transparent; color: #ffffff; border: 1px solid transparent; padding: 7px 16px; font-family: "Manrope", "DejaVu Sans"; font-size: 10px; letter-spacing: 1px; }
 QWidget#statCard QLabel { background: transparent; color: #ffffff; }
 QLabel#statLabel { font-family: "Manrope", "DejaVu Sans"; font-size: 9px; letter-spacing: 2px; }
-QLabel#statValue { font-family: "Crimson Pro", "Georgia", serif; font-size: 38px; font-weight: 300; }
+QLabel#statValue { font-family: "Crimson Pro", "Georgia", serif; font-size: 30px; font-weight: 300; }
 QFrame#glassCard { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
 QFrame#glassCard QLabel, QWidget#glassCard QLabel { background: transparent; color: @text@; }
 QLabel#cardArt { background: rgba(18,79,92,40); border: 1px solid transparent; border-radius: @rMd@; }
-QLabel#cardTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 28px; font-weight: 400; }
+QLabel#cardTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 21px; font-weight: 400; }
 QToolButton#thumb { background: rgba(255,255,255,30); border: 2px solid rgba(255,255,255,60); border-radius: @rMd@; }
 QToolButton#thumb:hover { background: rgba(255,255,255,100); }
 QToolButton#thumb:checked { border-color: #ffffff; background: rgba(255,255,255,110); }
@@ -600,14 +600,14 @@ QPushButton#pillSecondary { background: @bg@; color: @text@; border: 1px solid t
 QPushButton#pillSecondary:hover { background: @surfaceHi@; }
 QPushButton#pillSecondary:disabled { color: @muted@; }
 QPushButton#pillSecondary::menu-indicator { image: none; width: 0; }
-QLabel#libraryTitle { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 58px; font-weight: 400; letter-spacing: -1px; padding-bottom: 6px; }
+QLabel#libraryTitle { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 34px; font-weight: 400; letter-spacing: 0px; padding-bottom: 2px; }
 QLineEdit#librarySearch { border-radius: @rMd@; padding: 8px 16px; min-width: 220px; background: transparent; border: none; }
 QLabel#elysiumBadge { background: @badgeFill@; color: @badgeInk@; border-radius: 9px; padding: 1px 9px; font-size: 10px; font-weight: 600; letter-spacing: 0.8px; }
 QFrame#emptyCard { background: @glass@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
-QLabel#emptyTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 34px; font-weight: 300; }
+QLabel#emptyTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 26px; font-weight: 300; }
 QWidget#dropOverlay { background: rgba(0,0,0,90); }
 QFrame#dropCard { background: @glassStrong@; border: 2px dashed @accent@; border-radius: @rLg@; }
-QLabel#dropTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 32px; font-weight: 300; }
+QLabel#dropTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 26px; font-weight: 300; }
 QFrame#commandCard { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
 QLineEdit#commandQuery { background: @frost@; border: 1px solid @frostEdge@; border-radius: @rMd@; padding: 10px 16px; font-size: 15px; }
 QListWidget#commandList { background: transparent; border: none; border-radius: @rSm@; padding: 2px; }

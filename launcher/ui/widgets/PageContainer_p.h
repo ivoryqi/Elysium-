@@ -146,9 +146,12 @@ inline QIcon elysiumLineGlyph(const QString& pageId, const QColor& ink)
             p.drawLine(QPointF(39, 15), QPointF(24, 24));
             p.drawLine(QPointF(24, 24), QPointF(24, 42));
         } else if (kind == "blocks") {
-            p.drawRoundedRect(QRectF(7, 7, 15, 15), 3, 3);
-            p.drawRoundedRect(QRectF(26, 26, 15, 15), 3, 3);
-            p.drawLine(QPointF(26, 15), QPointF(41, 15));
+            // Two small squares stacked diagonally put twice the ink of any other mark in the rail
+            // and read as a filled blob at 16px. A single divided square keeps the same weight as
+            // its neighbours.
+            p.drawRoundedRect(QRectF(8, 8, 32, 32), 5, 5);
+            p.drawLine(QPointF(24, 8), QPointF(24, 40));
+            p.drawLine(QPointF(8, 24), QPointF(40, 24));
         } else if (kind == "layers") {
             QPainterPath top;
             top.moveTo(7, 15);
