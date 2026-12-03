@@ -32,8 +32,10 @@ QIcon glyph(const QString& id, const QColor& c)
     p.setBrush(Qt::NoBrush);
 
     if (id == "home") {
-        p.drawPolyline(QPolygonF({ QPointF(2.4, 8.0), QPointF(8, 2.6), QPointF(13.6, 8.0) }));
-        p.drawPolyline(QPolygonF({ QPointF(4.4, 7.4), QPointF(4.4, 13.2), QPointF(11.6, 13.2), QPointF(11.6, 7.4) }));
+        // Lucide-style house: outline plus a door, same stroke weight as the other rows
+        p.drawPolyline(QPolygonF({ QPointF(2.3, 7.4), QPointF(8.0, 2.4), QPointF(13.7, 7.4) }));
+        p.drawPolyline(QPolygonF({ QPointF(3.6, 6.6), QPointF(3.6, 13.4), QPointF(12.4, 13.4), QPointF(12.4, 6.6) }));
+        p.drawPolyline(QPolygonF({ QPointF(6.5, 13.4), QPointF(6.5, 9.6), QPointF(9.5, 9.6), QPointF(9.5, 13.4) }));
     } else if (id == "instances") {
         for (int x : { 2.6, 8.6 })
             for (int y : { 2.6, 8.6 })

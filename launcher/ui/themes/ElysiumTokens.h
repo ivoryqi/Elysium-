@@ -29,8 +29,8 @@ namespace Tokens {
 // Radius scale. Four steps only; use the smallest that fits the control.
 constexpr int radiusXs = 6;    // chips, checkboxes, list rows
 constexpr int radiusSm = 10;   // buttons, inputs, menus
-constexpr int radiusMd = 14;   // cards, tiles, dialogs' inner blocks
-constexpr int radiusLg = 20;   // panes, dialogs, toasts, large glass surfaces
+constexpr int radiusMd = 16;   // cards, tiles, dialogs' inner blocks
+constexpr int radiusLg = 22;   // panes, dialogs, toasts, large glass surfaces
 
 // Spacing scale (px, before density scaling).
 constexpr int space1 = 4;

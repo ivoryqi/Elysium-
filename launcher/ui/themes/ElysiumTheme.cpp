@@ -384,9 +384,9 @@ QMenu { background: @popup@; border: 1px solid @frostEdge@; }
 QComboBox QAbstractItemView { background: @popup@; border: 1px solid @frostEdge@; }
 QLabel#homeTitle { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 40px; color: @text@; }
 QLabel#homeSub { font-size: 13px; color: @muted@; }
-QPushButton#homeRow, QPushButton#homeRowActive { background: rgba(255,255,255,14); border: 1px solid rgba(255,255,255,22); border-radius: @rMd@; text-align: left; min-height: 44px; }
+QPushButton#homeRow, QPushButton#homeRowActive { background: rgba(255,255,255,14); border: 1px solid transparent; border-radius: @rMd@; text-align: left; min-height: 44px; }
 QPushButton#homeRow:hover { background: rgba(255,255,255,30); }
-QPushButton#homeRowActive { background: rgba(255,255,255,40); border: 1px solid rgba(255,255,255,60); }
+QPushButton#homeRowActive { background: rgba(255,255,255,40); border: 1px solid transparent; }
 QLabel#homeRowName { font-size: 14px; font-weight: 600; color: @text@; background: transparent; }
 QPushButton#pillAction, QPushButton#heroGhostSmall, QPushButton#heroGhost { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 15px; min-height: 28px; max-height: 28px; color: @text@; font-size: 13px; font-weight: 500; }
 QPushButton#pillAction:hover, QPushButton#heroGhostSmall:hover, QPushButton#heroGhost:hover { background: @pillHover@; }
@@ -412,7 +412,7 @@ QLabel#splitSub { font-size: 14px; color: @muted@; }
 QPushButton#navLink, QPushButton#navLinkActive { background: transparent; border: 1px solid transparent; text-align: left; padding: 3px 0; font-family: "Manrope", "DejaVu Sans"; font-size: 13px; color: @muted@; }
 QPushButton#navLinkActive { color: @text@; }
 QPushButton#navLink:hover { color: @accent@; background: transparent; }
-QPushButton#heroPlay { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: @pill@; padding: 0 22px; min-height: 32px; max-height: 32px; font-size: 13px; font-weight: 600; }
+QPushButton#heroPlay { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: 16px; padding: 0 22px; min-height: 32px; max-height: 32px; font-size: 13px; font-weight: 600; }
 QPushButton#heroPlay:hover { background: @primaryBg@; color: @primaryText@; }
 QPushButton#heroPlay:disabled { background: @border@; color: @muted@; }
 QPushButton#heroGhost { background: transparent; color: @text@; border: 1px solid @border@; border-radius: @rLg@; padding: 13px 26px; }
@@ -435,7 +435,7 @@ QPushButton#dotActive { padding: 0; min-width: 0; min-height: 0; background: #ff
 QFrame#detailCard { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
 QFrame#detailCard QLabel { background: transparent; color: @text@; }
 QFrame#detailCard QLabel#pill { background: @bg@; border: 1px solid transparent; color: @muted@; border-radius: 13px; padding: 4px 12px; font-size: 10px; letter-spacing: 1px; font-family: "Manrope", "DejaVu Sans"; }
-QPushButton#pillLaunch { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: @pill@; padding: 0 14px; min-height: 24px; max-height: 24px; font-size: 12px; font-weight: 600; }
+QPushButton#pillLaunch { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: 12px; padding: 0 14px; min-height: 24px; max-height: 24px; font-size: 12px; font-weight: 600; }
 QPushButton#pillLaunch:hover { background: @primaryBg@; color: @primaryText@; }
 QPushButton#pillLaunch:disabled { background: @border@; color: @muted@; }
 QPushButton#roundAction { min-width: 52px; max-width: 52px; min-height: 52px; max-height: 52px; background: @surfaceHi@; color: @text@; border: 1px solid @border@; border-radius: @rLg@; padding: 0; }
@@ -521,12 +521,12 @@ QRadioButton::indicator:checked { border: 4px solid @accent@; background: @surfa
         subs("groupPadX", px(12));
         subs("groupPadBot", px(10));
     }
-    subs("pill", "999px");
+    subs("pill", "14px");
     // pill buttons and sidebar selection, macOS/native-settings language: white pill on light,
     // frosted white wash on dark, and a solid dark (light theme) / near-white (dark theme) primary.
     subs("pillBg", p.dark ? "rgba(255,255,255,24)" : "rgba(255,255,255,236)");
     subs("pillHover", p.dark ? "rgba(255,255,255,44)" : "rgba(255,255,255,255)");
-    subs("pillEdge", p.dark ? "rgba(255,255,255,40)" : "rgba(0,0,0,26)");
+    subs("pillEdge", p.dark ? "rgba(255,255,255,30)" : "rgba(0,0,0,18)");
     subs("primaryBg", p.dark ? "#f2f4f8" : "#111318");
     subs("primaryText", p.dark ? "#111318" : "#ffffff");
     subs("rowSel", p.dark ? "rgba(255,255,255,44)" : "rgba(255,255,255,242)");
