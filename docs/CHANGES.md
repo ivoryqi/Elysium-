@@ -113,3 +113,10 @@ Static-frame cost of the shadows is inside the noise (under 0.7 ms). Their real 
 - Settings open: the Language page spent 100 ms in `setCurrentIndex` (non-uniform row heights sized every translation). Uniform row heights, fixed secondary columns. PageDialog construct 323 -> 125 ms, total to sheet shown 460 -> 271 ms.
 - Page build costs (ms): launcher 9.5, language 104 (now ~2), appearance 14.5, minecraft 19.9, java 9.8, accounts 2.9, apis 4.1, tools 4.0, proxy 0.5. showPage per tab switch: 0.3 to 3.7 ms.
 - Still open: the remaining ~145 ms between PageDialog constructed and sheet shown is sizeHint/polish across the nine page stack. Next step is lazy page widgets.
+
+## Quick fixes from vern's 6:19 screenshots
+- Top capsules (Add instance, Sync modpack) and the search button use the translucent pill fill always; hover only lightens. Search is a rounded square (radius 11), not a circle.
+- With no sidebar rail the search button is inset 18px from the window edge (6px from the rail when the rail shows).
+- All QPushButtons are pills by default; hero Play is a 34px pill.
+- Sidebar account chip shows the account's player head (skin face, rounded square) with the profile name; a drawn 8x8 default head when there is no skin. The default head is drawn in code, not a Mojang asset.
+- Progress bars in the launch dialog no longer draw the percentage through the 6px track.

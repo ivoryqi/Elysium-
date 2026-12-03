@@ -18,6 +18,7 @@ ProgressWidget::ProgressWidget(QWidget* parent, bool show_label) : QWidget(paren
     }
 
     m_bar = new QProgressBar(this);
+    m_bar->setTextVisible(false);
     m_bar->setMinimum(0);
     m_bar->setMaximum(100);
     layout->addWidget(m_bar);

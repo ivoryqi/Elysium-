@@ -29,6 +29,8 @@ unique_qobject_ptr<SubTaskProgressBar> SubTaskProgressBar::create(QWidget* paren
 SubTaskProgressBar::SubTaskProgressBar(QWidget* parent) : QWidget(parent), ui(new Ui::SubTaskProgressBar)
 {
     ui->setupUi(this);
+    // The bar is a 6px track; a percentage drawn through it is unreadable and clipped.
+    ui->progressBar->setTextVisible(false);
 }
 SubTaskProgressBar::~SubTaskProgressBar()
 {

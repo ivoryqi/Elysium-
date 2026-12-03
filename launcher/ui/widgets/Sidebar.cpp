@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "Sidebar.h"
+#include <QImage>
+#include <QPainter>
+#include <QPainterPath>
 
 #include <QApplication>
 #include <QEvent>
@@ -142,16 +145,19 @@ Sidebar::Sidebar(QWidget* parent) : QWidget(parent)
         cl->setSpacing(8);
         auto* av = new QLabel(chip);
         av->setObjectName("sidebarAvatar");
-        av->setFixedSize(22, 22);
+        av->setFixedSize(26, 26);
         av->setAlignment(Qt::AlignCenter);
         av->setText(tr("E"));
+        m_avatar = av;
         auto* col = new QVBoxLayout();
         col->setContentsMargins(0, 0, 0, 0);
         col->setSpacing(0);
         auto* nm = new QLabel(tr("Elysium Launcher"), chip);
         nm->setObjectName("sidebarUserName");
+        m_userName = nm;
         auto* sub = new QLabel(tr("Local profile"), chip);
         sub->setObjectName("sidebarUserSub");
+        m_userSub = sub;
         col->addWidget(nm);
         col->addWidget(sub);
         cl->addWidget(av);
@@ -169,6 +175,51 @@ Sidebar::Sidebar(QWidget* parent) : QWidget(parent)
     setCurrent("home");
     setInstanceActionsEnabled(false);
     refreshIcons();
+}
+
+void Sidebar::setAccount(const QString& name, const QPixmap& face)
+{
+    if (!m_avatar)
+        return;
+    const int side = 26;
+    const qreal dpr = devicePixelRatioF();
+    QPixmap head(QSize(side, side) * dpr);
+    head.setDevicePixelRatio(dpr);
+    head.fill(Qt::transparent);
+    QImage src(8, 8, QImage::Format_ARGB32);
+    if (!face.isNull()) {
+        src = face.scaled(8, 8, Qt::IgnoreAspectRatio, Qt::FastTransformation).toImage().convertToFormat(QImage::Format_ARGB32);
+    } else {
+        // A drawn default head for the no-skin case: a plain 8x8 face, not a Mojang asset.
+        src.fill(QColor("#c08a62"));
+        QPainter sp(&src);
+        sp.fillRect(0, 0, 8, 2, QColor("#4a3222"));
+        sp.fillRect(0, 2, 1, 1, QColor("#4a3222"));
+        sp.fillRect(7, 2, 1, 1, QColor("#4a3222"));
+        sp.fillRect(1, 4, 2, 1, QColor("#ffffff"));
+        sp.fillRect(5, 4, 2, 1, QColor("#ffffff"));
+        sp.fillRect(2, 4, 1, 1, QColor("#3c3a8f"));
+        sp.fillRect(5, 4, 1, 1, QColor("#3c3a8f"));
+        sp.fillRect(3, 5, 2, 1, QColor("#9a6a48"));
+        sp.fillRect(2, 6, 4, 1, QColor("#6e4730"));
+    }
+    QPainter p(&head);
+    p.setRenderHint(QPainter::Antialiasing, true);
+    QPainterPath clip;
+    clip.addRoundedRect(QRectF(0, 0, side, side), 7, 7);
+    p.setClipPath(clip);
+    p.setRenderHint(QPainter::SmoothPixmapTransform, false);
+    p.drawImage(QRectF(0, 0, side, side), src);
+    p.setClipping(false);
+    p.setPen(QPen(QColor(255, 255, 255, 40), 1));
+    p.setBrush(Qt::NoBrush);
+    p.drawRoundedRect(QRectF(0.5, 0.5, side - 1, side - 1), 7, 7);
+    m_avatar->setPixmap(head);
+    m_avatar->setStyleSheet("background: transparent;");
+    if (m_userName)
+        m_userName->setText(name.isEmpty() ? tr("Elysium Launcher") : name);
+    if (m_userSub)
+        m_userSub->setText(name.isEmpty() ? tr("Local profile") : tr("Minecraft account"));
 }
 
 void Sidebar::section(const QString& label)

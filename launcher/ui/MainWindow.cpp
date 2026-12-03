@@ -1126,8 +1126,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
                         qInfo() << "elysium geometry: railRight" << railRight << "tileLeft" << tileLeft << "gap" << gap << "lead" << m_topLead->width()
                                 << "windowWidth" << width() << "dpr" << devicePixelRatioF();
                     }
-                    if (qAbs(gap - 6) > 1)
-                        m_topLead->setFixedWidth(qMax(0, m_topLead->width() + (6 - gap)));
+                    // With the rail showing, the search sits 6px off it; with no rail it would hug the window
+                    // edge, so it gets a real inset instead.
+                    const int wantGap = m_sidebar->isVisible() && m_sidebar->width() > 40 ? 6 : 18;
+                    if (qAbs(gap - wantGap) > 1)
+                        m_topLead->setFixedWidth(qMax(0, m_topLead->width() + (wantGap - gap)));
                 });
                 gapTimer->start(40);
                 QTimer::singleShot(7000, gapTimer, &QTimer::stop);
@@ -2327,6 +2330,12 @@ void MainWindow::defaultAccountChanged()
     repopulateAccountsMenu();
 
     MinecraftAccountPtr account = APPLICATION->accounts()->defaultAccount();
+    if (m_sidebar) {
+        if (account && account->profileName() != "")
+            m_sidebar->setAccount(account->profileName(), account->getFace(64, 64));
+        else
+            m_sidebar->setAccount(QString(), QPixmap());
+    }
 
     // FIXME: this needs adjustment for MSA
     if (account && account->profileName() != "") {

@@ -411,6 +411,7 @@ QFrame#elysiumCard, QFrame[card="true"] { background: @frost@; border: 1px solid
    made Browse, Remove and OK look like the same rank, so secondary buttons are a flat tint and the accent
    fill is the only thing that reads as primary. */
 QPushButton, QToolButton { background: @frost@; border: 1px solid transparent; border-radius: @rSm@; padding: @btnPadY@ @btnPadX@; min-height: @btnMinH@px; }
+QPushButton { border-radius: @pill@; }
 QPushButton:hover, QToolButton:hover { background: @surfaceHi@; border-color: transparent; }
 QPushButton:pressed, QToolButton:pressed { background: @border@; }
 QPushButton:disabled, QToolButton:disabled { color: @muted@; background: @frost@; border-color: transparent; }
@@ -614,10 +615,10 @@ QPushButton#pillAction:hover, QPushButton#heroGhostSmall:hover, QPushButton#hero
 QToolBar#topBar { background: transparent; border: none; spacing: 6px; padding: 30px 24px 13px 0; }
 /* Floating capsules over the content: no bar behind them, a near-black fill, a thin outline,
    fully round, 34px high, 14px apart. */
-QPushButton#topSearch { background: #191919; border: 1px solid rgba(255,255,255,0.10); border-radius: 17px; padding: 0; min-width: 34px; max-width: 34px; min-height: 34px; max-height: 34px; }
+QPushButton#topSearch { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: 11px; padding: 0; min-width: 34px; max-width: 34px; min-height: 34px; max-height: 34px; }
 QPushButton#topSearch:hover { background: @frostHi@; }
 QLabel#keyChip { font-family: "Manrope", "DejaVu Sans"; font-size: 9px; letter-spacing: 1px; color: @text@; background: rgba(255,255,255,26); border: 1px solid rgba(255,255,255,30); border-radius: @rSm@; padding: 2px 6px; }
-QPushButton#topAction { background: #191919; border: 1px solid rgba(255,255,255,0.10); border-radius: 17px; padding: 0 16px; margin: 0 0 0 3px; min-height: 34px; max-height: 34px; font-size: 13px; font-weight: 500; color: @text@; }
+QPushButton#topAction { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: 17px; padding: 0 16px; margin: 0 0 0 3px; min-height: 34px; max-height: 34px; font-size: 13px; font-weight: 500; color: @text@; }
 QPushButton#topAction:hover { background: @pillHover@; }
 QPushButton#topPrimary { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: 17px; padding: 0 18px; min-height: 34px; max-height: 34px; font-size: 13px; font-weight: 600; }
 QPushButton#topPrimary:hover { background: @primaryBg@; }
@@ -693,10 +694,10 @@ QPushButton#dotActive { padding: 0; min-width: 0; min-height: 0; background: #ff
 QFrame#detailCard { background: @glassStrong@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
 QFrame#detailCard QLabel { background: transparent; color: @text@; }
 QFrame#detailCard QLabel#pill { background: @bg@; border: 1px solid transparent; color: @muted@; border-radius: 13px; padding: 4px 12px; font-size: 10px; letter-spacing: 1px; font-family: "Manrope", "DejaVu Sans"; }
-QPushButton#pillLaunch { background: @frost@; color: @text@; border: 1px solid transparent; border-radius: @pill@; padding: 0 14px; min-height: 24px; max-height: 24px; font-size: 12px; font-weight: 500; }
-QPushButton#pillLaunch:hover { background: @surfaceHi@; }
+QPushButton#pillLaunch { background: @pillBg@; color: @text@; border: 1px solid @pillEdge@; border-radius: 17px; padding: 0 20px; min-height: 34px; max-height: 34px; font-size: 13px; font-weight: 600; }
+QPushButton#pillLaunch:hover { background: @pillHover@; }
 QPushButton#pillLaunch:pressed { background: @border@; }
-QPushButton#pillLaunch:disabled { background: @frost@; color: @muted@; }
+QPushButton#pillLaunch:disabled { background: @frost@; color: @muted@; border-color: transparent; }
 QPushButton#roundAction { min-width: 52px; max-width: 52px; min-height: 52px; max-height: 52px; background: @surfaceHi@; color: @text@; border: 1px solid @border@; border-radius: @rLg@; padding: 0; }
 QPushButton#roundAction:hover { background: @surfaceHi@; border-color: @frostEdge@; }
 QPushButton#roundAction:disabled { color: @muted@; }

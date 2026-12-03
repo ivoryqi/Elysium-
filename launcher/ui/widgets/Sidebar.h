@@ -26,6 +26,8 @@ class Sidebar : public QWidget {
     QString current() const { return m_current; }
     /// Rows that act on the selected instance are dimmed while none is selected.
     void setInstanceActionsEnabled(bool enabled);
+    /// The account chip shows the player head (a null face falls back to a drawn default head) and the profile name.
+    void setAccount(const QString& name, const QPixmap& face);
    signals:
     void navigate(const QString& id);
     /// The account chip at the foot of the rail was clicked: show the account menu.
@@ -45,4 +47,7 @@ class Sidebar : public QWidget {
     QMap<QString, QPushButton*> m_items;
     QList<QPushButton*> m_instanceItems;
     QString m_current;
+    class QLabel* m_avatar = nullptr;
+    class QLabel* m_userName = nullptr;
+    class QLabel* m_userSub = nullptr;
 };
