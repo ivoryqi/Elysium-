@@ -36,6 +36,8 @@
 #include "CustomPage.h"
 
 #include "ui/widgets/EdgeFilter.h"
+#include "ui/themes/ElysiumTokens.h"
+#include "ui/widgets/SlideIndicator.h"
 #include "ui/widgets/RowFillDelegate.h"
 #include "ui_CustomPage.h"
 
@@ -133,6 +135,7 @@ void CustomPage::restyleForWizard()
         });
         loaders[i]->hide();
     }
+    SlideIndicator::attach(seg, "segBtn", "segIndicator", Tokens::motionBase);
     m_ui->loaderLabel->hide();
     m_ui->verticalLayout_2->removeWidget(m_ui->loaderRefreshBtn);
     m_ui->loaderRefreshBtn->setObjectName("ghostPill");

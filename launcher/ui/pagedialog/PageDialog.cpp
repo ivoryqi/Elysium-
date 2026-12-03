@@ -21,6 +21,7 @@
 #include "ui/themes/ElysiumMotion.h"
 #include "ui/themes/ElysiumTokens.h"
 #include "ui/widgets/EdgeFilter.h"
+#include "ui/widgets/SlideIndicator.h"
 
 #include <QDialogButtonBox>
 #include <QKeyEvent>
@@ -376,6 +377,7 @@ void PageDialog::useOneScroll()
                         QObject::connect(b, &QPushButton::clicked, seg, [rbs, i] { rbs[i]->setChecked(true); });
                         QObject::connect(rbs[i], &QRadioButton::toggled, b, [b](bool on) { if (on) b->setChecked(true); });
                     }
+                    SlideIndicator::attach(seg, "segBtn", "segIndicator", Tokens::motionBase);
                     if (!par->layout()->replaceWidget(rbs[0], seg)) {
                         delete seg;
                         continue;

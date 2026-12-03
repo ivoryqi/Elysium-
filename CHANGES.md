@@ -1,3 +1,16 @@
+## Motion step 4: sliding selection highlights
+- New SlideIndicator widget (ui/widgets/SlideIndicator.{h,cpp}): a low, rounded pill
+  inserted behind the buttons of a segmented control or sidebar. It tracks the checked
+  button and animates its geometry with easeSpring when the selection changes, so the
+  highlight visibly slides instead of jumping between cells. It hooks buttons lazily on
+  first snap, re-snaps on ChildAdded/Resize/LayoutRequest, and maps nested-child
+  coordinates through mapTo, so layout changes and sidebar collapse/expand stay aligned.
+- Segmented controls (#segBtn:checked) and sidebar items (#sidebarItem:checked) now paint
+  transparent and let the indicator draw the fill; focus rings and hover states are
+  unchanged. Attached to: mod loader segmented (CustomPage), Appearance Density,
+  Settings General Instance Sorting (PageDialog), and the main sidebar (220ms spring,
+  others 200ms).
+
 
 ## Keyboard: focus traversal + visible focus (fixes 1-4)
 - Sheets now contain Tab/Backtab: an application-level filter in SheetOverlay walks the

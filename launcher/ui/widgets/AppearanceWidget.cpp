@@ -51,6 +51,7 @@
 #include "InkCheckBox.h"
 #include "DripSlider.h"
 #include "ToggleSwitch.h"
+#include "SlideIndicator.h"
 #include "ui/themes/ElysiumTokens.h"
 #include <QAbstractScrollArea>
 #include <QComboBox>
@@ -332,6 +333,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
                 segs.append(b);
                 sl->addWidget(b);
             }
+            SlideIndicator::attach(segWrap, "segBtn", "segIndicator", Tokens::motionBase);
             auto syncSeg = [segs, st]() {
                 const QString cur = st->get("Density").toString();
                 for (auto* b : segs)

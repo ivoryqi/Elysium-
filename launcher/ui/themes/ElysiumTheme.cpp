@@ -657,17 +657,19 @@ QPushButton#switchBtn:checked:hover { background: #FFFFFF; }
 QPushButton#accentChip { border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); }
 QPushButton#accentChip[active="true"] { border: 2px solid rgba(255,255,255,0.85); }
 QWidget#segmented { background: #262626; border-radius: 8px; padding: 2px; }
+QWidget#segIndicator { background: #3A3A39; border-radius: 6px; }
+QWidget#sideIndicator { background: @sideSel@; border-radius: 7px; }
 QPushButton#segBtn { background: transparent; border: 0; border-radius: 6px; padding: 4px 12px; font-size: 12px; color: #B4B4BA; }
 QPushButton#segBtn:focus { background: rgba(255,255,255,0.10); }
-QPushButton#segBtn:checked { background: #3A3A39; color: #EDEDEF; font-weight: 500; }
-QPushButton#segBtn:focus:checked { background: #464644; }
+QPushButton#segBtn:checked { background: transparent; color: #EDEDEF; font-weight: 500; }  // the SlideIndicator paints the fill
+QPushButton#segBtn:focus:checked { background: rgba(255,255,255,0.10); }
 QLabel#sidebarWordmark { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; color: @text@; padding: 0 8px; }
 QLabel#sidebarSection { font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @sideHeader@; padding: 0 10px 4px 10px; }
 QPushButton#sidebarSection { background: transparent; border: 0; border-radius: @rXs@; text-align: left; font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @sideHeader@; padding: 2px 10px 4px 10px; min-height: 16px; }
 QPushButton#sidebarSection:hover { color: @text@; }
 QPushButton#sidebarItem { background: transparent; border: 1px solid transparent; border-radius: 7px; text-align: left; padding: 0 10px; min-height: 24px; max-height: 24px; font-size: 13px; color: @text@; }
 QPushButton#sidebarItem:hover { background: @frost@; }
-QPushButton#sidebarItem:checked { background: @sideSel@; border: 1px solid transparent; font-weight: 500; }
+QPushButton#sidebarItem:checked { background: transparent; border: 1px solid transparent; font-weight: 500; }  // the SlideIndicator paints the fill
 QPushButton#sidebarItem:disabled { color: @muted@; background: transparent; }
 QLabel#logoDot { background: @accent@; border-radius: @rMd@; border: 1px solid transparent; }
 QLabel#monoLabel { font-family: "Manrope", "DejaVu Sans"; font-size: 10px; letter-spacing: 2px; color: @muted@; }

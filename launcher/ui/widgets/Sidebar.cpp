@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "Sidebar.h"
+#include "SlideIndicator.h"
 #include <QImage>
 #include <QPainter>
 #include <QPainterPath>
@@ -176,6 +177,8 @@ Sidebar::Sidebar(QWidget* parent) : QWidget(parent)
     setCurrent("home");
     setInstanceActionsEnabled(false);
     refreshIcons();
+    // 220ms per the motion spec (selection pill); segmented controls use motionBase (200).
+    SlideIndicator::attach(this, "sidebarItem", "sideIndicator", 220);
 }
 
 void Sidebar::setAccount(const QString& name, const QPixmap& face)
