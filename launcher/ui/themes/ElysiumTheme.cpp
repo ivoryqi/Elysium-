@@ -503,6 +503,10 @@ QSplitter::handle { background: transparent; }
 QDialogButtonBox QPushButton { min-width: 84px; }
 QCheckBox, QRadioButton { spacing: 7px; background: transparent; }
 QDialogButtonBox QPushButton { border-radius: @pill@; padding: 0 20px; min-height: 30px; max-height: 30px; font-weight: 500; }
+/* A stacked alert: full-width pills, the primary one light, the rest on a quiet graphite fill. */
+QWidget#alertButtonStack QPushButton { background: #2C2C2E; color: @text@; border: 1px solid rgba(255,255,255,0.08); border-radius: 17px; padding: 0 16px; font-size: 13px; font-weight: 500; }
+QWidget#alertButtonStack QPushButton:hover { background: #3A3A3C; }
+QWidget#alertButtonStack QPushButton[primary="true"] { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; font-weight: 600; }
 QCheckBox:disabled, QRadioButton:disabled { color: @muted@; }
 QAbstractScrollArea { background: transparent; }
 QScrollArea { border: none; }
@@ -587,8 +591,8 @@ QComboBox { padding-right: 26px; }
 QComboBox::drop-down { subcontrol-origin: padding; subcontrol-position: center right; width: 26px; border: none; background: transparent; }
 QComboBox::down-arrow { image: url(@chevron@); width: 12px; height: 8px; margin-right: 9px; }
 QComboBox QAbstractItemView::item { padding: 5px 10px; border-radius: @rXs@; min-height: 20px; }
-QProgressBar { background: @frost@; border: none; border-radius: 4px; min-height: 8px; max-height: 8px; }
-QProgressBar::chunk { background: @accent@; border-radius: 4px; }
+QProgressBar { background: @frost@; border: none; border-radius: 3px; min-height: 6px; max-height: 6px; }
+QProgressBar::chunk { background: @accent@; border-radius: 3px; }
 QHeaderView::section { background: transparent; border: none; border-bottom: 1px solid @pillEdge@; padding: 8px 10px; font-size: 11px; font-weight: 600; color: @muted@; }
 QHeaderView::section:hover { color: @text@; }
 QTableView { gridline-color: transparent; }
@@ -745,7 +749,8 @@ QDialogButtonBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-height
 /* Message boxes are built by Qt itself, so they need their own sizing: without a width the
    text label wraps under the buttons instead of growing the sheet. */
 /* An in-window sheet: a frosted card with rounded corners floating over a dimmed backdrop. */
-QScrollArea#sheetScroll { background: @sheetFill@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
+/* A sheet card: near-black graphite, a 1px rim brighter than the fill, generous radius. */
+QScrollArea#sheetScroll { background: @sheetCard@; border: 1px solid @sheetRim@; border-radius: 18px; }
 QScrollArea#sheetScroll > QWidget > QWidget { background: transparent; }
 QDialog#sheetBody { background: transparent; border: none; }
 QDialog#sheetCard QGroupBox { margin-top: 6px; }
@@ -811,6 +816,8 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
         subs("glassStrong", rgba(p.surface, tier(p.dark ? Tokens::glassStrongAlphaDark : Tokens::glassStrongAlphaLight)));
         // A sheet is a near-opaque card in macOS: content behind it must not read through the text.
         subs("sheetFill", rgba(p.surface, p.dark ? 247 : 250));
+        subs("sheetCard", p.dark ? QStringLiteral("#1A1A1B") : rgba(p.surface, 252));
+        subs("sheetRim", p.dark ? QStringLiteral("rgba(255,255,255,0.16)") : rgba(p.border, 200));
         // A field needs a visible bed and edge on both appearances: white on white is not a field.
         subs("fieldFill", p.dark ? QString("rgba(255,255,255,18)") : elysiumFieldTint(p.bg));
         subs("fieldEdge", p.dark ? QString("rgba(255,255,255,54)") : QString("rgba(0,0,0,48)"));

@@ -25,8 +25,62 @@
 #include <algorithm>
 #include <QKeyEvent>
 #include <QPainter>
+#include <QAbstractItemView>
+#include <QAbstractSpinBox>
+#include <QComboBox>
+#include <QDialogButtonBox>
+#include <QLineEdit>
+#include <QPlainTextEdit>
+#include <QPushButton>
 #include <QScrollArea>
+#include <QTextEdit>
 #include <QVBoxLayout>
+
+namespace {
+// A macOS alert stacks its buttons full width; a sheet with real content keeps them in a row. The
+// rule: an alert is text plus at most two buttons, so anything carrying a form control stays a sheet.
+void stackAlertButtons(QDialog* dialog)
+{
+    auto* box = dialog->findChild<QDialogButtonBox*>();
+    if (!box)
+        return;
+    const auto buttons = box->buttons();
+    if (buttons.isEmpty() || buttons.size() > 2)
+        return;
+    if (!dialog->findChildren<QLineEdit*>().isEmpty() || !dialog->findChildren<QComboBox*>().isEmpty() ||
+        !dialog->findChildren<QAbstractItemView*>().isEmpty() || !dialog->findChildren<QTextEdit*>().isEmpty() ||
+        !dialog->findChildren<QPlainTextEdit*>().isEmpty() || !dialog->findChildren<QAbstractSpinBox*>().isEmpty())
+        return;
+
+    auto* parent = box->parentWidget();
+    if (!parent || !parent->layout())
+        return;
+
+    auto* stack = new QWidget(parent);
+    stack->setObjectName("alertButtonStack");
+    auto* column = new QVBoxLayout(stack);
+    column->setContentsMargins(0, 0, 0, 0);
+    column->setSpacing(8);
+    for (auto* abstract : buttons) {
+        auto* button = qobject_cast<QPushButton*>(abstract);
+        if (!button)
+            continue;
+        button->setParent(stack);
+        button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        button->setMinimumHeight(34);
+        button->setMaximumHeight(34);
+        // The default button is the primary one, and the light pill is how this theme marks it.
+        if (button->isDefault() || box->buttonRole(button) == QDialogButtonBox::AcceptRole)
+            button->setProperty("primary", true);
+        column->addWidget(button);
+    }
+    parent->layout()->replaceWidget(box, stack);
+    box->hide();
+    // The old button row leaves pixels behind when the card is translucent and nothing repaints it.
+    parent->update();
+    dialog->update();
+}
+}  // namespace
 
 SheetOverlay::SheetOverlay(QWidget* host) : QWidget(host), m_host(host)
 {
@@ -82,6 +136,8 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
     scroll->setWidget(dialog);
     layout->addWidget(scroll, 0, Qt::AlignHCenter);
     layout->addStretch(1);
+
+    stackAlertButtons(dialog);
 
     overlay->m_dialog = dialog;
     dialog->installEventFilter(overlay);
