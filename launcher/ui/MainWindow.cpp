@@ -1785,6 +1785,39 @@ void MainWindow::showInstanceContextMenu(const QPoint& pos)
         actions.prepend(ui->actionChangeInstIcon);
         actions.prepend(ui->actionRenameInstance);
 
+        // Elysium: the right-hand detail card that used to hold these is gone (the page is sidebar
+        // and top bar only), so the three instance tools live in this menu instead of nowhere.
+        {
+            auto insertBeforeDelete = [&](QAction* act) {
+                const int at = actions.indexOf(ui->actionDeleteInstance);
+                if (at >= 0)
+                    actions.insert(at, act);
+                else
+                    actions.append(act);
+            };
+            auto* storageAct = new QAction(tr("Storage..."), menu);
+            connect(storageAct, &QAction::triggered, this, [this] {
+                if (!m_selectedInstance)
+                    return;
+                SheetOverlay::present(new StorageDialog(m_selectedInstance->name(), m_selectedInstance->gameRoot(), this), ui->centralWidget);
+            });
+            insertBeforeDelete(storageAct);
+            auto* healthAct = new QAction(tr("Health check..."), menu);
+            connect(healthAct, &QAction::triggered, this, [this] {
+                if (!m_selectedInstance)
+                    return;
+                SheetOverlay::present(new HealthDialog(m_selectedInstance, this), ui->centralWidget);
+            });
+            insertBeforeDelete(healthAct);
+            auto* compareAct = new QAction(tr("Compare mods..."), menu);
+            connect(compareAct, &QAction::triggered, this, [this] {
+                if (!m_selectedInstance)
+                    return;
+                SheetOverlay::present(new CompareDialog(m_selectedInstance, this), ui->centralWidget);
+            });
+            insertBeforeDelete(compareAct);
+        }
+
         // add header
         actions.prepend(actionSep);
         auto* actionVoid = new QAction(m_selectedInstance->name(), menu);
