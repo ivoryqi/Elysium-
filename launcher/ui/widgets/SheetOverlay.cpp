@@ -17,7 +17,10 @@
  */
 
 #include <QFile>
+#include <QVariantAnimation>
 #include "SheetOverlay.h"
+#include "ui/themes/ElysiumMotion.h"
+#include "ui/themes/ElysiumTokens.h"
 #include "BlurUtil.h"
 #include <QApplication>
 
@@ -222,7 +225,12 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
     overlay->show();
     overlay->raise();
     dialog->show();
-    dialog->setFocus();
+
+    if (Motion::reduceMotion()) {
+        dialog->setFocus();
+    } else {
+        overlay->animatePresent(scroll);
+    }
 
     // The sheet is modal by convention, but it lives inside the main window's focus chain,
     // so Tab would otherwise wander through the (covered) background widgets forever. Walk
@@ -330,15 +338,56 @@ QString SheetOverlay::inputItem(QWidget* host, const QString& title, const QStri
 void SheetOverlay::paintEvent(QPaintEvent*)
 {
     QPainter p(this);
+    int dim = property("sheetDim").toInt();
+    if (dim <= 0)
+        dim = property("floatSheet").toBool() ? 240 : 96;
     if (!m_backdrop.isNull()) {
         p.drawPixmap(rect(), m_backdrop);
-        int dim = property("sheetDim").toInt();
-        if (dim <= 0)
-            dim = property("floatSheet").toBool() ? 240 : 96;
-        p.fillRect(rect(), QColor(8, 8, 10, dim));
+        p.fillRect(rect(), QColor(8, 8, 10, int(dim * m_anim)));
     } else {
-        p.fillRect(rect(), QColor(0, 0, 0, 130));
+        p.fillRect(rect(), QColor(0, 0, 0, int(130 * m_anim)));
     }
+    if (!m_cardShot.isNull()) {
+        // the grabbed card fades in and settles from just under full size (or out, on dismiss)
+        p.setRenderHint(QPainter::SmoothPixmapTransform, true);
+        p.setOpacity(m_anim);
+        const qreal base = m_dismissing ? 0.97 : 0.96;
+        const qreal s = base + (1.0 - base) * m_anim;
+        QRectF target = QRectF(m_cardRect);
+        const qreal dw = target.width() * (1.0 - s) / 2.0;
+        const qreal dh = target.height() * (1.0 - s) / 2.0;
+        target.adjust(dw, dh, -dw, -dh);
+        p.drawPixmap(target, m_cardShot, QRectF(m_cardShot.rect()));
+        p.setOpacity(1.0);
+    }
+}
+
+void SheetOverlay::animatePresent(QScrollArea* scroll)
+{
+    // One grab of the card, painted fading in and settling from 0.96 while the real widget
+    // stays hidden. Nothing paints between show and hide because no event-loop turn passes.
+    layout()->activate();
+    m_cardRect = scroll->geometry();
+    m_cardShot = scroll->grab();
+    scroll->hide();
+    m_anim = 0.0;
+    auto* a = new QVariantAnimation(this);
+    a->setDuration(Motion::dur(Tokens::motionBase));  // 200ms
+    a->setEasingCurve(Motion::easeEnter());
+    a->setStartValue(0.0);
+    a->setEndValue(1.0);
+    auto* dialog = m_dialog;
+    connect(a, &QVariantAnimation::valueChanged, this, [this](const QVariant& v) {
+        m_anim = v.toDouble();
+        update();
+    });
+    connect(a, &QVariantAnimation::finished, this, [this, scroll, dialog] {
+        m_cardShot = QPixmap();
+        scroll->show();
+        if (dialog)
+            dialog->setFocus();
+    });
+    a->start(QAbstractAnimation::DeleteWhenStopped);
 }
 
 bool SheetOverlay::eventFilter(QObject* watched, QEvent* event)
@@ -393,10 +442,32 @@ bool SheetOverlay::eventFilter(QObject* watched, QEvent* event)
 
 void SheetOverlay::dismiss()
 {
-    if (m_dialog) {
-        auto* dialog = m_dialog;
-        m_dialog = nullptr;
+    if (!m_dialog || m_dismissing)
+        return;
+    auto* dialog = m_dialog;
+    m_dialog = nullptr;  // re-entrancy guard: reject() below emits finished
+    auto* scroll = findChild<QScrollArea*>("sheetScroll");
+    if (Motion::reduceMotion() || !scroll || !scroll->isVisible()) {
         dialog->reject();
+        deleteLater();
+        return;
     }
-    deleteLater();
+    m_dismissing = true;
+    m_cardRect = scroll->geometry();
+    m_cardShot = scroll->grab();
+    scroll->hide();
+    auto* a = new QVariantAnimation(this);
+    a->setDuration(Motion::dur(140));  // exits are faster than entries
+    a->setEasingCurve(Motion::easeExit());
+    a->setStartValue(1.0);
+    a->setEndValue(0.0);
+    connect(a, &QVariantAnimation::valueChanged, this, [this](const QVariant& v) {
+        m_anim = v.toDouble();
+        update();
+    });
+    connect(a, &QVariantAnimation::finished, this, [this, dialog] {
+        dialog->reject();
+        deleteLater();
+    });
+    a->start(QAbstractAnimation::DeleteWhenStopped);
 }

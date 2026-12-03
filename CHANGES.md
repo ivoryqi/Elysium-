@@ -35,3 +35,13 @@
   instead of on/off multipliers. Hover brightens the edge gently; the focus ring fades in
   and out (primaryPill still blends to its dark ring). Press and checked stay instant.
 - All of it goes through Motion::dur(), so Reduce Motion makes every one instant.
+
+## Motion step 3: sheet present/dismiss
+- Sheets now fade in and settle from 0.96 scale over 200ms (easeEnter) while the backdrop
+  dim rises to its target; dismiss reverses at 140ms (easeExit, exits faster than entries).
+- Implementation: one grab of the card (the sheetScroll widget) at present/dismiss time,
+  painted by the overlay with animated opacity/scale while the real widget is hidden; the
+  live widget returns when the animation finishes, so the sheet is never a static bitmap
+  for longer than the animation itself. No event-loop turn passes between show and hide,
+  so there is no one-frame flash of the settled state.
+- Reduce Motion keeps the old instant path. Escape mid-present takes the instant path too.

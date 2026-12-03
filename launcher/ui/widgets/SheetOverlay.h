@@ -51,8 +51,15 @@ class SheetOverlay : public QWidget {
    private:
     explicit SheetOverlay(QWidget* host);
     void dismiss();
+    void animatePresent(class QScrollArea* scroll);
 
     QWidget* m_host = nullptr;
     QDialog* m_dialog = nullptr;
     QPixmap m_backdrop;  // blurred snapshot of the host, taken before the sheet appears
+    // Present/dismiss animation: the card is grabbed once and painted fading/scaling
+    // while the real widget is hidden; empty pixmap = settled, live widget on screen.
+    QPixmap m_cardShot;
+    QRect m_cardRect;
+    qreal m_anim = 1.0;
+    bool m_dismissing = false;
 };
