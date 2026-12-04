@@ -83,10 +83,10 @@ DownloadsPage::DownloadsPage(QWidget* parent) : QWidget(parent)
     m_hint = new QLabel(tr("Files stay in this folder until you remove them."), card);
     m_hint->setObjectName("downloadHint");
     m_hint->setWordWrap(true);
-    m_hint->setAlignment(Qt::AlignCenter);
-    m_hint->setMinimumHeight(120);
+    m_hint->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    m_hint->setContentsMargins(12, 6, 12, 0);
     cardLayout->addWidget(m_hint);
-    cardLayout->addStretch(0);
+    cardLayout->addStretch(1);
 
     // Live work sits above the file list: one card per task, steps with the active one filled.
     m_activity = new QVBoxLayout();

@@ -34,8 +34,8 @@ SlideIndicator::SlideIndicator(QWidget* container, const char* buttonName, int d
     container->installEventFilter(this);
     for (auto* b : container->findChildren<QAbstractButton*>(m_buttonName))
         connect(b, &QAbstractButton::toggled, this, [this](bool on) {
-            if (on)
-                snap(true);
+            if (on)  // defer: the exclusive group has not unchecked the old button yet
+                QTimer::singleShot(0, this, [this] { snap(true); });
         });
     hide();
 }
@@ -67,8 +67,8 @@ void SlideIndicator::snap(bool animate)
             continue;
         m_hooked.insert(b);
         connect(b, &QAbstractButton::toggled, this, [this](bool on) {
-            if (on)
-                snap(true);
+            if (on)  // defer: the exclusive group has not unchecked the old button yet
+                QTimer::singleShot(0, this, [this] { snap(true); });
         });
     }
     auto* b = current();
@@ -104,7 +104,7 @@ bool SlideIndicator::eventFilter(QObject* watched, QEvent* event)
                 if (auto* b = qobject_cast<QAbstractButton*>(ce->child()); b && b->objectName() == m_buttonName)
                     connect(b, &QAbstractButton::toggled, this, [this](bool on) {
                         if (on)
-                            snap(true);
+                            QTimer::singleShot(0, this, [this] { snap(true); });
                         });
                 QTimer::singleShot(0, this, [this] { snap(false); });
                 break;

@@ -379,7 +379,8 @@ class ContentHost : public QWidget {
         }
         m_opened = page;
         m_kicker->setText(kind == "downloads" ? tr("LIBRARY") : tr("INSTANCE CONTENT"));
-        m_sub->setText(inst ? inst->name() : tr("Files the launcher fetched"));
+        m_sub->setText(kind == "downloads" || !inst ? tr("Files the launcher fetched") : inst->name());
+        m_edit->setVisible(kind != "downloads");
     }
 
    private:
