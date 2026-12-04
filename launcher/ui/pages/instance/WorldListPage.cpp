@@ -60,6 +60,7 @@
 #include <QSortFilterProxyModel>
 #include <QTreeView>
 #include <QListView>
+#include <QScrollBar>
 #include <QTimer>
 #include <QDateTime>
 #include <QLocale>
@@ -304,6 +305,23 @@ void WorldListPage::useInspectorLayout()
         if (m_ui->actionJoin->isEnabled())
             on_actionJoin_triggered();
     });
+    // An empty list says so, in the same quiet voice as the other empty states, instead of leaving a blank pane.
+    {
+        auto* empty = new QLabel(tr("No worlds yet.\nWorlds you create in the game appear here."), list->viewport());
+        empty->setObjectName("emptyStateSub");
+        empty->setAlignment(Qt::AlignCenter);
+        empty->setWordWrap(true);
+        empty->setAttribute(Qt::WA_TransparentForMouseEvents);
+        auto* vl = new QVBoxLayout(list->viewport());
+        vl->setContentsMargins(12, 0, 12, 0);
+        vl->addWidget(empty);
+        auto sync = [empty, proxy] { empty->setVisible(proxy->rowCount() == 0); };
+        connect(proxy, &QAbstractItemModel::rowsInserted, empty, sync);
+        connect(proxy, &QAbstractItemModel::rowsRemoved, empty, sync);
+        connect(proxy, &QAbstractItemModel::modelReset, empty, sync);
+        connect(proxy, &QAbstractItemModel::layoutChanged, empty, sync);
+        sync();
+    }
     ll->addWidget(list);
     hl->addWidget(listPane);
 
