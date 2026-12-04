@@ -255,7 +255,7 @@ InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : Q
     setAttribute(Qt::WA_TranslucentBackground, ElysiumTheme::translucent());
 
     auto icon = APPLICATION->icons()->getIcon(m_instance->iconKey());
-    QString windowTitle = tr("Console window for ") + m_instance->name();
+    QString windowTitle = m_instance->name();
 
     // Set window properties
     {
