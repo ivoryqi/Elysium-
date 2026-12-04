@@ -115,8 +115,11 @@ class InputFocusRing : public QWidget {
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing, true);
         const bool dark = QApplication::palette().color(QPalette::Window).lightnessF() < 0.5;
+        // The sheet's primary pill is light whatever the window is doing, so it takes the rule's
+        // light-mode colour: a white ring on a white pill is not a ring at all.
+        const bool onLightPill = parentWidget() && parentWidget()->objectName() == QLatin1String("sheetDone");
         // One ring weight for the whole app: inputs, segmented buttons and switches all use it.
-        p.setPen(QPen(dark ? QColor(255, 255, 255, 200) : QColor(0, 0, 0, 150), 1));
+        p.setPen(QPen((dark && !onLightPill) ? QColor(255, 255, 255, 200) : QColor(0, 0, 0, 150), 1));
         p.setBrush(Qt::NoBrush);
         // Short fields are pills, taller ones are the big rounded fields.
         const qreal r = height() <= 34 ? (height() - 1.0) / 2.0 : 10.0;

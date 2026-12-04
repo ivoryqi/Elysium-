@@ -413,39 +413,50 @@ bool SheetOverlay::eventFilter(QObject* watched, QEvent* event)
                 m_dialog->setFocus(reason);  // focus escaped to the background; pull it back
                 return true;
             }
-            // The sheet's own two buttons, wired by hand. Done is a dialog's default button and Qt keeps
-            // it out of the chain the walk below travels, so without this a keyboard user could reach
-            // every setting and then not the button that keeps them - and on a page where everything is
-            // disabled, nothing at all. One pair, named in one place, rather than a second focus engine.
-            if (auto* done = m_dialog->findChild<QPushButton*>("sheetDone")) {
-                auto* cancel = m_dialog->findChild<QPushButton*>("sheetCancel");
-                if (fw == cancel && fwd) {
-                    done->setFocus(reason);
-                    return true;
-                }
-                if (fw == done && !fwd && cancel) {
-                    cancel->setFocus(reason);
-                    return true;
-                }
+            // The stops, read off Qt's own chain and restricted to the sheet, with the footer pair as a
+            // fixed tail. Done is a dialog's default button and Qt keeps it out of that chain, so a
+            // keyboard user could reach every setting and then not the button that keeps them; and the
+            // pair has to come last, or the first thing Tab lands on is the footer rather than a setting.
+            // One pair, named in one place, rather than a second focus engine.
+            QList<QWidget*> stops;
+            for (QWidget* w = m_dialog->nextInFocusChain(); w && w != m_dialog && stops.size() < 1000;
+                 w = w->nextInFocusChain()) {
+                if (!m_dialog->isAncestorOf(w))
+                    continue;
+                if (!w->isVisible() || !w->isEnabled() || !(w->focusPolicy() & Qt::TabFocus))
+                    continue;
+                const QString name = w->objectName();
+                if (name == QLatin1String("sheetDone") || name == QLatin1String("sheetCancel"))
+                    continue;
+                stops << w;
             }
-            QWidget* cand = fw ? fw : m_dialog;
-            for (int i = 0; i < 500; ++i) {
-                cand = fwd ? cand->nextInFocusChain() : cand->previousInFocusChain();
-                if (!cand || cand == fw)
-                    break;
-                if (cand == m_dialog || !m_dialog->isAncestorOf(cand))
-                    continue;
-                if (cand->focusPolicy() == Qt::NoFocus || !cand->isEnabled() || !cand->isVisibleTo(m_dialog))
-                    continue;
-                // The footer pair is a cycle of its own (Cancel then Done); stepping from Done must go
-                // back into the page, not bounce to Cancel and trap the keyboard in the footer.
-                if (fw && fw->objectName() == QLatin1String("sheetDone") &&
-                    (cand->objectName() == QLatin1String("sheetDone") || cand->objectName() == QLatin1String("sheetCancel")))
-                    continue;
-                cand->setFocus(reason);
+            auto* done = m_dialog->findChild<QPushButton*>("sheetDone");
+            auto* cancel = m_dialog->findChild<QPushButton*>("sheetCancel");
+            const bool atDone = done && fw == done;
+            const bool atCancel = cancel && fw == cancel;
+            if (stops.isEmpty()) {
+                QWidget* fallback = fwd ? static_cast<QWidget*>(cancel) : static_cast<QWidget*>(done);
+                if (fallback)
+                    fallback->setFocus(reason);
                 return true;
             }
-            return true;  // nothing else inside; swallow
+            QWidget* target = nullptr;
+            if (atDone)
+                target = fwd ? stops.first() : cancel;
+            else if (atCancel)
+                target = fwd ? done : stops.last();
+            else {
+                const int at = stops.indexOf(fw);
+                if (at < 0)
+                    target = fwd ? stops.first() : done;
+                else if (fwd)
+                    target = at + 1 < stops.size() ? stops.at(at + 1) : cancel;
+                else
+                    target = at > 0 ? stops.at(at - 1) : done;
+            }
+            if (target)
+                target->setFocus(reason);
+            return true;
         }
     }
     if (watched == m_host && event->type() == QEvent::Resize) {
