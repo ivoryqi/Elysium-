@@ -142,7 +142,12 @@ class EdgeOverlay : public QWidget {
         p.setRenderHint(QPainter::Antialiasing, true);
         p.setPen(QPen(edge, dashed ? 2 : 1, dashed ? Qt::DashLine : Qt::SolidLine));
         p.setBrush(Qt::NoBrush);
-        p.drawRoundedRect(edgeRect.adjusted(0.5, 0.5, -0.5, -0.5), radius, radius);
+        // Clamp at paint time from the host's current height, not from the radius passed to apply():
+        // these widgets resize with their sheet, and a radius captured once is wrong the moment one
+        // does. On a pill this is what makes the edge - and the focus ring that shares it - follow
+        // the pill's silhouette instead of drawing a rounded rectangle with small corners.
+        const qreal edgeRadius = qMin(radius, edgeRect.height() / 2.0);
+        p.drawRoundedRect(edgeRect.adjusted(0.5, 0.5, -0.5, -0.5), edgeRadius, edgeRadius);
     }
 };
 
