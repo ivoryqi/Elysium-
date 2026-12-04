@@ -54,6 +54,8 @@
 #include "InstancePageProvider.h"
 #include "minecraft/MinecraftInstance.h"
 #include "minecraft/PackProfile.h"
+#include "ui/widgets/CoverArt.h"
+#include <QFile>
 
 #include "icons/IconList.h"
 
@@ -91,10 +93,43 @@ static QWidget* buildSidebarHeader(MinecraftInstance* instance, QWidget* parent)
     lay->setContentsMargins(12, 8, 12, 8);
     lay->setSpacing(6);
 
-    auto* iconLabel = new QLabel(wrap);
-    iconLabel->setPixmap(roundedIcon(APPLICATION->icons()->getIcon(instance->iconKey()), 56, 14));
-    iconLabel->setFixedSize(56, 56);
-    lay->addWidget(iconLabel, 0, Qt::AlignLeft);
+    // Cover-style art tile, same generated family as the library shelf (seeded by name + loader),
+    // with the small instance glyph overlaid so the two stay associated.
+    QString loaderTag;
+    if (auto pp = instance->getPackProfile()) {
+        const auto loaders = pp->getModLoaders();
+        if (loaders.has_value()) {
+            const auto v = *loaders;
+            if (v & ModPlatform::NeoForge)
+                loaderTag = "neoforge";
+            else if (v & ModPlatform::Forge)
+                loaderTag = "forge";
+            else if (v & ModPlatform::Quilt)
+                loaderTag = "quilt";
+            else if (v & ModPlatform::Fabric)
+                loaderTag = "fabric";
+        }
+    }
+    auto* artWrap = new QWidget(wrap);
+    artWrap->setFixedSize(56, 56);
+    auto* art = new CoverArt(artWrap);
+    art->setCornerRadius(14);
+    art->setSeed(instance->name(), loaderTag);
+    art->setGeometry(0, 0, 56, 56);
+    const QString instDir = instance->instanceRoot() + QStringLiteral("/.elysium");
+    for (const QString& ext : { QStringLiteral("png"), QStringLiteral("jpg"), QStringLiteral("jpeg"), QStringLiteral("webp"), QStringLiteral("bmp") }) {
+        const QString path = instDir + QStringLiteral("/cover.") + ext;
+        if (QFile::exists(path)) {
+            art->setCustomImage(path);
+            break;
+        }
+    }
+    auto* glyph = new QLabel(artWrap);
+    glyph->setAttribute(Qt::WA_TransparentForMouseEvents);
+    glyph->setPixmap(roundedIcon(APPLICATION->icons()->getIcon(instance->iconKey()), 28, 8));
+    glyph->setFixedSize(28, 28);
+    glyph->move(14, 14);
+    lay->addWidget(artWrap, 0, Qt::AlignLeft);
 
     auto* name = new QLabel(instance->name(), wrap);
     name->setObjectName("instShellName");
