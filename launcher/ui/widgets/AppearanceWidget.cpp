@@ -163,7 +163,10 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             auto* head = new QLabel(title.toUpper(), block);
             head->setObjectName("groupCaption");
             setInkStyle(head, "color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;"
-                                "background:transparent;padding:0 0 0 4px;");
+                                "background:transparent;padding:0 0 0 4px;font-family:\"" + ElysiumTheme::monoFont() + "\";");
+            // The mono and sans fonts have different line heights; a fixed height keeps the cards where
+            // they sit whichever font the setting picks.
+            head->setFixedHeight(16);
             bl->addWidget(head);
             auto* p = new QWidget(block);
             p->setObjectName("settingsPanel");
