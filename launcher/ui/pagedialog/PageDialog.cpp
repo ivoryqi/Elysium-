@@ -628,14 +628,20 @@ void PageDialog::useOneScroll()
                 sync->sync();
                 // The hairline is one path from EdgeFilter rather than a stylesheet border: Qt joins a
                 // QSS border's arcs to its straight runs with a 1px step at each corner.
-                setInkStyle(gb, "QGroupBox{background:rgba(255,255,255,0.055);border:none;"
-                                  "border-radius:14px;margin-top:0;padding:12px 14px 10px 14px;}"
-                                  "QGroupBox:disabled{background:rgba(255,255,255,0.024);}");
+                // Same fill as the settingsPanel cards (panelBg). setInkStyle flips white ink to black on a
+                // light surface, which turned this fill into a grey tint; the spaced rgba() form is
+                // left alone by that flip, so light gets the white card fill the other panels have.
+                const bool dark = uiIsDark(gb);
+                setInkStyle(gb, QString("QGroupBox{background:%1;border:none;"
+                                        "border-radius:14px;margin-top:0;padding:12px 14px 10px 14px;}"
+                                        "QGroupBox:disabled{background:%2;}")
+                                    .arg(dark ? "rgba(255,255,255,0.055)" : "rgba(255, 255, 255, 0.62)",
+                                         dark ? "rgba(255,255,255,0.024)" : "rgba(255, 255, 255, 0.35)"));
                 EdgeFilter::apply(gb, 14, uiIsDark(gb) ? QColor(255, 255, 255, 23) : QColor(0, 0, 0, 26));
             } else {
                 // no box layout to hold a caption: keep the group box's own title, title gap and all
-                setInkStyle(gb, "QGroupBox{background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.09);"
-                                  "border-radius:14px;margin-top:26px;padding:12px 14px 10px 14px;}"
+                setInkStyle(gb, QString("QGroupBox{background:%1;border:1px solid rgba(255,255,255,0.09);"
+                                  "border-radius:14px;margin-top:26px;padding:12px 14px 10px 14px;}").arg(uiIsDark(gb) ? "rgba(255,255,255,0.055)" : "rgba(255, 255, 255, 0.62)") +
                                   "QGroupBox::title{subcontrol-origin:margin;subcontrol-position:top left;left:0px;top:0px;"
                                   "padding:0;color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;}");
             }
