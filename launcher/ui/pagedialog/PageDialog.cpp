@@ -927,11 +927,17 @@ void PageDialog::useOneScroll()
                         // A row never clips its tallest control: the whole rounded edge must draw.
                         int tallest = 0;
                         for (auto* ww : rowWidgets)
-                            if (!ww->isHidden())
+                            if (!ww->isHidden() && !qobject_cast<QLabel*>(ww))  // a wrapped label's hint assumes a narrow column
                                 tallest = qMax(tallest, ww->sizeHint().height());
                         if (tallest > 0)
                             roww->setMinimumHeight(tallest + 12);
                     }
+                    if (rowWidgets.size() == 1)
+                        if (auto* only = qobject_cast<QLabel*>(rowWidgets[0])) {
+                            // a description above a field: secondary text, no extra height
+                            only->setObjectName("rowSub");
+                            only->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Minimum);
+                        }
                     out->addWidget(roww);
                 }
                 src->addWidget(holder);
