@@ -1088,7 +1088,18 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             m_shelfGrid->setVerticalSpacing(14);
             lvl->addWidget(shelfWrap);
             lvl->addStretch(1);
-            sh->addWidget(left, 5);
+            // The library page scrolls when the window is shorter than the page, so the last row of cards is
+            // always reachable instead of being sliced at the window edge.
+            auto* leftScroll = new QScrollArea(split);
+            leftScroll->setObjectName("homeScroll");
+            leftScroll->setFrameShape(QFrame::NoFrame);
+            leftScroll->setWidgetResizable(true);
+            leftScroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+            leftScroll->setFocusPolicy(Qt::NoFocus);
+            leftScroll->setStyleSheet("QScrollArea{background:transparent;border:none;} QScrollArea > QWidget > QWidget{background:transparent;}");
+            leftScroll->viewport()->setAutoFillBackground(false);
+            leftScroll->setWidget(left);
+            sh->addWidget(leftScroll, 5);
 
             auto* sea = new QWidget(split);
             sea->setObjectName("seaPane");
