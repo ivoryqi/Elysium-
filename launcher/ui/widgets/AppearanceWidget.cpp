@@ -480,7 +480,11 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             auto* parent = tp->parentWidget();
             auto comboRow = [&](const QString& label, const QString& sub, QComboBox* combo) {
                 combo->setParent(parent);
-                combo->setMinimumWidth(148);
+                // Same footprint for the three pickers, whatever the longest entry is: a combo that
+                // sizes to its widest item pushes the row past the card and gets cut at the edge.
+                combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+                combo->setMinimumContentsLength(15);
+                combo->setMinimumWidth(0);
                 row(tp, label, sub, combo);
             };
             comboRow(tr("Theme"), tr("Window and control colours"), m_ui->widgetStyleComboBox);
@@ -491,13 +495,19 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             auto* al = new QHBoxLayout(actions);
             al->setContentsMargins(0, 0, 0, 0);
             al->setSpacing(8);
+            // Three full captions ("Reload All", "Open Folder" twice) do not fit a half-width card; the
+            // tooltips carry the full meaning.
+            m_ui->reloadThemesButton->setText(tr("Reload"));
+            m_ui->widgetStyleFolder->setText(tr("Themes"));
+            m_ui->iconsFolder->setText(tr("Icons"));
             for (auto* b : { m_ui->reloadThemesButton, m_ui->widgetStyleFolder, m_ui->iconsFolder }) {
                 b->setParent(actions);
                 b->setObjectName("rowButton");
                 b->setCursor(Qt::PointingHandCursor);
                 al->addWidget(b);
+                b->setMinimumWidth(b->fontMetrics().horizontalAdvance(b->text()) + 28);
             }
-            row(tp, tr("Folders"), tr("Rescan or open the theme folders"), actions);
+            row(tp, tr("Folders"), QString(), actions);
             m_ui->themingBox->hide();
         }
 
