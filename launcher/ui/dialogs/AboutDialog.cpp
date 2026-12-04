@@ -54,6 +54,7 @@
 #include "ui/widgets/EdgeFilter.h"
 #include "ui/widgets/PageTransition.h"
 #include "ui/widgets/SlideIndicator.h"
+#include "ui/widgets/ScrollFade.h"
 
 namespace {
 
@@ -130,6 +131,7 @@ QTextBrowser* textPage(const QString& html)
     text->setOpenExternalLinks(true);
     text->setFrameShape(QFrame::NoFrame);
     text->setFocusPolicy(Qt::ClickFocus);
+    ScrollFade::style(text);
     return text;
 }
 

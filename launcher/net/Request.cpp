@@ -89,13 +89,13 @@ auto logCatForMethod(HttpMethod method) -> Request::LogCatFunc
 }  // namespace
 
 namespace {
-// ELYSIUM_NET (set to any value, no rebuild: ELYSIUM_NET=1 elysiumlauncher): one line per finished request - URL, outcome, HTTP status, elapsed, error - so a
+// ELYSIUM_NET (no rebuild: ELYSIUM_NET=1 elysiumlauncher; empty or 0 is off): one line per finished request - URL, outcome, HTTP status, elapsed, error - so a
 // failing fetch can be set against a succeeding one on the reporting machine. Libraries timing out
 // while the version manifest works needs exactly that comparison, not another hypothesis.
 void netLog(const char* outcome, const QUrl& url, int statusCode, std::chrono::steady_clock::time_point startedAt, int errorCode,
             const QString& errorString)
 {
-    static const bool on = qEnvironmentVariableIsSet("ELYSIUM_NET");
+    static const bool on = !qEnvironmentVariableIsEmpty("ELYSIUM_NET") && qEnvironmentVariable("ELYSIUM_NET") != QLatin1String("0");
     if (!on)
         return;
     const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - startedAt).count();
