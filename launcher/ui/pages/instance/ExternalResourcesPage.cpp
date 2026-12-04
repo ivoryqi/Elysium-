@@ -33,6 +33,7 @@
  *      limitations under the License.
  */
 
+#include "ui/widgets/WebpFallback.h"
 #include "ExternalResourcesPage.h"
 #include <QTreeView>
 #include <QListView>
@@ -340,7 +341,8 @@ class PlatformIconCache : public QObject {
             auto fetch = Net::ApiRequest::makeCached(logoUrl, entry);
             connect(fetch.get(), &Task::succeeded, this, [this, key, fullPath] {
                 m_pending.remove(key);
-                QPixmap px(fullPath);
+                const QImage image = WebpFallback::load(fullPath);  // Modrinth logos are WebP
+                const QPixmap px = QPixmap::fromImage(image);
                 if (px.isNull()) {
                     m_failed.insert(key);
                     return;
