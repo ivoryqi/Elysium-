@@ -325,7 +325,7 @@ void WorldListPage::useInspectorLayout()
     dl->addSpacing(18);
     dl->addWidget(facts);
     dl->addStretch(1);
-    auto mkRow = [&](const QList<QPair<QString, QAction*>>& items, bool firstPrimary, int stretchAt) {
+    auto mkRow = [&](const QList<QPair<QString, QAction*>>& items, int stretchAt) {
         auto* row = new QHBoxLayout();
         row->setSpacing(8);
         int i = 0;
@@ -335,8 +335,9 @@ void WorldListPage::useInspectorLayout()
             auto* b = new QPushButton(it.first, detail);
             b->setAutoDefault(false);
             b->setCursor(Qt::PointingHandCursor);
-            if (firstPrimary && i == 0)
-                b->setObjectName("pillLaunch");
+            // A detail pane's actions are a quiet text row, the same as an action column: Play in the
+            // sidebar header is the only filled control on an instance page.
+            b->setObjectName("quietAction");
             QAction* act = it.second;
             connect(b, &QPushButton::clicked, act, &QAction::trigger);
             connect(act, &QAction::changed, b, [b, act] { b->setEnabled(act->isEnabled()); });
@@ -348,12 +349,12 @@ void WorldListPage::useInspectorLayout()
             row->addStretch(1);
         dl->addLayout(row);
     };
-    mkRow({ { tr("Play"), m_ui->actionJoin }, { tr("Rename"), m_ui->actionRename }, { tr("Copy"), m_ui->actionCopy }, { tr("Delete"), m_ui->actionRemove } },
-          true, 3);
+    // Delete is destructive: it sits last, pushed to the right of its row by the stretch.
+    mkRow({ { tr("Play"), m_ui->actionJoin }, { tr("Rename"), m_ui->actionRename }, { tr("Copy"), m_ui->actionCopy }, { tr("Delete"), m_ui->actionRemove } }, 3);
     dl->addSpacing(8);
     mkRow({ { tr("Data packs"), m_ui->actionData_Packs }, { tr("Tools"), m_ui->actionWorldTools }, { tr("Copy seed"), m_ui->actionCopy_Seed },
             { tr("Reset icon"), m_ui->actionReset_Icon } },
-          false, -1);
+          -1);
     hl->addWidget(detail, 1);
 
     if (auto* gl = qobject_cast<QHBoxLayout*>(host->layout())) {

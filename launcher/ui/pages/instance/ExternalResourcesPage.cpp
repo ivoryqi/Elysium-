@@ -123,6 +123,10 @@ class NameColumnFloor : public QObject {
 };
 }  // namespace
 
+namespace {
+QPushButton* makeMoreButton(QWidget* parent, QWidget* bar, const QList<QAction*>& skip);
+}
+
 ExternalResourcesPage::ExternalResourcesPage(MinecraftInstance* instance, ResourceFolderModel* model, QWidget* parent)
     : QMainWindow(parent)
     , m_instance(instance)
@@ -166,12 +170,38 @@ ExternalResourcesPage::ExternalResourcesPage(MinecraftInstance* instance, Resour
         auto* title = new QLabel(holder);
         title->setObjectName("emptyStateTitle");
         title->setAlignment(Qt::AlignCenter);
-        auto* sub = new QLabel(tr("Use the buttons beside the list to add one, or drag files in."), holder);
+        auto* sub = new QLabel(tr("Use the buttons below to add one, or drag files in."), holder);
         sub->setObjectName("emptyStateSub");
         sub->setAlignment(Qt::AlignCenter);
         sub->setWordWrap(true);
         vl->addWidget(title);
         vl->addWidget(sub);
+        // The list pane carries Download / Add file / More, but an empty page hides that pane, so the
+        // hint pointed at buttons that were not on screen. The empty state offers the same actions.
+        {
+            auto* acts = new QHBoxLayout();
+            acts->setSpacing(0);
+            acts->addStretch(1);
+            auto* dl = new QPushButton(m_ui->actionDownloadItem->text().remove('&'), holder);
+            dl->setObjectName("quietAction");
+            dl->setAutoDefault(false);
+            dl->setCursor(Qt::PointingHandCursor);
+            connect(dl, &QPushButton::clicked, m_ui->actionDownloadItem, &QAction::trigger);
+            auto* add = new QPushButton(tr("Add file"), holder);
+            add->setObjectName("quietAction");
+            add->setAutoDefault(false);
+            add->setCursor(Qt::PointingHandCursor);
+            connect(add, &QPushButton::clicked, m_ui->actionAddItem, &QAction::trigger);
+            acts->addWidget(dl);
+            acts->addWidget(add);
+            acts->addWidget(makeMoreButton(holder, m_ui->actionsToolbar,
+                                           { m_ui->actionDownloadItem, m_ui->actionAddItem, m_ui->actionViewHomepage, m_ui->actionViewFolder,
+                                             m_ui->actionRemoveItem, m_ui->actionEnableItem, m_ui->actionDisableItem, m_ui->actionChangeVersion,
+                                             m_ui->actionLockUpdates }));
+            acts->addStretch(1);
+            vl->addSpacing(10);
+            vl->addLayout(acts);
+        }
         vl->addStretch(1);
         if (auto* grid = qobject_cast<QGridLayout*>(host->layout()))
             grid->addWidget(holder, 2, 1, 1, 2);
@@ -506,6 +536,7 @@ namespace {
 QPushButton* makeMoreButton(QWidget* parent, QWidget* bar, const QList<QAction*>& skip)
 {
     auto* b = new QPushButton(QObject::tr("More"), parent);
+    b->setObjectName("quietAction");
     b->setAutoDefault(false);
     b->setCursor(Qt::PointingHandCursor);
     QObject::connect(b, &QPushButton::clicked, b, [b, bar, skip] {
@@ -546,13 +577,14 @@ void ExternalResourcesPage::useInspectorLayout()
     m_ui->actionsToolbar->hide();
     {
         auto* top = new QHBoxLayout();
-        top->setSpacing(6);
-        auto* dlb = new QPushButton(m_ui->actionDownloadItem->text(), listPane);
-        dlb->setObjectName("pillLaunch");
+        top->setSpacing(0);
+        auto* dlb = new QPushButton(m_ui->actionDownloadItem->text().remove('&'), listPane);
+        dlb->setObjectName("quietAction");
         dlb->setAutoDefault(false);
         dlb->setCursor(Qt::PointingHandCursor);
         connect(dlb, &QPushButton::clicked, m_ui->actionDownloadItem, &QAction::trigger);
         auto* addb = new QPushButton(tr("Add file"), listPane);
+        addb->setObjectName("quietAction");
         addb->setAutoDefault(false);
         addb->setCursor(Qt::PointingHandCursor);
         connect(addb, &QPushButton::clicked, m_ui->actionAddItem, &QAction::trigger);
@@ -561,6 +593,7 @@ void ExternalResourcesPage::useInspectorLayout()
         top->addWidget(makeMoreButton(listPane, m_ui->actionsToolbar,
                                     { m_ui->actionDownloadItem, m_ui->actionAddItem, m_ui->actionViewHomepage, m_ui->actionViewFolder, m_ui->actionRemoveItem,
                                       m_ui->actionEnableItem, m_ui->actionDisableItem, m_ui->actionChangeVersion, m_ui->actionLockUpdates }));
+        top->addStretch(1);
         ll->addLayout(top);
     }
     auto* list = new QListView(listPane);
@@ -619,13 +652,12 @@ void ExternalResourcesPage::useInspectorLayout()
     dl->addWidget(blurb);
     dl->addStretch(1);
     auto* btns = new QHBoxLayout();
-    btns->setSpacing(8);
+    btns->setSpacing(0);
     auto mk = [&](const QString& text, QAction* act, bool primary) {
         auto* b = new QPushButton(text, detail);
+        b->setObjectName("quietAction");
         b->setAutoDefault(false);
         b->setCursor(Qt::PointingHandCursor);
-        if (primary)
-            b->setObjectName("pillLaunch");
         connect(b, &QPushButton::clicked, act, &QAction::trigger);
         connect(act, &QAction::changed, b, [b, act] { b->setEnabled(act->isEnabled()); });
         b->setEnabled(act->isEnabled());
@@ -633,7 +665,7 @@ void ExternalResourcesPage::useInspectorLayout()
         return b;
     };
     auto* toggle = new QPushButton(tr("Turn off"), detail);
-    toggle->setObjectName("pillLaunch");
+    toggle->setObjectName("quietAction");
     toggle->setAutoDefault(false);
     toggle->setCursor(Qt::PointingHandCursor);
     connect(toggle, &QPushButton::clicked, this, [this] {
@@ -649,7 +681,7 @@ void ExternalResourcesPage::useInspectorLayout()
     dl->addLayout(btns);
     {
         auto* second = new QHBoxLayout();
-        second->setSpacing(8);
+        second->setSpacing(0);
         btns = second;
         dl->addSpacing(8);
         mk(tr("Change version"), m_ui->actionChangeVersion, false);
@@ -817,10 +849,9 @@ void ExternalResourcesPage::useGroupsLayout()
     cl->addSpacing(10);
     auto mk = [&](const QString& text, QAction* act, bool primary) {
         auto* b = new QPushButton(text, card);
+        b->setObjectName("quietAction");
         b->setAutoDefault(false);
         b->setCursor(Qt::PointingHandCursor);
-        if (primary)
-            b->setObjectName("pillLaunch");
         connect(b, &QPushButton::clicked, act, &QAction::trigger);
         connect(act, &QAction::changed, b, [b, act] { b->setEnabled(act->isEnabled()); });
         b->setEnabled(act->isEnabled());

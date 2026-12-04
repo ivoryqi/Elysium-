@@ -442,11 +442,29 @@ QToolBar#instanceToolBar { background: @bg@; border-left: 1px solid @border@; pa
 QToolBar#instanceToolBar QToolButton { background: @surface@; border: none; border-radius: @rSm@; padding: 9px 14px; }
 QToolBar#instanceToolBar QToolButton:hover { background: @surfaceHi@; }
 QToolBar#instanceToolBar QToolButton:disabled { color: @muted@; background: @bg@; }
+/* An instance page's action column (Version, Servers, Screenshots, Worlds) is a quiet list of text
+   actions: Play in the sidebar header is the only filled control on these pages, so no action in
+   the column wears a pill - which one did used to depend on how the page happened to create it. */
+QToolBar#toolBar QToolButton, QToolBar#toolBar QPushButton {
+    background: transparent; border: 1px solid transparent; border-radius: @rSm@;
+    padding: 8px 10px; color: @text@; font-weight: 400;
+}
+QToolBar#toolBar QToolButton:hover, QToolBar#toolBar QPushButton:hover { background: @surfaceHi@; }
+QToolBar#toolBar QToolButton:pressed, QToolBar#toolBar QPushButton:pressed { background: @selBg@; }
+QToolBar#toolBar QToolButton:checked, QToolBar#toolBar QPushButton:checked { background: transparent; color: @text@; }
+QToolBar#toolBar QToolButton:disabled, QToolBar#toolBar QPushButton:disabled { color: @muted@; background: transparent; }
+/* A detail pane's action row uses the same quiet look (Worlds keeps its Play/Rename/Copy/Delete row). */
+QPushButton#quietAction { background: transparent; border: 1px solid transparent; color: @text@; padding: 8px 10px; border-radius: @rSm@; }
+QPushButton#quietAction:hover { background: @surfaceHi@; }
+QPushButton#quietAction:pressed { background: @selBg@; }
+QPushButton#quietAction:disabled { color: @muted@; background: transparent; }
 
 /* ---- Inputs ---- */
 QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QSpinBox, QDoubleSpinBox, QComboBox, QDateTimeEdit, QKeySequenceEdit {
     background: @fieldFill@; border: none; border-radius: @rSm@; padding: @inPadY@ @inPadX@; min-height: @inMinH@px; }
 QLineEdit:disabled, QSpinBox:disabled, QComboBox:disabled { color: @muted@; background: @bg@; }
+/* The notes page is one writing surface rather than a small field, so it gets room to breathe. */
+QTextEdit#noteEditor { padding: 16px 18px; }
 QComboBox QAbstractItemView { background: @popup@; border: none; border-radius: @rSm@; padding: 4px; selection-background-color: @selBg@; selection-color: @text@; outline: 0; }
 
 /* ---- Lists / tables / trees ---- */

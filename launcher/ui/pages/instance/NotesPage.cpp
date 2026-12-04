@@ -40,6 +40,7 @@
 NotesPage::NotesPage(BaseInstance* inst, QWidget* parent) : QWidget(parent), ui(new Ui::NotesPage), m_inst(inst)
 {
     ui->setupUi(this);
+    ui->noteEditor->setPlaceholderText(tr("Jot down anything about this instance: what it is for, what you changed, what breaks."));
     ui->noteEditor->setPlainText(m_inst->notes());
 }
 
