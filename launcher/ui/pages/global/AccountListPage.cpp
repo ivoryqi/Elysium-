@@ -140,7 +140,12 @@ AccountListPage::AccountListPage(QWidget* parent) : QMainWindow(parent), ui(new 
         bottom->addWidget(more);
         bottom->addStretch(1);
         bottom->addWidget(mkBtn(tr("Remove"), ui->actionRemove, false));
-        col->addLayout(bottom);
+        // The row acts on the selected account. With no account it is a strip of dead controls, so
+        // it stays hidden until there is one; Add Microsoft and Add offline are the whole story then.
+        auto* bottomRow = new QWidget(ui->centralwidget);
+        bottomRow->setObjectName("accountsToolbar");
+        bottomRow->setLayout(bottom);
+        col->addWidget(bottomRow);
         hl->addLayout(col, 1);
     }
 
@@ -186,6 +191,12 @@ QMenu* AccountListPage::createPopupMenu()
 void AccountListPage::listChanged()
 {
     updateButtonStates();
+}
+
+void AccountListPage::syncAccountToolbar()
+{
+    if (auto* row = ui->centralwidget->findChild<QWidget*>(QStringLiteral("accountsToolbar")))
+        row->setVisible(m_accounts && m_accounts->count() > 0);
 }
 
 void AccountListPage::on_actionAddMicrosoft_triggered()
@@ -265,6 +276,7 @@ void AccountListPage::on_actionNoDefault_triggered()
 
 void AccountListPage::updateButtonStates()
 {
+    syncAccountToolbar();
     // If there is no selection, disable buttons that require something selected.
     QModelIndexList selection = ui->listView->selectionModel()->selectedIndexes();
     bool hasSelection = !selection.empty();

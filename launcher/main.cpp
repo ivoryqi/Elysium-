@@ -48,6 +48,24 @@
 #include "console/WindowsConsole.h"
 #endif
 
+// Debug only: with ELYSIUM_DEBUG_FOCUS set, every focus change is logged with the widget's class and
+// object name, so a Tab walk can be read back out of the log instead of guessed at from a screenshot.
+class FocusLogger : public QObject
+{
+  public:
+    using QObject::QObject;
+    bool eventFilter(QObject* o, QEvent* e) override
+    {
+        if (e->type() == QEvent::FocusIn) {
+            if (auto* w = qobject_cast<QWidget*>(o))
+                std::fprintf(stderr, "FOCUSIN %s #%s in %s\n", w->metaObject()->className(),
+                             w->objectName().toUtf8().constData(),
+                             w->window() ? w->window()->metaObject()->className() : "?");
+        }
+        return false;
+    }
+};
+
 int main(int argc, char* argv[])
 {
 #if defined Q_OS_WIN32
@@ -124,6 +142,8 @@ int main(int argc, char* argv[])
             // up, so that window can be shot without a mouse and without risking a real launch.
             // Debug only. Note the harness must actually export it: a hook that is never armed reads
             // exactly like a hook that never fires.
+            if (qEnvironmentVariableIsSet("ELYSIUM_DEBUG_FOCUS"))
+                qApp->installEventFilter(new FocusLogger(qApp));
             if (qEnvironmentVariable("ELYSIUM_PAGE").startsWith(QLatin1String("instance"))) {
                 auto* timer = new QTimer(&app);
                 timer->setSingleShot(true);

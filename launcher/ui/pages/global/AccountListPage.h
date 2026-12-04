@@ -83,6 +83,7 @@ class AccountListPage : public QMainWindow, public BasePage {
 
     //! Updates the states of the dialog's buttons.
     void updateButtonStates();
+    void syncAccountToolbar();
 
    protected slots:
     void ShowContextMenu(const QPoint& pos);

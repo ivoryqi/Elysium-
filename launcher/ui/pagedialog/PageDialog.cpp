@@ -231,6 +231,13 @@ void PageDialog::useOneScroll()
     if (!grid)
         return;
     m_container->hidePageList();
+    // The grid gave the content row and the button row the same stretch, so the sheet carried about
+    // 60px of dead space under the footer and the content viewport stopped short. The content takes
+    // the slack; the footer keeps its natural height at the bottom edge.
+    grid->setRowStretch(1, 1);
+    grid->setRowStretch(2, 0);
+    grid->setRowStretch(3, 0);
+    grid->setContentsMargins(0, 0, 0, 0);
     if (auto* title = m_container->findChild<QLabel*>("pageHeader")) {
         title->setObjectName("sheetTitle");
         title->setText(tr("Settings"));
