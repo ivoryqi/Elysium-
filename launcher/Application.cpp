@@ -1836,9 +1836,16 @@ void Application::ShowGlobalSettings(class QWidget* parent, QString openPage)
 
     // Settings is a sheet inside the launcher window, not a window of its own: as a separate window
     // it sat over the launcher, taller than the display, with its own title bar and clipped rows.
-    QWidget* host = parent ? parent->window() : nullptr;
+    // One settings surface: always the launcher's own window, even when the request comes from an
+    // instance window (a second window would hold a shrunken copy of the sheet).
+    QWidget* host = m_mainWindow;
     if (!host)
-        host = m_mainWindow;
+        host = parent ? parent->window() : nullptr;
+    else {
+        host->show();
+        host->raise();
+        host->activateWindow();
+    }
     QElapsedTimer perfT;
     perfT.start();
     auto* dlg = new PageDialog(m_globalSettingsProvider.get(), std::move(openPage), host);

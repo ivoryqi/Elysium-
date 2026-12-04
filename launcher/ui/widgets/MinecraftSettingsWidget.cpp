@@ -540,9 +540,9 @@ void MinecraftSettingsWidget::openGlobalSettings()
     qDebug() << id;
 
     if (id == "javaPage") {
-        APPLICATION->ShowGlobalSettings(this, "java-settings");
+        APPLICATION->ShowGlobalSettings(this, "global-settings");
     } else {  // TODO select tab
-        APPLICATION->ShowGlobalSettings(this, "minecraft-settings");
+        APPLICATION->ShowGlobalSettings(this, "global-settings");
     }
 }
 
