@@ -109,6 +109,17 @@ void ElysiumMarkStyle::drawPrimitive(PrimitiveElement element, const QStyleOptio
             painter->drawPath(tick);
         }
     }
+    // The keyboard ring, the same 1px hairline the inputs, segBtn and switches use: a circle for a
+    // radio, a rounded box for a checkbox, 1px outside the mark so the mark itself is untouched.
+    if ((option->state & State_HasFocus) && (!widget || widget->property("kbFocus").toBool())) {
+        const QRectF ring = box.adjusted(-1, -1, 1, 1);
+        painter->setBrush(Qt::NoBrush);
+        painter->setPen(QPen(dark_ ? QColor(255, 255, 255, 200) : QColor(0, 0, 0, 150), 1));
+        if (radio)
+            painter->drawEllipse(ring);
+        else
+            painter->drawRoundedRect(ring, kRadius + 1, kRadius + 1);
+    }
     painter->restore();
 }
 

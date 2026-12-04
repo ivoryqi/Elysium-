@@ -245,6 +245,9 @@ void HintOverrideProxyStyle::drawPrimitive(PrimitiveElement element,
         if (option->rect.isEmpty())
             return;
         const bool ring = (option->state & State_HasFocus) && (!widget || widget->property("kbFocus").toBool());
+        if (qEnvironmentVariableIsSet("ELYSIUM_DEBUG_FOCUS"))
+            qWarning("MARK cls=%s focus=%d kb=%d", widget ? widget->metaObject()->className() : "?",
+                     int(bool(option->state & State_HasFocus)), widget ? int(widget->property("kbFocus").toBool()) : -1);
         paintElysiumMark(option, painter, element == PE_IndicatorRadioButton, ring);
         return;
     }

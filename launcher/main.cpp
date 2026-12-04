@@ -33,7 +33,10 @@
  *      limitations under the License.
  */
 
+#include <QApplication>
 #include <QPixmapCache>
+#include <QTimer>
+#include <QWidget>
 #include <iostream>
 
 #include "Application.h"
@@ -71,6 +74,40 @@ int main(int argc, char* argv[])
             Q_INIT_RESOURCE(flat_white);
 
             Q_INIT_RESOURCE(shaders);
+
+            // ELYSIUM_FOCUS=<class name>|1 gives a widget keyboard focus after start-up, so a keyboard
+            // ring can be shot without depending on the window manager activating a window. Debug only.
+            if (const QString focusTarget = qEnvironmentVariable("ELYSIUM_FOCUS"); !focusTarget.isEmpty()) {
+                auto* timer = new QTimer(&app);
+                timer->setInterval(1200);
+                QObject::connect(timer, &QTimer::timeout, &app, [focusTarget]() {
+                    QWidget* win = QApplication::activeWindow();
+                    if (!win) {
+                        // no window manager to activate anything: fall back to the last shown top-level
+                        for (auto* w : QApplication::topLevelWidgets())
+                            if (w->isVisible())
+                                win = w;
+                    }
+                    if (!win) {
+                        qWarning("FOCUSHOOK no window");
+                        return;
+                    }
+                    const QByteArray cls = focusTarget == QLatin1String("1") ? QByteArray() : focusTarget.toUtf8();
+                    for (auto* w : win->findChildren<QWidget*>()) {
+                        if (!w->isVisible() || !w->isEnabled() || !(w->focusPolicy() & Qt::TabFocus))
+                            continue;
+                        if (!cls.isEmpty() && !w->inherits(cls.constData()))
+                            continue;
+                        if (!w->hasFocus())
+                            w->setFocus(Qt::OtherFocusReason);
+                        qWarning("FOCUSHOOK win=%s target=%s focus=%d", win->metaObject()->className(),
+                                 w->metaObject()->className(), int(w->hasFocus()));
+                        return;
+                    }
+                    qWarning("FOCUSHOOK win=%s no target", win->metaObject()->className());
+                });
+                timer->start();
+            }
             return app.exec();
         }
         case Application::Failed:
