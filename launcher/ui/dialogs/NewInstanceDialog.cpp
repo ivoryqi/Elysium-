@@ -442,6 +442,10 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
     }
 
     setMinimumSize(880, 560);
+    // The sheet sizes the card from what the dialog reports when it opens, and a stacked container
+    // reports its tallest page. Stating it here keeps that true for the paths that open the wizard on
+    // a later step (an import lands on step 3): the card must never come out shorter than step 1 needs.
+    setProperty("sheetMinHeight", qMax(680, minimumSizeHint().height()));
     goToStep(m_step);
 }
 
@@ -550,6 +554,15 @@ void NewInstanceDialog::updateNav()
     }
     m_nextButton->setText(m_step == kStepCount - 1 ? tr("Create") : tr("Next"));
     m_nextButton->setEnabled(canContinue);
+    // The pill's own style is keyed on :default and :disabled. Qt's auto-default bookkeeping moves the
+    // default when focus enters a field, so step 2 (the name field) drew Next as the muted secondary
+    // pill while it was live. State the default with the enable, and repolish: the style cache kept the
+    // disabled rule after the button was enabled again.
+    m_nextButton->setDefault(canContinue);
+    m_nextButton->setAutoDefault(canContinue);
+    m_nextButton->style()->unpolish(m_nextButton);
+    m_nextButton->style()->polish(m_nextButton);
+    m_nextButton->update();
 
     if (m_step == kStepCount - 1)
         refreshReview();
