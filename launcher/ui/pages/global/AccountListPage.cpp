@@ -201,6 +201,10 @@ void AccountListPage::syncAccountToolbar()
     const bool hasRows = model && model->rowCount() > 0;
     if (auto* row = ui->centralwidget->findChild<QWidget*>(QStringLiteral("accountsToolbar")))
         row->setVisible(hasRows);
+    // Empty mode draws two lines in the middle of the list. The .ui asks for 190px, which left a dead
+    // band of white above the toolbar row for that one line; the account rows keep the tall panel.
+    ui->listView->setMinimumHeight(hasRows ? 190 : 96);
+    ui->listView->setMaximumHeight(hasRows ? QWIDGETSIZE_MAX : 96);
 }
 
 void AccountListPage::on_actionAddMicrosoft_triggered()

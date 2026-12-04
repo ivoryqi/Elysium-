@@ -461,38 +461,34 @@ void PageDialog::useOneScroll()
     wl->setContentsMargins(0, 0, 0, 10);  // the sidebar and the column stop short of the footer bar
     wl->setSpacing(18);
 
-    auto* scroll = new QScrollArea(wrap);
-    scroll->setFrameShape(QFrame::NoFrame);
-    scroll->setWidgetResizable(true);
-    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-    new FadingBar(scroll->verticalScrollBar());
-    setInkStyle(scroll->verticalScrollBar(), 
-        "QScrollBar:vertical{background:transparent;width:8px;margin:8px 0 8px 0;border:none;}"
-        "QScrollBar::handle:vertical{background:rgba(255,255,255,0.34);border-radius:3px;min-height:40px;margin:0 1px 0 1px;}"
-        "QScrollBar::handle:vertical:hover{background:rgba(255,255,255,0.5);}"
-        "QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical{height:0;background:none;border:none;}"
-        "QScrollBar::add-page:vertical,QScrollBar::sub-page:vertical{background:transparent;}");
-    // ClickFocus, not the QAbstractScrollArea default: a scroll area is a tab stop by default, and
-    // tabbing onto it stopped the keyboard on a control that shows no ring and does nothing until a
-    // key is pressed. A click still focuses it, so arrow and page keys scroll the sheet after one.
-    scroll->setFocusPolicy(Qt::NoFocus);
-    scroll->setStyleSheet("QScrollArea{background:transparent;border:none;} QScrollArea > QWidget > QWidget{background:transparent;}");
-    scroll->viewport()->setAutoFillBackground(false);
-    new BottomFade(scroll);
-    PageFx::smoothWheelScroll(scroll);
-    // One column: every page is a section under its own heading, stacked. The sidebar on the left
-    // jumps to a section and highlights the one in view.
-    auto* stack = new QWidget();
-    stack->setAttribute(Qt::WA_TranslucentBackground);
-    auto* sv = new QVBoxLayout(stack);
-    sv->setContentsMargins(0, 0, 0, 0);
-    sv->setSpacing(26);
-    scroll->setWidget(stack);
-    // -1: the pill follows the scroll position. A click on the sidebar pins it to the clicked
-    // section until the user scrolls, so a section that cannot reach the top (the last ones) keeps
-    // its pill instead of the spy handing it to the section above.
-    auto spyLock = std::make_shared<int>(-1);
+    // One page at a time. Each rail item owns a scroll area that holds only its own page, so the
+    // content pane never shows the next section under the current one, and a rail click swaps the
+    // page instead of scrolling a shared column to an anchor.
+    auto* pages = new QStackedWidget(wrap);
+    auto makeScroll = [wrap](QWidget* content) {
+        auto* sc = new QScrollArea(wrap);
+        sc->setFrameShape(QFrame::NoFrame);
+        sc->setWidgetResizable(true);
+        sc->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        sc->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        new FadingBar(sc->verticalScrollBar());
+        setInkStyle(sc->verticalScrollBar(),
+            "QScrollBar:vertical{background:transparent;width:8px;margin:8px 0 8px 0;border:none;}"
+            "QScrollBar::handle:vertical{background:rgba(255,255,255,0.34);border-radius:3px;min-height:40px;margin:0 1px 0 1px;}"
+            "QScrollBar::handle:vertical:hover{background:rgba(255,255,255,0.5);}"
+            "QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical{height:0;background:none;border:none;}"
+            "QScrollBar::add-page:vertical,QScrollBar::sub-page:vertical{background:transparent;}");
+        // ClickFocus, not the QAbstractScrollArea default: a scroll area is a tab stop by default, and
+        // tabbing onto it stopped the keyboard on a control that shows no ring and does nothing until a
+        // key is pressed.
+        sc->setFocusPolicy(Qt::NoFocus);
+        sc->setStyleSheet("QScrollArea{background:transparent;border:none;} QScrollArea > QWidget > QWidget{background:transparent;}");
+        sc->viewport()->setAutoFillBackground(false);
+        new BottomFade(sc);
+        PageFx::smoothWheelScroll(sc);
+        sc->setWidget(content);
+        return sc;
+    };
 
     auto* index = new QVBoxLayout();
     index->setSpacing(2);
@@ -939,19 +935,6 @@ void PageDialog::useOneScroll()
                     }
             }
         }
-        {
-            auto* guard = new WheelGuard(scroll->viewport(), w);
-            QTimer::singleShot(0, scroll, [scroll] {
-                if (auto* f = QApplication::focusWidget())
-                    f->clearFocus();
-                scroll->setFocus();
-            });
-            for (auto* c : w->findChildren<QWidget*>())
-                if (qobject_cast<QComboBox*>(c) || qobject_cast<QAbstractSpinBox*>(c) || qobject_cast<QSlider*>(c)) {
-                    c->setFocusPolicy(Qt::StrongFocus);
-                    c->installEventFilter(guard);
-                }
-        }
         if (qEnvironmentVariableIsSet("ELYSIUM_DEBUG_TREE")) {
             std::function<void(QWidget*, int)> dump = [&](QWidget* ww, int d) {
                 if (!ww)
@@ -1056,9 +1039,26 @@ void PageDialog::useOneScroll()
             w->show();
         page->opened();
         sections.append(head);
-        sv->addWidget(column);
-        columns.append(column);
-        byPage.insert(page, column);
+        auto* holder = new QWidget();
+        holder->setAttribute(Qt::WA_TranslucentBackground);
+        auto* hl = new QVBoxLayout(holder);
+        hl->setContentsMargins(0, 0, 0, 0);
+        hl->setSpacing(0);
+        hl->addWidget(column);
+        hl->addStretch(1);
+        auto* pageScroll = makeScroll(holder);
+        pages->addWidget(pageScroll);
+        {
+            // A wheel turn over a pop-up, spin box or slider scrolls its own page, not the control.
+            auto* guard = new WheelGuard(pageScroll->viewport(), w);
+            for (auto* c : w->findChildren<QWidget*>())
+                if (qobject_cast<QComboBox*>(c) || qobject_cast<QAbstractSpinBox*>(c) || qobject_cast<QSlider*>(c)) {
+                    c->setFocusPolicy(Qt::StrongFocus);
+                    c->installEventFilter(guard);
+                }
+        }
+        columns.append(pageScroll);
+        byPage.insert(page, pageScroll);
 
         // The same rows as the main sidebar: its QSS names (sidebarSection, sidebarItem), its glyphs,
         // its 16px icon size, grouped under its foldable muted headers.
@@ -1117,12 +1117,10 @@ void PageDialog::useOneScroll()
         group->addButton(b);
         groupLayout->addWidget(b);
         buttons.append(b);
-        connect(b, &QPushButton::clicked, scroll, [scroll, column, spyLock, idx = int(buttons.size()) - 1] {
-            *spyLock = idx;
-            scroll->verticalScrollBar()->setValue(column->y());
+        connect(b, &QPushButton::clicked, pages, [pages, idx = int(buttons.size()) - 1] {
+            pages->setCurrentIndex(idx);
         });
     }
-    sv->addStretch(1);
     index->addStretch(1);
     auto* idxHost = new QWidget(wrap);
     idxHost->setFixedWidth(206);  // the main sidebar's width and side margins: its rows sit the same distance from the edge
@@ -1130,37 +1128,23 @@ void PageDialog::useOneScroll()
     idxHost->setLayout(index);
     SlideIndicator::attach(idxHost, "sidebarItem", "sideIndicator", 220);
     wl->addWidget(idxHost);
-    wl->addWidget(scroll, 1);
+    wl->addWidget(pages, 1);
 
-    // Scroll-spy: the section whose top has passed the top of the viewport is the one in view.
-    auto spy = [scroll, columns, buttons, spyLock] {
-        if (*spyLock >= 0 || columns.isEmpty())
-            return;
-        const int v = scroll->verticalScrollBar()->value();
-        int active = 0;
-        for (int i = 0; i < columns.size(); ++i)
-            if (columns[i]->y() <= v + 6)
-                active = i;
-        if (!buttons[active]->isChecked())
-            buttons[active]->setChecked(true);
-    };
-    connect(scroll->verticalScrollBar(), &QScrollBar::valueChanged, scroll, [spy](int) { spy(); });
-    auto* unlock = new TakeOver(scroll, [spyLock, spy] { *spyLock = -1; spy(); });
-    scroll->viewport()->installEventFilter(unlock);
-    stack->installEventFilter(new OnLayout(stack, spy));
-
-    auto scrollTo = [scroll, columns, buttons, byPage, spyLock](BasePage* selected) {
+    // The rail pill marks the page on screen. There is no scroll-spy any more: a page that scrolls
+    // inside itself cannot hand the pill to the page below it, because there is no page below it.
+    auto showPage = [pages, buttons, byPage](BasePage* selected) {
         QWidget* t = byPage.value(selected);
         if (!t)
             return;
-        const int idx = columns.indexOf(t);
-        *spyLock = idx;
+        const int idx = pages->indexOf(t);
+        if (idx < 0)
+            return;
+        pages->setCurrentIndex(idx);
         if (auto* b = buttons.value(idx))
             b->setChecked(true);
-        QTimer::singleShot(150, scroll, [scroll, t] { scroll->verticalScrollBar()->setValue(t->y()); });
     };
-    connect(m_container, &PageContainer::selectedPageChanged, this, [scrollTo](BasePage*, BasePage* sel) { scrollTo(sel); });
-    scrollTo(m_container->selectedPage());
+    connect(m_container, &PageContainer::selectedPageChanged, this, [showPage](BasePage*, BasePage* sel) { showPage(sel); });
+    showPage(m_container->selectedPage());
 
     // The hidden page list left column 0 holding width; the sidebar and column span the whole card.
     grid->setHorizontalSpacing(0);
