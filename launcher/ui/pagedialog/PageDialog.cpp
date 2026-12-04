@@ -362,7 +362,7 @@ PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidge
     // button holds focus (any push button on a page), so the pill went dark the moment focus landed on
     // one. The property does not move with focus.
     buttons->button(QDialogButtonBox::Ok)->setProperty("primary", true);
-    buttons->setContentsMargins(0, 0, 6, 6);
+    buttons->setContentsMargins(0, 0, 23, 6);  // 17px more: the footer ends on the cards, not on the scrollbar gutter beside them
     buttons->setCenterButtons(false);
     // The footer sits at the trailing edge of the sheet, the way a macOS sheet puts its buttons.
     auto* footer = new QWidget(this);
