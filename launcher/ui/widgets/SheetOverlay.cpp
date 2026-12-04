@@ -169,7 +169,13 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
     // both means the card is never shorter than the content it has to show, and the sheet scrolls
     // instead of clipping the last rows and the button row.
     const int contentHeight = std::max({ dialog->sizeHint().height(), dialog->minimumSizeHint().height(), dialog->minimumHeight() });
-    const int cardHeight = qBound(150, std::min(host->height() - 40, contentHeight + 8), 720);
+    int cardHeight = qBound(150, std::min(host->height() - 40, contentHeight + 8), 720);
+    // A sheet may ask for more height than its own content reports. The settings sheet is one rhythm
+    // across nine pages, and sizing it to the tallest page's hint left a 506px viewport that made
+    // ordinary pages overflow by a row; it states the height it needs instead.
+    const int minHeight = dialog->property("sheetMinHeight").toInt();
+    if (minHeight > 0)
+        cardHeight = qMax(cardHeight, qMin(minHeight, qMin(720, host->height() - 40)));
     dialog->setMinimumWidth(cardWidth);
     dialog->setMaximumWidth(cardWidth);
 

@@ -142,11 +142,11 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
         host->setObjectName("settingsHost");
         auto* cols = new QHBoxLayout(host);
         cols->setContentsMargins(0, 0, 0, 0);
-        cols->setSpacing(10);
+        cols->setSpacing(16);
         auto* leftCol = new QVBoxLayout();
-        leftCol->setSpacing(10);
+        leftCol->setSpacing(16);
         auto* rightCol = new QVBoxLayout();
-        rightCol->setSpacing(10);
+        rightCol->setSpacing(16);
         cols->addLayout(leftCol, 1);
         cols->addLayout(rightCol, 1);
 
@@ -157,7 +157,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             auto* block = new QWidget(host);
             auto* bl = new QVBoxLayout(block);
             bl->setContentsMargins(0, 0, 0, 0);
-            bl->setSpacing(3);
+            bl->setSpacing(6);
             auto* head = new QLabel(title.toUpper(), block);
             head->setObjectName("groupCaption");
             head->setStyleSheet("color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;"
@@ -166,7 +166,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             auto* p = new QWidget(block);
             p->setObjectName("settingsPanel");
             auto* pv = new QVBoxLayout(p);
-            pv->setContentsMargins(14, 8, 14, 8);
+            pv->setContentsMargins(14, 12, 14, 12);
             pv->setSpacing(0);
             bl->addWidget(p);
             col->addWidget(block);
@@ -179,7 +179,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             r->setObjectName("settingsRow");
             r->setProperty("first", pv->count() <= 1);
             auto* rl = new QHBoxLayout(r);
-            rl->setContentsMargins(0, 6, 0, 6);
+            rl->setContentsMargins(0, 9, 0, 9);
             rl->setSpacing(12);
             auto* lc = new QVBoxLayout();
             lc->setSpacing(1);
@@ -322,7 +322,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             accentBox->setObjectName("settingsRow");
             accentBox->setProperty("first", ap->count() <= 1);
             auto* abl = new QVBoxLayout(accentBox);
-            abl->setContentsMargins(0, 5, 0, 5);
+            abl->setContentsMargins(0, 9, 0, 9);
             abl->setSpacing(6);
             auto* al = new QLabel(tr("Accent"), accentBox);
             al->setObjectName("rowLabel");
@@ -502,6 +502,13 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
         leftCol->addStretch(1);
         rightCol->addStretch(1);
         m_ui->verticalLayout->insertWidget(0, host);  // the sheet opens on these controls, not on the theme picker
+        // The panels above replaced Prism's Appearance controls, but the originals are still in the
+        // .ui and still in this layout under them: the theme picker, the console font, the cat and its
+        // preview. Two Appearance sections on one page is not a page anyone can finish, so the original
+        // block is hidden rather than deleted - it can be re-homed later if any of it is wanted back.
+        for (auto* legacy : findChildren<QWidget*>(QString(), Qt::FindDirectChildrenOnly))
+            if (legacy != host)
+                legacy->hide();
     }
 
     {

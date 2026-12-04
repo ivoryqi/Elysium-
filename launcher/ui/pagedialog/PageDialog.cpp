@@ -215,6 +215,11 @@ class SwitchStyle : public QProxyStyle {
 PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidget* parent) : QDialog(parent)
 {
     setWindowTitle(pageProvider->dialogTitle());
+    // The sheet is one rhythm across nine pages, so its height cannot be whatever the tallest page's
+    // hint happens to be: at 608 the viewport was 506 and ordinary pages (General, Services, Java)
+    // overflowed by a row. 680 is an ordinary settings window on any screen this ships on, and it
+    // buys about 70px of viewport instead of shaving nine pages' worth of row heights.
+    setProperty("sheetMinHeight", 680);
     m_container = new PageContainer(pageProvider, std::move(defaultId), this);
 
     auto* mainLayout = new QVBoxLayout(this);
