@@ -30,8 +30,8 @@ VersionSelectWidget::VersionSelectWidget(QWidget* parent) : QWidget(parent)
     listView->header()->setCascadingSectionResizes(true);
     listView->header()->setStretchLastSection(false);
     listView->setModel(m_proxyModel);
-    verticalLayout->addWidget(listView);
-
+    // The search goes above the list it filters, not under it: a field below a list reads as belonging
+    // to whatever comes next, and here what comes next is another list.
     search = new QLineEdit(this);
     search->setObjectName("verSearch");
     search->setPlaceholderText(tr("Search"));
@@ -47,6 +47,7 @@ VersionSelectWidget::VersionSelectWidget(QWidget* parent) : QWidget(parent)
             listView->scrollTo(listView->selectionModel()->currentIndex(), QAbstractItemView::PositionAtCenter);
     });
     search->installEventFilter(this);
+    verticalLayout->addWidget(listView);
 
     sneakyProgressBar = new QProgressBar(this);
     sneakyProgressBar->setObjectName(QStringLiteral("sneakyProgressBar"));
