@@ -61,13 +61,14 @@
 #include <QFile>
 
 #include "icons/IconList.h"
+#include "themes/ElysiumTokens.h"
 
 void InstanceWindow::paintEvent(QPaintEvent* e)
 {
     QMainWindow::paintEvent(e);
     // Same base as the main window, at the alpha the user picked (WindowOpacity). A 0.96 floor used to
     // live here and made this window read as having no transparency at all; vern asked twice.
-    ElysiumTheme::paintWindowBase(this);
+    ElysiumTheme::paintWindowBase(this, Tokens::instanceWindowFloor);
 }
 
 static QPixmap roundedIcon(const QIcon& icon, int size, qreal radius)
