@@ -198,6 +198,8 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
     const bool floatSheet = dialog->property("floatSheet").toBool();
     overlay->setProperty("floatSheet", floatSheet);
     overlay->setProperty("sheetDim", dialog->property("sheetDim"));
+    overlay->setProperty("compactCard", dialog->property("compactCard"));
+    scroll->setProperty("compactCard", dialog->property("compactCard"));
     if (floatSheet)
         scroll->setStyleSheet("QScrollArea#sheetScroll{background:transparent;border:none;}");
     PageFx::smoothWheelScroll(scroll);
@@ -374,7 +376,7 @@ void SheetOverlay::paintEvent(QPaintEvent*)
     }
     // A soft shadow under the card: stacked rounded rects fading outward, offset down. It is drawn
     // under the live card widget too, so a sheet floats over the dim instead of sitting in it.
-    if (auto* sheet = findChild<QScrollArea*>("sheetScroll")) {
+    if (auto* sheet = findChild<QScrollArea*>("sheetScroll"); sheet && property("compactCard").toBool()) {
         const QRectF cr = m_cardShot.isNull() ? QRectF(sheet->geometry()) : QRectF(m_cardRect);
         p.setRenderHint(QPainter::Antialiasing, true);
         p.setPen(Qt::NoPen);
@@ -482,9 +484,9 @@ bool SheetOverlay::eventFilter(QObject* watched, QEvent* event)
                 if (at < 0)
                     target = fwd ? stops.first() : done;
                 else if (fwd)
-                    target = at + 1 < stops.size() ? stops.at(at + 1) : cancel;
+                    target = at + 1 < stops.size() ? stops.at(at + 1) : (cancel ? static_cast<QWidget*>(cancel) : stops.first());
                 else
-                    target = at > 0 ? stops.at(at - 1) : done;
+                    target = at > 0 ? stops.at(at - 1) : (done ? static_cast<QWidget*>(done) : stops.last());
             }
             if (target)
                 target->setFocus(reason);

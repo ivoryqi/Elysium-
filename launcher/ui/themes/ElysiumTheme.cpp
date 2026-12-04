@@ -216,6 +216,7 @@ class PopupGlass : public QObject {
                             if (auto* wh = guard->windowHandle())
                                 wh->setFlag(Qt::WindowTransparentForInput, true);
                             auto* card = new QDialog(host);
+                            card->setProperty("compactCard", true);
                             auto* col = new QVBoxLayout(card);
                             col->setContentsMargins(24, 22, 24, 18);
                             col->setSpacing(12);
@@ -248,13 +249,31 @@ class PopupGlass : public QObject {
                             auto* row = new QHBoxLayout;
                             row->setSpacing(8);
                             row->addStretch(1);
-                            for (QAbstractButton* real : guard->buttons()) {
+                            // Leftmost to rightmost: dismissive buttons first, the affirmative default last.
+                            auto rank = [guard](QAbstractButton* b) {
+                                switch (guard->buttonRole(b)) {
+                                    case QMessageBox::HelpRole: return 0;
+                                    case QMessageBox::DestructiveRole: return 1;
+                                    case QMessageBox::RejectRole: return 2;
+                                    case QMessageBox::NoRole: return 3;
+                                    case QMessageBox::ActionRole: return 4;
+                                    case QMessageBox::ResetRole: return 5;
+                                    case QMessageBox::ApplyRole: return 6;
+                                    case QMessageBox::AcceptRole: return 7;
+                                    case QMessageBox::YesRole: return 8;
+                                    default: return 4;
+                                }
+                            };
+                            QList<QAbstractButton*> ordered = guard->buttons();
+                            std::stable_sort(ordered.begin(), ordered.end(), [&rank](auto* a, auto* b) { return rank(a) < rank(b); });
+                            for (QAbstractButton* real : ordered) {
                                 if (!real->isVisible() && real->isHidden())
                                     continue;
                                 auto* b = new QPushButton(real->text(), card);
                                 b->setEnabled(real->isEnabled());
                                 const bool isDef = guard->defaultButton() == real;
                                 b->setAutoDefault(false);
+                                b->setProperty("cardBtn", true);
                                 if (isDef) {
                                     b->setDefault(true);
                                     b->setProperty("primary", true);
@@ -1006,6 +1025,9 @@ QDialogButtonBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-height
 /* An in-window sheet: a frosted card with rounded corners floating over a dimmed backdrop. */
 /* A sheet card: near-black graphite, a 1px rim brighter than the fill, generous radius. */
 QScrollArea#sheetScroll { background: @sheetCard@; border: 1px solid @sheetRim@; border-radius: 18px; }
+/* A small message card sits alone over the dim, so in dark it takes a lifted fill; full-size sheets keep theirs. */
+QScrollArea#sheetScroll[compactCard="true"] { background: @compactCard@; }
+QPushButton[cardBtn="true"]:focus[kbFocus="true"] { border: 2px solid @focusRing@; }
 QScrollArea#sheetScroll > QWidget > QWidget { background: transparent; }
 QDialog#sheetBody { background: transparent; border: none; }
 /* ---- New instance wizard (mockup B): one glass card, numbered steps down the rail ---- */
@@ -1135,7 +1157,8 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
         subs("sheetFill", rgba(p.surface, p.dark ? 247 : 250));
         subs("sideSel", p.dark ? QStringLiteral("rgba(255,255,255,0.12)") : rgba(p.border, 150));
         subs("sideHeader", p.dark ? QStringLiteral("#A0A0A5") : rgba(p.muted, 255));
-        subs("sheetCard", p.dark ? QStringLiteral("#2A2A2C") : rgba(p.surface, 252));
+        subs("compactCard", p.dark ? QStringLiteral("#2A2A2C") : rgba(p.surface, 252));
+        subs("sheetCard", p.dark ? QStringLiteral("#1A1A1B") : rgba(p.surface, 252));
         subs("sheetRim", p.dark ? QStringLiteral("rgba(255,255,255,0.16)") : rgba(p.border, 200));
         // A field needs a visible bed and edge on both appearances: white on white is not a field.
         subs("fieldFill", p.dark ? QString("rgba(255,255,255,18)") : elysiumFieldTint(p.bg));
