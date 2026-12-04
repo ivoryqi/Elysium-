@@ -362,7 +362,7 @@ PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidge
     // button holds focus (any push button on a page), so the pill went dark the moment focus landed on
     // one. The property does not move with focus.
     buttons->button(QDialogButtonBox::Ok)->setProperty("primary", true);
-    buttons->setContentsMargins(0, 0, 23, 6);  // 17px more: the footer ends on the cards, not on the scrollbar gutter beside them
+    buttons->setContentsMargins(0, 0, 6, 6);
     buttons->setCenterButtons(false);
     // The footer sits at the trailing edge of the sheet, the way a macOS sheet puts its buttons.
     auto* footer = new QWidget(this);
@@ -470,9 +470,35 @@ void PageDialog::useOneScroll()
         sc->setFrameShape(QFrame::NoFrame);
         sc->setWidgetResizable(true);
         sc->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-        sc->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-        new FadingBar(sc->verticalScrollBar());
-        setInkStyle(sc->verticalScrollBar(),
+        // Overlay bar: the area's own bar is switched off (it would reserve a gutter beside the cards)
+        // and a mirror bar floats over the right edge, so cards and the footer share one edge.
+        sc->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        auto* real = sc->verticalScrollBar();
+        auto* ov = new QScrollBar(Qt::Vertical, sc);
+        auto sync = [real, ov, sc] {
+            ov->setRange(real->minimum(), real->maximum());
+            ov->setPageStep(real->pageStep());
+            ov->setSingleStep(real->singleStep());
+            ov->setValue(real->value());
+            ov->setVisible(real->maximum() > real->minimum());
+            ov->setGeometry(sc->width() - 10, 0, 8, sc->height());
+            ov->raise();
+        };
+        QObject::connect(real, &QScrollBar::rangeChanged, ov, sync);
+        QObject::connect(real, &QScrollBar::valueChanged, ov, [ov](int v) { ov->setValue(v); });
+        QObject::connect(ov, &QScrollBar::valueChanged, real, &QScrollBar::setValue);
+        QTimer::singleShot(0, ov, sync);
+        class ResizeSync : public QObject {
+           public:
+            std::function<void()> f;
+            using QObject::QObject;
+            bool eventFilter(QObject*, QEvent* e) override { if (e->type() == QEvent::Resize || e->type() == QEvent::Show) f(); return false; }
+        };
+        auto* rs = new ResizeSync(ov);
+        rs->f = sync;
+        sc->installEventFilter(rs);
+        new FadingBar(ov);
+        setInkStyle(ov,
             "QScrollBar:vertical{background:transparent;width:8px;margin:8px 0 8px 0;border:none;}"
             "QScrollBar::handle:vertical{background:rgba(255,255,255,0.34);border-radius:3px;min-height:40px;margin:0 1px 0 1px;}"
             "QScrollBar::handle:vertical:hover{background:rgba(255,255,255,0.5);}"
