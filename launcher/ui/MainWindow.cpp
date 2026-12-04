@@ -1099,6 +1099,12 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
             leftScroll->setStyleSheet("QScrollArea{background:transparent;border:none;} QScrollArea > QWidget > QWidget{background:transparent;}");
             leftScroll->viewport()->setAutoFillBackground(false);
             leftScroll->setWidget(left);
+            // A page that all but fits carries no scrollbar: the wheel still moves it, but a few pixels of
+            // range do not earn a line down the page edge. A real overflow gets the bar.
+            leftScroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+            connect(leftScroll->verticalScrollBar(), &QScrollBar::rangeChanged, leftScroll, [leftScroll](int, int max) {
+                leftScroll->setVerticalScrollBarPolicy(max > 24 ? Qt::ScrollBarAsNeeded : Qt::ScrollBarAlwaysOff);
+            });
             sh->addWidget(leftScroll, 5);
 
             auto* sea = new QWidget(split);
