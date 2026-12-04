@@ -105,6 +105,7 @@ class VersionSelectWidget : public QWidget {
 
     QVBoxLayout* verticalLayout = nullptr;
     VersionListView* listView = nullptr;
+    bool m_snapped = false;
     QLineEdit* search;
     QProgressBar* sneakyProgressBar = nullptr;
 };

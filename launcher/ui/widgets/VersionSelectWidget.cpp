@@ -56,6 +56,22 @@ VersionSelectWidget::VersionSelectWidget(QWidget* parent) : QWidget(parent)
     sneakyProgressBar->setHidden(true);
     connect(listView->selectionModel(), &QItemSelectionModel::currentRowChanged, this, &VersionSelectWidget::currentRowChanged);
 
+    // A version list has one row height for every row, so it can simply end on a boundary: a list cut
+    // through the middle of a version reads as broken even when it scrolls fine. The settings pages
+    // need a fade because their content is arbitrary; this one only needs a modulo.
+    auto snapHeight = [this] {
+        if (m_snapped || m_proxyModel->rowCount() == 0)
+            return;
+        const int rowHeight = listView->sizeHintForRow(0);
+        if (rowHeight <= 0)
+            return;
+        const int rows = qMax(3, listView->height() / rowHeight);
+        listView->setFixedHeight(rows * rowHeight + 2 * listView->frameWidth());
+        m_snapped = true;
+    };
+    connect(m_proxyModel, &QAbstractItemModel::modelReset, this, snapHeight);
+    connect(m_proxyModel, &QAbstractItemModel::rowsInserted, this, snapHeight);
+
     QMetaObject::connectSlotsByName(this);
 }
 
