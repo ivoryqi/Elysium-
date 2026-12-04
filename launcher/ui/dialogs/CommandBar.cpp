@@ -49,6 +49,7 @@ CommandBar::CommandBar(QWidget* parent, QList<Entry> entries) : QDialog(parent),
     m_query->setObjectName("commandQuery");
     m_query->setPlaceholderText(tr("Type a command..."));
     m_query->installEventFilter(this);
+    setFocusProxy(m_query);  // the sheet focuses the dialog; the query field takes it
     v->addWidget(m_query);
 
     m_list = new QListWidget(card);
@@ -96,6 +97,18 @@ void CommandBar::refilter()
     const int rowH = m_list->count() > 0 ? m_list->sizeHintForRow(0) : 34;
     m_list->setFixedHeight(qMin(6, qMax(1, m_list->count())) * rowH + 2 * m_list->frameWidth() + 12);
     adjustSize();
+    // The sheet fixed its scroll area to the height of the first, full list. Follow the filtered
+    // content so the card shrinks around fewer rows instead of floating them in empty space.
+    QTimer::singleShot(0, this, [this] {
+        for (QWidget* w = parentWidget(); w; w = w->parentWidget()) {
+            if (w->objectName() == QLatin1String("sheetScroll")) {
+                const int h = layout()->sizeHint().height() + 2;
+                w->setMinimumHeight(h);
+                w->setMaximumHeight(h);
+                break;
+            }
+        }
+    });
 }
 
 void CommandBar::runCurrent()
