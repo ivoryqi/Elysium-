@@ -17,6 +17,11 @@
 class QPushButton;
 class QVBoxLayout;
 
+class QColor;
+class QIcon;
+/// The sidebar's outline glyph for a row id (also the settings pages' ids).
+QIcon sidebarGlyph(const QString& id, const QColor& colour);
+
 /// Persistent frosted navigation sidebar: serif wordmark, mono-caps section labels, one row per destination.
 class Sidebar : public QWidget {
     Q_OBJECT

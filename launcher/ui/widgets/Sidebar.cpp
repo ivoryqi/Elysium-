@@ -19,11 +19,10 @@
 #include "ui/themes/ElysiumTheme.h"
 #include "ui/themes/ElysiumTokens.h"
 
-namespace {
-
 /// Thin monochrome outline glyphs, drawn rather than loaded so they follow the theme text colour
-/// and read as native sidebar icons instead of full-colour artwork.
-QIcon glyph(const QString& id, const QColor& c)
+/// and read as native sidebar icons instead of full-colour artwork. The settings sheet's sidebar
+/// draws its rows with the same glyphs.
+QIcon sidebarGlyph(const QString& id, const QColor& c)
 {
     QPixmap pm(32, 32);
     pm.fill(Qt::transparent);
@@ -96,12 +95,62 @@ QIcon glyph(const QString& id, const QColor& c)
         p.drawLine(QPointF(8, 7.2), QPointF(8, 11.2));
         p.setBrush(c);
         p.drawEllipse(QPointF(8, 4.9), 0.8, 0.8);
+    } else if (id == "launcher-settings") {
+        p.drawLine(QPointF(2.6, 5.2), QPointF(13.4, 5.2));
+        p.drawLine(QPointF(2.6, 10.8), QPointF(13.4, 10.8));
+        p.setBrush(c);
+        p.drawEllipse(QPointF(5.6, 5.2), 1.5, 1.5);
+        p.drawEllipse(QPointF(10.4, 10.8), 1.5, 1.5);
+    } else if (id == "language-settings") {
+        p.drawRoundedRect(QRectF(2.6, 3.0, 10.8, 7.6), 2.4, 2.4);
+        p.drawPolyline(QPolygonF({ QPointF(5.6, 10.6), QPointF(5.2, 13.0), QPointF(8.2, 10.6) }));
+    } else if (id == "appearance-settings") {
+        p.drawEllipse(QPointF(8, 8), 5.6, 5.6);
+        QPainterPath half;
+        half.moveTo(8, 2.4);
+        half.arcTo(QRectF(2.4, 2.4, 11.2, 11.2), 90, 180);
+        half.closeSubpath();
+        p.setBrush(c);
+        p.drawPath(half);
+    } else if (id == "minecraft-settings") {
+        QPolygonF hex({ QPointF(8, 2.2), QPointF(13.2, 5.0), QPointF(13.2, 11.0), QPointF(8, 13.8), QPointF(2.8, 11.0), QPointF(2.8, 5.0) });
+        p.drawPolygon(hex);
+        p.drawPolyline(QPolygonF({ QPointF(2.8, 5.0), QPointF(8, 8.0), QPointF(13.2, 5.0) }));
+        p.drawLine(QPointF(8, 8.0), QPointF(8, 13.8));
+    } else if (id == "java-settings") {
+        p.drawRoundedRect(QRectF(3.2, 6.2, 7.4, 6.6), 1.8, 1.8);
+        QPainterPath handle;
+        handle.moveTo(10.6, 7.4);
+        handle.quadTo(13.6, 7.4, 13.6, 9.4);
+        handle.quadTo(13.6, 11.4, 10.6, 11.4);
+        p.drawPath(handle);
+        p.drawLine(QPointF(5.4, 2.8), QPointF(5.4, 4.6));
+        p.drawLine(QPointF(8.2, 2.8), QPointF(8.2, 4.6));
+    } else if (id == "accounts") {
+        p.drawEllipse(QPointF(8, 5.6), 2.5, 2.5);
+        QPainterPath sh;
+        sh.moveTo(3.2, 13.4);
+        sh.quadTo(3.2, 9.4, 8, 9.4);
+        sh.quadTo(12.8, 9.4, 12.8, 13.4);
+        p.drawPath(sh);
+    } else if (id == "apis") {
+        p.drawRoundedRect(QRectF(2.8, 3.2, 10.4, 4.0), 1.6, 1.6);
+        p.drawRoundedRect(QRectF(2.8, 8.8, 10.4, 4.0), 1.6, 1.6);
+        p.setBrush(c);
+        p.drawEllipse(QPointF(5.2, 5.2), 0.7, 0.7);
+        p.drawEllipse(QPointF(5.2, 10.8), 0.7, 0.7);
+    } else if (id == "external-tools") {
+        p.drawLine(QPointF(3.8, 12.2), QPointF(9.0, 7.0));
+        p.drawEllipse(QPointF(10.6, 5.4), 2.6, 2.6);
+    } else if (id == "proxy-settings") {
+        p.drawLine(QPointF(2.8, 5.6), QPointF(13.0, 5.6));
+        p.drawPolyline(QPolygonF({ QPointF(10.6, 3.2), QPointF(13.0, 5.6), QPointF(10.6, 8.0) }));
+        p.drawLine(QPointF(13.2, 10.8), QPointF(3.0, 10.8));
+        p.drawPolyline(QPolygonF({ QPointF(5.4, 8.4), QPointF(3.0, 10.8), QPointF(5.4, 13.2) }));
     }
     p.end();
     return QIcon(pm);
 }
-
-}  // namespace
 
 Sidebar::Sidebar(QWidget* parent) : QWidget(parent)
 {
@@ -320,7 +369,7 @@ void Sidebar::refreshIcons()
     QColor c = pal.color(QPalette::Active, QPalette::WindowText);
     c.setAlpha(dark ? 190 : 170);
     for (auto it = m_items.begin(); it != m_items.end(); ++it)
-        it.value()->setIcon(glyph(it.key(), c));
+        it.value()->setIcon(sidebarGlyph(it.key(), c));
 }
 
 void Sidebar::changeEvent(QEvent* event)

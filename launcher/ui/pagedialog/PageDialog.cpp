@@ -22,6 +22,7 @@
 #include "ui/themes/ElysiumTokens.h"
 #include "ui/widgets/EdgeFilter.h"
 #include "ui/widgets/SlideIndicator.h"
+#include "ui/widgets/Sidebar.h"
 
 #include <QDialogButtonBox>
 #include <QKeyEvent>
@@ -434,7 +435,7 @@ void PageDialog::useOneScroll()
     if (auto* title = m_container->findChild<QLabel*>("pageHeader")) {
         title->setObjectName("sheetTitle");
         title->setText(tr("Settings"));
-        title->setContentsMargins(8, 0, 0, 0);  // the title's text sits on the sidebar items' text edge
+        title->setContentsMargins(22, 0, 0, 0);  // the title sits on the sidebar headers' text edge
         title->style()->unpolish(title);
         title->style()->polish(title);
     }
@@ -490,6 +491,8 @@ void PageDialog::useOneScroll()
     index->setContentsMargins(0, 0, 0, 0);
     auto* group = new QButtonGroup(wrap);
     group->setExclusive(true);
+    QString curGroup;
+    QVBoxLayout* groupLayout = nullptr;
 
     QList<QWidget*> sections;
     QList<QPushButton*> buttons;
@@ -1049,19 +1052,62 @@ void PageDialog::useOneScroll()
         columns.append(column);
         byPage.insert(page, column);
 
+        // The same rows as the main sidebar: its QSS names (sidebarSection, sidebarItem), its glyphs,
+        // its 16px icon size, grouped under its foldable muted headers.
+        const QString pid = page->id();
+        QString groupName = tr("More");
+        if (pid == "launcher-settings" || pid == "language-settings" || pid == "appearance-settings")
+            groupName = tr("Launcher");
+        else if (pid == "minecraft-settings" || pid == "java-settings" || pid == "accounts")
+            groupName = tr("Game");
+        else if (pid == "apis" || pid == "external-tools" || pid == "proxy-settings")
+            groupName = tr("Advanced");
+        if (groupName != curGroup) {
+            curGroup = groupName;
+            if (index->count() > 0)
+                index->addSpacing(12);
+            auto* header = new QPushButton(wrap);
+            header->setObjectName("sidebarSection");
+            header->setFlat(true);
+            header->setCheckable(true);
+            header->setChecked(true);
+            header->setAutoDefault(false);
+            header->setCursor(Qt::PointingHandCursor);
+            header->setFocusPolicy(Qt::NoFocus);
+            index->addWidget(header);
+            auto* sbody = new QWidget(wrap);
+            sbody->setObjectName("sidebarSectionBody");
+            groupLayout = new QVBoxLayout(sbody);
+            groupLayout->setContentsMargins(0, 0, 0, 0);
+            groupLayout->setSpacing(2);
+            index->addWidget(sbody);
+            auto setLabel = [header, groupName](bool open) {
+                header->setText(QStringLiteral("%1  %2").arg(groupName, open ? QString::fromUtf8("\u2304") : QString::fromUtf8("\u203A")));
+            };
+            setLabel(true);
+            connect(header, &QPushButton::toggled, header, [header, sbody, setLabel](bool open) {
+                sbody->setVisible(open);
+                setLabel(open);
+            });
+        }
         auto* b = new QPushButton(page->displayName(), wrap);
+        b->setObjectName("sidebarItem");
         b->setCheckable(true);
-        b->setFlat(true);
         b->setAutoDefault(false);
         b->setCursor(Qt::PointingHandCursor);
+        b->setIconSize(QSize(Tokens::iconSm, Tokens::iconSm));
+        {
+            const QPalette pal = QApplication::palette();
+            const bool darkUi = pal.color(QPalette::Active, QPalette::Window).lightness() < 128;
+            QColor ic = pal.color(QPalette::Active, QPalette::WindowText);
+            ic.setAlpha(darkUi ? 190 : 170);
+            b->setIcon(sidebarGlyph(pid, ic));
+        }
         // The rail is a page switcher, not part of the page: in the tab chain it put eleven buttons
         // before the first control of the page, so Tab walked the index before it walked the sheet.
         b->setFocusPolicy(Qt::NoFocus);
-        b->setStyleSheet("QPushButton{text-align:left;padding:7px 12px;border:none;border-radius:10px;background:transparent;}"
-                         "QPushButton:hover{background:rgba(255,255,255,0.07);}"
-                         "QPushButton:checked{background:rgba(255,255,255,0.16);}");
         group->addButton(b);
-        index->addWidget(b);
+        groupLayout->addWidget(b);
         buttons.append(b);
         connect(b, &QPushButton::clicked, scroll, [scroll, column, spyLock, idx = int(buttons.size()) - 1] {
             *spyLock = idx;
@@ -1071,13 +1117,10 @@ void PageDialog::useOneScroll()
     sv->addStretch(1);
     index->addStretch(1);
     auto* idxHost = new QWidget(wrap);
-    idxHost->setFixedWidth(184);
-    idxHost->setObjectName("settingsSidebar");
-    idxHost->setAttribute(Qt::WA_StyledBackground, true);
-    idxHost->setStyleSheet("QWidget#settingsSidebar{background:rgba(255,255,255,0.05);border-radius:14px;}");
-    index->setContentsMargins(8, 10, 8, 10);
+    idxHost->setFixedWidth(206);  // the main sidebar's width and side margins: its rows sit the same distance from the edge
+    index->setContentsMargins(12, 4, 12, 4);
     idxHost->setLayout(index);
-    EdgeFilter::apply(idxHost, 14, QColor(255, 255, 255, 23));
+    SlideIndicator::attach(idxHost, "sidebarItem", "sideIndicator", 220);
     wl->addWidget(idxHost);
     wl->addWidget(scroll, 1);
 
