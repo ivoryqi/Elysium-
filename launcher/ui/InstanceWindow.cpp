@@ -159,12 +159,18 @@ static QWidget* buildSidebarHeader(MinecraftInstance* instance, QWidget* parent)
         lay->addWidget(subLabel);
     }
 
-    auto* play = new QPushButton(QObject::tr("Play"), wrap);
+    // One launch control for the window, and it sits with the instance it launches. It owns the
+    // launch variants behind a chevron; the footer bar used to carry a second one worded "Launch".
+    auto* play = new QToolButton(wrap);
     play->setObjectName("primaryPill");
+    play->setText(QObject::tr("Play"));
     play->setCursor(Qt::PointingHandCursor);
-    play->setMinimumHeight(36);
+    play->setPopupMode(QToolButton::MenuButtonPopup);
+    play->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    play->setMinimumHeight(32);
+    play->setMenu(new QMenu(play));
     play->setEnabled(instance->canLaunch());
-    QObject::connect(play, &QPushButton::clicked, wrap, [instance] { APPLICATION->launch(instance); });
+    QObject::connect(play, &QToolButton::clicked, wrap, [instance] { APPLICATION->launch(instance); });
     lay->addSpacing(6);
     lay->addWidget(play);
     lay->addSpacing(4);
@@ -191,7 +197,9 @@ InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : Q
         auto provider = std::make_shared<InstancePageProvider>(m_instance);
         m_container = new PageContainer(provider.get(), "console", this);
         m_container->setParentContainer(this);
-        m_container->setSidebarHeader(buildSidebarHeader(m_instance, m_container));
+        auto* header = buildSidebarHeader(m_instance, m_container);
+        m_container->setSidebarHeader(header);
+        m_launchButton = header->findChild<QToolButton*>(QStringLiteral("primaryPill"));
         setCentralWidget(m_container);
         setContentsMargins(0, 0, 0, 0);
     }
@@ -208,14 +216,6 @@ InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : Q
 
         auto spacer = new QSpacerItem(40, 20, QSizePolicy::Expanding, QSizePolicy::Minimum);
         horizontalLayout->addSpacerItem(spacer);
-
-        m_launchButton = new QToolButton(this);
-        m_launchButton->setText(tr("&Launch"));
-        m_launchButton->setToolTip(tr("Launch the instance"));
-        m_launchButton->setPopupMode(QToolButton::MenuButtonPopup);
-        m_launchButton->setMinimumWidth(80);  // HACK!!
-        horizontalLayout->addWidget(m_launchButton);
-        connect(m_launchButton, &QPushButton::clicked, this, [this] { APPLICATION->launch(m_instance); });
 
         m_restartButton = new QPushButton(this);
         m_restartButton->setText(tr("&Restart"));
@@ -286,10 +286,13 @@ void InstanceWindow::updateButtons()
 {
     const bool running = m_instance->isRunning();
 
-    m_launchButton->setVisible(!running);
     m_restartButton->setVisible(running);
 
-    m_launchButton->setEnabled(m_instance->canLaunch());
+    if (m_launchButton) {
+        m_launchButton->setText(running ? tr("Running") : tr("Play"));
+        m_launchButton->setToolTip(running ? tr("This instance is running") : tr("Launch the instance"));
+        m_launchButton->setEnabled(!running && m_instance->canLaunch());
+    }
     m_restartButton->setEnabled(running && !m_restartQueued);
     m_killButton->setEnabled(running);
 
