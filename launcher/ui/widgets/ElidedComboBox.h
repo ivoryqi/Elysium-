@@ -17,7 +17,19 @@ class ElidedComboBox : public QComboBox {
         initStyleOption(&opt);
         QRect field = style()->subControlRect(QStyle::CC_ComboBox, &opt, QStyle::SC_ComboBoxEditField, this);
         int avail = field.width() - (opt.currentIcon.isNull() ? 0 : opt.iconSize.width() + 4) - 8;
-        opt.currentText = opt.fontMetrics.elidedText(opt.currentText, Qt::ElideRight, qMax(avail, 20));
+        const QString full = opt.currentText;
+        if (opt.fontMetrics.horizontalAdvance(full) > avail) {
+            // Close the gap before the ellipsis: trim trailing spaces off the cut text.
+            const QString ell = QStringLiteral("\u2026");
+            QString cut = opt.fontMetrics.elidedText(full, Qt::ElideRight, qMax(avail, 20));
+            if (cut.endsWith(ell)) {
+                cut.chop(1);
+                while (cut.endsWith(' '))
+                    cut.chop(1);
+                cut += ell;
+            }
+            opt.currentText = cut;
+        }
         QPainter p(this);
         style()->drawComplexControl(QStyle::CC_ComboBox, &opt, &p, this);
         style()->drawControl(QStyle::CE_ComboBoxLabel, &opt, &p, this);

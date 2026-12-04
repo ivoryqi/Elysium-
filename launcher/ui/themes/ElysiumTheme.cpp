@@ -861,13 +861,13 @@ QPushButton#rowButton:hover { background: @pillHover@; }
 QWidget#settingsPanel QComboBox { min-height: 24px; font-size: 12px; }
 QPushButton#accentChip { border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); }
 QPushButton#accentChip[active="true"] { border: 2px solid rgba(255,255,255,0.85); }
-QWidget#segmented { background: #262626; border-radius: 8px; padding: 2px; }
-QWidget#segIndicator { background: #3A3A39; border-radius: 6px; }
+QWidget#segmented { background: @segTrack@; border-radius: 8px; padding: 2px; }
+QWidget#segIndicator { background: @segThumb@; border-radius: 6px; }
 QWidget#sideIndicator { background: @sideSel@; border-radius: 7px; }
-QPushButton#segBtn { background: transparent; border: 0; border-radius: 6px; padding: 4px 12px; font-size: 12px; color: #B4B4BA; }
-QPushButton#segBtn:checked { background: transparent; color: #EDEDEF; font-weight: 500; }  /* the SlideIndicator paints the fill */
-QPushButton#segBtn:default { background: transparent; color: #B4B4BA; }
-QPushButton#segBtn:default:checked { background: transparent; color: #EDEDEF; font-weight: 500; }
+QPushButton#segBtn { background: transparent; border: 0; border-radius: 6px; padding: 4px 12px; font-size: 12px; color: @segInk@; }
+QPushButton#segBtn:checked { background: transparent; color: @segInkOn@; font-weight: 500; }  /* the SlideIndicator paints the fill */
+QPushButton#segBtn:default { background: transparent; color: @segInk@; }
+QPushButton#segBtn:default:checked { background: transparent; color: @segInkOn@; font-weight: 500; }
 /* Keyboard-only focus ring. KbFocusFilter sets kbFocus from the focus reason, so a mouse press
    never paints it; the border is inset by dropping the padding a pixel so the pill keeps its size. */
 QPushButton#segBtn:focus[kbFocus="true"] { border: 1px solid @focusRing@; padding: 3px 11px; }
@@ -1143,6 +1143,10 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
     // that stays visible on both appearances.
     subs("panelBg", p.dark ? QStringLiteral("rgba(255,255,255,0.045)") : QStringLiteral("rgba(255,255,255,0.62)"));
     subs("panelEdge", p.dark ? QStringLiteral("rgba(255,255,255,0.07)") : QStringLiteral("rgba(0,0,0,0.09)"));
+    subs("segTrack", p.dark ? QStringLiteral("#262626") : QStringLiteral("rgba(0,0,0,0.07)"));
+    subs("segThumb", p.dark ? QStringLiteral("#3A3A39") : QStringLiteral("#FFFFFF"));
+    subs("segInk", p.dark ? QStringLiteral("#B4B4BA") : QStringLiteral("#5C5C62"));
+    subs("segInkOn", p.dark ? QStringLiteral("#EDEDEF") : QStringLiteral("#111113"));
     subs("rowDiv", p.dark ? QStringLiteral("rgba(255,255,255,0.055)") : QStringLiteral("rgba(0,0,0,0.06)"));
 
     subs("rXs", QString::number(Tokens::radiusXs) + "px");

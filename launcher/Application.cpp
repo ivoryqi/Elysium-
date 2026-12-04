@@ -103,6 +103,7 @@
 #include <algorithm>
 #include <iostream>
 #include <memory>
+#include <QPointer>
 #include <mutex>
 
 #include <QAccessible>
@@ -1881,21 +1882,30 @@ void Application::ShowGlobalSettings(class QWidget* parent, QString openPage)
         for (const QString& key : liveKeys)
             if (m_settings->getSetting(key))
                 snapshot->insert(key, m_settings->get(key));
-        connect(dlg, &QDialog::finished, this, [this, snapshot](int result) {
-            if (result == QDialog::Accepted)
-                return;
+        auto restore = [this, snapshot](bool retheme) {
             bool changed = false;
             for (auto it = snapshot->cbegin(); it != snapshot->cend(); ++it)
                 if (m_settings->get(it.key()) != it.value()) {
                     m_settings->set(it.key(), it.value());
                     changed = true;
                 }
-            if (changed) {
+            if (changed && retheme) {
                 themeManager()->applyCurrentlySelectedTheme();
                 // The backdrop is painted from the setting, not from the stylesheet: repaint it.
                 for (QWidget* w : topLevelWidgets())
                     w->update();
             }
+        };
+        connect(dlg, &QDialog::finished, this, [restore](int result) {
+            if (result != QDialog::Accepted)
+                restore(true);
+        });
+        // Live changes are written to the settings file as they happen. Quitting the launcher while the
+        // sheet is still open is not Done, so it must not keep them either.
+        QPointer<PageDialog> guard(dlg);
+        connect(this, &QCoreApplication::aboutToQuit, dlg, [restore, guard] {
+            if (guard && guard->result() != QDialog::Accepted)
+                restore(false);
         });
     }
     auto* lock = new SettingsObject::Lock(APPLICATION->settings());
