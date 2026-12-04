@@ -746,6 +746,9 @@ QLabel#libraryTitle { font-family: "Instrument Serif", "Crimson Pro", serif; fon
 QLineEdit#librarySearch { border-radius: @rMd@; padding: 8px 16px; min-width: 220px; background: transparent; border: none; }
 QLabel#elysiumBadge { background: @badgeFill@; color: @badgeInk@; border-radius: 9px; padding: 1px 9px; font-size: 10px; font-weight: 600; letter-spacing: 0.8px; }
 QFrame#emptyCard { background: @glass@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
+/* The empty state inside a content pane: the same surface the list itself draws, so an empty
+   page and a populated one are the same card in the same place. */
+QFrame#emptyListCard { background: @fieldFill@; border: 1px solid @fieldEdge@; border-radius: @rSm@; }
 QLabel#emptyStateTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 24px; font-weight: 300; color: @text@; background: transparent; }
 QLabel#emptyStateSub { font-size: 13px; color: @muted@; background: transparent; }
 QLabel#emptyTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 26px; font-weight: 300; }

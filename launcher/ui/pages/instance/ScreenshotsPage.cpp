@@ -36,6 +36,8 @@
  */
 
 #include "ScreenshotsPage.h"
+#include "ui/widgets/GlassPane.h"
+#include "ui/themes/ElysiumTokens.h"
 #include "BuildConfig.h"
 #include "ui_ScreenshotsPage.h"
 
@@ -299,32 +301,33 @@ ScreenshotsPage::ScreenshotsPage(QString path, QWidget* parent)
     ui->listView->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(ui->listView, &QListView::customContextMenuRequested, this, &ScreenshotsPage::showContextMenu);
     {
-        // An empty screenshots folder was a blank card with no explanation.
-        auto* holder = new QWidget(ui->listView->viewport());
-        holder->setObjectName("emptyState");
-        auto* vl = new QVBoxLayout(holder);
+        // An empty screenshots folder was a blank card with no explanation. The empty state is the
+        // same card the resource pages use, sitting in the slot the grid will occupy.
+        auto* card = new GlassPane(this, Tokens::radiusLg);
+        card->setObjectName("emptyListCard");
+        auto* vl = new QVBoxLayout(card);
         vl->setContentsMargins(24, 24, 24, 24);
+        vl->setSpacing(6);
         vl->addStretch(1);
-        auto* t = new QLabel(tr("No screenshots yet"), holder);
+        auto* t = new QLabel(tr("No screenshots yet"), card);
         t->setObjectName("emptyStateTitle");
         t->setAlignment(Qt::AlignCenter);
-        auto* sub = new QLabel(tr("Press F2 in game to take one, or drop a PNG in this folder."), holder);
+        auto* sub = new QLabel(tr("Press F2 in game to take one, or drop a PNG in this folder."), card);
         sub->setObjectName("emptyStateSub");
         sub->setAlignment(Qt::AlignCenter);
+        sub->setWordWrap(true);
         vl->addWidget(t);
         vl->addWidget(sub);
         vl->addStretch(1);
-        holder->hide();
-        m_emptyState = holder;
-        ui->listView->viewport()->installEventFilter(this);
-        auto sync = [this] {
-            if (!m_emptyState)
-                return;
+        card->hide();
+        ui->horizontalLayout->insertWidget(0, card);
+        m_emptyState = card;
+        auto sync = [this, card] {
             // The proxy reports the folder itself as a row, so count what the view is actually showing.
             const int rows = m_filterModel ? m_filterModel->rowCount(ui->listView->rootIndex()) : 0;
-            m_emptyState->setGeometry(ui->listView->viewport()->rect());
-            m_emptyState->setVisible(rows == 0);
-            m_emptyState->raise();
+            const bool empty = rows == 0;
+            card->setVisible(empty);
+            ui->listView->setVisible(!empty);
         };
         connect(m_filterModel.get(), &QAbstractItemModel::rowsInserted, this, [sync] { sync(); });
         connect(m_filterModel.get(), &QAbstractItemModel::rowsRemoved, this, [sync] { sync(); });
@@ -337,11 +340,6 @@ ScreenshotsPage::ScreenshotsPage(QString path, QWidget* parent)
 
 bool ScreenshotsPage::eventFilter(QObject* obj, QEvent* evt)
 {
-    if (m_emptyState && ui->listView && obj == ui->listView->viewport()) {
-        if (evt->type() == QEvent::Resize)
-            m_emptyState->setGeometry(ui->listView->viewport()->rect());
-        return QWidget::eventFilter(obj, evt);
-    }
     if (obj != ui->listView) {
         return QWidget::eventFilter(obj, evt);
     }

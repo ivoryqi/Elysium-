@@ -161,10 +161,10 @@ ExternalResourcesPage::ExternalResourcesPage(MinecraftInstance* instance, Resour
     // view in the page grid, so it gets the same space and paints without fighting the viewport.
     {
         QWidget* host = m_ui->treeView->parentWidget();
-        auto* holder = new QWidget(host);
-        holder->setObjectName("emptyState");
+        auto* holder = new GlassPane(host, Tokens::radiusLg);
+        holder->setObjectName("emptyListCard");
         auto* vl = new QVBoxLayout(holder);
-        vl->setContentsMargins(32, 32, 32, 32);
+        vl->setContentsMargins(24, 24, 24, 24);
         vl->setSpacing(6);
         vl->addStretch(1);
         auto* title = new QLabel(holder);
