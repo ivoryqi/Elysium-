@@ -167,8 +167,11 @@ class SwitchStyle : public QProxyStyle {
     SwitchStyle() : QProxyStyle("fusion") {}
     int pixelMetric(PixelMetric m, const QStyleOption* o, const QWidget* w) const override
     {
-        if (m == PM_IndicatorWidth) return 40;
-        if (m == PM_IndicatorHeight) return 24;
+        // 6px wider and taller than the track: the band is where the keyboard ring lives, so the ring
+        // sits outside the control instead of over its own rim. The track keeps its 40x24 and nothing
+        // moves, because the row's height comes from its two lines of text.
+        if (m == PM_IndicatorWidth) return 46;
+        if (m == PM_IndicatorHeight) return 30;
         if (m == PM_CheckBoxLabelSpacing) return 12;
         return QProxyStyle::pixelMetric(m, o, w);
     }
@@ -187,7 +190,7 @@ class SwitchStyle : public QProxyStyle {
             return QColor(a.red() + int((b.red() - a.red()) * pos), a.green() + int((b.green() - a.green()) * pos),
                           a.blue() + int((b.blue() - a.blue()) * pos), a.alpha() + int((b.alpha() - a.alpha()) * pos));
         };
-        QRectF r = QRectF(o->rect).adjusted(1, 1, -1, -1);
+        QRectF r = QRectF(o->rect).adjusted(4, 4, -4, -4);
         const bool ring = (o->state & State_HasFocus) && (!w || w->property("kbFocus").toBool());
         p->save();
         p->setRenderHint(QPainter::Antialiasing);
@@ -199,9 +202,9 @@ class SwitchStyle : public QProxyStyle {
             // A 1px stroked capsule 1px outside the track, not a filled one: the track is translucent
             // (46 alpha when off), so a filled ring shows straight through it and the switch reads as a
             // solid light pill. A stroke only ever covers the rim.
-            const QRectF ringRect = r.adjusted(-1, -1, 1, 1);
+            const QRectF ringRect = QRectF(o->rect).adjusted(0.75, 0.75, -0.75, -0.75);
             p->setBrush(Qt::NoBrush);
-            p->setPen(QPen(QColor(255, 255, 255, 200), 1));
+            p->setPen(QPen(QColor(255, 255, 255, 205), 1.5));
             p->drawRoundedRect(ringRect, ringRect.height() / 2.0, ringRect.height() / 2.0);
         }
         p->setPen(Qt::NoPen);
@@ -247,6 +250,11 @@ PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidge
     buttons->button(QDialogButtonBox::Ok)->setText(tr("Done"));
     buttons->button(QDialogButtonBox::Ok)->setDefault(true);
     buttons->button(QDialogButtonBox::Cancel)->setText(tr("&Cancel"));
+    // A dialog's buttons are auto-default, so the one that takes focus is drawn as the default and
+    // Cancel turned into the sheet's light pill the moment Tab reached it - focus looked like a
+    // promotion to the primary action. Done stays the default; Cancel never adopts it.
+    buttons->button(QDialogButtonBox::Cancel)->setAutoDefault(false);
+    buttons->button(QDialogButtonBox::Cancel)->setDefault(false);
     buttons->setContentsMargins(0, 0, 6, 6);
     buttons->setCenterButtons(false);
     // The footer sits at the trailing edge of the sheet, the way a macOS sheet puts its buttons.
