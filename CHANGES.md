@@ -1,3 +1,10 @@
+## Edit Instance shell (mockup B)
+- The instance window's sidebar now leads with the instance's identity: its icon, the
+  serif name, loader + game version ("Fabric 1.20.1", "Vanilla 1.20.1"), and a full-width
+  Play primary pill, above the page list - the window reads as "this instance" first and a
+  page stack second. Built as an optional PageContainer sidebar header, so the other page
+  containers (Settings, dialogs) are untouched.
+
 ## Platform icons for installed content
 - Installed mods (and other content) whose files carry no bundled icon used to fall back
   to a gradient tile with the first letter, even when the launcher knew the project on

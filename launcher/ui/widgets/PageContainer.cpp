@@ -203,6 +203,16 @@ void PageContainer::createUI()
     setLayout(m_layout);
 }
 
+void PageContainer::setSidebarHeader(QWidget* widget)
+{
+    if (!widget)
+        return;
+    widget->setParent(this);
+    m_layout->removeWidget(m_pageList);
+    m_layout->addWidget(widget, 0, 0, 1, 1);
+    m_layout->addWidget(m_pageList, 1, 0, 2, 1);
+}
+
 void PageContainer::retranslate()
 {
     if (m_currentPage) {

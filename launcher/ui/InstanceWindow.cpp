@@ -40,6 +40,10 @@
 
 #include <QCloseEvent>
 #include <QHBoxLayout>
+#include <QLabel>
+#include <QPainter>
+#include <QPainterPath>
+#include <QVBoxLayout>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QScrollBar>
@@ -48,6 +52,8 @@
 #include "ui/widgets/PageContainer.h"
 
 #include "InstancePageProvider.h"
+#include "minecraft/MinecraftInstance.h"
+#include "minecraft/PackProfile.h"
 
 #include "icons/IconList.h"
 
@@ -57,6 +63,77 @@ void InstanceWindow::paintEvent(QPaintEvent* e)
     // Secondary windows float over other content: keep the wash dense enough that nothing behind
     // reads through as text, whatever the main window's opacity is.
     ElysiumTheme::paintWindowBase(this, 0.96);
+}
+
+static QPixmap roundedIcon(const QIcon& icon, int size, qreal radius)
+{
+    QPixmap src = icon.pixmap(QSize(size, size));
+    src = src.scaled(size, size, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
+    QPixmap out(src.size());
+    out.fill(Qt::transparent);
+    QPainter p(&out);
+    p.setRenderHint(QPainter::Antialiasing);
+    QPainterPath path;
+    path.addRoundedRect(QRectF(out.rect()), radius, radius);
+    p.setClipPath(path);
+    p.drawPixmap(0, 0, src);
+    return out;
+}
+
+// Edit Instance shell (mockup B): the sidebar leads with the instance's identity -
+// its icon, serif name, loader + game version, and a full-width Play pill - above the
+// page list, so the window reads as "this instance" first and a page stack second.
+static QWidget* buildSidebarHeader(MinecraftInstance* instance, QWidget* parent)
+{
+    auto* wrap = new QWidget(parent);
+    wrap->setObjectName("instShellHead");
+    auto* lay = new QVBoxLayout(wrap);
+    lay->setContentsMargins(12, 8, 12, 8);
+    lay->setSpacing(6);
+
+    auto* iconLabel = new QLabel(wrap);
+    iconLabel->setPixmap(roundedIcon(APPLICATION->icons()->getIcon(instance->iconKey()), 56, 14));
+    iconLabel->setFixedSize(56, 56);
+    lay->addWidget(iconLabel, 0, Qt::AlignLeft);
+
+    auto* name = new QLabel(instance->name(), wrap);
+    name->setObjectName("instShellName");
+    name->setWordWrap(true);
+    lay->addWidget(name);
+
+    QString sub;
+    if (auto pp = instance->getPackProfile()) {
+        const QString mc = pp->getComponentVersion("net.minecraft");
+        QString loader = "Vanilla";
+        if (!pp->getComponentVersion("net.fabricmc.fabric-loader").isEmpty())
+            loader = "Fabric";
+        else if (!pp->getComponentVersion("org.quiltmc.quilt-loader").isEmpty())
+            loader = "Quilt";
+        else if (!pp->getComponentVersion("net.neoforged").isEmpty())
+            loader = "NeoForge";
+        else if (!pp->getComponentVersion("net.minecraftforge").isEmpty())
+            loader = "Forge";
+        if (!loader.isEmpty() && !mc.isEmpty())
+            sub = QStringLiteral("%1 %2").arg(loader, mc);
+        else
+            sub = mc;
+    }
+    if (!sub.isEmpty()) {
+        auto* subLabel = new QLabel(sub, wrap);
+        subLabel->setObjectName("instShellSub");
+        lay->addWidget(subLabel);
+    }
+
+    auto* play = new QPushButton(QObject::tr("Play"), wrap);
+    play->setObjectName("primaryPill");
+    play->setCursor(Qt::PointingHandCursor);
+    play->setMinimumHeight(36);
+    play->setEnabled(instance->canLaunch());
+    QObject::connect(play, &QPushButton::clicked, wrap, [instance] { APPLICATION->launch(instance); });
+    lay->addSpacing(6);
+    lay->addWidget(play);
+    lay->addSpacing(4);
+    return wrap;
 }
 
 InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : QMainWindow(parent), m_instance(instance)
@@ -79,6 +156,7 @@ InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : Q
         auto provider = std::make_shared<InstancePageProvider>(m_instance);
         m_container = new PageContainer(provider.get(), "console", this);
         m_container->setParentContainer(this);
+        m_container->setSidebarHeader(buildSidebarHeader(m_instance, m_container));
         setCentralWidget(m_container);
         setContentsMargins(0, 0, 0, 0);
     }

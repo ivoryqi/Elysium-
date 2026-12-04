@@ -534,6 +534,9 @@ QListView#pageSidebar::item { padding: @sidePadY@ @sidePadX@; margin: 2px 0; bor
 QListView#pageSidebar::item:hover { background: @surfaceHi@; }
 QListView#pageSidebar::item:selected { background: transparent; color: @text@; font-weight: 500; }
 QLabel#pageHeader { color: @text@; font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 34px; }
+QLabel#instShellName { color: @text@; font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; }
+QLabel#instShellSub { color: @textDim@; font-size: 12px; }
+QWidget#instShellHead { background: transparent; }
 QLabel#sheetTitle { color: @text@; font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; }
 QLabel#confirmBadge { background: rgba(214,106,106,0.16); border-radius: 12px; color: #D98C8C; font-size: 19px; font-weight: 700; }
 QLabel#confirmBadgeNeutral { background: rgba(255,255,255,0.10); border-radius: 12px; color: @text@; font-size: 17px; font-weight: 600; }

@@ -66,6 +66,9 @@ class PageContainer : public QWidget, public BasePageContainer {
 
     void useSidebarStyle(bool sidebar);
 
+    /* Optional widget placed above the page list in the sidebar (e.g. an instance identity block). */
+    void setSidebarHeader(QWidget* widget);
+
     /*
      * Save any unsaved state and prepare to be closed.
      * @return true if everything can be saved, false if there is something that requires attention
