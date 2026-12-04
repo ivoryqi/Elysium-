@@ -95,9 +95,11 @@ void ToggleSwitch::paintEvent(QPaintEvent*)
     p.setBrush(m_on ? QColor(23, 24, 26) : QColor(237, 237, 239));
     p.drawEllipse(knobRect);
 
-    if (hasFocus() && property("kbFocus").toBool()) {  // keyboard focus only: a second, brighter ring
-        p.setPen(QPen(QColor(255, 255, 255, 120), 1.4));
+    if (hasFocus() && property("kbFocus").toBool()) {  // keyboard focus only: a brighter ring inside the track
+        // Drawn inside the widget's own rect: a ring outside it is clipped by the 38x22 box.
+        p.setPen(QPen(QColor(255, 255, 255, 150), 1.2));
         p.setBrush(Qt::NoBrush);
-        p.drawRoundedRect(track.adjusted(-1.5, -1.5, 1.5, 1.5), (track.height() + 3.0) / 2.0, (track.height() + 3.0) / 2.0);
+        const QRectF ring = track.adjusted(1.6, 1.6, -1.6, -1.6);
+        p.drawRoundedRect(ring, ring.height() / 2.0, ring.height() / 2.0);
     }
 }
