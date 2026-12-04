@@ -923,6 +923,15 @@ void PageDialog::useOneScroll()
                                 lab->setText(t);
                             }
                     }
+                    {
+                        // A row never clips its tallest control: the whole rounded edge must draw.
+                        int tallest = 0;
+                        for (auto* ww : rowWidgets)
+                            if (!ww->isHidden())
+                                tallest = qMax(tallest, ww->sizeHint().height());
+                        if (tallest > 0)
+                            roww->setMinimumHeight(tallest + 12);
+                    }
                     out->addWidget(roww);
                 }
                 src->addWidget(holder);
