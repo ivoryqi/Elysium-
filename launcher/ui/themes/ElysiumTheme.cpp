@@ -806,12 +806,7 @@ QWidget#pageCard QPushButton:hover { background: @pillHover@; }
 QPushButton#primaryPill { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: @pill@; padding: 0 22px; min-height: 30px; max-height: 30px; font-size: 13px; font-weight: 600; }
 QPushButton#primaryPill:hover { background: @primaryBg@; color: @primaryText@; }
 QPushButton#primaryPill:disabled { background: @pillBg@; color: @muted@; }
-/* The instance window's launch control is a tool button so it can carry the launch variants on a
-   chevron; it wears the same pill. */
-QToolButton#primaryPill { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: @pill@; padding: 0 8px 0 20px; min-height: 30px; max-height: 30px; font-size: 13px; font-weight: 600; }
-QToolButton#primaryPill:hover { background: @primaryBg@; color: @primaryText@; }
-QToolButton#primaryPill:disabled { background: @pillBg@; color: @muted@; }
-QToolButton#primaryPill::menu-button { border: none; width: 20px; background: transparent; }
+
 QLabel#toastText { color: @text@; font-size: 13px; background: transparent; }
 QPushButton#toastAction { background: @frost@; color: @text@; border: 1px solid transparent; border-radius: @rSm@; padding: 5px 14px; font-weight: 500; min-height: 18px; }
 QPushButton#toastAction:hover { background: @text@; color: @surface@; }

@@ -47,6 +47,9 @@
 #include <QMessageBox>
 #include <QPushButton>
 #include <QScrollBar>
+#include <QMouseEvent>
+#include <QPainter>
+#include <cstdio>
 #include <QTimer>
 
 #include "ui/widgets/PageContainer.h"
@@ -85,6 +88,70 @@ static QPixmap roundedIcon(const QIcon& icon, int size, qreal radius)
 // Edit Instance shell (mockup B): the sidebar leads with the instance's identity -
 // its icon, serif name, loader + game version, and a full-width Play pill - above the
 // page list, so the window reads as "this instance" first and a page stack second.
+// The launch control is painted, not styled. A QToolButton with MenuButtonPopup was the obvious
+// vehicle, but the sheet kills Qt's menu indicator globally (`QToolButton::menu-indicator { image:
+// none; width: 0; }`), which is right for every other tool button and leaves this one with no
+// chevron, and the id selector for the pill lost to something in the sheet on this window. Drawing
+// the pill, its label and its chevron here makes the control's look its own, whatever the sheet does.
+class LaunchPill : public QToolButton
+{
+  public:
+    explicit LaunchPill(QWidget* parent) : QToolButton(parent)
+    {
+        setObjectName("instLaunchPill");
+        setPopupMode(QToolButton::MenuButtonPopup);
+        setToolButtonStyle(Qt::ToolButtonTextOnly);
+        setCursor(Qt::PointingHandCursor);
+        setMinimumHeight(32);
+        setMinimumWidth(96);
+    }
+
+  protected:
+    void paintEvent(QPaintEvent*) override
+    {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+        const bool on = isEnabled();
+        const QRectF r = QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5);
+        p.setPen(Qt::NoPen);
+        // running or unavailable: the fill recedes, so the control reads as a state, not a button
+        p.setBrush(on ? QColor(242, 244, 248) : QColor(255, 255, 255, m_hover && on ? 34 : 26));
+        p.drawRoundedRect(r, r.height() / 2.0, r.height() / 2.0);
+        QFont f = font();
+        f.setPixelSize(13);
+        f.setWeight(QFont::DemiBold);
+        p.setFont(f);
+        p.setPen(on ? QColor(17, 19, 24) : QColor(255, 255, 255, 130));
+        p.drawText(r.adjusted(20, 0, -26, 0), Qt::AlignVCenter | Qt::AlignLeft, text());
+        // chevron: two hairlines, the same weight as the app's other marks
+        const qreal cx = r.right() - 15, cy = r.center().y();
+        p.setPen(QPen(on ? QColor(17, 19, 24, 170) : QColor(255, 255, 255, 70), 1.5, Qt::SolidLine, Qt::RoundCap));
+        p.drawLine(QPointF(cx - 3.5, cy - 2), QPointF(cx, cy + 2));
+        p.drawLine(QPointF(cx, cy + 2), QPointF(cx + 3.5, cy - 2));
+    }
+    void enterEvent(QEnterEvent*) override
+    {
+        m_hover = true;
+        update();
+    }
+    void leaveEvent(QEvent*) override
+    {
+        m_hover = false;
+        update();
+    }
+    void mousePressEvent(QMouseEvent* e) override
+    {
+        if (menu() && e->position().x() > width() - 28) {
+            showMenu();
+            return;
+        }
+        QToolButton::mousePressEvent(e);
+    }
+
+  private:
+    bool m_hover = false;
+};
+
 static QWidget* buildSidebarHeader(MinecraftInstance* instance, QWidget* parent)
 {
     auto* wrap = new QWidget(parent);
@@ -161,15 +228,17 @@ static QWidget* buildSidebarHeader(MinecraftInstance* instance, QWidget* parent)
 
     // One launch control for the window, and it sits with the instance it launches. It owns the
     // launch variants behind a chevron; the footer bar used to carry a second one worded "Launch".
-    auto* play = new QToolButton(wrap);
-    play->setObjectName("primaryPill");
+    auto* play = new LaunchPill(wrap);
     play->setText(QObject::tr("Play"));
-    play->setCursor(Qt::PointingHandCursor);
-    play->setPopupMode(QToolButton::MenuButtonPopup);
-    play->setToolButtonStyle(Qt::ToolButtonTextOnly);
-    play->setMinimumHeight(32);
     play->setMenu(new QMenu(play));
-    play->setEnabled(instance->canLaunch());
+    // ELYSIUM_PAGE=instance!force holds the button enabled for a screenshot, so the enabled pill and
+    // its chevron can be seen on a machine where this instance cannot launch.
+    const QString page = qEnvironmentVariable("ELYSIUM_PAGE");
+    const bool force = page.endsWith(QLatin1String("!force"));
+    const bool off = page.endsWith(QLatin1String("!off"));
+    play->setEnabled(off ? false : (force || instance->canLaunch()));
+    if (!instance->canLaunch())
+        play->setToolTip(QObject::tr("This instance can't launch yet. Check its Java setting and that an account is set."));
     QObject::connect(play, &QToolButton::clicked, wrap, [instance] { APPLICATION->launch(instance); });
     lay->addSpacing(6);
     lay->addWidget(play);
@@ -199,7 +268,7 @@ InstanceWindow::InstanceWindow(MinecraftInstance* instance, QWidget* parent) : Q
         m_container->setParentContainer(this);
         auto* header = buildSidebarHeader(m_instance, m_container);
         m_container->setSidebarHeader(header);
-        m_launchButton = header->findChild<QToolButton*>(QStringLiteral("primaryPill"));
+        m_launchButton = header->findChild<QToolButton*>(QStringLiteral("instLaunchPill"));
         setCentralWidget(m_container);
         setContentsMargins(0, 0, 0, 0);
     }
@@ -289,9 +358,16 @@ void InstanceWindow::updateButtons()
     m_restartButton->setVisible(running);
 
     if (m_launchButton) {
+        const QString page = qEnvironmentVariable("ELYSIUM_PAGE");
+        const bool force = page.endsWith(QLatin1String("!force"));
+        const bool off = page.endsWith(QLatin1String("!off"));
         m_launchButton->setText(running ? tr("Running") : tr("Play"));
-        m_launchButton->setToolTip(running ? tr("This instance is running") : tr("Launch the instance"));
-        m_launchButton->setEnabled(!running && m_instance->canLaunch());
+        m_launchButton->setToolTip(running ? tr("This instance is running")
+                                          : tr("Launch the instance"));
+        m_launchButton->setEnabled(off ? false : (force || (!running && m_instance->canLaunch())));
+        if (!running && !m_instance->canLaunch())
+            m_launchButton->setToolTip(tr("This instance can't launch yet. Check its Java setting and that an account is set."));
+        m_launchButton->update();
     }
     m_restartButton->setEnabled(running && !m_restartQueued);
     m_killButton->setEnabled(running);

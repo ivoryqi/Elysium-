@@ -85,30 +85,35 @@ int main(int argc, char* argv[])
                 auto* timer = new QTimer(&app);
                 timer->setInterval(1200);
                 QObject::connect(timer, &QTimer::timeout, &app, [focusTarget]() {
-                    QWidget* win = QApplication::activeWindow();
-                    if (!win) {
-                        // no window manager to activate anything: fall back to the last shown top-level
-                        for (auto* w : QApplication::topLevelWidgets())
-                            if (w->isVisible())
-                                win = w;
-                    }
-                    if (!win) {
+                    // Every visible top-level, active window first: without a window manager the
+                    // active window stays the main one even after a second window opens.
+                    QList<QWidget*> wins;
+                    if (auto* act = QApplication::activeWindow())
+                        wins << act;
+                    for (auto* w : QApplication::topLevelWidgets())
+                        if (w->isVisible() && !wins.contains(w))
+                            wins << w;
+                    if (wins.isEmpty()) {
                         std::fprintf(stderr, "FOCUSHOOK no window\n");
                         return;
                     }
+                    for (QWidget* win : wins) {
                     const QByteArray cls = focusTarget == QLatin1String("1") ? QByteArray() : focusTarget.toUtf8();
                     for (auto* w : win->findChildren<QWidget*>()) {
                         if (!w->isVisible() || !w->isEnabled() || !(w->focusPolicy() & Qt::TabFocus))
                             continue;
                         if (!cls.isEmpty() && !w->inherits(cls.constData()))
                             continue;
+                        // TabFocusReason, not OtherFocusReason: the app tags a widget "kbFocus" only
+                        // when focus arrived by keyboard, and only a kbFocus widget draws the ring.
                         if (!w->hasFocus())
-                            w->setFocus(Qt::OtherFocusReason);
+                            w->setFocus(Qt::TabFocusReason);
                         std::fprintf(stderr, "FOCUSHOOK win=%s target=%s focus=%d\n", win->metaObject()->className(),
                                      w->metaObject()->className(), int(w->hasFocus()));
                         return;
                     }
-                    std::fprintf(stderr, "FOCUSHOOK win=%s no target\n", win->metaObject()->className());
+                    }
+                    std::fprintf(stderr, "FOCUSHOOK no target in %d windows\n", int(wins.size()));
                 });
                 timer->start();
             }
@@ -116,7 +121,7 @@ int main(int argc, char* argv[])
             // up, so that window can be shot without a mouse and without risking a real launch.
             // Debug only. Note the harness must actually export it: a hook that is never armed reads
             // exactly like a hook that never fires.
-            if (qEnvironmentVariable("ELYSIUM_PAGE") == QLatin1String("instance")) {
+            if (qEnvironmentVariable("ELYSIUM_PAGE").startsWith(QLatin1String("instance"))) {
                 auto* timer = new QTimer(&app);
                 timer->setSingleShot(true);
                 timer->setInterval(1500);
