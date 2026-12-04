@@ -19,6 +19,8 @@
 #include "ui/pages/BasePageProvider.h"
 
 class PageContainer;
+class QDialogButtonBox;
+
 class PageDialog : public QDialog {
     Q_OBJECT
    public:
@@ -37,7 +39,9 @@ class PageDialog : public QDialog {
     void accept() override;
     void closeEvent(QCloseEvent* event) override;
     bool handleClose();
+    void keyPressEvent(QKeyEvent* event) override;
 
    private:
     PageContainer* m_container;
+    QDialogButtonBox* m_buttons = nullptr;
 };

@@ -246,6 +246,7 @@ PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidge
     setLayout(mainLayout);
 
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    m_buttons = buttons;
     // The sheet closes with Done, the way a macOS sheet does.
     buttons->button(QDialogButtonBox::Ok)->setText(tr("Done"));
     buttons->button(QDialogButtonBox::Ok)->setDefault(true);
@@ -270,6 +271,24 @@ PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidge
 
     restoreGeometry(QByteArray::fromBase64(APPLICATION->settings()->get("PagedGeometry").toString().toUtf8()));
 
+}
+
+void PageDialog::keyPressEvent(QKeyEvent* event)
+{
+    // Enter acts on the button that has focus, not always on the default one. Qt only routes Enter to a
+    // focused button when that button is auto-default, and Cancel is deliberately not auto-default (a
+    // focused auto-default button is drawn as the sheet's light pill, which read as a promotion to the
+    // primary action). Without this, tabbing to Cancel and pressing Enter saved the sheet instead of
+    // cancelling it, which is the one thing a Cancel button must never do.
+    if ((event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter) && m_buttons) {
+        auto* focused = qobject_cast<QPushButton*>(QApplication::focusWidget());
+        if (focused && m_buttons->buttons().contains(focused)) {
+            focused->click();
+            event->accept();
+            return;
+        }
+    }
+    QDialog::keyPressEvent(event);
 }
 
 void PageDialog::accept()
