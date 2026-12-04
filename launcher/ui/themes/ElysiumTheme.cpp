@@ -29,6 +29,13 @@
 #include <QLabel>
 #include <QGridLayout>
 #include <QMessageBox>
+#include <QWindow>
+#include <QDialog>
+#include <QPointer>
+#include <QPushButton>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include "ui/widgets/SheetOverlay.h"
 #include "Application.h"
 #include "settings/SettingsObject.h"
 #include <QPalette>
@@ -115,6 +122,20 @@ namespace {
 /// A menu or combo popup can only show rounded frosted corners when its own window is
 /// translucent; otherwise Qt fills the corners square. This flips that attribute on every
 /// popup as it is shown and leaves geometry and flags alone.
+static QWidget* cardHostFor(QWidget* box)
+{
+    QWidget* host = nullptr;
+    if (auto* pw = box->parentWidget() ? box->parentWidget()->window() : nullptr; pw && pw->isVisible() && pw != box)
+        host = pw;
+    if (!host)
+        for (QWidget* tl : QApplication::topLevelWidgets())
+            if (tl->isVisible() && tl->inherits("MainWindow")) {
+                host = tl;
+                break;
+            }
+    return (host && host->width() > 300) ? host : nullptr;
+}
+
 class PopupGlass : public QObject {
    public:
     static void install()
@@ -133,6 +154,11 @@ class PopupGlass : public QObject {
         // Polish runs before the native window exists, which is the only safe moment to change a
         // popup's window flags: the frame is what squares off the corners the stylesheet rounds.
         if (event->type() == QEvent::Polish) {
+            // A message that becomes a card inside the launcher must not be application-modal: the
+            // modal flag belongs to the (invisible) native box and would block the card's own clicks.
+            // Polish runs before the native window exists, the one moment this is a plain attribute.
+            if (auto* mb = qobject_cast<QMessageBox*>(watched); mb && mb->isWindow() && !mb->checkBox() && !mb->text().isEmpty() && cardHostFor(mb))
+                mb->setWindowModality(Qt::NonModal);
             if (auto* w = qobject_cast<QWidget*>(watched); w && w->isWindow()) {
                 const bool popup = w->inherits("QMenu") || w->inherits("QComboBoxPrivateContainer") || w->windowFlags().testFlag(Qt::Popup);
                 if (popup && ElysiumTheme::popupTranslucent()) {
@@ -167,7 +193,85 @@ class PopupGlass : public QObject {
                 // when the compositor is there to blur - otherwise the corners would be holes.
                 // Frameless either way: a title strip with minimise and close is the old toolkit's
                 // dialog. Without a compositor the sheet stays opaque and takes a rounded mask instead.
-                if (!box->property("elysiumSheet").toBool()) {
+                // Once the launcher window is up a message is a card inside it, centred over a dim
+                // layer, built by the same SheetOverlay as every other sheet. Before that (startup
+                // errors) there is no window to host it, so the frameless native box below stays.
+                if (!box->property("elysiumSheet").toBool() && !box->property("elysiumCard").toBool()) {
+                    QWidget* host = cardHostFor(box);
+                    if (host && host->width() > 300 && !box->checkBox() && !box->text().isEmpty()) {
+                        box->setProperty("elysiumCard", true);
+                        // The native box keeps running (its exec() loop, its result, its clicked button)
+                        // but sits invisible off-screen; a card in the launcher window mirrors its text
+                        // and buttons and forwards every click to the matching real button. Hiding or
+                        // reparenting the box itself would end the caller's exec() early.
+                        box->setWindowOpacity(0.0);
+                        box->move(-20000, -20000);
+                        QPointer<QMessageBox> guard(box);
+                        QTimer::singleShot(0, box, [guard, host] {
+                            if (!guard)
+                                return;
+                            // The window manager may pull an off-screen window back on; it must not catch clicks.
+                            if (auto* wh = guard->windowHandle())
+                                wh->setFlag(Qt::WindowTransparentForInput, true);
+                            auto* card = new QDialog(host);
+                            auto* col = new QVBoxLayout(card);
+                            col->setContentsMargins(24, 22, 24, 18);
+                            col->setSpacing(12);
+                            auto addText = [&](const QString& t, Qt::TextFormat fmt, bool muted) {
+                                if (t.isEmpty())
+                                    return;
+                                auto* l = new QLabel(t, card);
+                                l->setTextFormat(fmt);
+                                l->setWordWrap(true);
+                                l->setMinimumWidth(340);
+                                l->setTextInteractionFlags(Qt::TextSelectableByMouse);
+                                l->setOpenExternalLinks(true);
+                                if (muted)
+                                    l->setStyleSheet("color:rgba(255,255,255,0.62);");
+                                col->addWidget(l);
+                            };
+                            addText(guard->text(), guard->textFormat(), false);
+                            addText(guard->informativeText(), guard->textFormat(), true);
+                            addText(guard->detailedText(), Qt::PlainText, true);
+                            auto* row = new QHBoxLayout;
+                            row->setSpacing(8);
+                            row->addStretch(1);
+                            for (QAbstractButton* real : guard->buttons()) {
+                                if (!real->isVisible() && real->isHidden())
+                                    continue;
+                                auto* b = new QPushButton(real->text(), card);
+                                b->setEnabled(real->isEnabled());
+                                const bool isDef = guard->defaultButton() == real;
+                                b->setAutoDefault(false);
+                                if (isDef) {
+                                    b->setDefault(true);
+                                    b->setProperty("primary", true);
+                                }
+                                QObject::connect(b, &QPushButton::clicked, card, [guard, real] {
+                                    if (guard)
+                                        real->click();
+                                });
+                                row->addWidget(b);
+                            }
+                            col->addLayout(row);
+                            // The real box finishing (a click above, or its own Esc handling) takes the card down.
+                            QObject::connect(guard, &QDialog::finished, card, &QDialog::accept);
+                            // Esc or a click outside on the card's own close: answer the real box as Esc would.
+                            QObject::connect(card, &QDialog::rejected, guard, [guard] {
+                                if (guard && guard->isVisible()) {
+                                    if (auto* esc = guard->escapeButton())
+                                        esc->click();
+                                    else
+                                        guard->reject();
+                                }
+                            });
+                            SheetOverlay::present(card, host);
+                        });
+                    }
+                }
+                if (box->property("elysiumCard").toBool()) {
+                    // handled as a card; skip the native-window styling
+                } else if (!box->property("elysiumSheet").toBool()) {
                     box->setProperty("elysiumSheet", true);
                     if (ElysiumTheme::translucent())
                         box->setAttribute(Qt::WA_TranslucentBackground, true);
@@ -190,6 +294,8 @@ class PopupGlass : public QObject {
                 // With the icon gone the box has to size itself to the text again, or the sentence
                 // is clipped at the width the icon used to take.
                 QTimer::singleShot(0, box, [box] {
+                    if (box->property("elysiumCard").toBool())
+                        return;
                     if (auto* layout = box->layout())
                         layout->activate();
                     box->adjustSize();

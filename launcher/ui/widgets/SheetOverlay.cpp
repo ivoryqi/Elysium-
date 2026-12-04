@@ -401,14 +401,16 @@ void SheetOverlay::animatePresent(QScrollArea* scroll)
     a->setEasingCurve(Motion::easeEnter());
     a->setStartValue(0.0);
     a->setEndValue(1.0);
-    auto* dialog = m_dialog;
+    QPointer<QDialog> dialog = m_dialog;
     connect(a, &QVariantAnimation::valueChanged, this, [this](const QVariant& v) {
         m_anim = v.toDouble();
         update();
     });
-    connect(a, &QVariantAnimation::finished, this, [this, scroll, dialog] {
+    QPointer<QScrollArea> scrollGuard = scroll;
+    connect(a, &QVariantAnimation::finished, this, [this, scrollGuard, dialog] {
         m_cardShot = QPixmap();
-        scroll->show();
+        if (scrollGuard)
+            scrollGuard->show();
         if (dialog)
             dialog->setFocus();
     });
