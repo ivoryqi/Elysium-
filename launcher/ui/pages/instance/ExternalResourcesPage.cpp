@@ -847,7 +847,14 @@ void ExternalResourcesPage::useGroupsLayout()
     cl->addWidget(big);
     cl->addWidget(line);
     cl->addSpacing(10);
-    auto mk = [&](const QString& text, QAction* act, bool primary) {
+    cl->addStretch(1);  // the actions sit at the bottom right, like the Mods and Shaders panes
+    auto* row1 = new QHBoxLayout();
+    auto* row2 = new QHBoxLayout();
+    row1->setSpacing(0);
+    row2->setSpacing(0);
+    row1->addStretch(1);
+    row2->addStretch(1);
+    auto mk = [&](QHBoxLayout* row, const QString& text, QAction* act) {
         auto* b = new QPushButton(text, card);
         b->setObjectName("quietAction");
         b->setAutoDefault(false);
@@ -855,14 +862,16 @@ void ExternalResourcesPage::useGroupsLayout()
         connect(b, &QPushButton::clicked, act, &QAction::trigger);
         connect(act, &QAction::changed, b, [b, act] { b->setEnabled(act->isEnabled()); });
         b->setEnabled(act->isEnabled());
-        cl->addWidget(b);
+        row->addWidget(b);
     };
-    mk(tr("Browse more"), m_ui->actionDownloadItem, true);
-    mk(tr("Add file"), m_ui->actionAddItem, false);
-    mk(tr("Open folder"), m_ui->actionViewFolder, false);
-    cl->addWidget(makeMoreButton(card, m_ui->actionsToolbar, { m_ui->actionDownloadItem, m_ui->actionAddItem, m_ui->actionViewFolder }));
+    mk(row1, tr("Browse more"), m_ui->actionDownloadItem);
+    mk(row1, tr("Add file"), m_ui->actionAddItem);
+    mk(row2, tr("Open folder"), m_ui->actionViewFolder);
+    row2->addWidget(makeMoreButton(card, m_ui->actionsToolbar, { m_ui->actionDownloadItem, m_ui->actionAddItem, m_ui->actionViewFolder }));
+    cl->addLayout(row1);
+    cl->addSpacing(8);
+    cl->addLayout(row2);
     m_ui->actionsToolbar->hide();
-    cl->addStretch(1);
     hl->addWidget(card);
     grid->addWidget(wrap, 2, 1, 1, 2);
     {
