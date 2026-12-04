@@ -34,8 +34,12 @@ namespace PageFx {
 void animateStackSwitch(QStackedWidget* stack, QWidget* page);
 void animateStackSwitch(QStackedLayout* stack, int index);
 
-/// Give a scroll area's mouse wheel a 120ms/notch eased glide (touchpad per-pixel
-/// scrolling is left alone). Under Reduce Motion wheel events pass through untouched.
+/// Give the mouse wheel a 120ms eased glide in every scroll area and item view (touchpad
+/// per-pixel scrolling is left alone). A notch moves an eighth of the viewport. Under Reduce
+/// Motion, or over a spin box, slider, combo box or tab bar, wheel events pass through untouched.
+void smoothScrollAll();
+
+/// Same thing, kept for the sheet call sites that pass their own scroll area.
 void smoothWheelScroll(QScrollArea* area);
 
 /// Application-wide menu fade: 120ms opacity fade-in, 100ms fade-out. The out-fade is a

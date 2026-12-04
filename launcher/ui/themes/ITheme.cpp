@@ -203,6 +203,7 @@ void ITheme::apply(bool)
     APPLICATION->setStyleSheet(QString());
     QApplication::setStyle(new ElysiumMarkStyle(new HintOverrideProxyStyle(QStyleFactory::create(qtTheme()))));
     PageFx::fadeMenus();
+    PageFx::smoothScrollAll();
     if (!qApp->property("elysiumPillFit").toBool()) {
         qApp->setProperty("elysiumPillFit", true);
         qApp->installEventFilter(new PillFitFilter(qApp));

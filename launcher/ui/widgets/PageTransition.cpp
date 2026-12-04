@@ -25,7 +25,12 @@
 #include <QParallelAnimationGroup>
 #include <QPointer>
 #include <QPropertyAnimation>
+#include <QAbstractScrollArea>
+#include <QAbstractSpinBox>
+#include <QComboBox>
 #include <QScrollArea>
+#include <QSlider>
+#include <QTabBar>
 #include <QScrollBar>
 #include <QStackedLayout>
 #include <QStackedWidget>
@@ -150,76 +155,114 @@ void animateStackSwitch(QStackedLayout* stack, int index)
 
 namespace {
 
-// Wheel glide: each notch eases the scrollbar toward an accumulating target over
-// motionFast. Rapid wheels extend the target instead of restarting from zero, so fast
-// scrolling stays continuous. Per-pixel (touchpad) deltas pass through untouched.
-class SmoothWheel : public QObject {
+// Wheel glide: one notch eases the scrollbar toward an accumulating target over motionFast. Rapid
+// wheels extend the target instead of restarting from zero, so fast scrolling stays continuous.
+// Per-pixel (touchpad) deltas pass through untouched: the platform already sent a smooth gesture and
+// animating it again fights the fingers.
+class ScrollGlide : public QObject {
    public:
-    explicit SmoothWheel(QScrollArea* area) : QObject(area), m_area(area)
-    {
-        area->viewport()->installEventFilter(this);
-        auto* bar = area->verticalScrollBar();
-        connect(bar, &QScrollBar::sliderPressed, this, [this]() {
-            if (m_anim)
-                m_anim->stop();
-        });
-    }
+    explicit ScrollGlide(QAbstractScrollArea* area) : QObject(area), m_area(area) {}
 
-   protected:
-    bool eventFilter(QObject* watched, QEvent* event) override
+    bool handle(QWheelEvent* we)
     {
-        if (event->type() != QEvent::Wheel || !m_area)
+        auto* area = m_area.data();
+        if (!area)
             return false;
-        auto* we = static_cast<QWheelEvent*>(event);
         if (!we->pixelDelta().isNull())
             return false;  // touchpad: already smooth
-        const int deltaY = we->angleDelta().y();
-        if (deltaY == 0)
+        const int dy = we->angleDelta().y();
+        if (dy == 0)
             return false;  // horizontal wheel
         if (Motion::reduceMotion())
             return false;
-        auto* bar = m_area->verticalScrollBar();
+        auto* bar = area->verticalScrollBar();
         if (bar->maximum() <= bar->minimum())
             return false;
-
-        m_remainder += deltaY;
-        const int notches = m_remainder / 120;
-        m_remainder -= notches * 120;
-        if (notches == 0)
-            return true;
-
+        // A notch moves an eighth of the viewport, so a short list and a tall sheet feel the same.
+        const double notch = qBound(56, area->viewport()->height() / 8, 160);
+        m_pixels += dy / 120.0 * notch;
+        const int whole = int(m_pixels);
+        if (whole == 0)
+            return true;  // half a notch: keep it, and swallow the raw jump
+        m_pixels -= whole;
         const int from = bar->value();
         const int base = (m_anim && m_anim->state() == QAbstractAnimation::Running) ? m_target : from;
-        const int target = qBound(bar->minimum(), base - notches * bar->singleStep() * 3, bar->maximum());
+        const int target = qBound(bar->minimum(), base - whole, bar->maximum());
+        m_target = target;
         if (target == from)
             return true;
-        m_target = target;
         if (!m_anim) {
             m_anim = new QVariantAnimation(this);
             connect(m_anim, &QVariantAnimation::valueChanged, bar, [bar](const QVariant& v) { bar->setValue(v.toInt()); });
         }
         m_anim->stop();
-        m_anim->setDuration(Tokens::motionFast);
+        m_anim->setDuration(Motion::dur(Tokens::motionFast));
         m_anim->setStartValue(from);
         m_anim->setEndValue(target);
-        m_anim->setEasingCurve(Motion::easeStandard());
+        m_anim->setEasingCurve(QEasingCurve::OutCubic);
         m_anim->start();
         return true;
     }
 
    private:
-    QPointer<QScrollArea> m_area;
+    QPointer<QAbstractScrollArea> m_area;
     QPointer<QVariantAnimation> m_anim;
     int m_target = 0;
-    int m_remainder = 0;
+    double m_pixels = 0.0;
+};
+
+// App-wide, so item views (mods, worlds, resource packs, library) glide like the sheet does. The
+// area is the nearest scrollable ancestor of whatever the pointer is over.
+class ScrollGlideFilter : public QObject {
+   public:
+    using QObject::QObject;
+
+   protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (event->type() != QEvent::Wheel)
+            return false;
+        auto* w = qobject_cast<QWidget*>(watched);
+        if (!w)
+            return false;
+        QAbstractScrollArea* area = nullptr;
+        for (QWidget* p = w; p; p = p->parentWidget()) {
+            // These own the wheel: the user is turning a value, not scrolling a page behind it.
+            if (qobject_cast<QAbstractSpinBox*>(p) || qobject_cast<QSlider*>(p) || qobject_cast<QComboBox*>(p) ||
+                qobject_cast<QTabBar*>(p))
+                return false;
+            if (auto* a = qobject_cast<QAbstractScrollArea*>(p)) {
+                area = a;
+                break;
+            }
+        }
+        if (!area)
+            return false;
+        auto* glide = static_cast<ScrollGlide*>(area->property("elysiumScrollGlide").value<void*>());
+        if (!glide) {
+            glide = new ScrollGlide(area);
+            area->setProperty("elysiumScrollGlide", QVariant::fromValue(static_cast<void*>(glide)));
+        }
+        return glide->handle(static_cast<QWheelEvent*>(event));
+    }
 };
 
 }  // namespace
 
 void smoothWheelScroll(QScrollArea* area)
 {
-    if (area)
-        new SmoothWheel(area);  // owned by the area
+    // Kept for the sheet call sites; the glide is app-wide now, so this only makes sure it is on.
+    Q_UNUSED(area);
+    smoothScrollAll();
+}
+
+void smoothScrollAll()
+{
+    static bool installed = false;
+    if (installed || !qApp)
+        return;
+    installed = true;
+    qApp->installEventFilter(new ScrollGlideFilter(qApp));
 }
 
 namespace {
