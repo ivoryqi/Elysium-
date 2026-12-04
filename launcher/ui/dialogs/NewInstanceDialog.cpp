@@ -33,6 +33,7 @@
  *      limitations under the License.
  */
 
+#include "ui/widgets/WebpFallback.h"
 #include "NewInstanceDialog.h"
 
 #include "ui/widgets/EdgeFilter.h"
@@ -689,7 +690,7 @@ void NewInstanceDialog::setSuggestedIconFromFile(const QString& path, const QStr
     m_importIconName = name;
 
     // Hmm, for some reason they can be to small
-    m_iconButton->setIcon(QIcon(path));
+    m_iconButton->setIcon(QIcon(QPixmap::fromImage(WebpFallback::load(path))));
 }
 
 void NewInstanceDialog::setSuggestedIcon(const QString& key)

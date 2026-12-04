@@ -35,6 +35,7 @@
  *      limitations under the License.
  */
 
+#include "ui/widgets/WebpFallback.h"
 #include "WorldListPage.h"
 #include "AssertHelpers.h"
 #include "Commandline.h"
@@ -104,7 +105,7 @@ class WorldListProxyModel : public QSortFilterProxyModel {
             auto* worlds = qobject_cast<WorldList*>(sourceModel());
             auto iconFile = worlds->data(sourceIndex, WorldList::IconFileRole).toString();
             // NOTE: Minecraft uses the same placeholder for servers AND worlds
-            const auto icon = !iconFile.isNull() ? QIcon(iconFile) : QIcon::fromTheme("unknown_server");
+            const auto icon = !iconFile.isNull() ? QIcon(QPixmap::fromImage(WebpFallback::load(iconFile))) : QIcon::fromTheme("unknown_server");
             icons.append({
                 .icon = icon,
                 .size = { 64, 64 },

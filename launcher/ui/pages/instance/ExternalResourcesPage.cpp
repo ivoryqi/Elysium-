@@ -39,6 +39,7 @@
 #include <QListView>
 #include <QSortFilterProxyModel>
 #include <QCoreApplication>
+#include <QAbstractProxyModel>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPushButton>
@@ -394,8 +395,13 @@ class InspectorDelegate : public QStyledItemDelegate {
     {
         if (!resModel || !resFilter)
             return {};
-        const int row = resFilter->mapToSource(idx.siblingAtColumn(0)).row();
-        if (row < 0 || row >= resModel->rowCount())
+        // The list may sit behind more than one proxy (the grouped list adds one), so unwind the index
+        // through every proxy to the folder model instead of assuming a single filter.
+        QModelIndex src = idx.siblingAtColumn(0);
+        while (const auto* proxy = qobject_cast<const QAbstractProxyModel*>(src.model()))
+            src = proxy->mapToSource(src);
+        const int row = src.row();
+        if (src.model() != resModel || row < 0 || row >= resModel->rowCount())
             return {};
         const Resource& res = resModel->at(row);
         QPixmap px = res.icon(QSize(96, 96));
