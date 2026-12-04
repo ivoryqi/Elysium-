@@ -97,7 +97,7 @@ void GlassPane::paintEvent(QPaintEvent*)
         const double lum = probe.pixelColor(0, 0).lightnessF();
         if (dark && lum > 0.5) {
             wash = window;
-            alpha = int(110 * nest * ElysiumTheme::panelScale());
+            alpha = int(88 * nest * ElysiumTheme::panelScale());
         } else if (!dark && lum < 0.45) {
             wash = QColor(255, 255, 255);
             alpha = int(120 * nest * ElysiumTheme::panelScale());
