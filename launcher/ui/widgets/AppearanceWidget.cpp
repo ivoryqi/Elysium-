@@ -454,6 +454,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
                 cb->addItems(choices);
                 cb->setCurrentText(current);
                 cb->setMinimumWidth(148);
+                cb->setToolTip(tr("Bundled fonts are open source (SIL OFL). A new headline font applies fully after a restart."));
                 row(fp, label, sub, cb);
                 connect(cb, &QComboBox::currentTextChanged, this, [key](const QString& t) {
                     APPLICATION->settings()->set(key, t);
@@ -463,10 +464,8 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             addFont(tr("Headline serif"), tr("Hero and page titles"), ElysiumTheme::displayFontChoices(), "FontDisplay",
                     ElysiumTheme::displayFont());
             addFont(tr("Mono labels"), tr("Small caps and numbers"), ElysiumTheme::monoFontChoices(), "FontMono", ElysiumTheme::monoFont());
-            auto* note = new QLabel(tr("All bundled fonts are open source (SIL OFL). Headlines refresh fully after a restart."), parent);
-            note->setObjectName("rowSub");
-            note->setWordWrap(true);
-            fp->addWidget(note);
+            // The licence note lives in the dropdowns' tooltips: it explains the fonts, and the
+            // fonts are the dropdowns. As a footnote it was three wrapped lines sitting on the fold.
         }
 
         // ---- Theme: the old form rows, moved into the panel language. The widgets themselves are the

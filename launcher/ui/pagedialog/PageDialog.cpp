@@ -622,8 +622,12 @@ void PageDialog::useOneScroll()
                 // control sits right-aligned beside its label, the way the mockup draws
                 // Instance Sorting and Instance Renaming.
                 for (int i = 0; i + 1 < rows.size(); ++i) {
-                    if (rows[i].size() == 1 && qobject_cast<QLabel*>(rows[i][0]) && !rows[i + 1].isEmpty() &&
-                        !qobject_cast<QLabel*>(rows[i + 1][0])) {
+                    // A short label names the control beside it. A long one is a description and
+                    // reads better as its own line above the field, which also lets the field run
+                    // the full width instead of being squeezed next to a column of wrapped text.
+                    auto* lone = rows[i].size() == 1 ? qobject_cast<QLabel*>(rows[i][0]) : nullptr;
+                    const bool shortLabel = lone && lone->text().remove('&').size() <= 28;
+                    if (shortLabel && !rows[i + 1].isEmpty() && !qobject_cast<QLabel*>(rows[i + 1][0])) {
                         rows[i + 1].prepend(rows[i][0]);
                         rows.removeAt(i);
                         --i;
