@@ -6,6 +6,7 @@
  *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
  */
 #include "ToggleSwitch.h"
+#include "ui/widgets/InkQss.h"
 #include "ui/themes/ElysiumMotion.h"
 #include "ui/themes/ElysiumTokens.h"
 
@@ -86,8 +87,13 @@ void ToggleSwitch::paintEvent(QPaintEvent*)
     // margin, concentric with the pill. A ring inside the track crossed the knob and clipped at the
     // widget edge; a ring outside the widget was cut off.
     const QRectF track = trackRect();
-    QColor trackColor = m_on ? QColor(237, 237, 239, 235) : QColor(255, 255, 255, 41);
-    p.setPen(QPen(m_on ? QColor(255, 255, 255, 30) : QColor(255, 255, 255, 26), 1));
+    // Light surface: the same switch with the roles inverted, a dark track when on and a grey one
+    // when off, and a white knob with a soft edge so it never dissolves into a white card.
+    const bool dark = uiIsDark(this);
+    QColor trackColor = dark ? (m_on ? QColor(237, 237, 239, 235) : QColor(255, 255, 255, 41))
+                             : (m_on ? QColor(28, 29, 31, 235) : QColor(0, 0, 0, 48));
+    p.setPen(QPen(dark ? (m_on ? QColor(255, 255, 255, 30) : QColor(255, 255, 255, 26))
+                       : QColor(0, 0, 0, m_on ? 20 : 46), 1));
     p.setBrush(trackColor);
     p.drawRoundedRect(track, track.height() / 2.0, track.height() / 2.0);
 
@@ -95,11 +101,15 @@ void ToggleSwitch::paintEvent(QPaintEvent*)
     const qreal x = track.left() + 1.5 + m_pos * (track.width() - knob - 3.0);
     const QRectF knobRect(x, track.top() + 1.5, knob, knob);
     p.setPen(Qt::NoPen);
-    p.setBrush(m_on ? QColor(23, 24, 26) : QColor(237, 237, 239));
+    if (!dark) {
+        p.setBrush(QColor(0, 0, 0, 34));
+        p.drawEllipse(knobRect.adjusted(-0.5, 0, 0.5, 1.5));
+    }
+    p.setBrush(dark ? (m_on ? QColor(23, 24, 26) : QColor(237, 237, 239)) : QColor(255, 255, 255));
     p.drawEllipse(knobRect);
 
     if (hasFocus() && property("kbFocus").toBool()) {  // keyboard focus only
-        p.setPen(QPen(QColor(255, 255, 255, 200), 1.0));  // the same weight the inputs and segBtn use
+        p.setPen(QPen(dark ? QColor(255, 255, 255, 200) : QColor(0, 0, 0, 200), 1.0));  // the same weight the inputs and segBtn use
         p.setBrush(Qt::NoBrush);
         const QRectF ring = track.adjusted(-1.5, -1.5, 1.5, 1.5);
         p.drawRoundedRect(ring, ring.height() / 2.0, ring.height() / 2.0);

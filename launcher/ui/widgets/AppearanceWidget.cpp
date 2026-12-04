@@ -34,6 +34,7 @@
  *      limitations under the License.
  */
 
+#include <QTimer>
 #include "ui/widgets/InkQss.h"
 #include "AppearanceWidget.h"
 #include "ui/widgets/EdgeFilter.h"
@@ -203,16 +204,19 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             auto* wrap = new QWidget(parent);
             auto* wl = new QHBoxLayout(wrap);
             wl->setContentsMargins(0, 0, 0, 0);
-            wl->setSpacing(10);
+            wl->setSpacing(12);
             auto* sl = new QSlider(Qt::Horizontal, wrap);
             sl->setRange(lo, hi);
             const QVariant cur = st->get(key);
             const int v0 = cur.isValid() ? qBound(lo, cur.toInt(), hi) : hi;
             sl->setValue(v0);
-            sl->setFixedWidth(132);
+            sl->setFixedWidth(96);
             auto* val = new QLabel(QString::number(v0) + suffix, wrap);
             val->setObjectName("rowValue");
-            val->setFixedWidth(40);
+            val->setFixedWidth(42);
+            // Fixed, not left to the row: a row that was short on width squeezed this wrapper below its
+            // own minimum and the knob at 100% ended up on top of the value text.
+            wrap->setFixedWidth(96 + 12 + 42);
             val->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
             wl->addWidget(sl);
             wl->addWidget(val);

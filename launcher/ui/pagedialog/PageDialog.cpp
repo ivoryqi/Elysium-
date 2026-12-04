@@ -126,7 +126,8 @@ class BottomFade : public QWidget {
         QLinearGradient g(0, height() - h, 0, height());
         QColor clear = fade;
         clear.setAlpha(0);
-        fade.setAlpha(palette().color(QPalette::Window).lightness() < 128 ? 150 : 170);
+        if (!uiIsDark()) fade = QColor(255, 255, 255, 200);
+        else fade.setAlpha(150);
         g.setColorAt(0, clear);
         g.setColorAt(1, fade);
         p.fillRect(QRect(0, height() - h, width(), h), g);
@@ -232,7 +233,7 @@ class CaptionSync : public QObject {
         const bool on = m_box->isEnabled();
         setInkStyle(m_cap, on ? "color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;"
                                   "background:transparent;padding:0;"
-                                : "color:rgba(255,255,255,0.28);font-size:11px;font-weight:600;letter-spacing:1px;"
+                                : "color:rgba(255,255,255,0.45);font-size:11px;font-weight:600;letter-spacing:1px;"
                                   "background:transparent;padding:0;");
     }
     bool eventFilter(QObject*, QEvent* e) override
@@ -296,10 +297,16 @@ class SwitchStyle : public QProxyStyle {
         // macOS keeps the knob white in both states and lets the track carry the state, so the knob
         // reads as one object that moved. A knob that turns dark reads as a hole in a bright pill.
         // With a white knob the on track has to be a mid grey, or the knob vanishes into it.
-        p->setBrush(mixc(QColor(255, 255, 255, 46), QColor(126, 128, 134, 240)));
+        const bool darkUi = uiIsDark();
+        p->setBrush(mixc(darkUi ? QColor(255, 255, 255, 46) : QColor(0, 0, 0, 38), QColor(126, 128, 134, 240)));
         p->drawRoundedRect(r, r.height() / 2, r.height() / 2);
         const qreal d = r.height() - 4;
         const qreal x = r.left() + 2 + (r.width() - d - 4) * pos;
+        if (!darkUi) {
+            // a white knob on a white card needs its own soft edge
+            p->setBrush(QColor(0, 0, 0, 30));
+            p->drawEllipse(QRectF(x - 0.5, r.top() + 2, d + 1, d + 1.5));
+        }
         p->setBrush(QColor(255, 255, 255));
         p->drawEllipse(QRectF(x, r.top() + 2, d, d));
         p->restore();
@@ -966,13 +973,13 @@ void PageDialog::useOneScroll()
         // because the per-page rules for inputs are more specific than the theme's :disabled one.
         setInkStyle(w, w->styleSheet() + "QLineEdit:disabled, QPlainTextEdit:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled,"
                          "QComboBox:disabled, QAbstractSpinBox:disabled { background: transparent;"
-                         " color: rgba(255,255,255,0.30); }"
-                         "QRadioButton:disabled, QCheckBox:disabled { color: rgba(255,255,255,0.30); }"
+                         " color: rgba(255,255,255,0.52); border: 1px solid rgba(255,255,255,0.22); }"
+                         "QRadioButton:disabled, QCheckBox:disabled { color: rgba(255,255,255,0.52); }"
                          // The row labels and a panel's note carry object names that the theme colours
                          // with an ID rule, which outranks the theme's own QLabel:disabled. Without these
                          // a switched-off panel keeps two bright labels and the brightest text on the page.
                          "QLabel#rowLabel:disabled, QLabel#rowSub:disabled, QLabel:disabled {"
-                         " color: rgba(255,255,255,0.30); }");
+                         " color: rgba(255,255,255,0.52); }");
         // A scroll area inside a page is not a control: it took a Tab stop that showed no ring and did
         // nothing until a key was pressed, in the middle of the page's own controls. Only the plain
         // containers: QAbstractScrollArea also matches QPlainTextEdit, QTextEdit and every item view,

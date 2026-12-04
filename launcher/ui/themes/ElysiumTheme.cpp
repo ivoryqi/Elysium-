@@ -659,15 +659,15 @@ QPushButton#topPrimary:hover { background: @primaryBg@; }
 QLabel#heroEyebrow { font-size: 10px; letter-spacing: 1.6px; color: rgba(255,255,255,0.74); font-weight: 600; }
 QLabel#heroName { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 34px; color: #FFFFFF; }
 QLabel#heroMeta { font-size: 12px; color: rgba(255,255,255,0.74); }
-QPushButton#ghostPill { background: transparent; border: none; border-radius: 17px; padding: 0 18px; min-height: 34px; max-height: 34px; font-size: 13px; color: #EDEDEF; }
+QPushButton#ghostPill { background: transparent; border: none; border-radius: 17px; padding: 0 18px; min-height: 34px; max-height: 34px; font-size: 13px; color: @text@; }
 QPushButton#ghostPill:hover { background: rgba(255,255,255,0.08); }
 QPushButton#shelfCard { background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; text-align: left; padding: 0; }
 QPushButton#shelfCard:hover { background: rgba(255,255,255,0.065); }
 QPushButton#shelfCardActive { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.22); border-radius: 14px; text-align: left; padding: 0; }
-QLabel#shelfName { font-size: 13px; font-weight: 600; color: #EDEDEF; }
+QLabel#shelfName { font-size: 13px; font-weight: 600; color: @text@; }
 QLabel#shelfMeta { font-size: 11px; color: #9A9AA0; }
 QLabel#tileKey { font-size: 10px; letter-spacing: 1.3px; color: #8A8A8E; font-weight: 600; }
-QLabel#tileValue { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; color: #EDEDEF; }
+QLabel#tileValue { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; color: @text@; }
 QLabel#tileSub { font-size: 11px; color: #9A9AA0; }
 QWidget#settingsHost { background: transparent; }
 QWidget#settingsPanel { background: @panelBg@; border: 1px solid @panelEdge@; border-radius: 12px; }
