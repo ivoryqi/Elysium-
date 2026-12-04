@@ -131,6 +131,10 @@ class KbFocusFilter : public QObject {
     /// The input classes that carry no focus indication of their own.
     static bool isInput(QObject* o)
     {
+        // The sheet's footer pair carries no focus indication of its own either: with no ring, the only
+        // keyboard feedback in the footer was which button is the light pill, and that is always Done.
+        if (auto* b = qobject_cast<QPushButton*>(o))
+            return b->objectName() == QLatin1String("sheetDone") || b->objectName() == QLatin1String("sheetCancel");
         return qobject_cast<QLineEdit*>(o) || qobject_cast<QAbstractSpinBox*>(o) || qobject_cast<QComboBox*>(o) ||
                qobject_cast<QPlainTextEdit*>(o) || qobject_cast<QTextEdit*>(o);
     }

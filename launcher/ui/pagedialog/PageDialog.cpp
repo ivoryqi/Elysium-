@@ -250,6 +250,12 @@ PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidge
     // The sheet closes with Done, the way a macOS sheet does.
     buttons->button(QDialogButtonBox::Ok)->setText(tr("Done"));
     buttons->button(QDialogButtonBox::Ok)->setDefault(true);
+    // The footer pair is wired by hand. Done never turns up in the sheet's tab chain (a dialog's
+    // default button is skipped there) while Cancel does, so a keyboard user could reach every setting
+    // and then not reach the button that keeps them. These two names also give both buttons the same
+    // overlay focus ring the text fields use.
+    buttons->button(QDialogButtonBox::Ok)->setObjectName("sheetDone");
+    buttons->button(QDialogButtonBox::Cancel)->setObjectName("sheetCancel");
     buttons->button(QDialogButtonBox::Cancel)->setText(tr("&Cancel"));
     // A dialog's buttons are auto-default, so the one that takes focus is drawn as the default and
     // Cancel turned into the sheet's light pill the moment Tab reached it - focus looked like a
