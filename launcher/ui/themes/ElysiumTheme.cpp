@@ -1000,7 +1000,7 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
         {
             const QVariant cv = APPLICATION && APPLICATION->settings() ? APPLICATION->settings()->get("CommandBarOpacity") : QVariant();
             const QByteArray envOp = qgetenv("ELYSIUM_CMD_OPACITY");
-            int cmdOp = cv.isValid() ? qBound(35, cv.toInt(), 100) : 78;
+            int cmdOp = cv.isValid() ? qBound(35, cv.toInt(), 100) : 97;
             if (!envOp.isEmpty())
                 cmdOp = qBound(35, envOp.toInt(), 100);  // screenshot hook, like ELYSIUM_NOFX
             subs("cmdGlass", rgba(p.surfaceHi, int(std::lround(cmdOp / 100.0 * 255.0))));

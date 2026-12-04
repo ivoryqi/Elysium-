@@ -16,6 +16,9 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QTimer>
+#include <QFile>
+#include <QApplication>
 #include <QVBoxLayout>
 
 CommandBar::CommandBar(QWidget* parent, QList<Entry> entries) : QDialog(parent), m_entries(std::move(entries))
@@ -50,6 +53,7 @@ CommandBar::CommandBar(QWidget* parent, QList<Entry> entries) : QDialog(parent),
     m_list = new QListWidget(card);
     m_list->setObjectName("commandList");
     m_list->setFrameShape(QFrame::NoFrame);
+    m_list->setVerticalScrollMode(QAbstractItemView::ScrollPerItem);
     // no visible scrollbar: the list still scrolls with the wheel and the arrow keys
     m_list->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     m_list->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -59,6 +63,17 @@ CommandBar::CommandBar(QWidget* parent, QList<Entry> entries) : QDialog(parent),
     connect(m_list, &QListWidget::itemActivated, this, [this] { runCurrent(); });
     connect(m_list, &QListWidget::itemClicked, this, [this] { runCurrent(); });
 
+    // The app sheet's #command* rules did not reach this dialog (card unpainted, list boxed by the
+    // generic field rule), so the dialog carries its own copy of exactly those rules.
+    {
+        QString local;
+        for (const QString& line : qApp->styleSheet().split(QLatin1Char('\n'))) {
+            if (line.startsWith(QLatin1String("QFrame#commandCard")) || line.startsWith(QLatin1String("QLineEdit#commandQuery")) ||
+                line.startsWith(QLatin1String("QListWidget#commandList")) || line.startsWith(QLatin1String("QLabel#monoAccent")))
+                local += line + QLatin1Char('\n');
+        }
+        setStyleSheet(local);
+    }
     refilter();
 }
 
@@ -88,7 +103,9 @@ void CommandBar::refilter()
             m_list->setCurrentItem(item);
     }
     m_list->setVisible(m_list->count() > 0);
-    m_list->setMinimumHeight(qMin(6, qMax(1, m_list->count())) * 34 + 8);
+    // Height from the real row height, so the list ends on a row edge and never shows half a row.
+    const int rowH = m_list->count() > 0 ? m_list->sizeHintForRow(0) : 34;
+    m_list->setFixedHeight(qMin(6, qMax(1, m_list->count())) * rowH + 2 * m_list->frameWidth() + 12);
     adjustSize();
 }
 

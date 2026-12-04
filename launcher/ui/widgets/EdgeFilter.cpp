@@ -198,7 +198,7 @@ bool hasAncestorNamed(QWidget* w, const char* name)
 
 bool isEdgeExempt(const QString& name)
 {
-    return name == "librarySearch" || name == "verSearch" || name == "bigField" || name == "commandQuery" || name == "verList";
+    return name == "librarySearch" || name == "verSearch" || name == "bigField" || name == "commandQuery" || name == "commandList" || name == "verList";
 }
 
 /// Give the widget the rounded edge its stylesheet rule implies. Colours mirror the theme
