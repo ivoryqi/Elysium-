@@ -358,7 +358,7 @@ void PageDialog::useOneScroll()
     // ClickFocus, not the QAbstractScrollArea default: a scroll area is a tab stop by default, and
     // tabbing onto it stopped the keyboard on a control that shows no ring and does nothing until a
     // key is pressed. A click still focuses it, so arrow and page keys scroll the sheet after one.
-    scroll->setFocusPolicy(Qt::ClickFocus);
+    scroll->setFocusPolicy(Qt::NoFocus);
     scroll->setStyleSheet("QScrollArea{background:transparent;border:none;} QScrollArea > QWidget > QWidget{background:transparent;}");
     scroll->viewport()->setAutoFillBackground(false);
     new BottomFade(scroll);
@@ -785,6 +785,10 @@ void PageDialog::useOneScroll()
                          // a switched-off panel keeps two bright labels and the brightest text on the page.
                          "QLabel#rowLabel:disabled, QLabel#rowSub:disabled, QLabel:disabled {"
                          " color: rgba(255,255,255,0.30); }");
+        // A scroll area inside a page is not a control: it took a Tab stop that showed no ring and did
+        // nothing until a key was pressed, in the middle of the page's own controls.
+        for (auto* sa : w->findChildren<QAbstractScrollArea*>())
+            sa->setFocusPolicy(Qt::NoFocus);
         w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Minimum);
         if (w->layout())
             w->layout()->activate();
@@ -831,6 +835,9 @@ void PageDialog::useOneScroll()
         b->setFlat(true);
         b->setAutoDefault(false);
         b->setCursor(Qt::PointingHandCursor);
+        // The rail is a page switcher, not part of the page: in the tab chain it put eleven buttons
+        // before the first control of the page, so Tab walked the index before it walked the sheet.
+        b->setFocusPolicy(Qt::NoFocus);
         b->setStyleSheet("QPushButton{text-align:left;padding:7px 12px;border:none;border-radius:10px;background:transparent;}"
                          "QPushButton:hover{background:rgba(255,255,255,0.07);}"
                          "QPushButton:checked{background:rgba(255,255,255,0.16);}");
