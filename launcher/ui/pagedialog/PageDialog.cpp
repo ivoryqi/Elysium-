@@ -262,6 +262,10 @@ PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidge
     // promotion to the primary action. Done stays the default; Cancel never adopts it.
     buttons->button(QDialogButtonBox::Cancel)->setAutoDefault(false);
     buttons->button(QDialogButtonBox::Cancel)->setDefault(false);
+    // Done is the light pill by property, not by :default. Qt hands "default" to whichever auto-default
+    // button holds focus (any push button on a page), so the pill went dark the moment focus landed on
+    // one. The property does not move with focus.
+    buttons->button(QDialogButtonBox::Ok)->setProperty("primary", true);
     buttons->setContentsMargins(0, 0, 6, 6);
     buttons->setCenterButtons(false);
     // The footer sits at the trailing edge of the sheet, the way a macOS sheet puts its buttons.
