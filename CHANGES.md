@@ -1,3 +1,15 @@
+## Platform icons for installed content
+- Installed mods (and other content) whose files carry no bundled icon used to fall back
+  to a gradient tile with the first letter, even when the launcher knew the project on
+  Modrinth or CurseForge. A PlatformIconCache in ExternalResourcesPage now fills that gap:
+  for a resource with platform metadata but no local icon it fetches the project's logo
+  once per provider:projectId (getProjectTask, then the logo through the meta cache under
+  the new "platform-icons" base), keeps it in QPixmapCache and repaints the list when it
+  lands. Failures are remembered so a missing logo is not refetched on every repaint.
+- Note: Modrinth serves logos as webp, so the platform icon only appears where Qt's webp
+  image plugin is available (it ships with standard Qt imageformats deployments). Without
+  it the graceful letter tile stays, same as before.
+
 ## Pill label clipping fix
 - A stylesheet button's sizeHint can be computed from a narrower font than the one
   painted, which sliced the last glyph of longer pill labels ("Sync and remove" lost half

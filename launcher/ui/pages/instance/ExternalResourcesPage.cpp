@@ -48,6 +48,17 @@
 #include "ui/MultiDecorationItemDelegate.h"
 #include "ui/dialogs/CustomMessageBox.h"
 #include "ui_ExternalResourcesPage.h"
+#include "Application.h"
+#include "modplatform/ModIndex.h"
+#include "modplatform/modrinth/ModrinthAPI.h"
+#include "modplatform/flame/FlameAPI.h"
+#include "net/ApiRequest.h"
+#include "net/NetJob.h"
+#include <QPixmapCache>
+#include <QPointer>
+#include <QCryptographicHash>
+#include <unordered_map>
+#include <memory>
 
 #include <QGridLayout>
 #include <QLabel>
@@ -242,6 +253,104 @@ ExternalResourcesPage::ExternalResourcesPage(MinecraftInstance* instance, Resour
 
 namespace {
 /// Elysium inspector list row: art tile, name, version, and a toggle. Painted from the palette so it follows light and dark.
+// Platform logo fallback: installed resources whose files carry no bundled icon
+// get their platform (Modrinth/CurseForge) project logo, fetched once per
+// provider:projectId and cached on disk via the meta cache. Loaded logos are
+// announced through watched views.
+class PlatformIconCache : public QObject {
+   public:
+    static PlatformIconCache& instance()
+    {
+        static PlatformIconCache inst;
+        return inst;
+    }
+
+    void watch(QListView* view)
+    {
+        if (!m_views.contains(view))
+            m_views.append(view);
+    }
+
+    QPixmap icon(const Resource& res, const QSize& size)
+    {
+        const auto meta = res.metadata();
+        if (!meta || meta->projectId.isNull())
+            return {};
+        const QString key = QString("%1:%2").arg(meta->provider == ModPlatform::ResourceProvider::MODRINTH ? "mr" : "cf",
+                                                 meta->projectId.toString());
+        if (QPixmap hit; QPixmapCache::find(key, &hit))
+            return hit.scaled(size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        if (m_pending.contains(key) || m_failed.contains(key))
+            return {};
+        m_pending.insert(key);
+        fetchProject(key, meta->provider, meta->projectId.toString());
+        return {};
+    }
+
+   private:
+    void fetchProject(const QString& key, ModPlatform::ResourceProvider provider, const QString& projectId)
+    {
+        // shared_ptr type-erases the deleter, which is needed because ~ResourceAPI is protected.
+        std::shared_ptr<ResourceAPI> api = provider == ModPlatform::ResourceProvider::MODRINTH
+                                               ? std::shared_ptr<ResourceAPI>(new ModrinthAPI)
+                                               : std::shared_ptr<ResourceAPI>(new FlameAPI);
+        auto [job, pack] = api->getProjectTask(projectId, false, false);
+        auto* jobPtr = job.get();
+        m_jobs.emplace(jobPtr, std::make_pair(job, std::move(api)));
+        connect(jobPtr, &Task::succeeded, this, [this, key, pack] {
+            const QUrl logoUrl = pack->logoUrl;
+            if (!logoUrl.isValid() || logoUrl.isEmpty()) {
+                m_pending.remove(key);
+                m_failed.insert(key);
+                return;
+            }
+            auto entry = APPLICATION->metacache()->resolveEntry(
+                "platform-icons", QString("logos/%1").arg(QString(QCryptographicHash::hash(logoUrl.toEncoded(), QCryptographicHash::Sha1).toHex())));
+            const QString fullPath = entry->getFullPath();
+            auto fetch = Net::ApiRequest::makeCached(logoUrl, entry);
+            connect(fetch.get(), &Task::succeeded, this, [this, key, fullPath] {
+                m_pending.remove(key);
+                QPixmap px(fullPath);
+                if (px.isNull()) {
+                    m_failed.insert(key);
+                    return;
+                }
+                QPixmapCache::insert(key, px);
+                announce();
+            });
+            connect(fetch.get(), &Task::failed, this, [this, key] {
+                m_pending.remove(key);
+                m_failed.insert(key);
+            });
+            bool fresh = false;
+            if (!m_iconJob) {
+                m_iconJob.reset(new NetJob("PlatformIconJob", APPLICATION->network()));
+                connect(m_iconJob.get(), &Task::finished, this, [this] { m_iconJob.reset(); });
+                fresh = true;
+            }
+            m_iconJob->addNetAction(fetch);
+            if (fresh)
+                m_iconJob->start();
+        });
+        connect(jobPtr, &Task::finished, this, [this, jobPtr] { m_jobs.erase(jobPtr); });
+        jobPtr->start();
+    }
+
+    void announce()
+    {
+        for (const auto& view : std::as_const(m_views)) {
+            if (view)
+                view->viewport()->update();
+        }
+    }
+
+    QSet<QString> m_pending;
+    QSet<QString> m_failed;
+    std::unordered_map<Task*, std::pair<NetJob::Ptr, std::shared_ptr<ResourceAPI>>> m_jobs;
+    NetJob::Ptr m_iconJob;
+    QList<QPointer<QListView>> m_views;
+};
+
 class InspectorDelegate : public QStyledItemDelegate {
     Q_DECLARE_TR_FUNCTIONS(InspectorDelegate)
    public:
@@ -258,8 +367,10 @@ class InspectorDelegate : public QStyledItemDelegate {
             return {};
         const Resource& res = resModel->at(row);
         QPixmap px = res.icon(QSize(96, 96));
-        if (px.isNull())
+        if (px.isNull()) {
             const_cast<Resource&>(res).loadIcon();  // async; the model's iconChanged repaints the list
+            px = PlatformIconCache::instance().icon(res, QSize(96, 96));  // platform logo fallback
+        }
         return px;
     }
     static bool isOn(const QModelIndex& i) { return i.siblingAtColumn(0).data(Qt::CheckStateRole).toInt() == Qt::Checked; }
@@ -464,6 +575,7 @@ void ExternalResourcesPage::useInspectorLayout()
         d->resModel = m_model;
         d->resFilter = m_filterModel;
         list->setItemDelegate(d);
+        PlatformIconCache::instance().watch(list);
         connect(m_model, &ResourceFolderModel::iconChanged, list, [list] { list->viewport()->update(); });
     }
     list->setMouseTracking(true);
@@ -666,6 +778,7 @@ void ExternalResourcesPage::useGroupsLayout()
     connect(m_model, &ResourceFolderModel::iconChanged, list, [list] { list->viewport()->update(); });
     del->grouped = true;
     list->setItemDelegate(del);
+    PlatformIconCache::instance().watch(list);
     list->setMouseTracking(true);
     list->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     list->setContextMenuPolicy(Qt::CustomContextMenu);
