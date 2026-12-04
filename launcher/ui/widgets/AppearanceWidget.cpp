@@ -252,7 +252,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
         auto* cp = panel(leftCol, tr("Command bar"));
         sliderRow(cp, tr("Command bar opacity"), tr("Separate from panels"), "CommandBarOpacity", 35, 100, "%");
         {
-            auto* key = new QLabel(tr("Ctrl K"), cp->parentWidget());
+            auto* key = new QLabel(tr("Ctrl+K"), cp->parentWidget());
             key->setObjectName("rowValue");
             row(cp, tr("Open with"), tr("Keyboard shortcut"), key);
         }

@@ -1871,7 +1871,8 @@ void Application::ShowGlobalSettings(class QWidget* parent, QString openPage)
     dlg->setMinimumWidth(qMin(host->width() - 240, 1000));
     // Appearance rows apply live so the launcher previews each change behind the sheet. That makes
     // Cancel a promise to undo them: snapshot the keys they write when the sheet opens, and on
-    // anything but Done put them back and re-theme. Done keeps them.
+    // anything but Done put them back and re-theme. Done keeps them. Closing the sheet any other way
+        // (Cancel, Esc, the close button) finishes it as Rejected, so each of those counts as Cancel.
     {
         static const QStringList liveKeys = { "WindowOpacity", "PanelOpacity", "GlassBlur", "WindowTranslucent", "AccentColor", "Density",
                                               "ReduceMotion", "BackdropKind", "BackdropImage", "BackdropBlur", "BackdropOpacity",
@@ -1889,8 +1890,12 @@ void Application::ShowGlobalSettings(class QWidget* parent, QString openPage)
                     m_settings->set(it.key(), it.value());
                     changed = true;
                 }
-            if (changed)
+            if (changed) {
                 themeManager()->applyCurrentlySelectedTheme();
+                // The backdrop is painted from the setting, not from the stylesheet: repaint it.
+                for (QWidget* w : topLevelWidgets())
+                    w->update();
+            }
         });
     }
     auto* lock = new SettingsObject::Lock(APPLICATION->settings());

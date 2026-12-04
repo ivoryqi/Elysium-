@@ -69,10 +69,10 @@
          </widget>
         </item>
         <item row="2" column="2">
-         <widget class="QComboBox" name="catPackComboBox"/>
+         <widget class="ElidedComboBox" name="catPackComboBox"/>
         </item>
         <item row="1" column="2">
-         <widget class="QComboBox" name="iconsComboBox">
+         <widget class="ElidedComboBox" name="iconsComboBox">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
             <horstretch>0</horstretch>
@@ -85,7 +85,7 @@
          </widget>
         </item>
         <item row="0" column="2">
-         <widget class="QComboBox" name="widgetStyleComboBox">
+         <widget class="ElidedComboBox" name="widgetStyleComboBox">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
             <horstretch>0</horstretch>
@@ -647,6 +647,13 @@
   <tabstop>catFitComboBox</tabstop>
   <tabstop>consolePreview</tabstop>
  </tabstops>
+<customwidgets>
+  <customwidget>
+   <class>ElidedComboBox</class>
+   <extends>QComboBox</extends>
+   <header>ui/widgets/ElidedComboBox.h</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

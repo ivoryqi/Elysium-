@@ -1161,6 +1161,7 @@ SET(LAUNCHER_SOURCES
     ui/widgets/WideBar.h
     ui/widgets/WideBar.cpp
     ui/widgets/AppearanceWidget.h
+    ui/widgets/ElidedComboBox.h
     ui/widgets/AppearanceWidget.cpp
     ui/widgets/AnimatedHero.cpp
     ui/widgets/Backdrops.cpp
