@@ -396,6 +396,9 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
     reviewLayout->addWidget(makeReviewRow(tr("Icon"), m_iconButton, false));
 
     m_copyTemplateDirCheckbox = new QCheckBox(reviewPage);
+    // The box, not a box with room for a label it does not have: at its natural width the indicator sits
+    // at the left of the widget, which left it a few pixels inside the right edge every other row shares.
+    m_copyTemplateDirCheckbox->setFixedWidth(20);
     QString templateDir = APPLICATION->settings()->get("TemplateDir").toString();
     if (templateDir.isEmpty() || !QDir(templateDir).exists()) {
         m_copyTemplateDirCheckbox->setChecked(false);
@@ -473,14 +476,18 @@ QWidget* NewInstanceDialog::makeReviewRow(const QString& label, QWidget* field, 
     auto* row = new QWidget(this);
     row->setObjectName("settingsRow");
     row->setProperty("first", first);
+    // One height for every review row. Left to their own devices the rows take the height of whatever
+    // sits in them - a value label, a pop-up, an icon button - so the page reads as three different
+    // rhythms with no header explaining why.
+    row->setFixedHeight(44);
     auto* layout = new QHBoxLayout(row);
-    layout->setContentsMargins(2, 9, 2, 9);
+    layout->setContentsMargins(2, 0, 2, 0);
     layout->setSpacing(12);
     auto* text = new QLabel(label, row);
     text->setObjectName("rowLabel");
     layout->addWidget(text);
     layout->addStretch(1);
-    layout->addWidget(field);
+    layout->addWidget(field, 0, Qt::AlignVCenter | Qt::AlignRight);
     return row;
 }
 
