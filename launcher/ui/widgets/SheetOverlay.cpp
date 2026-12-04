@@ -413,6 +413,21 @@ bool SheetOverlay::eventFilter(QObject* watched, QEvent* event)
                 m_dialog->setFocus(reason);  // focus escaped to the background; pull it back
                 return true;
             }
+            // The sheet's own two buttons, wired by hand. Done is a dialog's default button and Qt keeps
+            // it out of the chain the walk below travels, so without this a keyboard user could reach
+            // every setting and then not the button that keeps them - and on a page where everything is
+            // disabled, nothing at all. One pair, named in one place, rather than a second focus engine.
+            if (auto* done = m_dialog->findChild<QPushButton*>("sheetDone")) {
+                auto* cancel = m_dialog->findChild<QPushButton*>("sheetCancel");
+                if (fw == cancel && fwd) {
+                    done->setFocus(reason);
+                    return true;
+                }
+                if (fw == done && !fwd && cancel) {
+                    cancel->setFocus(reason);
+                    return true;
+                }
+            }
             QWidget* cand = fw ? fw : m_dialog;
             for (int i = 0; i < 500; ++i) {
                 cand = fwd ? cand->nextInFocusChain() : cand->previousInFocusChain();
@@ -421,6 +436,11 @@ bool SheetOverlay::eventFilter(QObject* watched, QEvent* event)
                 if (cand == m_dialog || !m_dialog->isAncestorOf(cand))
                     continue;
                 if (cand->focusPolicy() == Qt::NoFocus || !cand->isEnabled() || !cand->isVisibleTo(m_dialog))
+                    continue;
+                // The footer pair is a cycle of its own (Cancel then Done); stepping from Done must go
+                // back into the page, not bounce to Cancel and trap the keyboard in the footer.
+                if (fw && fw->objectName() == QLatin1String("sheetDone") &&
+                    (cand->objectName() == QLatin1String("sheetDone") || cand->objectName() == QLatin1String("sheetCancel")))
                     continue;
                 cand->setFocus(reason);
                 return true;
