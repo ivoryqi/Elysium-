@@ -142,11 +142,11 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
         host->setObjectName("settingsHost");
         auto* cols = new QHBoxLayout(host);
         cols->setContentsMargins(0, 0, 0, 0);
-        cols->setSpacing(16);
+        cols->setSpacing(10);
         auto* leftCol = new QVBoxLayout();
-        leftCol->setSpacing(16);
+        leftCol->setSpacing(10);
         auto* rightCol = new QVBoxLayout();
-        rightCol->setSpacing(16);
+        rightCol->setSpacing(10);
         cols->addLayout(leftCol, 1);
         cols->addLayout(rightCol, 1);
 
@@ -157,7 +157,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             auto* block = new QWidget(host);
             auto* bl = new QVBoxLayout(block);
             bl->setContentsMargins(0, 0, 0, 0);
-            bl->setSpacing(6);
+            bl->setSpacing(3);
             auto* head = new QLabel(title.toUpper(), block);
             head->setObjectName("groupCaption");
             head->setStyleSheet("color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;"
@@ -166,7 +166,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             auto* p = new QWidget(block);
             p->setObjectName("settingsPanel");
             auto* pv = new QVBoxLayout(p);
-            pv->setContentsMargins(14, 12, 14, 12);
+            pv->setContentsMargins(14, 8, 14, 8);
             pv->setSpacing(0);
             bl->addWidget(p);
             col->addWidget(block);
@@ -179,7 +179,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             r->setObjectName("settingsRow");
             r->setProperty("first", pv->count() <= 1);
             auto* rl = new QHBoxLayout(r);
-            rl->setContentsMargins(0, 9, 0, 9);
+            rl->setContentsMargins(0, 6, 0, 6);
             rl->setSpacing(12);
             auto* lc = new QVBoxLayout();
             lc->setSpacing(1);
@@ -322,7 +322,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             accentBox->setObjectName("settingsRow");
             accentBox->setProperty("first", ap->count() <= 1);
             auto* abl = new QVBoxLayout(accentBox);
-            abl->setContentsMargins(0, 9, 0, 9);
+            abl->setContentsMargins(0, 5, 0, 5);
             abl->setSpacing(6);
             auto* al = new QLabel(tr("Accent"), accentBox);
             al->setObjectName("rowLabel");

@@ -80,6 +80,55 @@ class WheelGuard : public QObject {
     }
     QWidget* m_viewport;
 };
+// A block cut by the fold reads as a stranded heading unless the sheet says there is more below.
+// A short fade at the bottom of the viewport does that for every page at once, and it goes away at
+// the end of the page where there is nothing left to reach.
+class BottomFade : public QWidget {
+  public:
+    explicit BottomFade(QAbstractScrollArea* area) : QWidget(area->viewport()), m_area(area)
+    {
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+        setAttribute(Qt::WA_NoSystemBackground);
+        setAttribute(Qt::WA_TranslucentBackground);
+        m_area->viewport()->installEventFilter(this);
+        connect(m_area->verticalScrollBar(), &QScrollBar::valueChanged, this, [this] { update(); });
+        connect(m_area->verticalScrollBar(), &QScrollBar::rangeChanged, this, [this] { update(); });
+        resize(m_area->viewport()->size());
+        raise();
+    }
+
+  protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (watched == m_area->viewport() && event->type() == QEvent::Resize) {
+            resize(m_area->viewport()->size());
+            raise();
+        }
+        return QWidget::eventFilter(watched, event);
+    }
+
+    void paintEvent(QPaintEvent*) override
+    {
+        auto* bar = m_area->verticalScrollBar();
+        if (bar->value() >= bar->maximum())
+            return;  // the end of the page: nothing below to reach
+        const int h = qMin(24, height());
+        QColor fade = palette().color(QPalette::Window);
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing, true);
+        QLinearGradient g(0, height() - h, 0, height());
+        QColor clear = fade;
+        clear.setAlpha(0);
+        fade.setAlpha(palette().color(QPalette::Window).lightness() < 128 ? 150 : 170);
+        g.setColorAt(0, clear);
+        g.setColorAt(1, fade);
+        p.fillRect(QRect(0, height() - h, width(), h), g);
+    }
+
+  private:
+    QAbstractScrollArea* m_area = nullptr;
+};
+
 // A caption lifted out of a group box outlives the box unless it follows the box's visibility. A
 // page hides a box when its feature is unsupported (the global data packs box on a vanilla
 // instance), and the label would otherwise sit over nothing.
@@ -271,6 +320,7 @@ void PageDialog::useOneScroll()
     scroll->setFocusPolicy(Qt::ClickFocus);
     scroll->setStyleSheet("QScrollArea{background:transparent;border:none;} QScrollArea > QWidget > QWidget{background:transparent;}");
     scroll->viewport()->setAutoFillBackground(false);
+    new BottomFade(scroll);
     PageFx::smoothWheelScroll(scroll);
     // One page at a time, each in its own scroll context. A single column holding every page made
     // the thumb describe the whole sheet rather than the page on screen, and it put the controls of
