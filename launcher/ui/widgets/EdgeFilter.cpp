@@ -265,7 +265,10 @@ void autoAttach(QWidget* w)
             EdgeFilter::apply(w, 17, dark ? QColor(255, 255, 255, 56) : QColor(0, 0, 0, 50));
             return;
         }
-        if (hasAncestorNamed(w, "pageCard"))
+        // quiet actions, and any plain button in the instance window, get the pill edge wherever
+        // they sit: the window has no pageCard ancestor, so the ancestor test alone missed it.
+        if (name == "quietAction" || hasAncestorNamed(w, "pageCard") || hasAncestorNamed(w, "inspectorDetail") ||
+            (w->window() && w->window()->inherits("InstanceWindow") && name.isEmpty()))
             EdgeFilter::apply(w, 14, pill);
         return;
     }
