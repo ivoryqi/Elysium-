@@ -112,9 +112,12 @@ class SwitchStyle : public QProxyStyle {
         // the ring off at the ends. Drawing the capsule first and the track over it leaves an even ring
         // that follows the track's own silhouette, whatever height the sheet gives it.
         if (ring) {
-            const QRectF ringRect = r.adjusted(-1, -1, 1, 1);  // 1px: the weight the inputs and segBtn use
-            p->setPen(Qt::NoPen);
-            p->setBrush(QColor(255, 255, 255, 200));  // the weight the inputs, segBtn and switches share
+            // A 1px stroked capsule 1px outside the track, not a filled one: the track is translucent
+            // (46 alpha when off), so a filled ring shows straight through it and the switch reads as a
+            // solid light pill. A stroke only ever covers the rim.
+            const QRectF ringRect = r.adjusted(-1, -1, 1, 1);
+            p->setBrush(Qt::NoBrush);
+            p->setPen(QPen(QColor(255, 255, 255, 200), 1));
             p->drawRoundedRect(ringRect, ringRect.height() / 2.0, ringRect.height() / 2.0);
         }
         p->setPen(Qt::NoPen);
