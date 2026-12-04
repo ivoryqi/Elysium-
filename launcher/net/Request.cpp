@@ -39,6 +39,8 @@
 
 #include "Request.h"
 
+#include <cstdio>
+
 #include <QDateTime>
 #include <QFileInfo>
 #include <QHttpMultiPart>
@@ -361,6 +363,22 @@ void Request::handleAutoRetry(int64_t delay)
     m_retryTimer.start();
 }
 
+namespace {
+// ELYSIUM_NET=1: one line per finished request - URL, outcome, HTTP status, elapsed, error - so a
+// failing fetch can be set against a succeeding one on the reporting machine. Libraries timing out
+// while the version manifest works needs exactly that comparison, not another hypothesis.
+void netLog(const char* outcome, const QUrl& url, int statusCode, std::chrono::steady_clock::time_point startedAt, int errorCode,
+            const QString& errorString)
+{
+    static const bool on = qEnvironmentVariableIsSet("ELYSIUM_NET");
+    if (!on)
+        return;
+    const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - startedAt).count();
+    fprintf(stderr, "NET %s %s status=%d elapsed=%lldms err=%d %s\n", outcome, qPrintable(url.toString()), statusCode,
+            (long long)ms, errorCode, qPrintable(errorString));
+}
+}  // namespace
+
 void Request::downloadFinished()
 {
     // currently waiting for retry
@@ -391,6 +409,7 @@ void Request::downloadFinished()
             m_failReason = tr("%1 (after %2 s): %3").arg(m_reply->errorString()).arg(secs).arg(m_url.toString());
             qCCritical(m_logCat) << getUid().toString() << "Download failed:" << m_failReason << "error code" << int(m_reply->error())
                                  << "HTTP status" << replyStatusCode();
+            netLog("FAIL", m_url, replyStatusCode(), m_startedAt, int(m_reply->error()), m_reply->errorString());
         }
         emit failed(m_failReason);
         emit finished();
@@ -427,6 +446,7 @@ void Request::downloadFinished()
     }
 
     qCDebug(m_logCat) << getUid().toString() << "Request succeeded:" << m_url.toString();
+    netLog("OK", m_url, replyStatusCode(), m_startedAt, 0, QString());
     emitSucceeded();
 }
 
