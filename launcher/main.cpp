@@ -41,6 +41,8 @@
 #include <iostream>
 
 #include "Application.h"
+#include "minecraft/MinecraftInstance.h"
+#include "InstanceList.h"
 
 #if defined Q_OS_WIN32
 #include "console/WindowsConsole.h"
@@ -107,6 +109,22 @@ int main(int argc, char* argv[])
                         return;
                     }
                     std::fprintf(stderr, "FOCUSHOOK win=%s no target\n", win->metaObject()->className());
+                });
+                timer->start();
+            }
+            // ELYSIUM_PAGE=instance opens the instance window for the first instance once the app is
+            // up, so that window can be shot without a mouse and without risking a real launch.
+            // Debug only. Note the harness must actually export it: a hook that is never armed reads
+            // exactly like a hook that never fires.
+            if (qEnvironmentVariable("ELYSIUM_PAGE") == QLatin1String("instance")) {
+                auto* timer = new QTimer(&app);
+                timer->setSingleShot(true);
+                timer->setInterval(1500);
+                QObject::connect(timer, &QTimer::timeout, &app, [] {
+                    auto* list = APPLICATION->instances();
+                    std::fprintf(stderr, "PAGEHOOK instances=%d\n", list ? list->count() : -1);
+                    if (list && list->count() > 0)
+                        APPLICATION->showInstanceWindow(list->at(0));
                 });
                 timer->start();
             }
