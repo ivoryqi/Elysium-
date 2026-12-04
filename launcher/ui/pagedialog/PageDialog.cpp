@@ -418,15 +418,16 @@ void PageDialog::useOneScroll()
         for (auto* sa : w->findChildren<QScrollArea*>()) {
             if (!sa->widget())
                 continue;
+            // A scroll area on a tab that is not current has no meaningful hint yet; leave it
+            // scrolling on its own rather than capping it at a height read off a hidden widget.
+            if (sa->isHidden() || sa->widget()->isHidden())
+                continue;
             sa->setWidgetResizable(true);
             sa->setFrameShape(QFrame::NoFrame);
             sa->viewport()->setAutoFillBackground(false);
             sa->setStyleSheet("QScrollArea{background:transparent;border:none;} QScrollArea > QWidget > QWidget{background:transparent;}");
             sa->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-            sa->widget()->adjustSize();
-            const int h = sa->widget()->minimumSizeHint().height() + 4;
-            sa->setMinimumHeight(h);
-            sa->setMaximumHeight(h);
+            sa->setProperty("elysiumFlattened", true);
         }
         // A tab widget with a single tab is only an extra frame: drop the strip and the pane border.
         for (auto* tw : w->findChildren<QTabWidget*>()) {
@@ -613,7 +614,19 @@ void PageDialog::useOneScroll()
                                 if (!roww.contains(ww))
                                     roww.append(ww);
                             } else if (auto* sl = item->layout()) {
-                                harvest(sl, rows);
+                                if (role == QFormLayout::FieldRole && qobject_cast<QHBoxLayout*>(sl)) {
+                                    // a horizontal run in the field cell (a spinner with its unit
+                                    // label) belongs to this row, beside the row's label. Harvesting
+                                    // it as a separate row put the run before its label, and the
+                                    // lone-label merge below then shifted every label down one row:
+                                    // the minimum-memory label landed on the maximum spinner and the
+                                    // maximum label on the warn switch.
+                                    for (int j = 0; j < sl->count(); ++j)
+                                        if (auto* ww = sl->itemAt(j)->widget())
+                                            roww.append(ww);
+                                } else {
+                                    harvest(sl, rows);
+                                }
                             }
                         }
                         if (!roww.isEmpty())
@@ -630,10 +643,23 @@ void PageDialog::useOneScroll()
                             if (!item || seen.contains(item))
                                 continue;
                             seen.insert(item);
-                            if (auto* ww = item->widget())
+                            if (auto* ww = item->widget()) {
                                 roww.append(ww);
-                            else if (auto* sl = item->layout())
-                                harvest(sl, rows);
+                            } else if (auto* sl = item->layout()) {
+                                if (qobject_cast<QHBoxLayout*>(sl)) {
+                                    // a horizontal run inside a grid cell (a spinner with its unit
+                                    // label) belongs to this row, beside the row's own label.
+                                    // Harvesting it as a separate row put the run before its label,
+                                    // and the lone-label merge below then shifted every label down
+                                    // one row: the minimum-memory label landed on the maximum
+                                    // spinner and the maximum label on the warn switch.
+                                    for (int j = 0; j < sl->count(); ++j)
+                                        if (auto* ww = sl->itemAt(j)->widget())
+                                            roww.append(ww);
+                                } else {
+                                    harvest(sl, rows);
+                                }
+                            }
                         }
                         if (!roww.isEmpty())
                             rows.append(roww);
@@ -791,8 +817,11 @@ void PageDialog::useOneScroll()
                          "QLabel#rowLabel:disabled, QLabel#rowSub:disabled, QLabel:disabled {"
                          " color: rgba(255,255,255,0.30); }");
         // A scroll area inside a page is not a control: it took a Tab stop that showed no ring and did
-        // nothing until a key was pressed, in the middle of the page's own controls.
-        for (auto* sa : w->findChildren<QAbstractScrollArea*>())
+        // nothing until a key was pressed, in the middle of the page's own controls. Only the plain
+        // containers: QAbstractScrollArea also matches QPlainTextEdit, QTextEdit and every item view,
+        // and NoFocus on those made the Java arguments field impossible to click into - vern's
+        // "un-editable" report. Text edits and lists keep their focus.
+        for (auto* sa : w->findChildren<QScrollArea*>())
             sa->setFocusPolicy(Qt::NoFocus);
         w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Minimum);
         if (w->layout())
@@ -808,6 +837,23 @@ void PageDialog::useOneScroll()
                             v->setAlignment(iw, Qt::AlignTop);
             }
         Q_UNUSED(ph);
+        // Now that the rows are rebuilt and the captions are in, size each flattened inner scroll
+        // area to its real content. Doing this where the area is flattened (before the rebuild)
+        // capped it at the .ui's original height: the Java page's arguments panel ended up below
+        // the cap with the inner scroll bar switched off, unreachable and uneditable.
+        for (auto* sa : w->findChildren<QScrollArea*>()) {
+            if (!sa->widget() || !sa->property("elysiumFlattened").toBool())
+                continue;
+            sa->widget()->adjustSize();
+            // minimumSizeHint under-reads a rebuilt page (714 against a 878 sizeHint on the Java
+            // page): the natural height is the one the rows actually take.
+            const int h = qMax(sa->widget()->minimumSizeHint().height(), sa->widget()->sizeHint().height()) + 4;
+            if (qEnvironmentVariableIsSet("ELYSIUM_DEBUG_TREE"))
+                fprintf(stderr, "FLATTEN %s content=%s minHint=%d sizeHint=%d geo=%d\n", qPrintable(sa->objectName()),
+                        qPrintable(sa->widget()->objectName()), h, sa->widget()->sizeHint().height(), sa->widget()->height());
+            sa->setMinimumHeight(h);
+            sa->setMaximumHeight(h);
+        }
         // A page built from a .ui carries its own scroll area, and the sheet already scrolls. Nested,
         // the page reported a height that was neither its content nor the viewport (Services said 1080
         // for 1161 of content in a 506 viewport), so the sheet's scroll bar and its bottom fade both
