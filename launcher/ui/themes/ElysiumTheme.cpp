@@ -686,7 +686,7 @@ QWidget#segmented { background: #262626; border-radius: 8px; padding: 2px; }
 QWidget#segIndicator { background: #3A3A39; border-radius: 6px; }
 QWidget#sideIndicator { background: @sideSel@; border-radius: 7px; }
 QPushButton#segBtn { background: transparent; border: 0; border-radius: 6px; padding: 4px 12px; font-size: 12px; color: #B4B4BA; }
-QPushButton#segBtn:checked { background: transparent; color: #EDEDEF; font-weight: 500; }  // the SlideIndicator paints the fill
+QPushButton#segBtn:checked { background: transparent; color: #EDEDEF; font-weight: 500; }  /* the SlideIndicator paints the fill */
 QPushButton#segBtn:default { background: transparent; color: #B4B4BA; }
 QPushButton#segBtn:default:checked { background: transparent; color: #EDEDEF; font-weight: 500; }
 /* Keyboard-only focus ring. KbFocusFilter sets kbFocus from the focus reason, so a mouse press
@@ -698,7 +698,7 @@ QPushButton#sidebarSection { background: transparent; border: 0; border-radius: 
 QPushButton#sidebarSection:hover { color: @text@; }
 QPushButton#sidebarItem { background: transparent; border: 1px solid transparent; border-radius: 7px; text-align: left; padding: 0 10px; min-height: 24px; max-height: 24px; font-size: 13px; color: @text@; }
 QPushButton#sidebarItem:hover { background: @frost@; }
-QPushButton#sidebarItem:checked { background: transparent; border: 1px solid transparent; font-weight: 500; }  // the SlideIndicator paints the fill
+QPushButton#sidebarItem:checked { background: transparent; border: 1px solid transparent; font-weight: 500; }  /* the SlideIndicator paints the fill */
 QPushButton#sidebarItem:disabled { color: @muted@; background: transparent; }
 QLabel#logoDot { background: @accent@; border-radius: @rMd@; border: 1px solid transparent; }
 QLabel#monoLabel { font-family: "Manrope", "DejaVu Sans"; font-size: 10px; letter-spacing: 2px; color: @muted@; }
