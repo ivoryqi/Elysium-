@@ -133,6 +133,10 @@ class EdgeOverlay : public QWidget {
 
         QRectF edgeRect = QRectF(rect());
         if (auto* tw = qobject_cast<QTabWidget*>(host)) {
+            // A tab widget whose strip is hidden is not a tabbed pane any more (a settings page
+            // that carries one tab): outlining it draws a frame around the whole page.
+            if (tw->tabBar()->isHidden())
+                return;
             // Only the pane gets the edge; the tab bar row stays open.
             if (auto* bar = tw->findChild<QTabBar*>())
                 edgeRect.setTop(bar->geometry().bottom() - 1.0);

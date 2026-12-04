@@ -36,6 +36,10 @@
 #include "ui/widgets/PageTransition.h"
 #include <QScrollBar>
 #include <QStackedWidget>
+#include <memory>
+#include <QRegularExpression>
+#include <QLineEdit>
+#include <functional>
 #include <QStackedLayout>
 #include <QTabWidget>
 #include <QTabBar>
@@ -129,6 +133,103 @@ class BottomFade : public QWidget {
     QAbstractScrollArea* m_area = nullptr;
 };
 
+// The sheet's scroll bar as an overlay: a slim thumb that shows while the sheet moves and fades
+// a moment after it stops, so no permanent gutter runs down the middle of the sheet.
+class OverlayBar : public QWidget {
+  public:
+    explicit OverlayBar(QAbstractScrollArea* area) : QWidget(area->viewport()), m_area(area)
+    {
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+        setAttribute(Qt::WA_NoSystemBackground);
+        setAttribute(Qt::WA_TranslucentBackground);
+        area->viewport()->installEventFilter(this);
+        m_hold.setSingleShot(true);
+        m_hold.setInterval(900);
+        m_fade.setDuration(260);
+        m_fade.setEasingCurve(QEasingCurve::OutCubic);
+        connect(&m_hold, &QTimer::timeout, this, [this] {
+            m_fade.stop();
+            m_fade.setStartValue(m_alpha);
+            m_fade.setEndValue(0.0);
+            m_fade.start();
+        });
+        connect(&m_fade, &QVariantAnimation::valueChanged, this, [this](const QVariant& v) {
+            m_alpha = v.toReal();
+            update();
+        });
+        connect(area->verticalScrollBar(), &QScrollBar::valueChanged, this, [this] { poke(); });
+        resize(area->viewport()->size());
+        raise();
+    }
+
+  protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (watched == m_area->viewport() && event->type() == QEvent::Resize) {
+            resize(m_area->viewport()->size());
+            raise();
+        }
+        return QWidget::eventFilter(watched, event);
+    }
+    void poke()
+    {
+        auto* bar = m_area->verticalScrollBar();
+        if (bar->maximum() <= 0)
+            return;
+        m_fade.stop();
+        m_alpha = 1.0;
+        update();
+        m_hold.start();
+    }
+    void paintEvent(QPaintEvent*) override
+    {
+        auto* bar = m_area->verticalScrollBar();
+        if (m_alpha <= 0.01 || bar->maximum() <= 0)
+            return;
+        const int trackH = height() - 16;
+        const qreal page = bar->pageStep();
+        const int thumbH = qMax(36, int(trackH * page / (page + bar->maximum())));
+        const int y = 8 + int((trackH - thumbH) * qreal(bar->value()) / bar->maximum());
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing, true);
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(255, 255, 255, int(70 * m_alpha)));
+        p.drawRoundedRect(QRectF(width() - 7, y, 4, thumbH), 2, 2);
+    }
+
+  private:
+    QAbstractScrollArea* m_area = nullptr;
+    QTimer m_hold;
+    QVariantAnimation m_fade;
+    qreal m_alpha = 0.0;
+};
+
+// Runs a callback when the user takes the scroll over (wheel, bar drag, key).
+class TakeOver : public QObject {
+  public:
+    TakeOver(QObject* parent, std::function<void()> f) : QObject(parent), m_f(std::move(f)) {}
+    bool eventFilter(QObject*, QEvent* e) override
+    {
+        if (e->type() == QEvent::Wheel || e->type() == QEvent::KeyPress)
+            m_f();
+        return false;
+    }
+    std::function<void()> m_f;
+};
+
+// Calls back when a widget is resized or relaid out.
+class OnLayout : public QObject {
+  public:
+    OnLayout(QObject* parent, std::function<void()> f) : QObject(parent), m_f(std::move(f)) {}
+    bool eventFilter(QObject*, QEvent* e) override
+    {
+        if (e->type() == QEvent::Resize || e->type() == QEvent::LayoutRequest)
+            m_f();
+        return false;
+    }
+    std::function<void()> m_f;
+};
+
 // A caption lifted out of a group box outlives the box unless it follows the box's visibility. A
 // page hides a box when its feature is unsupported (the global data packs box on a vanilla
 // instance), and the label would otherwise sit over nothing.
@@ -146,9 +247,9 @@ class CaptionSync : public QObject {
         // box, so the box's disabled palette never reaches it.
         const bool on = m_box->isEnabled();
         m_cap->setStyleSheet(on ? "color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;"
-                                  "background:transparent;padding:0 0 0 4px;"
+                                  "background:transparent;padding:0;"
                                 : "color:rgba(255,255,255,0.28);font-size:11px;font-weight:600;letter-spacing:1px;"
-                                  "background:transparent;padding:0 0 0 4px;");
+                                  "background:transparent;padding:0;");
     }
     bool eventFilter(QObject*, QEvent* e) override
     {
@@ -337,6 +438,9 @@ void PageDialog::useOneScroll()
     if (!grid)
         return;
     m_container->hidePageList();
+    // A settings sheet covers the window: the page behind it is dimmed hard so its headings do not
+    // ghost through behind the sheet's own title.
+    setProperty("sheetDim", 250);
     // The grid gave the content row and the button row the same stretch, so the sheet carried about
     // 60px of dead space under the footer and the content viewport stopped short. The content takes
     // the slack; the footer keeps its natural height at the bottom edge.
@@ -347,6 +451,7 @@ void PageDialog::useOneScroll()
     if (auto* title = m_container->findChild<QLabel*>("pageHeader")) {
         title->setObjectName("sheetTitle");
         title->setText(tr("Settings"));
+        title->setContentsMargins(8, 0, 0, 0);  // the title's text sits on the sidebar items' text edge
         title->style()->unpolish(title);
         title->style()->polish(title);
     }
@@ -368,6 +473,7 @@ void PageDialog::useOneScroll()
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setWidgetResizable(true);
     scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);  // OverlayBar draws the thumb
     // ClickFocus, not the QAbstractScrollArea default: a scroll area is a tab stop by default, and
     // tabbing onto it stopped the keyboard on a control that shows no ring and does nothing until a
     // key is pressed. A click still focuses it, so arrow and page keys scroll the sheet after one.
@@ -375,26 +481,30 @@ void PageDialog::useOneScroll()
     scroll->setStyleSheet("QScrollArea{background:transparent;border:none;} QScrollArea > QWidget > QWidget{background:transparent;}");
     scroll->viewport()->setAutoFillBackground(false);
     new BottomFade(scroll);
+    new OverlayBar(scroll);
     PageFx::smoothWheelScroll(scroll);
-    // One page at a time, each in its own scroll context. A single column holding every page made
-    // the thumb describe the whole sheet rather than the page on screen, and it put the controls of
-    // every other page in the tab chain, so Tab walked off-screen through pages nobody was looking at.
-    auto* stack = new QStackedWidget();
+    // One column: every page is a section under its own heading, stacked. The sidebar on the left
+    // jumps to a section and highlights the one in view.
+    auto* stack = new QWidget();
     stack->setAttribute(Qt::WA_TranslucentBackground);
+    auto* sv = new QVBoxLayout(stack);
+    sv->setContentsMargins(0, 0, 0, 0);
+    sv->setSpacing(26);
     scroll->setWidget(stack);
-    wl->addWidget(scroll, 1);
+    // -1: the pill follows the scroll position. A click on the sidebar pins it to the clicked
+    // section until the user scrolls, so a section that cannot reach the top (the last ones) keeps
+    // its pill instead of the spy handing it to the section above.
+    auto spyLock = std::make_shared<int>(-1);
 
     auto* index = new QVBoxLayout();
     index->setSpacing(2);
-    auto* cap = new QLabel(tr("ON THIS PAGE"), wrap);
-    cap->setObjectName("monoLabel");
-    index->addWidget(cap);
-    index->addSpacing(6);
+    index->setContentsMargins(0, 0, 0, 0);
     auto* group = new QButtonGroup(wrap);
     group->setExclusive(true);
 
     QList<QWidget*> sections;
     QList<QPushButton*> buttons;
+    QList<QWidget*> columns;
     QHash<BasePage*, QWidget*> byPage;
     for (BasePage* page : m_container->getPages()) {
         auto* w = dynamic_cast<QWidget*>(page);
@@ -403,7 +513,7 @@ void PageDialog::useOneScroll()
         auto* column = new QWidget();
         column->setAttribute(Qt::WA_TranslucentBackground);
         auto* cl = new QVBoxLayout(column);
-        cl->setContentsMargins(0, 0, 10, 0);
+        cl->setContentsMargins(0, 0, 14, 0);
         cl->setSpacing(10);
         auto* head = new QLabel(page->displayName(), column);
         QFont f = head->font();
@@ -439,9 +549,16 @@ void PageDialog::useOneScroll()
         }
         // A tab widget with a single tab is only an extra frame: drop the strip and the pane border.
         for (auto* tw : w->findChildren<QTabWidget*>()) {
+            int visibleTabs = 0;
+            for (int ti = 0; ti < tw->count(); ++ti)
+                if (tw->isTabVisible(ti))
+                    ++visibleTabs;
+            if (visibleTabs <= 1 && tw->count() > 1)
+                tw->tabBar()->hide();  // the other tabs are hidden: a one-tab strip is only a frame
             if (tw->count() > 1 && !tw->tabBar()->isHidden())
                 tw->setStyleSheet("QTabWidget::pane{border:none;background:transparent;top:0px;}");
             if (tw->count() == 1 || tw->tabBar()->isHidden()) {
+                tw->setAttribute(Qt::WA_StyledBackground, false);
                 tw->tabBar()->hide();
                 tw->setDocumentMode(true);
                 tw->setStyleSheet("QTabWidget::pane{border:none;background:transparent;top:0px;margin:0;padding:0;} QTabBar{height:0px;max-height:0px;border:none;}");
@@ -478,7 +595,7 @@ void PageDialog::useOneScroll()
                 auto* cap = new QLabel(QString(title).remove('&').toUpper(), gb->parentWidget());
                 cap->setObjectName("groupCaption");
                 cap->setStyleSheet("color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;"
-                                   "background:transparent;padding:0 0 0 4px;");
+                                   "background:transparent;padding:0;");
                 parentLayout->insertWidget(parentLayout->indexOf(gb), cap);
                 gb->setTitle(QString());
                 // the caption shows only while its panel does
@@ -495,7 +612,7 @@ void PageDialog::useOneScroll()
                 // no box layout to hold a caption: keep the group box's own title, title gap and all
                 gb->setStyleSheet("QGroupBox{background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.09);"
                                   "border-radius:14px;margin-top:26px;padding:12px 14px 10px 14px;}"
-                                  "QGroupBox::title{subcontrol-origin:margin;subcontrol-position:top left;left:4px;top:0px;"
+                                  "QGroupBox::title{subcontrol-origin:margin;subcontrol-position:top left;left:0px;top:0px;"
                                   "padding:0;color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;}");
             }
         }
@@ -509,7 +626,7 @@ void PageDialog::useOneScroll()
                 }
             if (nested)
                 gb->setStyleSheet("QGroupBox{background:transparent;border:none;margin-top:26px;padding:0;}"
-                                  "QGroupBox::title{subcontrol-origin:margin;subcontrol-position:top left;left:4px;top:0px;"
+                                  "QGroupBox::title{subcontrol-origin:margin;subcontrol-position:top left;left:0px;top:0px;"
                                   "padding:0;color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;}");
         }
         {
@@ -714,6 +831,47 @@ void PageDialog::useOneScroll()
                         --i;
                     }
                 }
+                // A lone action button (Check) under a path row belongs beside that row's Browse.
+                for (int i = 1; i < rows.size(); ++i) {
+                    auto* lonePb = rows[i].size() == 1 ? qobject_cast<QPushButton*>(rows[i][0]) : nullptr;
+                    if (!lonePb || lonePb->isCheckable())
+                        continue;
+                    bool prevHasEdit = false;
+                    for (auto* pw : rows[i - 1])
+                        prevHasEdit = prevHasEdit || qobject_cast<QLineEdit*>(pw);
+                    if (prevHasEdit) {
+                        rows[i - 1].append(lonePb);
+                        rows.removeAt(i);
+                        --i;
+                    }
+                }
+                // Fields in one panel start at one x: every label of a label-and-field row takes the
+                // width of the widest one.
+                int labelW = 0;
+                auto labelOf = [](const QList<QWidget*>& r) -> QLabel* {
+                    if (r.size() < 2)
+                        return nullptr;
+                    bool edit = false;
+                    for (auto* ww : r)
+                        edit = edit || qobject_cast<QLineEdit*>(ww);
+                    return edit ? qobject_cast<QLabel*>(r[0]) : nullptr;
+                };
+                for (const auto& r : rows)
+                    if (auto* l0 = labelOf(r))
+                        labelW = qMax(labelW, l0->fontMetrics().horizontalAdvance(l0->text().remove('&').remove(QRegularExpression(":$"))) + 4);
+                if (labelW > 0)
+                    for (const auto& r : rows)
+                        if (auto* l0 = labelOf(r))
+                            l0->setMinimumWidth(labelW);
+                // Links keep to the page's quiet palette: no underline.
+                for (const auto& r : rows)
+                    for (auto* ww : r)
+                        if (auto* ll = qobject_cast<QLabel*>(ww))
+                            if (ll->text().contains(QLatin1String("<a href="))) {
+                                QString t = ll->text();
+                                t.replace(QLatin1String("<a href="), QLatin1String("<a style=\"text-decoration:none;color:rgba(255,255,255,0.78);\" href="));
+                                ll->setText(t);
+                            }
                 while (auto* item = src->takeAt(0))
                     delete item;  // a nested layout IS its item; one delete covers both, widgets survive
                 src->setContentsMargins(0, 0, 0, 0);
@@ -781,6 +939,13 @@ void PageDialog::useOneScroll()
                     out->addWidget(roww);
                 }
                 src->addWidget(holder);
+                // The panel's old grid kept columns sized for its old arrangement; the rebuilt rows
+                // take the whole width.
+                if (auto* g = qobject_cast<QGridLayout*>(src))
+                    for (int c = 0; c < g->columnCount(); ++c) {
+                        g->setColumnStretch(c, c == 0 ? 1 : 0);
+                        g->setColumnMinimumWidth(c, 0);
+                    }
             }
         }
         {
@@ -881,12 +1046,27 @@ void PageDialog::useOneScroll()
             }
         }
         cl->addWidget(body);
-        cl->addStretch(1);
+        // One left edge: the heading, the captions and the cards all start at the column edge, so
+        // the page's own .ui margins go.
+        if (body->layout()) {
+            const QMargins m = body->layout()->contentsMargins();
+            body->layout()->setContentsMargins(0, m.top(), 0, m.bottom());
+        }
+        // The same for every wrapper between a panel and the column (a .ui page nests its panels
+        // in a tab, a scroll area and a widget, each with side margins of its own).
+        for (auto* gb : body->findChildren<QGroupBox*>()) {
+            for (QWidget* p = gb->parentWidget(); p && p != column && !qobject_cast<QGroupBox*>(p); p = p->parentWidget())
+                if (p->layout() && !qobject_cast<QScrollArea*>(p)) {
+                    const QMargins m = p->layout()->contentsMargins();
+                    p->layout()->setContentsMargins(0, m.top(), 0, m.bottom());
+                }
+        }
         if (body == w)
             w->show();
         page->opened();
         sections.append(head);
-        stack->addWidget(column);
+        sv->addWidget(column);
+        columns.append(column);
         byPage.insert(page, column);
 
         auto* b = new QPushButton(page->displayName(), wrap);
@@ -903,38 +1083,45 @@ void PageDialog::useOneScroll()
         group->addButton(b);
         index->addWidget(b);
         buttons.append(b);
-        connect(b, &QPushButton::clicked, scroll, [scroll, stack, column] {
-            stack->setCurrentWidget(column);
-            scroll->verticalScrollBar()->setValue(0);
+        connect(b, &QPushButton::clicked, scroll, [scroll, column, spyLock, idx = int(buttons.size()) - 1] {
+            *spyLock = idx;
+            scroll->verticalScrollBar()->setValue(column->y());
         });
     }
-    // The stack reports the tallest page's height for all of them, so the scroll bar and the bottom
-    // fade described pages that had already ended: Services had 1061px of range over 1161px of
-    // content. The stack's height follows the page on screen - at most its own content - and
-    // widgetResizable still gives it the viewport when the page is shorter than that.
-    auto syncStackHeight = [stack](int) {
-        QWidget* cw = stack->currentWidget();
-        stack->setMaximumHeight(cw ? qMax(1, cw->sizeHint().height()) : QWIDGETSIZE_MAX);
-    };
-    connect(stack, &QStackedWidget::currentChanged, stack, syncStackHeight);
-    syncStackHeight(0);
+    sv->addStretch(1);
     index->addStretch(1);
     auto* idxHost = new QWidget(wrap);
     idxHost->setFixedWidth(170);
     idxHost->setLayout(index);
     wl->addWidget(idxHost);
+    wl->addWidget(scroll, 1);
 
-    auto scrollTo = [scroll, stack, byPage, buttons](BasePage* selected) {
+    // Scroll-spy: the section whose top has passed the top of the viewport is the one in view.
+    auto spy = [scroll, columns, buttons, spyLock] {
+        if (*spyLock >= 0 || columns.isEmpty())
+            return;
+        const int v = scroll->verticalScrollBar()->value();
+        int active = 0;
+        for (int i = 0; i < columns.size(); ++i)
+            if (columns[i]->y() <= v + 6)
+                active = i;
+        if (!buttons[active]->isChecked())
+            buttons[active]->setChecked(true);
+    };
+    connect(scroll->verticalScrollBar(), &QScrollBar::valueChanged, scroll, [spy](int) { spy(); });
+    auto* unlock = new TakeOver(scroll, [spyLock, spy] { *spyLock = -1; spy(); });
+    scroll->viewport()->installEventFilter(unlock);
+    stack->installEventFilter(new OnLayout(stack, spy));
+
+    auto scrollTo = [scroll, columns, buttons, byPage, spyLock](BasePage* selected) {
         QWidget* t = byPage.value(selected);
         if (!t)
             return;
-        const int idx = stack->indexOf(t);
-        QMetaObject::invokeMethod(scroll, [scroll, stack, t] {
-            stack->setCurrentWidget(t);
-            scroll->verticalScrollBar()->setValue(0);
-        }, Qt::QueuedConnection);
-        if (auto* b = qobject_cast<QPushButton*>(buttons.value(idx)))
+        const int idx = columns.indexOf(t);
+        *spyLock = idx;
+        if (auto* b = buttons.value(idx))
             b->setChecked(true);
+        QTimer::singleShot(150, scroll, [scroll, t] { scroll->verticalScrollBar()->setValue(t->y()); });
     };
     connect(m_container, &PageContainer::selectedPageChanged, this, [scrollTo](BasePage*, BasePage* sel) { scrollTo(sel); });
     scrollTo(m_container->selectedPage());
