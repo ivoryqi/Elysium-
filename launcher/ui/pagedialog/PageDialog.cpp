@@ -256,6 +256,10 @@ PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidge
     // overlay focus ring the text fields use.
     buttons->button(QDialogButtonBox::Ok)->setObjectName("sheetDone");
     buttons->button(QDialogButtonBox::Cancel)->setObjectName("sheetCancel");
+    // The button is polished (and sized) before it has its name, so the auto edge rules cannot see it:
+    // give Cancel its hairline by hand, the same ring weight the other pills carry.
+    EdgeFilter::apply(buttons->button(QDialogButtonBox::Cancel), 15,
+                      palette().color(QPalette::Window).lightnessF() < 0.5 ? QColor(255, 255, 255, 56) : QColor(0, 0, 0, 50));
     buttons->button(QDialogButtonBox::Cancel)->setText(tr("&Cancel"));
     // A dialog's buttons are auto-default, so the one that takes focus is drawn as the default and
     // Cancel turned into the sheet's light pill the moment Tab reached it - focus looked like a
