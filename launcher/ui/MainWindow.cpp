@@ -301,7 +301,22 @@ class ContentHost : public QWidget {
     explicit ContentHost(QWidget* parent) : QWidget(parent)
     {
         setObjectName("contentHost");
-        auto* outer = new QVBoxLayout(this);
+        // The host scrolls vertically when the window is shorter than the header plus the page:
+        // nothing may clip off the top edge at small sizes. The header scrolls away with the page,
+        // the way a scrolled window's title does.
+        auto* self = new QVBoxLayout(this);
+        self->setContentsMargins(0, 0, 0, 0);
+        self->setSpacing(0);
+        auto* scroll = new QScrollArea(this);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setWidgetResizable(true);
+        scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        scroll->setFocusPolicy(Qt::NoFocus);
+        scroll->setStyleSheet("QScrollArea{background:transparent;border:none;} QScrollArea > QWidget > QWidget{background:transparent;}");
+        scroll->viewport()->setAutoFillBackground(false);
+        auto* body = new QWidget();
+        auto* outer = new QVBoxLayout(body);
         outer->setContentsMargins(18, 6, 18, 18);
         outer->setSpacing(10);
 
@@ -309,26 +324,28 @@ class ContentHost : public QWidget {
         head->setSpacing(12);
         auto* titles = new QVBoxLayout();
         titles->setSpacing(2);
-        m_kicker = new QLabel(tr("INSTANCE CONTENT"), this);
+        m_kicker = new QLabel(tr("INSTANCE CONTENT"), body);
         m_kicker->setObjectName("monoAccent");
-        m_title = new QLabel(this);
+        m_title = new QLabel(body);
         m_title->setObjectName("homeTitle");
-        m_sub = new QLabel(this);
+        m_sub = new QLabel(body);
         m_sub->setObjectName("pageSub");  // a quiet grey line, not a letter-spaced mono label
         titles->addWidget(m_kicker);
         titles->addWidget(m_title);
         titles->addWidget(m_sub);
         head->addLayout(titles);
         head->addStretch(1);
-        m_edit = new QPushButton(tr("Edit instance"), this);
+        m_edit = new QPushButton(tr("Edit instance"), body);
         m_edit->setObjectName("pillAction");
         m_edit->setAutoDefault(false);
         m_edit->setCursor(Qt::PointingHandCursor);
         head->addWidget(m_edit, 0, Qt::AlignBottom);
         outer->addLayout(head);
 
-        m_stack = new QStackedWidget(this);
+        m_stack = new QStackedWidget(body);
         outer->addWidget(m_stack, 1);
+        scroll->setWidget(body);
+        self->addWidget(scroll);
     }
 
     QPushButton* editButton() const { return m_edit; }
