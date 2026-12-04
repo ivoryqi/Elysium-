@@ -107,6 +107,16 @@ QScrollArea* elysiumActionColumn(QMainWindow* page, WideBar* bar)
     // The bar keeps its full height inside the scroll area, so it scrolls rather than collapsing
     // its overflow into a chevron.
     bar->setMinimumHeight(bar->sizeHint().height());
+    // The column reads as a list, so its scroll handle stays out of sight until the pointer is on it.
+    // A widget-level sheet is used here because the app sheet's scrollbar rules win for this child.
+    if (auto* sb = scroll->verticalScrollBar()) {
+        sb->setStyleSheet(QStringLiteral(
+            "QScrollBar:vertical { background: transparent; border: none; width: 6px; margin: 6px 2px 6px 0; }"
+            "QScrollBar::handle:vertical { background: transparent; border: none; border-radius: 3px; min-height: 28px; }"
+            "QScrollBar::handle:vertical:hover { background: rgba(255, 255, 255, 46); }"
+            "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }"
+            "QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }"));
+    }
     if (auto* ext = bar->findChild<QToolButton*>(QStringLiteral("qt_toolbar_ext_button")))
         ext->hide();
     return scroll;

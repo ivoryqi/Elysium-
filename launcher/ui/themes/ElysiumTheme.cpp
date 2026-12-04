@@ -816,6 +816,13 @@ QFrame#glassCard, QFrame#detailCard, QFrame#emptyCard { background: @frost@; bor
    runs under it. It scrolls when its actions outgrow the window. */
 QToolBar#toolBar { background: transparent; border: none; padding: 10px 8px; spacing: 6px; }
 QScrollArea#actionColumn, QScrollArea#actionColumn > QWidget > QWidget { background: transparent; border: none; }
+/* A permanent bar made the column read as a widget rather than a list, so the handle stays out of
+   sight until the pointer is on the bar itself. The wheel still scrolls the column. */
+QScrollArea#actionColumn QScrollBar:vertical { background: transparent; width: 8px; margin: 6px 3px 6px 0; }
+QScrollArea#actionColumn QScrollBar::handle:vertical { background: transparent; border-radius: 4px; min-height: 28px; }
+QScrollArea#actionColumn QScrollBar::handle:vertical:hover { background: @scrollHandleHi@; }
+QScrollArea#actionColumn QScrollBar::add-line:vertical, QScrollArea#actionColumn QScrollBar::sub-line:vertical { height: 0; }
+QScrollArea#actionColumn QScrollBar::add-page:vertical, QScrollArea#actionColumn QScrollBar::sub-page:vertical { background: transparent; }
 QToolBar#actionsToolbar { background: transparent; border: none; padding: 10px 8px; spacing: 6px; }
 QToolBar#toolBar::separator, QToolBar#actionsToolbar::separator { background: @frostEdge@; height: 1px; margin: 5px 8px; }
 QToolButton[widebar="true"] { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 4px 14px; min-height: 0px; max-height: 28px; color: @text@; font-size: 13px; font-weight: 500; }

@@ -586,8 +586,10 @@ ServersPage::ServersPage(MinecraftInstance* inst, QWidget* parent) : QMainWindow
         rl->setContentsMargins(0, 0, 0, 0);
         rl->setSpacing(14);
         rl->addWidget(ui->serversView, 1);
-        rl->addWidget(elysiumActionColumn(this, bar));
+        auto* column = elysiumActionColumn(this, bar);
+        rl->addWidget(column);
         ui->verticalLayout->insertWidget(0, row);
+        m_actionColumn = column;
     }
 
     // The detail fields sat bare on the page background while every other section is a card.
@@ -603,7 +605,17 @@ ServersPage::ServersPage(MinecraftInstance* inst, QWidget* parent) : QMainWindow
         auto* form = new QWidget(card);
         form->setLayout(grid);  // installing the layout on a widget reparents its fields properly
         cl->addWidget(form);
-        ui->verticalLayout->addWidget(card);
+        // The details card ends where the list card ends, so the two stacked cards share an edge
+        // instead of the lower one running under the action column.
+        auto* cardRow = new QWidget(ui->centralwidget);
+        auto* crl = new QHBoxLayout(cardRow);
+        crl->setContentsMargins(0, 0, 0, 0);
+        crl->setSpacing(14);
+        crl->addWidget(card, 1);
+        auto* gap = new QWidget(cardRow);
+        gap->setFixedWidth(m_actionColumn ? m_actionColumn->width() : 0);
+        crl->addWidget(gap);
+        ui->verticalLayout->addWidget(cardRow);
     }
 
     m_model = new ServersModel(inst->gameRoot(), this);

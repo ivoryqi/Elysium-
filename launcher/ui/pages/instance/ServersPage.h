@@ -98,4 +98,5 @@ class ServersPage : public QMainWindow, public BasePage {
     Ui::ServersPage* ui = nullptr;
     ServersModel* m_model = nullptr;
     MinecraftInstance* m_inst = nullptr;
+    QWidget* m_actionColumn = nullptr;
 };

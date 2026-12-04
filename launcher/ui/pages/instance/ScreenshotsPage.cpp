@@ -302,7 +302,6 @@ ScreenshotsPage::ScreenshotsPage(QString path, QWidget* parent)
         // An empty screenshots folder was a blank card with no explanation.
         auto* holder = new QWidget(ui->listView->viewport());
         holder->setObjectName("emptyState");
-        holder->setAttribute(Qt::WA_TransparentForMouseEvents);
         auto* vl = new QVBoxLayout(holder);
         vl->setContentsMargins(24, 24, 24, 24);
         vl->addStretch(1);
@@ -321,8 +320,10 @@ ScreenshotsPage::ScreenshotsPage(QString path, QWidget* parent)
         auto sync = [this] {
             if (!m_emptyState)
                 return;
+            // The proxy reports the folder itself as a row, so count what the view is actually showing.
+            const int rows = m_filterModel ? m_filterModel->rowCount(ui->listView->rootIndex()) : 0;
             m_emptyState->setGeometry(ui->listView->viewport()->rect());
-            m_emptyState->setVisible(!m_filterModel || m_filterModel->rowCount() == 0);
+            m_emptyState->setVisible(rows == 0);
             m_emptyState->raise();
         };
         connect(m_filterModel.get(), &QAbstractItemModel::rowsInserted, this, [sync] { sync(); });
