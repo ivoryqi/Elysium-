@@ -72,7 +72,7 @@ CommandBar::CommandBar(QWidget* parent, QList<Entry> entries) : QDialog(parent),
                 line.startsWith(QLatin1String("QListWidget#commandList")) || line.startsWith(QLatin1String("QLabel#monoAccent")))
                 local += line + QLatin1Char('\n');
         }
-        setStyleSheet(local);
+        // setStyleSheet(local);
     }
     refilter();
 }
