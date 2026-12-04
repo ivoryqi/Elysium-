@@ -1869,6 +1869,30 @@ void Application::ShowGlobalSettings(class QWidget* parent, QString openPage)
     // The tab strip is narrow, so without a floor the sheet shrinks to the tabs and the two panel
     // columns get squeezed. Keep the card the width the settings mockup gives it.
     dlg->setMinimumWidth(qMin(host->width() - 240, 1000));
+    // Appearance rows apply live so the launcher previews each change behind the sheet. That makes
+    // Cancel a promise to undo them: snapshot the keys they write when the sheet opens, and on
+    // anything but Done put them back and re-theme. Done keeps them.
+    {
+        static const QStringList liveKeys = { "WindowOpacity", "PanelOpacity", "GlassBlur", "WindowTranslucent", "AccentColor", "Density",
+                                              "ReduceMotion", "BackdropKind", "BackdropImage", "BackdropBlur", "BackdropOpacity",
+                                              "CommandBarOpacity", "FontDisplay", "FontMono" };
+        auto snapshot = std::make_shared<QMap<QString, QVariant>>();
+        for (const QString& key : liveKeys)
+            if (m_settings->getSetting(key))
+                snapshot->insert(key, m_settings->get(key));
+        connect(dlg, &QDialog::finished, this, [this, snapshot](int result) {
+            if (result == QDialog::Accepted)
+                return;
+            bool changed = false;
+            for (auto it = snapshot->cbegin(); it != snapshot->cend(); ++it)
+                if (m_settings->get(it.key()) != it.value()) {
+                    m_settings->set(it.key(), it.value());
+                    changed = true;
+                }
+            if (changed)
+                themeManager()->applyCurrentlySelectedTheme();
+        });
+    }
     auto* lock = new SettingsObject::Lock(APPLICATION->settings());
     connect(dlg, &QDialog::finished, dlg, [lock] { delete lock; });
     SheetOverlay::present(dlg, host);
