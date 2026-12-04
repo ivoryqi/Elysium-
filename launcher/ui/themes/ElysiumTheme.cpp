@@ -688,6 +688,9 @@ QPushButton#segBtn { background: transparent; border: 0; border-radius: 6px; pad
 QPushButton#segBtn:checked { background: transparent; color: #EDEDEF; font-weight: 500; }  // the SlideIndicator paints the fill
 QPushButton#segBtn:default { background: transparent; color: #B4B4BA; }
 QPushButton#segBtn:default:checked { background: transparent; color: #EDEDEF; font-weight: 500; }
+/* Keyboard-only focus ring. KbFocusFilter sets kbFocus from the focus reason, so a mouse press
+   never paints it; the border is inset by dropping the padding a pixel so the pill keeps its size. */
+QPushButton#segBtn:focus[kbFocus="true"] { border: 1px solid @focusRing@; padding: 3px 11px; }
 QLabel#sidebarWordmark { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; color: @text@; padding: 0 8px; }
 QLabel#sidebarSection { font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @sideHeader@; padding: 0 10px 4px 10px; }
 QPushButton#sidebarSection { background: transparent; border: 0; border-radius: @rXs@; text-align: left; font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @sideHeader@; padding: 2px 10px 4px 10px; min-height: 16px; }
@@ -919,6 +922,7 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
         subs("inPadY", px(5));
         subs("inPadX", px(9));
         subs("chevron", elysiumChevronAsset(p.muted));
+        subs("focusRing", p.dark ? QString("rgba(255,255,255,150)") : QString("rgba(0,0,0,110)"));
         subs("logFill", p.dark ? QString("rgba(0,0,0,70)") : QColor(int(p.bg.red() * 0.94), int(p.bg.green() * 0.94), int(p.bg.blue() * 0.94)).name());
         subs("inMinH", px(20));
         subs("itemPadY", px(5));
