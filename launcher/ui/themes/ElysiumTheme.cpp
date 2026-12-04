@@ -633,7 +633,7 @@ QPushButton#topPrimary:hover { background: @primaryBg@; }
 QLabel#heroEyebrow { font-size: 10px; letter-spacing: 1.6px; color: rgba(255,255,255,0.74); font-weight: 600; }
 QLabel#heroName { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 34px; color: #FFFFFF; }
 QLabel#heroMeta { font-size: 12px; color: rgba(255,255,255,0.74); }
-QPushButton#ghostPill { background: transparent; border: none; border-radius: 17px; padding: 0 16px; min-height: 34px; max-height: 34px; font-size: 13px; color: #EDEDEF; }
+QPushButton#ghostPill { background: transparent; border: none; border-radius: 17px; padding: 0 18px; min-height: 34px; max-height: 34px; font-size: 13px; color: #EDEDEF; }
 QPushButton#ghostPill:hover { background: rgba(255,255,255,0.08); }
 QPushButton#shelfCard { background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; text-align: left; padding: 0; }
 QPushButton#shelfCard:hover { background: rgba(255,255,255,0.065); }
@@ -775,7 +775,7 @@ QWidget#pageCard QHeaderView::section { background: @tableHead@; border: none; b
 QWidget#pageCard QLineEdit { background: @fieldFill@; border: none; border-radius: @rMd@; padding: 7px 12px; }
 QWidget#pageCard QPushButton { background: @pillBg@; border: none; border-radius: @pill@; padding: 0 14px; min-height: 28px; max-height: 28px; font-size: 12px; font-weight: 500; }
 QWidget#pageCard QPushButton:hover { background: @pillHover@; }
-QPushButton#primaryPill { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: @pill@; padding: 0 16px; min-height: 30px; max-height: 30px; font-size: 13px; font-weight: 600; }
+QPushButton#primaryPill { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; border-radius: @pill@; padding: 0 22px; min-height: 30px; max-height: 30px; font-size: 13px; font-weight: 600; }
 QPushButton#primaryPill:hover { background: @primaryBg@; color: @primaryText@; }
 QPushButton#primaryPill:disabled { background: @pillBg@; color: @muted@; }
 QLabel#toastText { color: @text@; font-size: 13px; background: transparent; }
