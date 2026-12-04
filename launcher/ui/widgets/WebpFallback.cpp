@@ -14,6 +14,10 @@
 #include <QFile>
 #include <QImageReader>
 #include <QLibrary>
+#include <QLinearGradient>
+#include <QPainter>
+#include <QPen>
+#include <QFont>
 
 namespace {
 using DecodeRGBA = uint8_t* (*)(const uint8_t*, size_t, int*, int*);
@@ -52,8 +56,22 @@ bool qtReadsWebp()
 }  // namespace
 
 namespace WebpFallback {
+bool disabled()
+{
+    static const bool off = !qEnvironmentVariableIsEmpty("ELYSIUM_NO_WEBP") && qEnvironmentVariable("ELYSIUM_NO_WEBP") != QLatin1String("0");
+    return off;
+}
+
 QImage load(const QString& path)
 {
+    if (disabled()) {
+        QFile f(path);
+        if (f.open(QIODevice::ReadOnly)) {
+            const QByteArray head = f.read(12);
+            if (head.size() == 12 && head.startsWith("RIFF") && head.mid(8, 4) == "WEBP")
+                return {};
+        }
+    }
     QImage img(path);
     if (!img.isNull())
         return img;
@@ -74,9 +92,34 @@ QImage load(const QString& path)
     return out;
 }
 
+QPixmap letterTile(const QString& name, int size)
+{
+    const qreal dpr = 2.0;
+    QPixmap pm(QSize(size, size) * dpr);
+    pm.setDevicePixelRatio(dpr);
+    pm.fill(Qt::transparent);
+    QPainter p(&pm);
+    p.setRenderHint(QPainter::Antialiasing);
+    QLinearGradient g(0, 0, size, size);
+    g.setColorAt(0, QColor(255, 255, 255, 54));
+    g.setColorAt(1, QColor(255, 255, 255, 26));
+    p.setBrush(g);
+    p.setPen(QPen(QColor(255, 255, 255, 40), 1));
+    p.drawRoundedRect(QRectF(0.5, 0.5, size - 1, size - 1), size * 0.2, size * 0.2);
+    QFont f = p.font();
+    f.setPixelSize(int(size * 0.42));
+    f.setWeight(QFont::DemiBold);
+    p.setFont(f);
+    p.setPen(QColor(255, 255, 255, 220));
+    p.drawText(QRect(0, 0, size, size), Qt::AlignCenter, name.trimmed().left(1).toUpper());
+    return pm;
+}
+
 void reportStartup()
 {
-    if (qtReadsWebp())
+    if (disabled())
+        qWarning() << "<> WebP: disabled by ELYSIUM_NO_WEBP; WebP icons will show fallback tiles.";
+    else if (qtReadsWebp())
         qInfo() << "<> WebP: Qt can decode it.";
     else if (lib().ok())
         qInfo() << "<> WebP: Qt has no WebP plugin; decoding with the host libwebp instead.";

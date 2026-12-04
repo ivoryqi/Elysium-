@@ -10,3 +10,7 @@ null and callers show their normal fallback tile; the build never fails over thi
 
 Used so far by the mod browser row icons (`ResourceModel::getIcon`). Other image loads that read
 downloaded files still use Qt directly and should move to `WebpFallback::load`.
+
+ELYSIUM_NO_WEBP=1 skips both decoders so the no-decoder path can be tested on any host. A WebP icon
+then shows a letter tile (`WebpFallback::letterTile`), the same tile the mod browser shows while an
+icon is still loading.

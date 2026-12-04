@@ -100,7 +100,7 @@ auto ResourceModel::data(const QModelIndex& index, int role) const -> QVariant
                     return iconOrNone.value();
                 }
 
-                return QIcon::fromTheme("screenshot-placeholder");
+                return QIcon(WebpFallback::letterTile(pack->name));
             }
             return {};
         }
