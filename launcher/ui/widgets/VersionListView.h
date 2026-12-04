@@ -36,6 +36,10 @@ class VersionListView : public QTreeView {
     virtual void rowsAboutToBeRemoved(const QModelIndex& parent, int start, int end) override;
     virtual void rowsInserted(const QModelIndex& parent, int start, int end) override;
 
+   public:
+    /// The message the list would show instead of rows.
+    QString emptyText() const { return currentEmptyString(); }
+
    private: /* methods */
     void paintInfoLabel(QPaintEvent* event) const;
     void updateEmptyViewPort();

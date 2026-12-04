@@ -5,6 +5,8 @@
 #include <QHeaderView>
 #include <QKeyEvent>
 #include <QProgressBar>
+#include <QLabel>
+#include <QStackedLayout>
 #include <QVBoxLayout>
 
 #include "VersionProxyModel.h"
@@ -47,7 +49,18 @@ VersionSelectWidget::VersionSelectWidget(QWidget* parent) : QWidget(parent)
             listView->scrollTo(listView->selectionModel()->currentIndex(), QAbstractItemView::PositionAtCenter);
     });
     search->installEventFilter(this);
-    verticalLayout->addWidget(listView);
+    // An empty list is a message, not a container. Swapping the widget is the whole fix: a bare label
+    // has no card to inherit, so nothing needs restyling and no height needs pinning and unpinning.
+    m_stackHost = new QWidget(this);
+    m_stack = new QStackedLayout(m_stackHost);
+    m_stack->setContentsMargins(0, 0, 0, 0);
+    m_emptyLabel = new QLabel(m_stackHost);
+    m_emptyLabel->setObjectName("rowSub");
+    m_emptyLabel->setAlignment(Qt::AlignCenter);
+    m_emptyLabel->setWordWrap(true);
+    m_stack->addWidget(listView);
+    m_stack->addWidget(m_emptyLabel);
+    verticalLayout->addWidget(m_stackHost);
 
     sneakyProgressBar = new QProgressBar(this);
     sneakyProgressBar->setObjectName(QStringLiteral("sneakyProgressBar"));
@@ -69,8 +82,21 @@ VersionSelectWidget::VersionSelectWidget(QWidget* parent) : QWidget(parent)
         listView->setFixedHeight(rows * rowHeight + 2 * listView->frameWidth());
         m_snapped = true;
     };
+    auto showRightPage = [this] {
+        const bool empty = m_proxyModel->rowCount() == 0;
+        if (empty) {
+            // "No versions are currently available" is true of an empty list and a lie about a filtered
+            // one: the versions exist, the search just excluded them. Say which one happened.
+            const bool filtered = !search->text().trimmed().isEmpty();
+            m_emptyLabel->setText(filtered ? tr("No versions match your search.") : listView->emptyText());
+        }
+        m_stack->setCurrentIndex(empty ? 1 : 0);
+    };
     connect(m_proxyModel, &QAbstractItemModel::modelReset, this, snapHeight);
     connect(m_proxyModel, &QAbstractItemModel::rowsInserted, this, snapHeight);
+    connect(m_proxyModel, &QAbstractItemModel::modelReset, this, showRightPage);
+    connect(m_proxyModel, &QAbstractItemModel::rowsInserted, this, showRightPage);
+    connect(m_proxyModel, &QAbstractItemModel::rowsRemoved, this, showRightPage);
 
     QMetaObject::connectSlotsByName(this);
 }

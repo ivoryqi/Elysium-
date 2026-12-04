@@ -38,6 +38,9 @@
 #include <QLineEdit>
 #include <QSortFilterProxyModel>
 #include <QWidget>
+
+class QStackedLayout;
+class QLabel;
 #include "BaseVersionList.h"
 #include "Filter.h"
 #include "VersionListView.h"
@@ -106,6 +109,9 @@ class VersionSelectWidget : public QWidget {
     QVBoxLayout* verticalLayout = nullptr;
     VersionListView* listView = nullptr;
     bool m_snapped = false;
+    QWidget* m_stackHost = nullptr;
+    QStackedLayout* m_stack = nullptr;
+    QLabel* m_emptyLabel = nullptr;
     QLineEdit* search;
     QProgressBar* sneakyProgressBar = nullptr;
 };
