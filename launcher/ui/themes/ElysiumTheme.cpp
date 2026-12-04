@@ -835,12 +835,11 @@ QTextBrowser#sheetText QScrollBar::add-page:vertical, QTextBrowser#sheetText QSc
 QPushButton#srcRow { background: transparent; border: none; border-top: 1px solid @rowDiv@; border-radius: 0; text-align: left; padding: 10px 16px; min-height: 22px; font-size: 13px; color: @text@; }
 QPushButton#srcRow[first="true"] { border-top: 0; border-top-left-radius: 13px; border-top-right-radius: 13px; }
 QPushButton#srcRow[last="true"] { border-bottom-left-radius: 13px; border-bottom-right-radius: 13px; }
-QPushButton#srcRow:hover { background: rgba(255,255,255,0.06); }
-QPushButton#srcRow:checked { background: rgba(255,255,255,0.15); font-weight: 600; }
+/* SourceRowButton paints the row's hover, selected fill and hairline itself; the sheet only carries
+   the metrics. A QSS fill here was unreliable: the renderer painted the state backgrounds for the
+   row and an opaque native face behind :checked. */
+QPushButton#srcRow:hover, QPushButton#srcRow:checked, QPushButton#srcRow:default { background: transparent; }
 QPushButton#srcRow:disabled { color: @muted@; background: transparent; }
-/* Belt and braces for the rule above: if the promotion ever comes back, the row still looks like a row. */
-QPushButton#srcRow:default { background: transparent; color: @text@; }
-QPushButton#srcRow:default:checked { background: rgba(255,255,255,0.15); font-weight: 600; }
 /* Version step: filters as pills, version lists as panels of hairline rows. */
 QCheckBox#filterPill { spacing: 0; padding: 5px 13px; min-height: 24px; border-radius: 13px; background: rgba(255,255,255,0.06); border: none; color: #B4B4BA; font-size: 12px; }
 QCheckBox#filterPill::indicator { width: 0; height: 0; }

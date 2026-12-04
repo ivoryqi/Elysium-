@@ -48,6 +48,7 @@
 #include "VersionSelectDialog.h"
 #include "ui/dialogs/CustomMessageBox.h"
 
+#include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDir>
@@ -56,6 +57,9 @@
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPainter>
+#include <QPainterPath>
+#include <QPalette>
 #include <QPushButton>
 #include <QStackedLayout>
 #include <QStyle>
@@ -78,6 +82,108 @@
 namespace {
 // Mockup B: four numbered steps down the left rail - Source, Name, Version, Review.
 const int kStepCount = 4;
+}  // namespace
+
+namespace {
+
+/// A source row. It paints itself instead of leaning on the stylesheet: Qt's QSS renderer paints a
+/// button's state backgrounds for it (and the native face behind :checked), so a QSS fill on a row
+/// either vanished or came out as an opaque slab. Here the selected row is a neutral translucent
+/// fill with a hairline, drawn over the panel, which reads at a glance without borrowing the
+/// primary action's white fill.
+class SourceRowButton : public QPushButton {
+   public:
+    SourceRowButton(const QIcon& icon, const QString& text, QWidget* parent) : QPushButton(icon, text, parent)
+    {
+        setIconSize(QSize(18, 18));
+    }
+
+   protected:
+    void enterEvent(QEnterEvent* ev) override
+    {
+        QPushButton::enterEvent(ev);
+        update();
+    }
+    void leaveEvent(QEvent* ev) override
+    {
+        QPushButton::leaveEvent(ev);
+        update();
+    }
+    void checkStateSet() override
+    {
+        QPushButton::checkStateSet();
+        update();
+    }
+
+    void paintEvent(QPaintEvent*) override
+    {
+        // The sheet's own palette Window is not the theme's: ask the application palette, or a dark
+        // theme row would pick the light-theme wash and come out darker than the panel.
+        const bool dark = QApplication::palette().color(QPalette::Window).lightnessF() < 0.5;
+        const bool checked = isChecked();
+        const bool hot = underMouse() && !checked && isEnabled();
+        // The rows are flush inside one panel, so only the panel's own top and bottom rows round.
+        const qreal outer = 13.0;
+        const qreal tl = property("first").toBool() ? outer : 0.0;
+        const qreal bl = property("last").toBool() ? outer : 0.0;
+
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing, true);
+
+        if (checked || hot) {
+            const QRectF r = QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5);
+            QPainterPath path;
+            path.moveTo(r.left() + tl, r.top());
+            path.lineTo(r.right() - tl, r.top());
+            if (tl > 0)
+                path.quadTo(QPointF(r.right(), r.top()), QPointF(r.right(), r.top() + tl));
+            path.lineTo(r.right(), r.bottom() - bl);
+            if (bl > 0)
+                path.quadTo(QPointF(r.right(), r.bottom()), QPointF(r.right() - bl, r.bottom()));
+            path.lineTo(r.left() + bl, r.bottom());
+            if (bl > 0)
+                path.quadTo(QPointF(r.left(), r.bottom()), QPointF(r.left(), r.bottom() - bl));
+            path.lineTo(r.left(), r.top() + tl);
+            if (tl > 0)
+                path.quadTo(QPointF(r.left(), r.top()), QPointF(r.left() + tl, r.top()));
+
+            if (checked) {
+                p.setPen(QPen(dark ? QColor(255, 255, 255, 78) : QColor(0, 0, 0, 56), 1));
+                p.setBrush(dark ? QColor(255, 255, 255, 40) : QColor(0, 0, 0, 22));
+            } else {
+                p.setPen(Qt::NoPen);
+                p.setBrush(dark ? QColor(255, 255, 255, 14) : QColor(0, 0, 0, 8));
+            }
+            p.drawPath(path);
+        }
+
+        // hairline between rows, the way a Settings section splits its rows
+        if (!property("first").toBool()) {
+            p.setPen(QPen(dark ? QColor(255, 255, 255, 18) : QColor(0, 0, 0, 20), 1));
+            p.drawLine(QPointF(0.5, 0.5), QPointF(width() - 0.5, 0.5));
+        }
+
+        // icon + label, centred as one group
+        QFont f = font();
+        f.setWeight(checked ? QFont::DemiBold : QFont::Normal);
+        p.setFont(f);
+        const QFontMetrics fm(f);
+        const int gap = icon().isNull() ? 0 : 10;
+        const int iw = icon().isNull() ? 0 : iconSize().width();
+        const int tw = fm.horizontalAdvance(text());
+        int x = (width() - (iw + gap + tw)) / 2;
+        const int cy = height() / 2;
+        if (iw > 0) {
+            const QRect ir(x, cy - iconSize().height() / 2, iw, iconSize().height());
+            icon().paint(&p, ir, Qt::AlignCenter, isEnabled() ? QIcon::Normal : QIcon::Disabled);
+            x += iw + gap;
+        }
+        const QColor ink = !isEnabled() ? palette().color(QPalette::PlaceholderText) : palette().color(QPalette::WindowText);
+        p.setPen(ink);
+        p.drawText(QRect(x, 0, tw + 2, height()), Qt::AlignLeft | Qt::AlignVCenter, text());
+    }
+};
+
 }  // namespace
 
 NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
@@ -243,7 +349,7 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
             visiblePages.append(page);
     for (int i = 0; i < visiblePages.size(); ++i) {
         auto* page = visiblePages.at(i);
-        auto* button = new QPushButton(page->icon(), page->displayName(), sourcePanel);
+        auto* button = new SourceRowButton(page->icon(), page->displayName(), sourcePanel);
         button->setObjectName("srcRow");
         // Qt promotes a focused push button to the dialog's default button, and the primary fill
         // follows :default, so a source row went opaque white the moment it was clicked. A row is

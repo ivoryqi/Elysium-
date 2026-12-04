@@ -6,8 +6,13 @@
   CustomPage, PageDialog and AppearanceWidget) now call setAutoDefault(false), the pattern the
   rest of the codebase already uses for buttons that are not a dialog's default action. Enter
   still goes to Next. QSS :default rules for #srcRow and #segBtn stay as a backstop.
-- The selected source row is a neutral translucent fill (0.15 white, label at 600 weight), so
-  selection reads clearly without the old white bar.
+- The source rows now paint themselves (SourceRowButton). A QSS fill on these rows was not
+  reliable: the sheet renderer painted the state backgrounds for the row, and :checked came back
+  as an opaque slab, so selection either vanished or shouted. The row draws its own hover wash,
+  its selected fill (neutral translucent white plus a hairline) and the row separators, and sets
+  the label to DemiBold when selected, so the choice reads at a glance without the primary white.
+  It asks the application palette for dark/light: the sheet's own palette Window is not the
+  theme's, which first made the dark theme pick the light-theme wash.
 
 ## Keyboard-only focus rings; wizard Page Up/Down fix
 - Focus rings no longer appear after a mouse click. Every painted ring (EdgeFilter edge
