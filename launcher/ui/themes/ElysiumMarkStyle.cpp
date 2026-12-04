@@ -76,15 +76,20 @@ void ElysiumMarkStyle::drawPrimitive(PrimitiveElement element, const QStyleOptio
     const QColor onAccent = pal.color(QPalette::HighlightedText);
     // Off is a plain 14% white fill with no border; on is a solid accent block. The reference has
     // no outline at rest, and a hairline on a 16px box reads as a heavier control than it is.
-    const QColor off = dark_ ? QColor(255, 255, 255, 36) : QColor(0, 0, 0, 26);
+    // At rest the box needs a visible hairline: without one it reads as a disabled slot rather than a
+    // control someone is meant to press. The fill stays faint so the border, not the fill, carries the
+    // shape, and the checked state keeps its solid accent block with the drawn tick.
+    const QColor off = dark_ ? QColor(255, 255, 255, 26) : QColor(0, 0, 0, 18);
+    const QColor offEdge = dark_ ? QColor(255, 255, 255, 92) : QColor(0, 0, 0, 80);
     const QColor edge = enabled ? QColor(0, 0, 0, 0) : off;
 
     const QRectF box = QRectF(option->rect).adjusted(0.5, 0.5, -0.5, -0.5);
 
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing, true);
-    painter->setPen(Qt::NoPen);
-    painter->setBrush((on || partial) && enabled ? accent : off);
+    const bool filled = (on || partial) && enabled;
+    painter->setPen(filled ? QPen(Qt::NoPen) : QPen(enabled ? offEdge : off, 1));
+    painter->setBrush(filled ? accent : off);
 
     if (radio) {
         painter->drawEllipse(box);

@@ -183,6 +183,10 @@ void CustomPage::restyleForWizard()
             view->style()->polish(view);
         }
         EdgeFilter::apply(vsw->searchField(), 10, QColor(255, 255, 255, 54));
+        // Two identical unlabelled "Search" fields sit between two lists; the placeholder is the only
+        // thing on screen that says which list each one filters.
+        vsw->searchField()->setPlaceholderText(vsw == m_ui->versionList ? tr("Search versions")
+                                                                       : tr("Search mod loader versions"));
     }
     for (auto* cb : filters)
         EdgeFilter::apply(cb, 13, QColor(255, 255, 255, 26));
@@ -238,6 +242,9 @@ void CustomPage::filterChanged()
 
 void CustomPage::loaderFilterChanged()
 {
+    // With no loader selected there is no list to search, so the field goes away instead of sitting
+    // there dead next to an empty-state message.
+    m_ui->loaderVersionList->searchField()->setVisible(m_selectedVersion && !m_ui->noneFilter->isChecked());
     QString minecraftVersion;
     if (m_selectedVersion) {
         minecraftVersion = m_selectedVersion->descriptor();
