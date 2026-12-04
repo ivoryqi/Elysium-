@@ -27,7 +27,7 @@ class AnimatedHero : public QFrame {
     QSize m_blurSize;
     QString m_blurKey;
     QVariantAnimation m_phase;
-    QElapsedTimer m_frameClock;
+    int m_paintedStep = -1;  // the drift step the backdrop was last repainted at
     bool m_motion = true;
     bool m_squareLeft = false;
     bool m_bare = false;

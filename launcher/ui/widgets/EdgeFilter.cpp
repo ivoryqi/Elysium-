@@ -170,6 +170,20 @@ void EdgeFilter::apply(QWidget* w, qreal radius, const QColor& edge)
     w->installEventFilter(autoFilter());
     if (!w->findChild<QWidget*>("elysiumEdgeOverlay", Qt::FindDirectChildrenOnly))
         new EdgeOverlay(w);
+    // The stroke follows the button's checked state, so repaint it when that state changes. It used
+    // to be driven from the host's own paint event, and that closed a loop: the overlay is a
+    // translucent child, so repainting it repaints the host behind it, whose paint repainted the
+    // overlay again. That loop ran at the event loop's maximum rate - about 960 window repaints a
+    // second with the launcher sitting still.
+    if (auto* b = qobject_cast<QAbstractButton*>(w)) {
+        QObject::connect(
+            b, &QAbstractButton::toggled, b,
+            [w] {
+                if (auto* o = w->findChild<QWidget*>("elysiumEdgeOverlay", Qt::FindDirectChildrenOnly))
+                    o->update();
+            },
+            Qt::UniqueConnection);
+    }
 }
 
 namespace {
@@ -306,7 +320,5 @@ bool EdgeFilter::eventFilter(QObject* obj, QEvent* ev)
         default:
             break;
     }
-    if (auto* b = qobject_cast<QAbstractButton*>(w); b && overlay && ev->type() == QEvent::Paint)
-        overlay->update();  // checked state flips during the host's own repaint cycle
     return false;
 }

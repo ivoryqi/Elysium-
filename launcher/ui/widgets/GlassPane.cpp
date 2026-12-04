@@ -19,6 +19,9 @@
 #include <QPainterPath>
 #include "AnimatedHero.h"
 
+#include <QElapsedTimer>
+#include <cstdio>
+
 GlassPane::GlassPane(QWidget* parent, int radius, bool frost) : QWidget(parent), m_radius(radius), m_frost(frost)
 {
     setAttribute(Qt::WA_NoSystemBackground, false);
@@ -27,6 +30,10 @@ GlassPane::GlassPane(QWidget* parent, int radius, bool frost) : QWidget(parent),
 
 void GlassPane::paintEvent(QPaintEvent*)
 {
+    static const bool perf = qEnvironmentVariableIsSet("ELYSIUM_PERF");
+    QElapsedTimer perfT;
+    if (perf)
+        perfT.start();
     if (property("flat").toBool())
         return;  // a transparent holder: the panes inside carry the glass, so there is one frame, not two
     const QPalette pal = QApplication::palette();
@@ -154,4 +161,10 @@ void GlassPane::paintEvent(QPaintEvent*)
     p.setPen(QPen(dark ? QColor(255, 255, 255, 38) : QColor(0, 0, 0, 18), 1));
     p.setBrush(Qt::NoBrush);
     p.drawPath(path);
+
+    if (perf) {
+        const double ms = perfT.nsecsElapsed() / 1e6;
+        if (ms >= 0.5)
+            fprintf(stderr, "PERF GlassPane %dx%d %.2f ms\n", width(), height(), ms);
+    }
 }

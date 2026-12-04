@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 #include "AnimatedHero.h"
+
+#include <cstdio>
 #include "ui/themes/ElysiumTokens.h"
 #include "ui/themes/ElysiumTheme.h"
 
@@ -23,19 +25,23 @@ AnimatedHero::AnimatedHero(QWidget* parent) : QFrame(parent)
     m_phase.setDuration(30000);
     m_phase.setLoopCount(-1);
     m_phase.setEasingCurve(QEasingCurve::Linear);
-    // The drift takes 30 s to go round, so it does not need 60 repaints a second. Each repaint of this
-    // widget re-composites the whole translucent window (and, on a blurring compositor, the blur behind
-    // it), which is what kept the launcher busy while nothing was happening. Repaint at about 12 fps, and
-    // not at all while the window is in the background or the user has asked for reduced motion.
+    // The drift takes 30 s to go round and the backdrop only changes when the drift crosses one of its
+    // 32 steps, so the widget repaints about once a second - not on every animation tick. Each repaint
+    // re-composites the whole translucent window (and, on a blurring compositor, the blur behind it),
+    // which is what kept the launcher busy while nothing was happening. It stays quiet while the window
+    // is in the background or the user has asked for reduced motion.
     connect(&m_phase, &QVariantAnimation::valueChanged, this, [this] {
         if (QApplication::instance()->property("elysiumReduceMotion").toBool())
             return;
         QWidget* w = window();
         if (!w || !w->isActiveWindow())
             return;
-        if (m_frameClock.isValid() && m_frameClock.elapsed() < 80)
+        // The backdrop is quantised to 32 drift steps, so a repaint between two steps produces the
+        // exact same pixels. Repaint on the step change, not on the animation's own tick.
+        const int step = int(m_phase.currentValue().toDouble() * 32);
+        if (step == m_paintedStep)
             return;
-        m_frameClock.restart();
+        m_paintedStep = step;
         update();
     });
     for (const char* key : { "BackdropKind", "BackdropOpacity", "BackdropBlur", "BackdropImage", "GlassBlur", "PanelOpacity", "WindowOpacity" })
@@ -181,6 +187,10 @@ QImage AnimatedHero::blurredBackdrop()
                             .arg(ElysiumTheme::blurStrength());
     if (key == m_blurKey && m_blurSize == size() && !m_blurCache.isNull())
         return m_blurCache;
+    static const bool perf = qEnvironmentVariableIsSet("ELYSIUM_PERF");
+    QElapsedTimer perfT;
+    if (perf)
+        perfT.start();
 
     const double f = Tokens::blurFactor(ElysiumTheme::blurStrength());
     QImage small(qMax(1, int(width() / f)), qMax(1, int(height() / f)), QImage::Format_ARGB32_Premultiplied);
@@ -200,5 +210,7 @@ QImage AnimatedHero::blurredBackdrop()
     grain(m_blurCache);
     m_blurSize = size();
     m_blurKey = key;
+    if (perf)
+        fprintf(stderr, "PERF hero blur build %dx%d %.1f ms\n", width(), height(), perfT.nsecsElapsed() / 1e6);
     return m_blurCache;
 }

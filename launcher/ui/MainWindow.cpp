@@ -1891,13 +1891,21 @@ void MainWindow::paintEvent(QPaintEvent* event)
         QElapsedTimer& t;
         int& n;
         const QRegion& r;
+        MainWindow* w;
         ~PerfLog()
         {
-            if (on)
-                fprintf(stderr, "PERF MainWindow paint #%d %.2f ms rect=%dx%d\n", ++n, t.nsecsElapsed() / 1e6, r.boundingRect().width(),
-                        r.boundingRect().height());
+            if (on) {
+                const QRect br = r.boundingRect();
+                // Which child sits under the repainted patch: the size alone does not say what is busy.
+                const QWidget* hit = w->childAt(br.center());
+                QString who = hit ? hit->metaObject()->className() : QString("-");
+                for (const QWidget* p2 = hit; p2 && p2 != w; p2 = p2->parentWidget())
+                    who += "|" + QString(p2->metaObject()->className()) + (p2->objectName().isEmpty() ? QString() : "#" + p2->objectName());
+                fprintf(stderr, "PERF MainWindow paint #%d %.2f ms rect=%d,%d %dx%d child=%s\n", ++n, t.nsecsElapsed() / 1e6, br.x(), br.y(),
+                        br.width(), br.height(), qPrintable(who));
+            }
         }
-    } perfLog{perf, perfT, count, event->region()};
+    } perfLog{perf, perfT, count, event->region(), this};
     QMainWindow::paintEvent(event);
     // A translucent top level window has no system background, and once Qt marks the window
     // translucent the style sheet's QMainWindow background is not painted at all: the page came out
