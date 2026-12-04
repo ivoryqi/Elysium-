@@ -149,11 +149,14 @@ class SwitchStyle : public QProxyStyle {
             p->drawRoundedRect(ringRect, ringRect.height() / 2.0, ringRect.height() / 2.0);
         }
         p->setPen(Qt::NoPen);
-        p->setBrush(mixc(QColor(255, 255, 255, 46), QColor(230, 230, 234, 235)));
+        // macOS keeps the knob white in both states and lets the track carry the state, so the knob
+        // reads as one object that moved. A knob that turns dark reads as a hole in a bright pill.
+        // With a white knob the on track has to be a mid grey, or the knob vanishes into it.
+        p->setBrush(mixc(QColor(255, 255, 255, 46), QColor(126, 128, 134, 240)));
         p->drawRoundedRect(r, r.height() / 2, r.height() / 2);
         const qreal d = r.height() - 4;
         const qreal x = r.left() + 2 + (r.width() - d - 4) * pos;
-        p->setBrush(mixc(QColor(255, 255, 255), QColor(23, 24, 26)));
+        p->setBrush(QColor(255, 255, 255));
         p->drawEllipse(QRectF(x, r.top() + 2, d, d));
         p->restore();
     }

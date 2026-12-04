@@ -195,8 +195,12 @@ void AccountListPage::listChanged()
 
 void AccountListPage::syncAccountToolbar()
 {
+    // Ask the view, not the account store: the store can hold an entry the page does not list, and
+    // then the row of actions shows under a page that is drawing its empty state.
+    auto* model = ui->listView ? ui->listView->model() : nullptr;
+    const bool hasRows = model && model->rowCount() > 0;
     if (auto* row = ui->centralwidget->findChild<QWidget*>(QStringLiteral("accountsToolbar")))
-        row->setVisible(m_accounts && m_accounts->count() > 0);
+        row->setVisible(hasRows);
 }
 
 void AccountListPage::on_actionAddMicrosoft_triggered()
