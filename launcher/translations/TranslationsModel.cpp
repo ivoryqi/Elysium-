@@ -92,15 +92,26 @@ struct Language {
             result = u8"Özbekça";
         } else if (key == "zh_Hant_HK") {
             result = u8"繁體中文 (香港)";
+        } else if (key == "azb") {
+            result = u8"Azərbaycanca (South)";  // South Azerbaijani: Qt has no locale for azb
         } else if (key == "nan") {
             result = u8"閩南語";  // Using traditional Chinese script. Not sure if we should use simplified instead?
         } else {
             result = locale.nativeLanguageName();
         }
 
-        if (result.isEmpty()) {
-            result = key;
+        if (result.isEmpty() && locale.language() != QLocale::C) {
+            result = QLocale::languageToString(locale.language());
         }
+        if (result.isEmpty()) {
+            // A few keys in the translation index are not locales Qt can name, so fall back to the
+            // key itself rather than leaving the row blank.
+            result = key;
+            result.replace('_', ' ');
+        }
+        // Language names that Qt returns in lowercase still read as names once capitalised.
+        if (!result.isEmpty())
+            result[0] = result.at(0).toUpper();
         return result;
     }
 

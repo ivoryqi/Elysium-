@@ -1,6 +1,8 @@
 #include "LanguageSelectionWidget.h"
 
 #include <QCheckBox>
+#include <QHash>
+#include <QTimer>
 #include <QHeaderView>
 #include <QLabel>
 #include <QTreeView>
@@ -55,9 +57,36 @@ LanguageSelectionWidget::LanguageSelectionWidget(QWidget* parent)
     m_languageView->header()->setSectionResizeMode(0, QHeaderView::Stretch);
     connect(m_languageView->selectionModel(), &QItemSelectionModel::currentRowChanged, this, &LanguageSelectionWidget::languageRowChanged);
     m_verticalLayout->setContentsMargins(0, 0, 0, 0);
+    m_verticalLayout->setSpacing(12);
 
     auto languageSetting = APPLICATION->settings()->getSetting("Language");
     connect(languageSetting.get(), &Setting::SettingChanged, this, &LanguageSelectionWidget::languageSettingChanged);
+}
+
+void LanguageSelectionWidget::showEvent(QShowEvent* event)
+{
+    QWidget::showEvent(event);
+    // Let the layout settle first: the row height is only known once the view has a font and a style.
+    QTimer::singleShot(0, this, &LanguageSelectionWidget::snapListToWholeRows);
+}
+
+void LanguageSelectionWidget::snapListToWholeRows()
+{
+    if (!m_languageView->model() || m_languageView->model()->rowCount() == 0)
+        return;
+    const int rowHeight = m_languageView->sizeHintForRow(0);
+    if (rowHeight <= 0)
+        return;
+    const int headerHeight = m_languageView->header()->height();
+    const int available = m_languageView->viewport()->height();
+    if (available < rowHeight)
+        return;
+    // A list box that ends part-way through a row cuts the glyphs off that row. Shrink the box to
+    // the last whole row so every visible row is complete; the page's own scroll takes the rest.
+    const int wholeRows = (available / rowHeight) * rowHeight;
+    if (wholeRows >= available)
+        return;
+    m_languageView->setFixedHeight(headerHeight + wholeRows);
 }
 
 QString LanguageSelectionWidget::getSelectedLanguageKey() const

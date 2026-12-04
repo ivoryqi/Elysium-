@@ -32,11 +32,16 @@ class LanguageSelectionWidget : public QWidget {
     QString getSelectedLanguageKey() const;
     void retranslate();
 
+   protected:
+    void showEvent(QShowEvent* event) override;
+
    protected slots:
     void languageRowChanged(const QModelIndex& current, const QModelIndex& previous);
     void languageSettingChanged(const Setting& /*unused*/, const QVariant& /*unused*/);
 
    private:
+    void snapListToWholeRows();
+
     QVBoxLayout* m_verticalLayout = nullptr;
     QTreeView* m_languageView = nullptr;
     QLabel* m_helpUsLabel = nullptr;
