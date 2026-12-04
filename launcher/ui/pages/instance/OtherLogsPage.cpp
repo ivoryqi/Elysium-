@@ -60,6 +60,10 @@ OtherLogsPage::OtherLogsPage(QString id, QString displayName, QString helpPage, 
     , m_logSearchPaths(instance ? instance->getLogFileSearchPaths() : QStringList{ "logs" })
 {
     ui->setupUi(this);
+    // Elysium: the upstream separator draws a bright line in the dark theme; make it a hairline.
+    ui->line->setFrameShape(QFrame::NoFrame);
+    ui->line->setFixedWidth(1);
+    ui->line->setObjectName(QStringLiteral("hairline"));
 
     m_proxy = new LogFormatProxyModel(this);
     if (m_instance) {

@@ -9,7 +9,10 @@
  */
 #include "ElysiumMarkStyle.h"
 
+#include <QApplication>
+#include <QIcon>
 #include <QPainter>
+#include <QPixmap>
 #include <QPainterPath>
 #include <QStyleOption>
 #include <QStyleOptionMenuItem>
@@ -260,4 +263,25 @@ QSize ElysiumMarkStyle::sizeFromContents(ContentsType type, const QStyleOption* 
         out.setHeight(qMax(out.height(), textHeight + 6));
     }
     return out;
+}
+
+// The stock command-link arrow is a green round pixmap. Draw a quiet chevron in the app's own text
+// color instead, so the row stays greyscale in both themes.
+QIcon ElysiumMarkStyle::standardIcon(StandardPixmap sp, const QStyleOption* option, const QWidget* widget) const
+{
+    if (sp != SP_CommandLink)
+        return QProxyStyle::standardIcon(sp, option, widget);
+    const qreal dpr = 2.0;
+    QPixmap pm(QSize(20, 20) * dpr);
+    pm.setDevicePixelRatio(dpr);
+    pm.fill(Qt::transparent);
+    QPainter pt(&pm);
+    pt.setRenderHint(QPainter::Antialiasing, true);
+    QColor c = QApplication::palette().color(QPalette::WindowText);
+    c.setAlphaF(0.85);
+    pt.setPen(QPen(c, 1.8, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+    pt.drawLine(QPointF(7.5, 5.5), QPointF(12.5, 10));
+    pt.drawLine(QPointF(12.5, 10), QPointF(7.5, 14.5));
+    pt.end();
+    return QIcon(pm);
 }
