@@ -350,12 +350,13 @@ void WorldListPage::useInspectorLayout()
             row->addStretch(1);
         dl->addLayout(row);
     };
-    // Delete is destructive: it sits last, pushed to the right of its row by the stretch.
-    mkRow({ { tr("Play"), m_ui->actionJoin }, { tr("Rename"), m_ui->actionRename }, { tr("Copy"), m_ui->actionCopy }, { tr("Delete"), m_ui->actionRemove } }, 3);
-    dl->addSpacing(8);
-    mkRow({ { tr("Data packs"), m_ui->actionData_Packs }, { tr("Tools"), m_ui->actionWorldTools }, { tr("Copy seed"), m_ui->actionCopy_Seed },
-            { tr("Reset icon"), m_ui->actionReset_Icon } },
+    // Two balanced rows rather than one sparse row and one crowded one: what you do with a world,
+    // then what you do to its files, with the destructive actions last on the bottom row.
+    mkRow({ { tr("Play"), m_ui->actionJoin }, { tr("Rename"), m_ui->actionRename }, { tr("Copy"), m_ui->actionCopy },
+            { tr("Data packs"), m_ui->actionData_Packs }, { tr("Tools"), m_ui->actionWorldTools } },
           -1);
+    dl->addSpacing(8);
+    mkRow({ { tr("Copy seed"), m_ui->actionCopy_Seed }, { tr("Reset icon"), m_ui->actionReset_Icon }, { tr("Delete"), m_ui->actionRemove } }, 2);
     hl->addWidget(detail, 1);
 
     if (auto* gl = qobject_cast<QHBoxLayout*>(host->layout())) {
