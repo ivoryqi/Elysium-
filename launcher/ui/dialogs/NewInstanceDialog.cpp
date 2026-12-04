@@ -150,24 +150,24 @@ class SourceRowButton : public QPushButton {
             p.drawLine(QPointF(0.5, 0.5), QPointF(width() - 0.5, 0.5));
         }
 
-        // icon + label, centred as one group
+        // Icon and label are left-aligned in one fixed icon column. A picker is scanned straight
+        // down, so a centred group (which zigzags with the label's width) is the one thing it
+        // cannot be. The inset matches the row's 16px padding.
         QFont f = font();
         f.setWeight(checked ? QFont::DemiBold : QFont::Normal);
         p.setFont(f);
-        const QFontMetrics fm(f);
-        const int gap = icon().isNull() ? 0 : 10;
+        const qreal gap = 10.0;
         const int iw = icon().isNull() ? 0 : iconSize().width();
-        const int tw = fm.horizontalAdvance(text());
-        int x = (width() - (iw + gap + tw)) / 2;
         const int cy = height() / 2;
+        qreal x = 16.0;
         if (iw > 0) {
-            const QRect ir(x, cy - iconSize().height() / 2, iw, iconSize().height());
+            const QRect ir(int(x), cy - iconSize().height() / 2, iw, iconSize().height());
             icon().paint(&p, ir, Qt::AlignCenter, isEnabled() ? QIcon::Normal : QIcon::Disabled);
             x += iw + gap;
         }
         const QColor ink = !isEnabled() ? palette().color(QPalette::PlaceholderText) : palette().color(QPalette::WindowText);
         p.setPen(ink);
-        p.drawText(QRect(x, 0, tw + 2, height()), Qt::AlignLeft | Qt::AlignVCenter, text());
+        p.drawText(QRectF(x, 0, width() - x - 16.0, height()), Qt::AlignLeft | Qt::AlignVCenter, text());
     }
 };
 

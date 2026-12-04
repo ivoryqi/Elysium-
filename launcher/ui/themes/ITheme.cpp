@@ -91,9 +91,12 @@ class KbFocusFilter : public QObject {
    public:
     using QObject::QObject;
 
+    // Anything but a pointer or window activation counts as keyboard. Vern drives the launcher with
+    // arrows plus Enter, and Qt reports arrow moves inside a widget group as Tab or Other, so an
+    // allow-list of Tab/Backtab/Shortcut would leave the ring off on the path he actually uses.
     static bool keyboardReason(Qt::FocusReason r)
     {
-        return r == Qt::TabFocusReason || r == Qt::BacktabFocusReason || r == Qt::ShortcutFocusReason;
+        return r != Qt::MouseFocusReason && r != Qt::PopupFocusReason && r != Qt::ActiveWindowFocusReason && r != Qt::NoFocusReason;
     }
 
    protected:
