@@ -17,6 +17,7 @@
  *
  *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
  */
+#include "ui/widgets/InkQss.h"
 #include "EdgeFilter.h"
 
 #include <QAbstractButton>
@@ -212,7 +213,7 @@ void autoAttach(QWidget* w)
     if (w->property("elysiumRadius").isValid())
         return;  // hand-placed edge wins
     const QString name = w->objectName();
-    const bool dark = w->palette().color(QPalette::Window).lightnessF() < 0.5;
+    const bool dark = uiIsDark(w);  // app palette: a widget inside a dialog can carry a transparent-black one
     const QColor field = dark ? QColor(255, 255, 255, 54) : QColor(0, 0, 0, 48);
     const QColor glass = dark ? QColor(255, 255, 255, 40) : QColor(255, 255, 255, 230);
     const QColor frost = dark ? QColor(255, 255, 255, 46) : QColor(255, 255, 255, 235);
@@ -242,7 +243,7 @@ void autoAttach(QWidget* w)
             EdgeFilter::apply(w, 16, glass);
             return;
         }
-        EdgeFilter::apply(w, 10, glass);
+        EdgeFilter::apply(w, 10, dark ? glass : QColor(0, 0, 0, 34));  // white glass vanishes on a white sheet
         return;
     }
     if (name == "dropCard") {
