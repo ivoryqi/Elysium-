@@ -855,14 +855,14 @@ QWidget#settingsRow { background: transparent; border-top: 1px solid @rowDiv@; }
 QWidget#settingsRow[first="true"] { border-top: 0; }
 QLabel#rowLabel { font-size: 13px; color: @text@; }
 QLabel#rowSub { font-size: 11px; color: @muted@; }
-QLabel#rowValue { font-family: "JetBrains Mono", "Azeret Mono", monospace; font-size: 11px; color: @muted@; }
+QLabel#rowValue { font-family: "Azeret Mono", monospace; font-size: 11px; color: @muted@; }
 QPushButton#rowButton { background: @pillBg@; color: @text@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 14px; font-size: 12px; min-height: 24px; }
 QPushButton#rowButton:hover { background: @pillHover@; }
 QWidget#settingsPanel QComboBox { min-height: 24px; font-size: 12px; }
 QPushButton#accentChip { border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); }
 QPushButton#accentChip[active="true"] { border: 2px solid rgba(255,255,255,0.85); }
 QWidget#segmented { background: @segTrack@; border-radius: 8px; padding: 2px; }
-QWidget#segIndicator { background: @segThumb@; border-radius: 6px; }
+QWidget#segIndicator { background: @segThumb@; border: 1px solid @segThumbEdge@; border-radius: 6px; }
 QWidget#sideIndicator { background: @sideSel@; border-radius: 7px; }
 QPushButton#segBtn { background: transparent; border: 0; border-radius: 6px; padding: 4px 12px; font-size: 12px; color: @segInk@; }
 QPushButton#segBtn:checked { background: transparent; color: @segInkOn@; font-weight: 500; }  /* the SlideIndicator paints the fill */
@@ -1145,6 +1145,7 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
     subs("panelEdge", p.dark ? QStringLiteral("rgba(255,255,255,0.07)") : QStringLiteral("rgba(0,0,0,0.09)"));
     subs("segTrack", p.dark ? QStringLiteral("#262626") : QStringLiteral("rgba(0,0,0,0.07)"));
     subs("segThumb", p.dark ? QStringLiteral("#3A3A39") : QStringLiteral("#FFFFFF"));
+    subs("segThumbEdge", p.dark ? QStringLiteral("transparent") : QStringLiteral("rgba(0,0,0,0.12)"));
     subs("segInk", p.dark ? QStringLiteral("#B4B4BA") : QStringLiteral("#5C5C62"));
     subs("segInkOn", p.dark ? QStringLiteral("#EDEDEF") : QStringLiteral("#111113"));
     subs("rowDiv", p.dark ? QStringLiteral("rgba(255,255,255,0.055)") : QStringLiteral("rgba(0,0,0,0.06)"));

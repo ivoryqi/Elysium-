@@ -18,6 +18,8 @@
  *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
  */
 #include "SlideIndicator.h"
+#include "InkQss.h"
+#include <QGraphicsDropShadowEffect>
 
 #include "ui/themes/ElysiumMotion.h"
 
@@ -46,6 +48,14 @@ void SlideIndicator::attach(QWidget* container, const char* buttonName, const QS
         return;
     auto* ind = new SlideIndicator(container, buttonName, durationMs);
     ind->setObjectName(indicatorName);
+    if (indicatorName == QLatin1String("segIndicator") && !uiIsDark(container)) {
+        // On a light card the white thumb is the card colour: a soft shadow lifts it off the track.
+        auto* sh = new QGraphicsDropShadowEffect(ind);
+        sh->setBlurRadius(6);
+        sh->setOffset(0, 1);
+        sh->setColor(QColor(0, 0, 0, 60));
+        ind->setGraphicsEffect(sh);
+    }
     ind->lower();  // the pill paints behind the buttons; their own fill is transparent
     QTimer::singleShot(0, ind, [ind] { ind->snap(false); });  // settle once the layout has run
 }
