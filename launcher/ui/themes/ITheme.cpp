@@ -34,10 +34,16 @@
  *      limitations under the License.
  */
 #include "ITheme.h"
+#include <QAbstractSpinBox>
+#include <QComboBox>
 #include <QDir>
 #include <QFocusEvent>
 #include <QEvent>
 #include <QFontMetrics>
+#include <QLineEdit>
+#include <QPainter>
+#include <QPlainTextEdit>
+#include <QTextEdit>
 #include <QPushButton>
 #include <QStyleFactory>
 #include "Application.h"
@@ -87,9 +93,65 @@ class PillFitFilter : public QObject {
 // shortcut, never after a mouse click. The filter tags each widget with a dynamic
 // "kbFocus" property that QSS attribute selectors and painted rings (EdgeFilter,
 // SwitchStyle) read; unpolish/polish re-evaluates the attribute selectors on change.
+/// Inputs inherit border: none from the theme, and a stylesheet border suppresses Qt's own focus
+/// rect, so a focused field looked exactly like an unfocused one. Rather than a rule per object
+/// name, one overlay child draws the ring for every input class: the field keeps its shape and the
+/// ring is the same hairline everywhere.
+class InputFocusRing : public QWidget {
+   public:
+    explicit InputFocusRing(QWidget* target) : QWidget(target)
+    {
+        setAttribute(Qt::WA_TransparentForMouseEvents, true);
+        setAttribute(Qt::WA_NoSystemBackground, true);
+        setAttribute(Qt::WA_TranslucentBackground, true);
+        setFocusPolicy(Qt::NoFocus);
+        setObjectName("elysiumFocusRing");
+        hide();
+    }
+
+   protected:
+    void paintEvent(QPaintEvent*) override
+    {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing, true);
+        const bool dark = QApplication::palette().color(QPalette::Window).lightnessF() < 0.5;
+        p.setPen(QPen(dark ? QColor(255, 255, 255, 150) : QColor(0, 0, 0, 110), 1));
+        p.setBrush(Qt::NoBrush);
+        // Short fields are pills, taller ones are the big rounded fields.
+        const qreal r = height() <= 34 ? (height() - 1.0) / 2.0 : 10.0;
+        p.drawRoundedRect(QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5), r, r);
+    }
+};
+
 class KbFocusFilter : public QObject {
    public:
     using QObject::QObject;
+
+    /// The input classes that carry no focus indication of their own.
+    static bool isInput(QObject* o)
+    {
+        return qobject_cast<QLineEdit*>(o) || qobject_cast<QAbstractSpinBox*>(o) || qobject_cast<QComboBox*>(o) ||
+               qobject_cast<QPlainTextEdit*>(o) || qobject_cast<QTextEdit*>(o);
+    }
+
+    static void syncRing(QWidget* w, bool on)
+    {
+        if (!w || !isInput(w))
+            return;
+        auto* ring = w->findChild<QWidget*>("elysiumFocusRing", Qt::FindDirectChildrenOnly);
+        if (!on) {
+            if (ring)
+                ring->hide();
+            return;
+        }
+        if (!ring) {
+            ring = new InputFocusRing(w);
+            ring->setGeometry(w->rect());
+        }
+        ring->setGeometry(w->rect());
+        ring->raise();
+        ring->show();
+    }
 
     // Anything but a pointer or window activation counts as keyboard. Vern drives the launcher with
     // arrows plus Enter, and Qt reports arrow moves inside a widget group as Tab or Other, so an
@@ -107,7 +169,12 @@ class KbFocusFilter : public QObject {
             kb = keyboardReason(static_cast<QFocusEvent*>(event)->reason());
         else if (event->type() == QEvent::FocusOut)
             kb = false;
-        else
+        else if (event->type() == QEvent::Resize) {
+            if (auto* rw = qobject_cast<QWidget*>(watched))
+                if (auto* ring = rw->findChild<QWidget*>("elysiumFocusRing", Qt::FindDirectChildrenOnly))
+                    ring->setGeometry(rw->rect());
+            return false;
+        } else
             return false;
         auto* w = qobject_cast<QWidget*>(watched);
         if (!w)
@@ -117,6 +184,7 @@ class KbFocusFilter : public QObject {
             w->style()->unpolish(w);
             w->style()->polish(w);
         }
+        syncRing(w, kb);
         return false;
     }
 };
