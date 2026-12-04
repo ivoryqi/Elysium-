@@ -63,6 +63,7 @@
 #include <QRadioButton>
 #include <QButtonGroup>
 #include <QMap>
+#include <QGraphicsOpacityEffect>
 #include <QPointer>
 #include <QEvent>
 namespace {
@@ -133,75 +134,56 @@ class BottomFade : public QWidget {
     QAbstractScrollArea* m_area = nullptr;
 };
 
-// The sheet's scroll bar as an overlay: a slim thumb that shows while the sheet moves and fades
-// a moment after it stops, so no permanent gutter runs down the middle of the sheet.
-class OverlayBar : public QWidget {
+// The sheet's own scroll bar, thin and translucent, that rests faint and comes up while the sheet
+// moves or the pointer is on it. It stays Qt's bar, so drag, wheel and keys all work.
+class FadingBar : public QObject {
   public:
-    explicit OverlayBar(QAbstractScrollArea* area) : QWidget(area->viewport()), m_area(area)
+    explicit FadingBar(QScrollBar* bar) : QObject(bar), m_bar(bar)
     {
-        setAttribute(Qt::WA_TransparentForMouseEvents);
-        setAttribute(Qt::WA_NoSystemBackground);
-        setAttribute(Qt::WA_TranslucentBackground);
-        area->viewport()->installEventFilter(this);
+        m_fx = new QGraphicsOpacityEffect(bar);
+        m_fx->setOpacity(kRest);
+        bar->setGraphicsEffect(m_fx);
+        bar->installEventFilter(this);
+        m_anim.setDuration(240);
+        m_anim.setEasingCurve(QEasingCurve::OutCubic);
+        connect(&m_anim, &QVariantAnimation::valueChanged, this, [this](const QVariant& v) { m_fx->setOpacity(v.toReal()); });
         m_hold.setSingleShot(true);
         m_hold.setInterval(900);
-        m_fade.setDuration(260);
-        m_fade.setEasingCurve(QEasingCurve::OutCubic);
         connect(&m_hold, &QTimer::timeout, this, [this] {
-            m_fade.stop();
-            m_fade.setStartValue(m_alpha);
-            m_fade.setEndValue(0.0);
-            m_fade.start();
+            if (!m_bar->isSliderDown() && !m_bar->underMouse())
+                to(kRest);
         });
-        connect(&m_fade, &QVariantAnimation::valueChanged, this, [this](const QVariant& v) {
-            m_alpha = v.toReal();
-            update();
-        });
-        connect(area->verticalScrollBar(), &QScrollBar::valueChanged, this, [this] { poke(); });
-        resize(area->viewport()->size());
-        raise();
+        connect(bar, &QScrollBar::valueChanged, this, [this] { up(); });
     }
 
   protected:
-    bool eventFilter(QObject* watched, QEvent* event) override
+    bool eventFilter(QObject*, QEvent* e) override
     {
-        if (watched == m_area->viewport() && event->type() == QEvent::Resize) {
-            resize(m_area->viewport()->size());
-            raise();
-        }
-        return QWidget::eventFilter(watched, event);
-    }
-    void poke()
-    {
-        auto* bar = m_area->verticalScrollBar();
-        if (bar->maximum() <= 0)
-            return;
-        m_fade.stop();
-        m_alpha = 1.0;
-        update();
-        m_hold.start();
-    }
-    void paintEvent(QPaintEvent*) override
-    {
-        auto* bar = m_area->verticalScrollBar();
-        if (m_alpha <= 0.01 || bar->maximum() <= 0)
-            return;
-        const int trackH = height() - 16;
-        const qreal page = bar->pageStep();
-        const int thumbH = qMax(36, int(trackH * page / (page + bar->maximum())));
-        const int y = 8 + int((trackH - thumbH) * qreal(bar->value()) / bar->maximum());
-        QPainter p(this);
-        p.setRenderHint(QPainter::Antialiasing, true);
-        p.setPen(Qt::NoPen);
-        p.setBrush(QColor(255, 255, 255, int(70 * m_alpha)));
-        p.drawRoundedRect(QRectF(width() - 7, y, 4, thumbH), 2, 2);
+        if (e->type() == QEvent::Enter)
+            to(1.0);
+        else if (e->type() == QEvent::Leave || e->type() == QEvent::MouseButtonRelease)
+            m_hold.start();
+        return false;
     }
 
   private:
-    QAbstractScrollArea* m_area = nullptr;
+    static constexpr qreal kRest = 0.22;
+    void up()
+    {
+        to(1.0);
+        m_hold.start();
+    }
+    void to(qreal v)
+    {
+        m_anim.stop();
+        m_anim.setStartValue(m_fx->opacity());
+        m_anim.setEndValue(v);
+        m_anim.start();
+    }
+    QScrollBar* m_bar;
+    QGraphicsOpacityEffect* m_fx;
+    QVariantAnimation m_anim;
     QTimer m_hold;
-    QVariantAnimation m_fade;
-    qreal m_alpha = 0.0;
 };
 
 // Runs a callback when the user takes the scroll over (wheel, bar drag, key).
@@ -473,7 +455,14 @@ void PageDialog::useOneScroll()
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setWidgetResizable(true);
     scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);  // OverlayBar draws the thumb
+    scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    new FadingBar(scroll->verticalScrollBar());
+    scroll->verticalScrollBar()->setStyleSheet(
+        "QScrollBar:vertical{background:transparent;width:8px;margin:8px 0 8px 0;border:none;}"
+        "QScrollBar::handle:vertical{background:rgba(255,255,255,0.34);border-radius:3px;min-height:40px;margin:0 1px 0 1px;}"
+        "QScrollBar::handle:vertical:hover{background:rgba(255,255,255,0.5);}"
+        "QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical{height:0;background:none;border:none;}"
+        "QScrollBar::add-page:vertical,QScrollBar::sub-page:vertical{background:transparent;}");
     // ClickFocus, not the QAbstractScrollArea default: a scroll area is a tab stop by default, and
     // tabbing onto it stopped the keyboard on a control that shows no ring and does nothing until a
     // key is pressed. A click still focuses it, so arrow and page keys scroll the sheet after one.
@@ -481,7 +470,6 @@ void PageDialog::useOneScroll()
     scroll->setStyleSheet("QScrollArea{background:transparent;border:none;} QScrollArea > QWidget > QWidget{background:transparent;}");
     scroll->viewport()->setAutoFillBackground(false);
     new BottomFade(scroll);
-    new OverlayBar(scroll);
     PageFx::smoothWheelScroll(scroll);
     // One column: every page is a section under its own heading, stacked. The sidebar on the left
     // jumps to a section and highlights the one in view.
@@ -863,15 +851,6 @@ void PageDialog::useOneScroll()
                     for (const auto& r : rows)
                         if (auto* l0 = labelOf(r))
                             l0->setMinimumWidth(labelW);
-                // Links keep to the page's quiet palette: no underline.
-                for (const auto& r : rows)
-                    for (auto* ww : r)
-                        if (auto* ll = qobject_cast<QLabel*>(ww))
-                            if (ll->text().contains(QLatin1String("<a href="))) {
-                                QString t = ll->text();
-                                t.replace(QLatin1String("<a href="), QLatin1String("<a style=\"text-decoration:none;color:rgba(255,255,255,0.78);\" href="));
-                                ll->setText(t);
-                            }
                 while (auto* item = src->takeAt(0))
                     delete item;  // a nested layout IS its item; one delete covers both, widgets survive
                 src->setContentsMargins(0, 0, 0, 0);
@@ -980,7 +959,7 @@ void PageDialog::useOneScroll()
         }
         // A field in a disabled panel keeps the sheet's field fill unless the sheet says otherwise,
         // because the per-page rules for inputs are more specific than the theme's :disabled one.
-        w->setStyleSheet("QLineEdit:disabled, QPlainTextEdit:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled,"
+        w->setStyleSheet(w->styleSheet() + "QLineEdit:disabled, QPlainTextEdit:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled,"
                          "QComboBox:disabled, QAbstractSpinBox:disabled { background: transparent;"
                          " color: rgba(255,255,255,0.30); }"
                          "QRadioButton:disabled, QCheckBox:disabled { color: rgba(255,255,255,0.30); }"
