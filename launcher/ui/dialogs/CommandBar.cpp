@@ -63,17 +63,6 @@ CommandBar::CommandBar(QWidget* parent, QList<Entry> entries) : QDialog(parent),
     connect(m_list, &QListWidget::itemActivated, this, [this] { runCurrent(); });
     connect(m_list, &QListWidget::itemClicked, this, [this] { runCurrent(); });
 
-    // The app sheet's #command* rules did not reach this dialog (card unpainted, list boxed by the
-    // generic field rule), so the dialog carries its own copy of exactly those rules.
-    {
-        QString local;
-        for (const QString& line : qApp->styleSheet().split(QLatin1Char('\n'))) {
-            if (line.startsWith(QLatin1String("QFrame#commandCard")) || line.startsWith(QLatin1String("QLineEdit#commandQuery")) ||
-                line.startsWith(QLatin1String("QListWidget#commandList")) || line.startsWith(QLatin1String("QLabel#monoAccent")))
-                local += line + QLatin1Char('\n');
-        }
-        // setStyleSheet(local);
-    }
     refilter();
 }
 
