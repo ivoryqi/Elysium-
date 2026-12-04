@@ -19,6 +19,7 @@
 #include "HintOverrideProxyStyle.h"
 
 #include <QPainter>
+#include <QGuiApplication>
 #include <QPainterPath>
 
 HintOverrideProxyStyle::HintOverrideProxyStyle(QStyle* style) : QProxyStyle(style)
@@ -43,6 +44,11 @@ int HintOverrideProxyStyle::styleHint(QStyle::StyleHint hint,
 
     // Disable popups, they ignore QComboBox#maxVisibleItems
     if (hint == QStyle::SH_ComboBox_Popup)
+        return 0;
+
+    // An always-on mnemonic underline reads as a stray rule under a caption ("Game Window" had a
+    // line under one word). Show it only while Alt is held, the way macOS reveals accelerators.
+    if (hint == QStyle::SH_UnderlineShortcut && !(QGuiApplication::keyboardModifiers() & Qt::AltModifier))
         return 0;
 
 

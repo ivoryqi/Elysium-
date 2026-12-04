@@ -1,3 +1,11 @@
+## Edit Instance sweep: settings captions and tabs
+- Settings page: the always-on mnemonic underline under a group caption ("Game Window" had a rule
+  under one word) is gone. HintOverrideProxyStyle now answers SH_UnderlineShortcut with 0 unless
+  Alt is held, the way macOS reveals accelerators, so a caption is plain text again.
+- The settings tab row (General / Java / Tweaks / Custom Commands / Environment Variables) no longer
+  outlines the active tab: it is a soft rounded fill like the segmented control, at the same radius
+  family as the other inner elements.
+
 ## Source rows are never the dialog's default button
 - The New Instance source rows went opaque white the moment they were clicked. It was not the
   :focus fill removed last round: Qt promotes a focused QPushButton inside a QDialog to the

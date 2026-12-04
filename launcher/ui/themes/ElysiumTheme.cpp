@@ -467,9 +467,9 @@ QTableCornerButton::section { background: @bg@; border: none; }
 QTabWidget::pane { border: none; border-radius: @rMd@; top: -1px; background: @glass@; }
 QTabBar { background: transparent; }
 /* macOS tab view reads as quiet segments: a soft pill for the selected tab, no underline. */
-QTabBar::tab { background: transparent; color: @muted@; padding: 6px 14px; margin: 2px 3px; border: 1px solid transparent; border-radius: @rXs@; }
+QTabBar::tab { background: transparent; color: @muted@; padding: 6px 14px; margin: 2px 3px; border: 1px solid transparent; border-radius: @rSm@; }
 QTabBar::tab:hover { color: @text@; }
-QTabBar::tab:selected { color: @text@; background: @segFill@; border: 1px solid @segEdge@; font-weight: 600; }
+QTabBar::tab:selected { color: @text@; background: @segFill@; border: 1px solid transparent; font-weight: 600; }
 
 /* ---- Menus ---- */
 QMenuBar { background: @rail@; padding: 3px; }
