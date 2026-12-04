@@ -254,6 +254,10 @@ void PageDialog::useOneScroll()
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setWidgetResizable(true);
     scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    // ClickFocus, not the QAbstractScrollArea default: a scroll area is a tab stop by default, and
+    // tabbing onto it stopped the keyboard on a control that shows no ring and does nothing until a
+    // key is pressed. A click still focuses it, so arrow and page keys scroll the sheet after one.
+    scroll->setFocusPolicy(Qt::ClickFocus);
     scroll->setStyleSheet("QScrollArea{background:transparent;border:none;} QScrollArea > QWidget > QWidget{background:transparent;}");
     scroll->viewport()->setAutoFillBackground(false);
     PageFx::smoothWheelScroll(scroll);
