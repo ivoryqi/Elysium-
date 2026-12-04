@@ -779,7 +779,12 @@ void PageDialog::useOneScroll()
         w->setStyleSheet("QLineEdit:disabled, QPlainTextEdit:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled,"
                          "QComboBox:disabled, QAbstractSpinBox:disabled { background: transparent;"
                          " color: rgba(255,255,255,0.30); }"
-                         "QRadioButton:disabled, QCheckBox:disabled { color: rgba(255,255,255,0.30); }");
+                         "QRadioButton:disabled, QCheckBox:disabled { color: rgba(255,255,255,0.30); }"
+                         // The row labels and a panel's note carry object names that the theme colours
+                         // with an ID rule, which outranks the theme's own QLabel:disabled. Without these
+                         // a switched-off panel keeps two bright labels and the brightest text on the page.
+                         "QLabel#rowLabel:disabled, QLabel#rowSub:disabled, QLabel:disabled {"
+                         " color: rgba(255,255,255,0.30); }");
         w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Minimum);
         if (w->layout())
             w->layout()->activate();
