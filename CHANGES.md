@@ -1,3 +1,10 @@
+## Pill label clipping fix
+- A stylesheet button's sizeHint can be computed from a narrower font than the one
+  painted, which sliced the last glyph of longer pill labels ("Sync and remove" lost half
+  its final e). A PillFitFilter (installed once from ITheme::apply) floors every
+  #primaryPill / #pillLaunch / #ghostPill button's minimum width from its painted weight's
+  metrics plus the QSS padding. The padding itself also went up (primary 22px, ghost 18px).
+
 ## Dialogs B: the confirmation card
 - ConfirmDialog (ui/widgets) is rebuilt to the Dialogs B layout: a tinted badge (! for
   destructive, ? otherwise) beside a bold question and a quiet consequence line; Cancel is

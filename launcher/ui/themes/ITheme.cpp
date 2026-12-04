@@ -35,6 +35,9 @@
  */
 #include "ITheme.h"
 #include <QDir>
+#include <QEvent>
+#include <QFontMetrics>
+#include <QPushButton>
 #include <QStyleFactory>
 #include "Application.h"
 #include "ElysiumMarkStyle.h"
@@ -42,11 +45,53 @@
 #include "HintOverrideProxyStyle.h"
 #include "rainbow.h"
 
+namespace {
+// A stylesheet button's sizeHint can come out of a narrower font than the one painted,
+// slicing the last glyph of longer labels. Floor each pill's width from its painted
+// weight's metrics plus the QSS padding, so no pill label ever clips.
+class PillFitFilter : public QObject {
+   public:
+    using QObject::QObject;
+
+   protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        if (event->type() != QEvent::Polish)
+            return false;
+        auto* b = qobject_cast<QPushButton*>(watched);
+        if (!b || b->text().isEmpty())
+            return false;
+        const QString name = b->objectName();
+        QFont f = b->font();
+        int pad = 0;
+        if (name == QLatin1String("primaryPill")) {
+            f.setWeight(QFont::DemiBold);
+            pad = 2 * 22;
+        } else if (name == QLatin1String("pillLaunch")) {
+            f.setWeight(QFont::DemiBold);
+            pad = 2 * 20;
+        } else if (name == QLatin1String("ghostPill")) {
+            pad = 2 * 18;
+        } else {
+            return false;
+        }
+        const int need = QFontMetrics(f).horizontalAdvance(b->text()) + pad + 12;
+        if (b->minimumWidth() < need)
+            b->setMinimumWidth(need);
+        return false;
+    }
+};
+}  // namespace
+
 void ITheme::apply(bool)
 {
     APPLICATION->setStyleSheet(QString());
     QApplication::setStyle(new ElysiumMarkStyle(new HintOverrideProxyStyle(QStyleFactory::create(qtTheme()))));
     PageFx::fadeMenus();
+    if (!qApp->property("elysiumPillFit").toBool()) {
+        qApp->setProperty("elysiumPillFit", true);
+        qApp->installEventFilter(new PillFitFilter(qApp));
+    }
     QApplication::setPalette(colorScheme());
     APPLICATION->setStyleSheet(appStyleSheet());
     QDir::setSearchPaths("theme", searchPaths());

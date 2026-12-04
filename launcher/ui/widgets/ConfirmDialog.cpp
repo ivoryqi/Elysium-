@@ -70,6 +70,12 @@ ConfirmDialog::ConfirmDialog(QWidget* parent, const QString& title, const QStrin
     go->setObjectName("primaryPill");
     go->setCursor(Qt::PointingHandCursor);
     go->setDefault(true);
+    // Qt's stylesheet-button sizeHint can be computed from a narrower font than the one
+    // painted, which slices the last glyph. Floor the width from the painted (semibold)
+    // metrics plus the QSS padding instead.
+    QFont goFont = go->font();
+    goFont.setWeight(QFont::DemiBold);
+    go->setMinimumWidth(QFontMetrics(goFont).horizontalAdvance(confirmText) + 2 * 22 + 12);
     row->addWidget(go);
     textCol->addLayout(row);
 
