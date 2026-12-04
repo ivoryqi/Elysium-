@@ -1068,6 +1068,12 @@ void PageDialog::useOneScroll()
                 w->hide();
             }
         }
+        // A page with no scroll area of its own is sized to the room left in the sheet, which can be
+        // under its panels' minimums; the sheet scrolls, so the page takes its layout's real height.
+        if (body == w && w->layout()) {
+            w->layout()->activate();
+            w->setMinimumHeight(qMax(w->layout()->totalMinimumSize().height(), w->layout()->totalSizeHint().height()));
+        }
         cl->addWidget(body);
         // One left edge: the heading, the captions and the cards all start at the column edge, so
         // the page's own .ui margins go.
