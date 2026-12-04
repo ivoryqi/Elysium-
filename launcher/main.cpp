@@ -106,8 +106,11 @@ int main(int argc, char* argv[])
                             continue;
                         // TabFocusReason, not OtherFocusReason: the app tags a widget "kbFocus" only
                         // when focus arrived by keyboard, and only a kbFocus widget draws the ring.
-                        if (!w->hasFocus())
-                            w->setFocus(Qt::TabFocusReason);
+                        // Clear first: a widget that already holds focus (Qt hands it to the first
+                        // focusable child when the window opens) gets no FocusIn, so the property is
+                        // never set and the ring never appears.
+                        w->clearFocus();
+                        w->setFocus(Qt::TabFocusReason);
                         std::fprintf(stderr, "FOCUSHOOK win=%s target=%s focus=%d\n", win->metaObject()->className(),
                                      w->metaObject()->className(), int(w->hasFocus()));
                         return;

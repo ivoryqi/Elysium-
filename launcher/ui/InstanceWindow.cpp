@@ -122,9 +122,10 @@ class LaunchPill : public QToolButton
         f.setWeight(QFont::DemiBold);
         p.setFont(f);
         p.setPen(on ? QColor(17, 19, 24) : QColor(255, 255, 255, 130));
-        p.drawText(r.adjusted(20, 0, -26, 0), Qt::AlignVCenter | Qt::AlignLeft, text());
-        // chevron: two hairlines, the same weight as the app's other marks
-        const qreal cx = r.right() - 15, cy = r.center().y();
+        p.drawText(r.adjusted(20, 0, -28, 0), Qt::AlignVCenter | Qt::AlignLeft, text());
+        // chevron: two hairlines, the same weight as the app's other marks. Its outer end sits 20px
+        // from the edge, the same inset the label has, so a split pill reads centred.
+        const qreal cx = r.right() - 23.5, cy = r.center().y();
         p.setPen(QPen(on ? QColor(17, 19, 24, 170) : QColor(255, 255, 255, 70), 1.5, Qt::SolidLine, Qt::RoundCap));
         p.drawLine(QPointF(cx - 3.5, cy - 2), QPointF(cx, cy + 2));
         p.drawLine(QPointF(cx, cy + 2), QPointF(cx + 3.5, cy - 2));
