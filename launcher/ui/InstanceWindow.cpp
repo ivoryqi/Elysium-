@@ -65,9 +65,9 @@
 void InstanceWindow::paintEvent(QPaintEvent* e)
 {
     QMainWindow::paintEvent(e);
-    // Secondary windows float over other content: keep the wash dense enough that nothing behind
-    // reads through as text, whatever the main window's opacity is.
-    ElysiumTheme::paintWindowBase(this, 0.96);
+    // Same base as the main window, at the alpha the user picked (WindowOpacity). A 0.96 floor used to
+    // live here and made this window read as having no transparency at all; vern asked twice.
+    ElysiumTheme::paintWindowBase(this);
 }
 
 static QPixmap roundedIcon(const QIcon& icon, int size, qreal radius)
