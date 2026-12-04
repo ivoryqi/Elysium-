@@ -11,6 +11,8 @@
  */
 #include "CommandBar.h"
 
+#include "ui/widgets/SheetOverlay.h"
+
 #include <QFrame>
 #include <QKeyEvent>
 #include <QLabel>
@@ -23,9 +25,8 @@
 
 CommandBar::CommandBar(QWidget* parent, QList<Entry> entries) : QDialog(parent), m_entries(std::move(entries))
 {
-    setWindowFlags(Qt::Dialog | Qt::FramelessWindowHint);
-    // the card is translucent: without this the dialog paints an opaque window behind it
-    setAttribute(Qt::WA_TranslucentBackground, true);
+    setProperty("floatSheet", true);  // the command card is the surface; the sheet adds no second box
+    setProperty("sheetDim", 110);     // a command bar keeps the blurred app visible behind it
     setModal(true);
     setMinimumWidth(620);
 
@@ -68,13 +69,12 @@ CommandBar::CommandBar(QWidget* parent, QList<Entry> entries) : QDialog(parent),
 
 void CommandBar::open(QWidget* parent, const QList<Entry>& entries)
 {
-    CommandBar bar(parent, entries);
-    if (parent) {
-        const QPoint center = parent->mapToGlobal(parent->rect().center());
-        bar.adjustSize();
-        bar.move(center.x() - bar.width() / 2, parent->mapToGlobal(QPoint(0, 0)).y() + qMax(40, parent->height() / 6));
-    }
-    bar.exec();
+    if (!parent)
+        return;
+    // An in-window sheet over the app's blurred snapshot, like the settings sheet: the card sits on
+    // a real blurred backdrop instead of a translucent top-level that shows the title through.
+    auto* bar = new CommandBar(parent, entries);
+    SheetOverlay::run(bar, parent->window());
 }
 
 void CommandBar::refilter()
