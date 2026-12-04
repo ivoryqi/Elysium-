@@ -63,7 +63,7 @@ constexpr int glassStrongAlphaDark = 220;
 constexpr int glassStrongAlphaLight = 220;
 // One place for how see-through a GlassPane is. A pane inside another pane is scaled down so stacked
 // panels do not add up to a solid slab.
-constexpr int glassWashDark = 78;
+constexpr int glassWashDark = 60;
 constexpr int glassWashLight = 88;
 constexpr int glassBaseAlpha = 56;  // under the wash, on pages with no blurred hero behind them
 constexpr double glassBlurOpacity = 0.5;  // how much of the blurred hero shows through a pane
