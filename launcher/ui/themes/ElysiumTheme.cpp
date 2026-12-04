@@ -667,9 +667,7 @@ QWidget#segmented { background: #262626; border-radius: 8px; padding: 2px; }
 QWidget#segIndicator { background: #3A3A39; border-radius: 6px; }
 QWidget#sideIndicator { background: @sideSel@; border-radius: 7px; }
 QPushButton#segBtn { background: transparent; border: 0; border-radius: 6px; padding: 4px 12px; font-size: 12px; color: #B4B4BA; }
-QPushButton#segBtn:focus { background: rgba(255,255,255,0.10); }
 QPushButton#segBtn:checked { background: transparent; color: #EDEDEF; font-weight: 500; }  // the SlideIndicator paints the fill
-QPushButton#segBtn:focus:checked { background: rgba(255,255,255,0.10); }
 QLabel#sidebarWordmark { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; color: @text@; padding: 0 8px; }
 QLabel#sidebarSection { font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @sideHeader@; padding: 0 10px 4px 10px; }
 QPushButton#sidebarSection { background: transparent; border: 0; border-radius: @rXs@; text-align: left; font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @sideHeader@; padding: 2px 10px 4px 10px; min-height: 16px; }
@@ -833,11 +831,9 @@ QTextBrowser#sheetText QScrollBar::handle:vertical { background: rgba(255,255,25
 QTextBrowser#sheetText QScrollBar::add-line:vertical, QTextBrowser#sheetText QScrollBar::sub-line:vertical { height: 0; }
 QTextBrowser#sheetText QScrollBar::add-page:vertical, QTextBrowser#sheetText QScrollBar::sub-page:vertical { background: transparent; }
 QPushButton#srcRow { background: transparent; border: none; border-top: 1px solid @rowDiv@; border-radius: 0; text-align: left; padding: 10px 16px; min-height: 22px; font-size: 13px; color: @text@; }
-QWidget#wizStep:focus { background: rgba(255,255,255,0.05); border-radius: 8px; }
 QPushButton#srcRow[first="true"] { border-top: 0; border-top-left-radius: 13px; border-top-right-radius: 13px; }
 QPushButton#srcRow[last="true"] { border-bottom-left-radius: 13px; border-bottom-right-radius: 13px; }
 QPushButton#srcRow:hover { background: rgba(255,255,255,0.06); }
-QPushButton#srcRow:focus { background: rgba(255,255,255,0.10); }
 QPushButton#srcRow:checked { background: rgba(255,255,255,0.11); font-weight: 600; }
 QPushButton#srcRow:disabled { color: @muted@; background: transparent; }
 /* Version step: filters as pills, version lists as panels of hairline rows. */

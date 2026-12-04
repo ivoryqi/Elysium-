@@ -113,7 +113,7 @@ class SwitchStyle : public QProxyStyle {
         const qreal x = r.left() + 2 + (r.width() - d - 4) * pos;
         p->setBrush(mixc(QColor(255, 255, 255), QColor(23, 24, 26)));
         p->drawEllipse(QRectF(x, r.top() + 2, d, d));
-        if (o->state & State_HasFocus) {
+        if ((o->state & State_HasFocus) && (!w || w->property("kbFocus").toBool())) {
             // keyboard focus ring hugging the track
             p->setPen(QPen(QColor(255, 255, 255, 150), 2));
             p->setBrush(Qt::NoBrush);

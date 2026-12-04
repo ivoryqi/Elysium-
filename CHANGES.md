@@ -1,3 +1,20 @@
+## Keyboard-only focus rings; wizard Page Up/Down fix
+- Focus rings no longer appear after a mouse click. Every painted ring (EdgeFilter edge
+  rings on pills, rows and fields; the toggle-switch ring) and the removed QSS :focus
+  fills now key off how focus arrived: Tab, Shift+Tab and shortcuts show the ring, a mouse
+  click does not. A KbFocusFilter installed from ITheme::apply tags widgets with a dynamic
+  "kbFocus" property, EdgeFilter reads the QFocusEvent reason directly, and SheetOverlay's
+  Tab containment now forwards the real Tab/Backtab reason instead of an anonymous
+  setFocus() so keyboard focus inside sheets keeps its ring.
+- Removed the QSS :focus background fills on #srcRow / #segBtn / #wizStep: on this Qt the
+  rule's state fell back to the native Fusion button face (an opaque white row) on ANY
+  focus, mouse included - that was the white-row-after-click bug. Keyboard focus on these
+  rows now shows the thin EdgeFilter ring instead (wizard rail rows got one too).
+- New Instance wizard: Page Up / Page Down between steps worked only while no child had
+  focus - the version list ate the key once focused. The handler moved from the dialog's
+  keyPressEvent override to a qApp event filter guarded by isActiveWindow(), so PgUp/PgDn
+  switch steps from anywhere inside the wizard.
+
 ## Edit Instance shell (mockup B)
 - The instance window's sidebar now leads with the instance's identity: its icon, the
   serif name, loader + game version ("Fabric 1.20.1", "Vanilla 1.20.1"), and a full-width

@@ -402,8 +402,9 @@ bool SheetOverlay::eventFilter(QObject* watched, QEvent* event)
         if (key->key() == Qt::Key_Tab || key->key() == Qt::Key_Backtab) {
             const bool fwd = key->key() == Qt::Key_Tab;
             QWidget* fw = QApplication::focusWidget();
+            const auto reason = fwd ? Qt::TabFocusReason : Qt::BacktabFocusReason;
             if (fw && fw != m_dialog && !m_dialog->isAncestorOf(fw)) {
-                m_dialog->setFocus();  // focus escaped to the background; pull it back
+                m_dialog->setFocus(reason);  // focus escaped to the background; pull it back
                 return true;
             }
             QWidget* cand = fw ? fw : m_dialog;
@@ -415,7 +416,7 @@ bool SheetOverlay::eventFilter(QObject* watched, QEvent* event)
                     continue;
                 if (cand->focusPolicy() == Qt::NoFocus || !cand->isEnabled() || !cand->isVisibleTo(m_dialog))
                     continue;
-                cand->setFocus();
+                cand->setFocus(reason);
                 return true;
             }
             return true;  // nothing else inside; swallow

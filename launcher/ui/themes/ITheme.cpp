@@ -35,6 +35,7 @@
  */
 #include "ITheme.h"
 #include <QDir>
+#include <QFocusEvent>
 #include <QEvent>
 #include <QFontMetrics>
 #include <QPushButton>
@@ -81,6 +82,41 @@ class PillFitFilter : public QObject {
         return false;
     }
 };
+
+// Focus rings are keyboard-only: a ring shows when focus arrived by Tab/Backtab or a
+// shortcut, never after a mouse click. The filter tags each widget with a dynamic
+// "kbFocus" property that QSS attribute selectors and painted rings (EdgeFilter,
+// SwitchStyle) read; unpolish/polish re-evaluates the attribute selectors on change.
+class KbFocusFilter : public QObject {
+   public:
+    using QObject::QObject;
+
+    static bool keyboardReason(Qt::FocusReason r)
+    {
+        return r == Qt::TabFocusReason || r == Qt::BacktabFocusReason || r == Qt::ShortcutFocusReason;
+    }
+
+   protected:
+    bool eventFilter(QObject* watched, QEvent* event) override
+    {
+        bool kb;
+        if (event->type() == QEvent::FocusIn)
+            kb = keyboardReason(static_cast<QFocusEvent*>(event)->reason());
+        else if (event->type() == QEvent::FocusOut)
+            kb = false;
+        else
+            return false;
+        auto* w = qobject_cast<QWidget*>(watched);
+        if (!w)
+            return false;
+        if (w->property("kbFocus").toBool() != kb) {
+            w->setProperty("kbFocus", kb);
+            w->style()->unpolish(w);
+            w->style()->polish(w);
+        }
+        return false;
+    }
+};
 }  // namespace
 
 void ITheme::apply(bool)
@@ -91,6 +127,7 @@ void ITheme::apply(bool)
     if (!qApp->property("elysiumPillFit").toBool()) {
         qApp->setProperty("elysiumPillFit", true);
         qApp->installEventFilter(new PillFitFilter(qApp));
+        qApp->installEventFilter(new KbFocusFilter(qApp));
     }
     QApplication::setPalette(colorScheme());
     APPLICATION->setStyleSheet(appStyleSheet());

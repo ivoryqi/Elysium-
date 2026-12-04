@@ -106,6 +106,9 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
     EdgeFilter::apply(m_instNameTextBox, 12, QColor(255, 255, 255, 54));
     m_instNameTextBox->setMaxLength(128);
     m_instNameTextBox->installEventFilter(this);
+    // PgUp/PgDn step nav must win over children that eat those keys (the version list pages
+    // itself with them), so catch them application-wide while this dialog is active.
+    qApp->installEventFilter(this);
     connect(m_instNameTextBox, &QLineEdit::textChanged, this, &NewInstanceDialog::nameEdited);
 
     m_groupBox = new QComboBox(this);
@@ -146,6 +149,7 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
         auto* row = new QWidget(rail);
         row->setObjectName("wizStep");
         row->setFocusPolicy(Qt::StrongFocus);
+        EdgeFilter::apply(row, 8, QColor(255, 255, 255, 0));  // keyboard-only focus ring
         row->setProperty("stepIndex", i);
         row->setCursor(Qt::PointingHandCursor);
         row->setFixedHeight(36);
@@ -460,21 +464,6 @@ void NewInstanceDialog::refreshReview()
     m_reviewVersion->setText(version.isEmpty() ? QStringLiteral("-") : version);
 }
 
-void NewInstanceDialog::keyPressEvent(QKeyEvent* event)
-{
-    if (event->key() == Qt::Key_PageUp && m_step > 0) {
-        goToStep(m_step - 1);
-        event->accept();
-        return;
-    }
-    if (event->key() == Qt::Key_PageDown && m_step < 3) {
-        stepForward();
-        event->accept();
-        return;
-    }
-    QDialog::keyPressEvent(event);
-}
-
 void NewInstanceDialog::reject()
 {
     // This is just so that the pages get the close() call and can react to it, if needed.
@@ -684,6 +673,17 @@ bool NewInstanceDialog::eventFilter(QObject* watched, QEvent* event)
     if (watched == m_instNameTextBox && event->type() == QEvent::FocusIn && !m_nameFieldSelectedOnce) {
         m_nameFieldSelectedOnce = true;
         QTimer::singleShot(0, m_instNameTextBox, &QLineEdit::selectAll);
+    }
+    if (event->type() == QEvent::KeyPress && isActiveWindow()) {
+        auto* ke = static_cast<QKeyEvent*>(event);
+        if (ke->key() == Qt::Key_PageUp && m_step > 0) {
+            goToStep(m_step - 1);
+            return true;
+        }
+        if (ke->key() == Qt::Key_PageDown && m_step < 3) {
+            stepForward();
+            return true;
+        }
     }
     if (event->type() == QEvent::MouseButtonRelease
         || (event->type() == QEvent::KeyPress

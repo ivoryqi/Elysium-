@@ -21,6 +21,7 @@
 
 #include <QAbstractButton>
 #include <QEvent>
+#include <QFocusEvent>
 #include <QPainter>
 #include <QPalette>
 #include <QAbstractSpinBox>
@@ -277,12 +278,18 @@ bool EdgeFilter::eventFilter(QObject* obj, QEvent* ev)
                 eo->setHover(ev->type() == QEvent::HoverEnter ? 1.0 : 0.0);
             break;
         case QEvent::FocusIn:
-        case QEvent::FocusOut:
+        case QEvent::FocusOut: {
             if (auto* eo = static_cast<EdgeOverlay*>(overlay)) {
                 eo->raise();
-                eo->setFocus(ev->type() == QEvent::FocusIn ? 1.0 : 0.0);
+                // rings are keyboard-only: a mouse click focuses without the ring
+                const bool kb = ev->type() == QEvent::FocusIn &&
+                                (static_cast<QFocusEvent*>(ev)->reason() == Qt::TabFocusReason ||
+                                 static_cast<QFocusEvent*>(ev)->reason() == Qt::BacktabFocusReason ||
+                                 static_cast<QFocusEvent*>(ev)->reason() == Qt::ShortcutFocusReason);
+                eo->setFocus(kb ? 1.0 : 0.0);
             }
             break;
+        }
         case QEvent::EnabledChange:
         case QEvent::MouseButtonPress:
         case QEvent::MouseButtonRelease:
