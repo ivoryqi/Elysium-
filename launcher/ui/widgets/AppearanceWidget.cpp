@@ -56,6 +56,7 @@
 #include <QAbstractScrollArea>
 #include <QComboBox>
 #include <QFileDialog>
+#include <memory>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -151,15 +152,24 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
 
         QList<QVBoxLayout*> panels;
         auto panel = [&](QVBoxLayout* col, const QString& title) {
-            auto* p = new QWidget(host);
+            // Caption above the card, the way every other page of the sheet draws one, rather than
+            // inside it: the card then holds only its rows.
+            auto* block = new QWidget(host);
+            auto* bl = new QVBoxLayout(block);
+            bl->setContentsMargins(0, 0, 0, 0);
+            bl->setSpacing(6);
+            auto* head = new QLabel(title.toUpper(), block);
+            head->setObjectName("groupCaption");
+            head->setStyleSheet("color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;"
+                                "background:transparent;padding:0 0 0 4px;");
+            bl->addWidget(head);
+            auto* p = new QWidget(block);
             p->setObjectName("settingsPanel");
             auto* pv = new QVBoxLayout(p);
             pv->setContentsMargins(14, 12, 14, 12);
             pv->setSpacing(0);
-            auto* head = new QLabel(title.toUpper(), p);
-            head->setObjectName("panelHead");
-            pv->addWidget(head);
-            col->addWidget(p);
+            bl->addWidget(p);
+            col->addWidget(block);
             panels.append(pv);
             return pv;
         };
@@ -250,20 +260,30 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             auto* wl = new QHBoxLayout(wrap);
             wl->setContentsMargins(0, 0, 0, 0);
             wl->setSpacing(7);
-            QList<QPushButton*> chips;
+            // shared: the restyle lambda outlives this scope through the click handlers
+            auto chips = std::make_shared<QList<QPushButton*>>();
             // the neutral chip first: the theme's own greyscale, which is the default
             QStringList presets;
             presets << QString();
             for (const QString& preset : ElysiumTheme::accentPresets())
                 presets << preset;
-            auto restyle = [chips]() {
+            auto restyle = [this, chips]() {
                 const QString cur = APPLICATION->settings()->get("AccentColor").toString();
-                for (auto* c : chips) {
+                // A ring is the only mark that reads on every swatch colour, including the pale ones.
+                const bool dark = palette().color(QPalette::Window).lightness() < 128;
+                const QString ringOff = QStringLiteral("transparent");
+                for (auto* c : *chips) {
                     const QString v = c->property("accentValue").toString();
                     const bool on = v.compare(cur, Qt::CaseInsensitive) == 0 || (v.isEmpty() && cur.isEmpty());
+                    const QString bg = v.isEmpty() ? QStringLiteral("#E6E6E9") : v;
+                    // the ring has to read against its own swatch, so a pale swatch takes a dark ring
+                    const QString ringOn = QColor(bg).lightness() > 150 ? QStringLiteral("rgba(96,96,104,0.95)")
+                                                                        : QStringLiteral("rgba(255,255,255,0.95)");
+                    // the ring is always 2px so a swatch does not change size when it is picked
+                    c->setStyleSheet(QStringLiteral("QPushButton { background: %1; border-radius: 10px; border: 2px solid %2;"
+                                                    " min-width: 20px; max-width: 20px; min-height: 20px; max-height: 20px; padding: 0; }")
+                                         .arg(bg, on ? ringOn : ringOff));
                     c->setProperty("active", on);
-                    c->style()->unpolish(c);
-                    c->style()->polish(c);
                 }
             };
             auto pick = [this, restyle](const QString& color) {
@@ -275,14 +295,11 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
                 auto* chip = new QPushButton(wrap);
                 chip->setObjectName("accentChip");
                 chip->setProperty("accentValue", preset);
-                chip->setFixedSize(18, 18);
+                chip->setFixedSize(20, 20);
                 chip->setCursor(Qt::PointingHandCursor);
                 chip->setToolTip(preset.isEmpty() ? tr("Neutral (theme default)") : preset);
-                chip->setStyleSheet(preset.isEmpty()
-                                        ? QStringLiteral("QPushButton { background: #E6E6E9; border-radius: 9px; border: 1px solid rgba(255,255,255,0.18); min-width: 18px; max-width: 18px; min-height: 18px; max-height: 18px; padding: 0; }")
-                                        : QStringLiteral("QPushButton { background: %1; border-radius: 9px; border: 1px solid rgba(255,255,255,0.18); min-width: 18px; max-width: 18px; min-height: 18px; max-height: 18px; padding: 0; }").arg(preset));
                 connect(chip, &QPushButton::clicked, this, [pick, preset] { pick(preset); });
-                chips.append(chip);
+                chips->append(chip);
                 wl->addWidget(chip);
             }
             auto* custom = new QPushButton(tr("Custom"), wrap);
