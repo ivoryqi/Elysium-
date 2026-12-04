@@ -39,16 +39,16 @@
       <item row="2" column="0">
        <layout class="QHBoxLayout" name="horizontalLayout">
         <item>
-         <widget class="QPushButton" name="javaDetectBtn">
+         <widget class="QPushButton" name="javaBrowseBtn">
           <property name="text">
-           <string>&amp;Detect</string>
+           <string>&amp;Browse</string>
           </property>
          </widget>
         </item>
         <item>
-         <widget class="QPushButton" name="javaBrowseBtn">
+         <widget class="QPushButton" name="javaDetectBtn">
           <property name="text">
-           <string>&amp;Browse</string>
+           <string>&amp;Detect</string>
           </property>
          </widget>
         </item>
