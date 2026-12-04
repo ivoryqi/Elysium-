@@ -105,7 +105,7 @@ void paintElysiumChevron(const QStyleOption* option, QPainter* painter, QStyle::
     painter->restore();
 }
 
-void paintElysiumMark(const QStyleOption* option, QPainter* painter, bool radio)
+void paintElysiumMark(const QStyleOption* option, QPainter* painter, bool radio, bool ring)
 {
     const QRectF box = option->rect.adjusted(0.5, 0.5, -0.5, -0.5);
     const QPalette pal = option->palette;
@@ -147,6 +147,19 @@ void paintElysiumMark(const QStyleOption* option, QPainter* painter, bool radio)
             painter->setPen(QPen(pal.color(QPalette::HighlightedText), qMax(1.3, w * 0.115), Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
             painter->drawPath(tick);
         }
+    }
+    if (ring) {
+        // The keyboard ring: one hairline on a circle (or rounded box) 1px outside the mark, sized off
+        // the mark itself so it can never grow with the row. 200 alpha white over the sheet's 23 reads
+        // 205, the same rim the inputs and switches use. Radios had no ring at all before this.
+        const bool dark = pal.color(QPalette::Window).lightnessF() < 0.5;
+        const QRectF ringRect = box.adjusted(-1, -1, 1, 1);
+        painter->setBrush(Qt::NoBrush);
+        painter->setPen(QPen(dark ? QColor(255, 255, 255, 200) : QColor(0, 0, 0, 150), 1));
+        if (radio)
+            painter->drawEllipse(ringRect);
+        else
+            painter->drawRoundedRect(ringRect, 4.6, 4.6);
     }
     painter->restore();
 }
@@ -231,7 +244,8 @@ void HintOverrideProxyStyle::drawPrimitive(PrimitiveElement element,
         // leaves a stray nick at the edge of the text.
         if (option->rect.isEmpty())
             return;
-        paintElysiumMark(option, painter, element == PE_IndicatorRadioButton);
+        const bool ring = (option->state & State_HasFocus) && (!widget || widget->property("kbFocus").toBool());
+        paintElysiumMark(option, painter, element == PE_IndicatorRadioButton, ring);
         return;
     }
     // macOS arrows are thin chevrons, not filled triangles: one painter covers combo boxes,
