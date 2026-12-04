@@ -103,7 +103,6 @@ QScrollArea* elysiumActionColumn(QMainWindow* page, WideBar* bar)
     scroll->setAttribute(Qt::WA_TranslucentBackground);
     scroll->viewport()->setAutoFillBackground(false);
     scroll->setWidget(bar);
-    scroll->setFixedWidth(bar->sizeHint().width() + 6);
     // The bar keeps its full height inside the scroll area, so it scrolls rather than collapsing
     // its overflow into a chevron.
     bar->setMinimumHeight(bar->sizeHint().height());
@@ -119,6 +118,45 @@ QScrollArea* elysiumActionColumn(QMainWindow* page, WideBar* bar)
     }
     if (auto* ext = bar->findChild<QToolButton*>(QStringLiteral("qt_toolbar_ext_button")))
         ext->hide();
+    // The scroll area does not resize its widget, so the bar keeps whatever width it is given
+    // here. Size it from the widest button's hint plus the bar's own margins; anything narrower
+    // and the buttons clip their labels (they paint left-aligned text up to their right
+    // padding). Neither the button hints nor the bar's margins are final at construction time
+    // (the app sheet lands later), so the width is recomputed whenever the bar's hint changes.
+    class ColumnSizer : public QObject {
+       public:
+        ColumnSizer(WideBar* bar, QScrollArea* scroll) : QObject(bar), m_bar(bar), m_scroll(scroll) { apply(); }
+        bool eventFilter(QObject* watched, QEvent* event) override
+        {
+            if (watched == m_bar && (event->type() == QEvent::LayoutRequest || event->type() == QEvent::Show ||
+                                     event->type() == QEvent::StyleChange || event->type() == QEvent::FontChange))
+                apply();
+            return false;
+        }
+
+       private:
+        void apply()
+        {
+            m_bar->ensurePolished();
+            int need = 0;
+            for (auto* button : m_bar->findChildren<ActionButton*>()) {
+                button->ensurePolished();
+                need = std::max(need, button->sizeHint().width());
+            }
+            const auto margins = m_bar->contentsMargins();
+            need += margins.left() + margins.right();
+            const int width = std::max(m_bar->sizeHint().width(), need);
+            if (width == m_last)
+                return;
+            m_last = width;
+            m_bar->setFixedWidth(width);
+            m_scroll->setFixedWidth(width + 6);
+        }
+        WideBar* m_bar;
+        QScrollArea* m_scroll;
+        int m_last = -1;
+    };
+    bar->installEventFilter(new ColumnSizer(bar, scroll));
     return scroll;
 }
 
