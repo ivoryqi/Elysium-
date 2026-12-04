@@ -17,7 +17,7 @@
 
 ToggleSwitch::ToggleSwitch(QWidget* parent) : QWidget(parent)
 {
-    setFixedSize(38, 22);
+    setFixedSize(44, 28);  // 38x22 track plus a 3px margin for the focus ring
     setCursor(Qt::PointingHandCursor);
     setFocusPolicy(Qt::StrongFocus);
     m_anim = new QPropertyAnimation(this, "position", this);
@@ -82,24 +82,26 @@ void ToggleSwitch::paintEvent(QPaintEvent*)
 {
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing, true);
-    const QRectF track(0.5, 0.5, width() - 1.0, height() - 1.0);
+    // The widget keeps a 3px transparent margin so the focus ring can sit outside the track, in the
+    // margin, concentric with the pill. A ring inside the track crossed the knob and clipped at the
+    // widget edge; a ring outside the widget was cut off.
+    const QRectF track = trackRect();
     QColor trackColor = m_on ? QColor(237, 237, 239, 235) : QColor(255, 255, 255, 41);
     p.setPen(QPen(m_on ? QColor(255, 255, 255, 30) : QColor(255, 255, 255, 26), 1));
     p.setBrush(trackColor);
     p.drawRoundedRect(track, track.height() / 2.0, track.height() / 2.0);
 
     const qreal knob = 18.0;
-    const qreal x = 2.0 + m_pos * (width() - knob - 4.0);
-    const QRectF knobRect(x, 2.0, knob, knob);
+    const qreal x = track.left() + 1.5 + m_pos * (track.width() - knob - 3.0);
+    const QRectF knobRect(x, track.top() + 1.5, knob, knob);
     p.setPen(Qt::NoPen);
     p.setBrush(m_on ? QColor(23, 24, 26) : QColor(237, 237, 239));
     p.drawEllipse(knobRect);
 
-    if (hasFocus() && property("kbFocus").toBool()) {  // keyboard focus only: a brighter ring inside the track
-        // Drawn inside the widget's own rect: a ring outside it is clipped by the 38x22 box.
-        p.setPen(QPen(QColor(255, 255, 255, 150), 1.2));
+    if (hasFocus() && property("kbFocus").toBool()) {  // keyboard focus only
+        p.setPen(QPen(QColor(255, 255, 255, 200), 1.0));  // the same weight the inputs and segBtn use
         p.setBrush(Qt::NoBrush);
-        const QRectF ring = track.adjusted(1.6, 1.6, -1.6, -1.6);
+        const QRectF ring = track.adjusted(-1.5, -1.5, 1.5, 1.5);
         p.drawRoundedRect(ring, ring.height() / 2.0, ring.height() / 2.0);
     }
 }

@@ -487,7 +487,8 @@ QTabBar { background: transparent; }
 /* macOS tab view reads as quiet segments: a soft pill for the selected tab, no underline. */
 QTabBar::tab { background: transparent; color: @muted@; padding: 6px 14px; margin: 2px 3px; border: 1px solid transparent; border-radius: @rSm@; }
 QTabBar::tab:hover { color: @text@; }
-QTabBar::tab:selected { color: @text@; background: @segFill@; border: 1px solid transparent; font-weight: 600; }
+QTabBar::tab:selected { color: @text@; background: @segFill@; border: 1px solid @segEdge@; font-weight: 600; }
+QTabBar::tab:selected:hover { color: @text@; }
 
 /* ---- Menus ---- */
 QMenuBar { background: @rail@; padding: 3px; }
@@ -925,7 +926,8 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
         subs("inPadY", px(5));
         subs("inPadX", px(9));
         subs("chevron", elysiumChevronAsset(p.muted));
-        subs("focusRing", p.dark ? QString("rgba(255,255,255,150)") : QString("rgba(0,0,0,110)"));
+        // One ring weight for the whole app: inputs, segmented buttons and switches all use it.
+        subs("focusRing", p.dark ? QString("rgba(255,255,255,200)") : QString("rgba(0,0,0,150)"));
         subs("logFill", p.dark ? QString("rgba(0,0,0,70)") : QColor(int(p.bg.red() * 0.94), int(p.bg.green() * 0.94), int(p.bg.blue() * 0.94)).name());
         subs("inMinH", px(20));
         subs("itemPadY", px(5));
@@ -979,7 +981,11 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
         subs("scrollHandleHi", p.dark ? QString("rgba(255,255,255,96)") : QString("rgba(0,0,0,90)"));
         subs("knobFill", p.dark ? QString("#e8e8ea") : QString("#ffffff"));
         subs("knobEdge", p.dark ? QString("rgba(0,0,0,90)") : QString("rgba(0,0,0,40)"));
-        subs("segFill", p.dark ? QString("rgba(255,255,255,26)") : QString("rgba(0,0,0,10)"));
+        // The tab pill was 10% white on a dark sheet, which read as no selection at all. It is the
+        // segmented control's fill plus a hairline, so a selected tab is legible at a glance.
+        subs("segFill", p.dark ? QString("rgba(255,255,255,46)") : QString("rgba(0,0,0,20)"));
+        subs("segEdge", p.dark ? QString("rgba(255,255,255,30)") : QString("rgba(0,0,0,26)"));
+        subs("textDim", p.dark ? QString("rgba(255,255,255,150)") : QString("rgba(0,0,0,150)"));
         subs("segEdge", p.dark ? QString("rgba(255,255,255,34)") : QString("rgba(0,0,0,16)"));
         subs("boxFill", rgba(p.surfaceHi, p.dark ? 110 : 190));
         subs("boxEdge", rgba(p.border, p.dark ? 150 : 210));
