@@ -82,23 +82,29 @@ VersionSelectWidget::VersionSelectWidget(QWidget* parent) : QWidget(parent)
         listView->setFixedHeight(rows * rowHeight + 2 * listView->frameWidth());
         m_snapped = true;
     };
-    auto showRightPage = [this] {
-        const bool empty = m_proxyModel->rowCount() == 0;
-        if (empty) {
-            // "No versions are currently available" is true of an empty list and a lie about a filtered
-            // one: the versions exist, the search just excluded them. Say which one happened.
-            const bool filtered = !search->text().trimmed().isEmpty();
-            m_emptyLabel->setText(filtered ? tr("No versions match your search.") : listView->emptyText());
-        }
-        m_stack->setCurrentIndex(empty ? 1 : 0);
-    };
     connect(m_proxyModel, &QAbstractItemModel::modelReset, this, snapHeight);
     connect(m_proxyModel, &QAbstractItemModel::rowsInserted, this, snapHeight);
-    connect(m_proxyModel, &QAbstractItemModel::modelReset, this, showRightPage);
-    connect(m_proxyModel, &QAbstractItemModel::rowsInserted, this, showRightPage);
-    connect(m_proxyModel, &QAbstractItemModel::rowsRemoved, this, showRightPage);
+    connect(m_proxyModel, &QAbstractItemModel::modelReset, this, &VersionSelectWidget::updateEmptyPage);
+    connect(m_proxyModel, &QAbstractItemModel::rowsInserted, this, &VersionSelectWidget::updateEmptyPage);
+    connect(m_proxyModel, &QAbstractItemModel::rowsRemoved, this, &VersionSelectWidget::updateEmptyPage);
+    // The mod loader's list starts empty and stays that way until a loader is picked, so no model
+    // signal ever arrives to put it on its empty page: without this it kept painting the view's own
+    // message inside the list's card while the version list above it showed the bare label.
+    updateEmptyPage();
 
     QMetaObject::connectSlotsByName(this);
+}
+
+void VersionSelectWidget::updateEmptyPage()
+{
+    const bool empty = m_proxyModel->rowCount() == 0;
+    if (empty) {
+        // "No versions are currently available" is true of an empty list and a lie about a filtered
+        // one: the versions exist, the search just excluded them. Say which one happened.
+        const bool filtered = !search->text().trimmed().isEmpty();
+        m_emptyLabel->setText(filtered ? tr("No versions match your search.") : listView->emptyText());
+    }
+    m_stack->setCurrentIndex(empty ? 1 : 0);
 }
 
 void VersionSelectWidget::setCurrentVersion(const QString& version)
@@ -110,11 +116,13 @@ void VersionSelectWidget::setCurrentVersion(const QString& version)
 void VersionSelectWidget::setEmptyString(QString emptyString)
 {
     listView->setEmptyString(emptyString);
+    updateEmptyPage();
 }
 
 void VersionSelectWidget::setEmptyErrorString(QString emptyErrorString)
 {
     listView->setEmptyErrorString(emptyErrorString);
+    updateEmptyPage();
 }
 
 void VersionSelectWidget::setEmptyMode(VersionListView::EmptyMode mode)

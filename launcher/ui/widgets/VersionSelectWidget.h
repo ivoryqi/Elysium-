@@ -97,6 +97,8 @@ class VersionSelectWidget : public QWidget {
 
    private:
     void preselect();
+    /// Swaps the list for the bare empty label when there are no rows to show.
+    void updateEmptyPage();
 
    private:
     QString m_currentVersion;
