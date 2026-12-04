@@ -104,8 +104,19 @@ class SwitchStyle : public QProxyStyle {
                           a.blue() + int((b.blue() - a.blue()) * pos), a.alpha() + int((b.alpha() - a.alpha()) * pos));
         };
         QRectF r = QRectF(o->rect).adjusted(1, 1, -1, -1);
+        const bool ring = (o->state & State_HasFocus) && (!w || w->property("kbFocus").toBool());
         p->save();
         p->setRenderHint(QPainter::Antialiasing);
+        // The keyboard ring is a filled pill under the track, not a stroked rectangle: the track is a
+        // capsule, and a stroke around it with a corner radius that did not follow the height squared
+        // the ring off at the ends. Drawing the capsule first and the track over it leaves an even ring
+        // that follows the track's own silhouette, whatever height the sheet gives it.
+        if (ring) {
+            const QRectF ringRect = r.adjusted(-2, -2, 2, 2);
+            p->setPen(Qt::NoPen);
+            p->setBrush(QColor(255, 255, 255, 200));  // the weight the inputs, segBtn and switches share
+            p->drawRoundedRect(ringRect, ringRect.height() / 2.0, ringRect.height() / 2.0);
+        }
         p->setPen(Qt::NoPen);
         p->setBrush(mixc(QColor(255, 255, 255, 46), QColor(230, 230, 234, 235)));
         p->drawRoundedRect(r, r.height() / 2, r.height() / 2);
@@ -113,12 +124,6 @@ class SwitchStyle : public QProxyStyle {
         const qreal x = r.left() + 2 + (r.width() - d - 4) * pos;
         p->setBrush(mixc(QColor(255, 255, 255), QColor(23, 24, 26)));
         p->drawEllipse(QRectF(x, r.top() + 2, d, d));
-        if ((o->state & State_HasFocus) && (!w || w->property("kbFocus").toBool())) {
-            // keyboard focus ring hugging the track
-            p->setPen(QPen(QColor(255, 255, 255, 150), 2));
-            p->setBrush(Qt::NoBrush);
-            p->drawRoundedRect(r.adjusted(-2, -2, 2, 2), (r.height() + 4) / 2, (r.height() + 4) / 2);
-        }
         p->restore();
     }
 };

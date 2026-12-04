@@ -526,7 +526,9 @@ QStatusBar { background: @rail@; color: @muted@; }
 QStatusBar::item { border: none; }
 QSplitter::handle { background: transparent; }
 QDialogButtonBox QPushButton { min-width: 84px; }
-QCheckBox, QRadioButton { spacing: 8px; background: transparent; }
+/* 2px of padding is what gives a checkbox room for its keyboard ring: the indicator fills the whole
+   widget height otherwise, and a ring drawn outside it was clipped flat at the top and bottom. */
+QCheckBox, QRadioButton { spacing: 8px; background: transparent; padding: 2px; }
 /* No QSS indicator rules here on purpose: a stylesheet rule hands the indicator to QStyleSheetStyle,
    which paints a flat block with no tick. ElysiumMarkStyle draws the box, the tick and the radio dot. */
 QDialogButtonBox QPushButton { border-radius: @pill@; padding: 0 20px; min-height: 30px; max-height: 30px; font-weight: 500; }
