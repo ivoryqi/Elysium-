@@ -535,6 +535,10 @@ QListView#pageSidebar::item:hover { background: @surfaceHi@; }
 QListView#pageSidebar::item:selected { background: transparent; color: @text@; font-weight: 500; }
 QLabel#pageHeader { color: @text@; font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 34px; }
 QLabel#sheetTitle { color: @text@; font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; }
+QLabel#confirmBadge { background: rgba(214,106,106,0.16); border-radius: 12px; color: #D98C8C; font-size: 19px; font-weight: 700; }
+QLabel#confirmBadgeNeutral { background: rgba(255,255,255,0.10); border-radius: 12px; color: @text@; font-size: 17px; font-weight: 600; }
+QLabel#confirmTitle { color: @text@; font-size: 15px; font-weight: 600; }
+QLabel#confirmBody { color: @muted@; font-size: 12px; }
 /* Instance window: boxes around checkbox rows are not part of the main window's language. */
 /* The instance window drops the box, so the group title needs its own row above the contents.
    Drawing it inside a zero-padding box put it straight on top of the first checkbox. */

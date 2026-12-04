@@ -1,3 +1,15 @@
+## Dialogs B: the confirmation card
+- ConfirmDialog (ui/widgets) is rebuilt to the Dialogs B layout: a tinted badge (! for
+  destructive, ? otherwise) beside a bold question and a quiet consequence line; Cancel is
+  a ghost pill, the action is the light primary pill — the badge carries the danger cue.
+  The old PLEASE CONFIRM kicker and the red dangerPill are gone.
+- ask() now presents the card as a sheet over the caller's window (SheetOverlay::run)
+  instead of a separate modal window.
+- Wired to the two remaining QMessageBox confirms in the main window: Remove instance
+  ("Remove <name>?", honest about trash-if-possible) and Delete group. SyncModpackDialog,
+  TemplatesDialog and the instance-file removal flow already used ConfirmDialog and pick
+  up the new look.
+
 ## About dialog rebuilt to the About B layout
 - The .ui tab dialog is gone. The sheet is now two columns: left has the icon, the serif
   launcher name, the version and a Check for updates ghost pill (disabled with a tooltip

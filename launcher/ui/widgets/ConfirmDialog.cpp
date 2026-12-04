@@ -7,59 +7,73 @@
  *  it under the terms of the GNU General Public License as published by
  *  the Free Software Foundation, version 3.
  *
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
  *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
  */
 #include "ConfirmDialog.h"
 
-#include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
 #include <QVBoxLayout>
 
+#include "ui/widgets/SheetOverlay.h"
+
+// Dialogs B: a tinted badge beside a bold question and a quiet consequence line, Cancel as
+// a ghost pill, the action as the light primary pill (the badge carries the danger cue,
+// not the button). ask() presents it as a sheet over the caller's window.
 ConfirmDialog::ConfirmDialog(QWidget* parent, const QString& title, const QString& body, const QString& confirmText, bool destructive)
     : QDialog(parent)
 {
     setWindowTitle(title);
-    setModal(true);
-    setMinimumWidth(430);
+    setMinimumWidth(420);
+    setMaximumWidth(480);
 
-    auto* root = new QVBoxLayout(this);
-    root->setContentsMargins(0, 0, 0, 0);
-    auto* card = new QFrame(this);
-    card->setObjectName("confirmCard");
-    root->addWidget(card);
+    auto* root = new QHBoxLayout(this);
+    root->setContentsMargins(22, 20, 22, 20);
+    root->setSpacing(16);
 
-    auto* v = new QVBoxLayout(card);
-    v->setContentsMargins(24, 22, 24, 20);
-    v->setSpacing(10);
+    auto* badge = new QLabel(destructive ? QStringLiteral("!") : QStringLiteral("?"), this);
+    badge->setObjectName(destructive ? QStringLiteral("confirmBadge") : QStringLiteral("confirmBadgeNeutral"));
+    badge->setAlignment(Qt::AlignCenter);
+    badge->setFixedSize(44, 44);
+    root->addWidget(badge, 0, Qt::AlignTop);
 
-    auto* kicker = new QLabel(tr("PLEASE CONFIRM"), card);
-    kicker->setObjectName("monoAccent");
-    v->addWidget(kicker);
-
-    auto* head = new QLabel(title, card);
+    auto* textCol = new QVBoxLayout();
+    textCol->setSpacing(6);
+    auto* head = new QLabel(title, this);
     head->setObjectName("confirmTitle");
     head->setWordWrap(true);
-    v->addWidget(head);
-
-    auto* text = new QLabel(body, card);
+    textCol->addWidget(head);
+    auto* text = new QLabel(body, this);
     text->setObjectName("confirmBody");
     text->setWordWrap(true);
-    v->addWidget(text);
+    textCol->addWidget(text);
+    textCol->addSpacing(10);
 
-    v->addSpacing(6);
     auto* row = new QHBoxLayout();
+    row->setSpacing(10);
     row->addStretch(1);
-    auto* cancel = new QPushButton(tr("Cancel"), card);
-    cancel->setObjectName("pillSecondary");
+    auto* cancel = new QPushButton(tr("Cancel"), this);
+    cancel->setObjectName("ghostPill");
+    cancel->setCursor(Qt::PointingHandCursor);
     cancel->setAutoDefault(false);
     row->addWidget(cancel);
-    auto* go = new QPushButton(confirmText, card);
-    go->setObjectName(destructive ? "dangerPill" : "pillLaunch");
+    auto* go = new QPushButton(confirmText, this);
+    go->setObjectName("primaryPill");
+    go->setCursor(Qt::PointingHandCursor);
     go->setDefault(true);
     row->addWidget(go);
-    v->addLayout(row);
+    textCol->addLayout(row);
+
+    root->addLayout(textCol, 1);
 
     connect(cancel, &QPushButton::clicked, this, &QDialog::reject);
     connect(go, &QPushButton::clicked, this, &QDialog::accept);
@@ -67,6 +81,9 @@ ConfirmDialog::ConfirmDialog(QWidget* parent, const QString& title, const QStrin
 
 bool ConfirmDialog::ask(QWidget* parent, const QString& title, const QString& body, const QString& confirmText, bool destructive)
 {
-    ConfirmDialog dlg(parent, title, body, confirmText, destructive);
-    return dlg.exec() == QDialog::Accepted;
+    auto* dlg = new ConfirmDialog(parent, title, body, confirmText, destructive);
+    QWidget* host = parent ? parent->window() : nullptr;
+    if (host)
+        return SheetOverlay::run(dlg, host) == QDialog::Accepted;
+    return dlg->exec() == QDialog::Accepted;
 }

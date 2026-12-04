@@ -2896,9 +2896,8 @@ void MainWindow::deleteGroup(QString group)
 {
     Q_ASSERT(!group.isEmpty());
 
-    const int reply = QMessageBox::question(this, tr("Delete group"), tr("Are you sure you want to delete the group '%1'?").arg(group),
-                                            QMessageBox::Yes | QMessageBox::No);
-    if (reply == QMessageBox::Yes)
+    if (ConfirmDialog::ask(this, tr("Delete group '%1'?").arg(group), tr("The instances stay; only the group is removed."),
+                           tr("Delete")))
         APPLICATION->instances()->deleteGroup(group);
 }
 
@@ -3169,16 +3168,11 @@ void MainWindow::on_actionDeleteInstance_triggered()
     auto shortcuts = m_selectedInstance->shortcuts();
     if (!shortcuts.isEmpty())
         shortcutStr = tr(" and its %n registered shortcut(s)", "", shortcuts.size());
-    auto response = CustomMessageBox::selectable(
-                        this, tr("Confirm Deletion"),
-                        tr("You are about to delete \"%1\"%2.\n"
-                           "The instance will be sent to your %3 if possible. If this fails the instance will be permanently deleted!\n\n"
-                           "Are you sure?")
-                            .arg(m_selectedInstance->name(), shortcutStr, GuiUtil::trashName()),
-                        QMessageBox::Warning, QMessageBox::Yes | QMessageBox::No, QMessageBox::No)
-                        ->exec();
-
-    if (response != QMessageBox::Yes)
+    if (!ConfirmDialog::ask(ui->centralWidget, tr("Remove %1?").arg(m_selectedInstance->name()),
+                            tr("Its worlds, mods and settings are deleted. The instance goes to your %1 if possible; if that fails, "
+                               "this cannot be undone.%2")
+                                .arg(GuiUtil::trashName(), shortcutStr),
+                            tr("Remove")))
         return;
 
     if (!checkLinkedInstances(id, this, tr("Deleting")))
