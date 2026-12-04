@@ -35,6 +35,7 @@
 #include <QScrollArea>
 #include "ui/widgets/PageTransition.h"
 #include <QScrollBar>
+#include <QStackedWidget>
 #include <QStackedLayout>
 #include <QTabWidget>
 #include <QTabBar>
@@ -261,12 +262,12 @@ void PageDialog::useOneScroll()
     scroll->setStyleSheet("QScrollArea{background:transparent;border:none;} QScrollArea > QWidget > QWidget{background:transparent;}");
     scroll->viewport()->setAutoFillBackground(false);
     PageFx::smoothWheelScroll(scroll);
-    auto* content = new QWidget();
-    content->setAttribute(Qt::WA_TranslucentBackground);
-    auto* cl = new QVBoxLayout(content);
-    cl->setContentsMargins(0, 0, 10, 0);
-    cl->setSpacing(10);
-    scroll->setWidget(content);
+    // One page at a time, each in its own scroll context. A single column holding every page made
+    // the thumb describe the whole sheet rather than the page on screen, and it put the controls of
+    // every other page in the tab chain, so Tab walked off-screen through pages nobody was looking at.
+    auto* stack = new QStackedWidget();
+    stack->setAttribute(Qt::WA_TranslucentBackground);
+    scroll->setWidget(stack);
     wl->addWidget(scroll, 1);
 
     auto* index = new QVBoxLayout();
@@ -285,14 +286,19 @@ void PageDialog::useOneScroll()
         auto* w = dynamic_cast<QWidget*>(page);
         if (!w || !page->shouldDisplay())
             continue;
-        auto* head = new QLabel(page->displayName(), content);
+        auto* column = new QWidget();
+        column->setAttribute(Qt::WA_TranslucentBackground);
+        auto* cl = new QVBoxLayout(column);
+        cl->setContentsMargins(0, 0, 10, 0);
+        cl->setSpacing(10);
+        auto* head = new QLabel(page->displayName(), column);
         QFont f = head->font();
         f.setPointSize(f.pointSize() + 4);
         f.setWeight(QFont::DemiBold);
         head->setFont(f);
         cl->addSpacing(8);
         cl->addWidget(head);
-        w->setParent(content);
+        w->setParent(column);
         // Nothing behind the panels may paint: no auto-fill palettes, and an embedded QMainWindow
         // page (Accounts) must not paint the window gradient the theme gives top-level windows.
         w->setAutoFillBackground(false);
@@ -662,7 +668,7 @@ void PageDialog::useOneScroll()
             qDebug() << "=== page tree for" << w->metaObject()->className();
             dump(w, 0);
         }
-        w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Minimum);
         if (w->layout())
             w->layout()->activate();
         int ph = qMax(w->minimumSizeHint().height(), w->sizeHint().height());
@@ -675,13 +681,14 @@ void PageDialog::useOneScroll()
                         if (auto* iw = v->itemAt(i)->widget())
                             v->setAlignment(iw, Qt::AlignTop);
             }
-        w->setMinimumHeight(ph);
-        w->setMaximumHeight(ph);
+        Q_UNUSED(ph);
         cl->addWidget(w);
+        cl->addStretch(1);
         w->show();
         page->opened();
         sections.append(head);
-        byPage.insert(page, head);
+        stack->addWidget(column);
+        byPage.insert(page, column);
 
         auto* b = new QPushButton(page->displayName(), wrap);
         b->setCheckable(true);
@@ -694,30 +701,28 @@ void PageDialog::useOneScroll()
         group->addButton(b);
         index->addWidget(b);
         buttons.append(b);
-        QWidget* target = head;
-        connect(b, &QPushButton::clicked, scroll, [scroll, target] { scroll->verticalScrollBar()->setValue(target->y() - 4); });
+        connect(b, &QPushButton::clicked, scroll, [scroll, stack, column] {
+            stack->setCurrentWidget(column);
+            scroll->verticalScrollBar()->setValue(0);
+        });
     }
-    cl->addStretch(1);
     index->addStretch(1);
     auto* idxHost = new QWidget(wrap);
     idxHost->setFixedWidth(170);
     idxHost->setLayout(index);
     wl->addWidget(idxHost);
 
-    connect(scroll->verticalScrollBar(), &QScrollBar::valueChanged, scroll, [scroll, sections, buttons](int v) {
-        int cur = 0;
-        for (int i = 0; i < sections.size(); ++i)
-            if (sections[i]->y() - 40 <= v)
-                cur = i;
-        if (cur < buttons.size())
-            buttons[cur]->setChecked(true);
-    });
-    if (!buttons.isEmpty())
-        buttons.first()->setChecked(true);
-
-    auto scrollTo = [scroll, byPage](BasePage* selected) {
-        if (QWidget* t = byPage.value(selected))
-            QMetaObject::invokeMethod(scroll, [scroll, t] { scroll->verticalScrollBar()->setValue(t->y() - 4); }, Qt::QueuedConnection);
+    auto scrollTo = [scroll, stack, byPage, buttons](BasePage* selected) {
+        QWidget* t = byPage.value(selected);
+        if (!t)
+            return;
+        const int idx = stack->indexOf(t);
+        QMetaObject::invokeMethod(scroll, [scroll, stack, t] {
+            stack->setCurrentWidget(t);
+            scroll->verticalScrollBar()->setValue(0);
+        }, Qt::QueuedConnection);
+        if (auto* b = qobject_cast<QPushButton*>(buttons.value(idx)))
+            b->setChecked(true);
     };
     connect(m_container, &PageContainer::selectedPageChanged, this, [scrollTo](BasePage*, BasePage* sel) { scrollTo(sel); });
     scrollTo(m_container->selectedPage());
