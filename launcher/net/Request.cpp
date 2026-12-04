@@ -88,6 +88,22 @@ auto logCatForMethod(HttpMethod method) -> Request::LogCatFunc
 }
 }  // namespace
 
+namespace {
+// ELYSIUM_NET (set to any value, no rebuild: ELYSIUM_NET=1 elysiumlauncher): one line per finished request - URL, outcome, HTTP status, elapsed, error - so a
+// failing fetch can be set against a succeeding one on the reporting machine. Libraries timing out
+// while the version manifest works needs exactly that comparison, not another hypothesis.
+void netLog(const char* outcome, const QUrl& url, int statusCode, std::chrono::steady_clock::time_point startedAt, int errorCode,
+            const QString& errorString)
+{
+    static const bool on = qEnvironmentVariableIsSet("ELYSIUM_NET");
+    if (!on)
+        return;
+    const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - startedAt).count();
+    fprintf(stderr, "NET %s %s status=%d elapsed=%lldms err=%d %s\n", outcome, qPrintable(url.toString()), statusCode,
+            (long long)ms, errorCode, qPrintable(errorString));
+}
+}  // namespace
+
 Request::Request() : Request(Spec{}) {}
 
 Request::Request(const QUrl& url, Options options, const QString& name)
@@ -181,6 +197,7 @@ void Request::executeTask()
     m_lastProgressTime = std::chrono::steady_clock::now();
     m_lastProgressBytes = 0;
     m_startedAt = std::chrono::steady_clock::now();
+    netLog("START", m_url, 0, m_startedAt, 0, QString());
 
     auto* rep = getReply(request);
     if (rep == nullptr) {  // it failed
@@ -334,6 +351,7 @@ auto Request::handleRedirect() -> bool
 
     m_url = QUrl(redirect.toString());
     qCDebug(m_logCat) << getUid().toString() << "Following redirect to" << m_url.toString();
+    netLog("REDIRECT", m_url, 0, m_startedAt, 0, QString());
     if (++m_redirectCount > 10) {
         qCWarning(m_logCat) << getUid().toString() << "Too many redirects for" << m_url.toString();
         m_sink->abort();
@@ -363,21 +381,6 @@ void Request::handleAutoRetry(int64_t delay)
     m_retryTimer.start();
 }
 
-namespace {
-// ELYSIUM_NET=1: one line per finished request - URL, outcome, HTTP status, elapsed, error - so a
-// failing fetch can be set against a succeeding one on the reporting machine. Libraries timing out
-// while the version manifest works needs exactly that comparison, not another hypothesis.
-void netLog(const char* outcome, const QUrl& url, int statusCode, std::chrono::steady_clock::time_point startedAt, int errorCode,
-            const QString& errorString)
-{
-    static const bool on = qEnvironmentVariableIsSet("ELYSIUM_NET");
-    if (!on)
-        return;
-    const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - startedAt).count();
-    fprintf(stderr, "NET %s %s status=%d elapsed=%lldms err=%d %s\n", outcome, qPrintable(url.toString()), statusCode,
-            (long long)ms, errorCode, qPrintable(errorString));
-}
-}  // namespace
 
 void Request::downloadFinished()
 {
@@ -417,6 +420,7 @@ void Request::downloadFinished()
     }
     if (m_state == State::AbortedByUser) {
         qCDebug(m_logCat) << getUid().toString() << "Request aborted in previous step:" << m_url.toString();
+        netLog("ABORT", m_url, replyStatusCode(), m_startedAt, int(m_reply->error()), m_reply->errorString());
         m_sink->abort();
         emit aborted();
         emit finished();
@@ -430,6 +434,7 @@ void Request::downloadFinished()
         auto result = m_sink->write(data);
         if (!result) {
             qCDebug(m_logCat) << getUid().toString() << "Request failed to write:" << m_url.toString();
+            netLog("FAIL-WRITE", m_url, replyStatusCode(), m_startedAt, 0, result.error());
             m_sink->abort();
             emitFailed(result.error());
             return;
@@ -440,6 +445,7 @@ void Request::downloadFinished()
     auto result = m_sink->finalize(*m_reply);
     if (!result) {
         qCDebug(m_logCat) << getUid().toString() << "Request failed to finalize:" << m_url.toString();
+        netLog("FAIL-FINALIZE", m_url, replyStatusCode(), m_startedAt, 0, result.error());
         m_sink->abort();
         emitFailed(result.error());
         return;

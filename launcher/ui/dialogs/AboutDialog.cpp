@@ -193,7 +193,7 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent)
     segLay->setSpacing(2);
     auto* segGroup = new QButtonGroup(segWrap);
     segGroup->setExclusive(true);
-    const QStringList names = { tr("Credits"), tr("Licence"), tr("Changes") };
+    const QStringList names = { tr("Credits"), tr("Licence") };  // Changes returns with a hand-written user changelog, see docs/ABOUT-CHANGES.md
     for (int i = 0; i < names.size(); ++i) {
         auto* b = new QPushButton(names.at(i), segWrap);
         b->setObjectName("segBtn");
@@ -227,7 +227,6 @@ AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent)
     stack->addWidget(panelPage(credits));
 
     stack->addWidget(panelPage(textPage(dedentMarkdown(":/documents/COPYING.md"))));
-    stack->addWidget(panelPage(textPage(readDocument(":/documents/CHANGES.md", true))));
 
     right->addWidget(stack, 1);
     root->addLayout(right, 1);
