@@ -52,6 +52,7 @@
 
 #include <tasks/ConcurrentTask.h>
 #include <QFileSystemWatcher>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QMenu>
 #include <QVBoxLayout>
@@ -576,6 +577,18 @@ class ServersModel : public QAbstractListModel {
 ServersPage::ServersPage(MinecraftInstance* inst, QWidget* parent) : QMainWindow(parent), ui(new Ui::ServersPage), m_inst(inst)
 {
     ui->setupUi(this);
+
+    // The action column belongs beside the list, on the page rather than docked to the window.
+    if (auto* bar = ui->toolBar) {
+        ui->verticalLayout->removeWidget(ui->serversView);
+        auto* row = new QWidget(ui->centralwidget);
+        auto* rl = new QHBoxLayout(row);
+        rl->setContentsMargins(0, 0, 0, 0);
+        rl->setSpacing(14);
+        rl->addWidget(ui->serversView, 1);
+        rl->addWidget(elysiumActionColumn(this, bar));
+        ui->verticalLayout->insertWidget(0, row);
+    }
 
     // The detail fields sat bare on the page background while every other section is a card.
     if (auto* grid = ui->gridLayout_2) {

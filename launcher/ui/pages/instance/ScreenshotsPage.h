@@ -90,4 +90,8 @@ class ScreenshotsPage : public QMainWindow, public BasePage {
     QString m_folder;
     bool m_valid = false;
     bool m_uploadActive = false;
+
+   private:
+    // Shown when the folder holds no screenshots, so an empty page says so instead of showing a blank card.
+    QWidget* m_emptyState = nullptr;
 };

@@ -5,6 +5,10 @@
 #include <QMenu>
 #include <QToolBar>
 
+#include <QScrollArea>
+
+class QMainWindow;
+
 class WideBar : public QToolBar {
     Q_OBJECT
     // Why: so we can enable / disable alt shortcuts in toolbuttons
@@ -43,3 +47,8 @@ class WideBar : public QToolBar {
 
     bool m_use_default_action = false;
 };
+
+/// Elysium: a docked action bar sat on the window wash as a square block running to the window edge.
+/// Moving it into the page puts it on the page glass, and its overflow scrolls instead of collapsing
+/// into an overflow chevron.
+QScrollArea* elysiumActionColumn(QMainWindow* page, WideBar* bar);

@@ -812,9 +812,10 @@ QFrame#glassCard, QFrame#detailCard, QFrame#emptyCard { background: @frost@; bor
    Anything that has to beat the frost block lives here, at the end.
    The instance pages' action columns are WideBar toolbars; WideBar tags its
    buttons with the "widebar" property, so we can match them directly. */
-/* The docked action column sits on the page, not on the window: painting it with the same glass the
-   page uses keeps it from reading as a square-cornered slab running to the window edge. */
-QToolBar#toolBar { background: @glass@; border: none; padding: 10px 8px; spacing: 6px; }
+/* The action column is inside the page now, so it takes no fill at all and no edge: the page glass
+   runs under it. It scrolls when its actions outgrow the window. */
+QToolBar#toolBar { background: transparent; border: none; padding: 10px 8px; spacing: 6px; }
+QScrollArea#actionColumn, QScrollArea#actionColumn > QWidget > QWidget { background: transparent; border: none; }
 QToolBar#actionsToolbar { background: transparent; border: none; padding: 10px 8px; spacing: 6px; }
 QToolBar#toolBar::separator, QToolBar#actionsToolbar::separator { background: @frostEdge@; height: 1px; margin: 5px 8px; }
 QToolButton[widebar="true"] { background: @pillBg@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 4px 14px; min-height: 0px; max-height: 28px; color: @text@; font-size: 13px; font-weight: 500; }

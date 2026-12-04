@@ -283,6 +283,7 @@ ScreenshotsPage::ScreenshotsPage(QString path, QWidget* parent)
     m_valid = FS::ensureFolderPathExists(m_folder);
 
     ui->setupUi(this);
+    ui->horizontalLayout->addWidget(elysiumActionColumn(this, ui->toolBar));
     ui->toolBar->insertSpacer(ui->actionView_Folder);
 
     ui->listView->setIconSize(QSize(128, 128));
@@ -297,11 +298,49 @@ ScreenshotsPage::ScreenshotsPage(QString path, QWidget* parent)
     ui->listView->setItemDelegate(new CenteredEditingDelegate(this));
     ui->listView->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(ui->listView, &QListView::customContextMenuRequested, this, &ScreenshotsPage::showContextMenu);
+    {
+        // An empty screenshots folder was a blank card with no explanation.
+        auto* holder = new QWidget(ui->listView);
+        holder->setObjectName("emptyState");
+        holder->setAttribute(Qt::WA_TransparentForMouseEvents);
+        auto* vl = new QVBoxLayout(holder);
+        vl->setContentsMargins(24, 24, 24, 24);
+        vl->addStretch(1);
+        auto* t = new QLabel(tr("No screenshots yet"), holder);
+        t->setObjectName("emptyStateTitle");
+        t->setAlignment(Qt::AlignCenter);
+        auto* sub = new QLabel(tr("Press F2 in game to take one, or drop a PNG in this folder."), holder);
+        sub->setObjectName("emptyStateSub");
+        sub->setAlignment(Qt::AlignCenter);
+        vl->addWidget(t);
+        vl->addWidget(sub);
+        vl->addStretch(1);
+        holder->hide();
+        m_emptyState = holder;
+        ui->listView->viewport()->installEventFilter(this);
+        auto sync = [this] {
+            if (!m_emptyState)
+                return;
+            m_emptyState->setGeometry(ui->listView->viewport()->rect());
+            m_emptyState->setVisible(!m_filterModel || m_filterModel->rowCount() == 0);
+            m_emptyState->raise();
+        };
+        connect(m_filterModel.get(), &QAbstractItemModel::rowsInserted, this, [sync] { sync(); });
+        connect(m_filterModel.get(), &QAbstractItemModel::rowsRemoved, this, [sync] { sync(); });
+        connect(m_filterModel.get(), &QAbstractItemModel::modelReset, this, [sync] { sync(); });
+        connect(m_filterModel.get(), &QAbstractItemModel::layoutChanged, this, [sync] { sync(); });
+        sync();
+    }
     connect(ui->listView, &QAbstractItemView::activated, this, &ScreenshotsPage::onItemActivated);
 }
 
 bool ScreenshotsPage::eventFilter(QObject* obj, QEvent* evt)
 {
+    if (m_emptyState && ui->listView && obj == ui->listView->viewport()) {
+        if (evt->type() == QEvent::Resize)
+            m_emptyState->setGeometry(ui->listView->viewport()->rect());
+        return QWidget::eventFilter(obj, evt);
+    }
     if (obj != ui->listView) {
         return QWidget::eventFilter(obj, evt);
     }

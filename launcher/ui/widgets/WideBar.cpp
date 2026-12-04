@@ -2,8 +2,10 @@
 
 #include <QContextMenuEvent>
 #include <QCryptographicHash>
+#include <QMainWindow>
 #include <QPaintEvent>
 #include <QPainter>
+#include <QScrollArea>
 #include <QToolBar>
 #include <QToolButton>
 
@@ -87,6 +89,28 @@ class ActionButton : public QToolButton {
     QAction* m_action;
     bool m_use_default_action;
 };
+
+QScrollArea* elysiumActionColumn(QMainWindow* page, WideBar* bar)
+{
+    page->removeToolBar(bar);
+    bar->setOrientation(Qt::Vertical);
+    auto* scroll = new QScrollArea(page->centralWidget());
+    scroll->setObjectName("actionColumn");
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(false);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    scroll->setAttribute(Qt::WA_TranslucentBackground);
+    scroll->viewport()->setAutoFillBackground(false);
+    scroll->setWidget(bar);
+    scroll->setFixedWidth(bar->sizeHint().width() + 6);
+    // The bar keeps its full height inside the scroll area, so it scrolls rather than collapsing
+    // its overflow into a chevron.
+    bar->setMinimumHeight(bar->sizeHint().height());
+    if (auto* ext = bar->findChild<QToolButton*>(QStringLiteral("qt_toolbar_ext_button")))
+        ext->hide();
+    return scroll;
+}
 
 WideBar::WideBar(const QString& title, QWidget* parent) : QToolBar(title, parent)
 {

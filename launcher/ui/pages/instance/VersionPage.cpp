@@ -97,7 +97,9 @@ class IconProxy : public QIdentityProxyModel {
                     return QIcon::fromTheme("status-bad");
                 }
             }
-            return QIcon::fromTheme("status-good");
+            // A green check beside the enable checkbox said the same thing twice; only the
+            // problem states are worth an icon here.
+            return QVariant();
         }
         return var;
     }
@@ -150,6 +152,7 @@ VersionPage::VersionPage(MinecraftInstance* inst, QWidget* parent)
     m_filterModel->setSourceModel(proxy);
     m_filterModel->setFilterKeyColumn(-1);
 
+    ui->horizontalLayout->addWidget(elysiumActionColumn(this, ui->toolBar));
     ui->packageView->setModel(m_filterModel);
     ui->packageView->setContextMenuPolicy(Qt::CustomContextMenu);
     ui->packageView->header()->setSectionResizeMode(0, QHeaderView::Stretch);
