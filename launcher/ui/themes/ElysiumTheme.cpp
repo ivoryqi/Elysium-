@@ -668,6 +668,8 @@ QWidget#segIndicator { background: #3A3A39; border-radius: 6px; }
 QWidget#sideIndicator { background: @sideSel@; border-radius: 7px; }
 QPushButton#segBtn { background: transparent; border: 0; border-radius: 6px; padding: 4px 12px; font-size: 12px; color: #B4B4BA; }
 QPushButton#segBtn:checked { background: transparent; color: #EDEDEF; font-weight: 500; }  // the SlideIndicator paints the fill
+QPushButton#segBtn:default { background: transparent; color: #B4B4BA; }
+QPushButton#segBtn:default:checked { background: transparent; color: #EDEDEF; font-weight: 500; }
 QLabel#sidebarWordmark { font-family: "Instrument Serif", "Crimson Pro", serif; font-size: 26px; color: @text@; padding: 0 8px; }
 QLabel#sidebarSection { font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @sideHeader@; padding: 0 10px 4px 10px; }
 QPushButton#sidebarSection { background: transparent; border: 0; border-radius: @rXs@; text-align: left; font-family: "Manrope", "DejaVu Sans"; font-size: 11px; font-weight: 600; letter-spacing: 0px; color: @sideHeader@; padding: 2px 10px 4px 10px; min-height: 16px; }
@@ -834,8 +836,11 @@ QPushButton#srcRow { background: transparent; border: none; border-top: 1px soli
 QPushButton#srcRow[first="true"] { border-top: 0; border-top-left-radius: 13px; border-top-right-radius: 13px; }
 QPushButton#srcRow[last="true"] { border-bottom-left-radius: 13px; border-bottom-right-radius: 13px; }
 QPushButton#srcRow:hover { background: rgba(255,255,255,0.06); }
-QPushButton#srcRow:checked { background: rgba(255,255,255,0.11); font-weight: 600; }
+QPushButton#srcRow:checked { background: rgba(255,255,255,0.15); font-weight: 600; }
 QPushButton#srcRow:disabled { color: @muted@; background: transparent; }
+/* Belt and braces for the rule above: if the promotion ever comes back, the row still looks like a row. */
+QPushButton#srcRow:default { background: transparent; color: @text@; }
+QPushButton#srcRow:default:checked { background: rgba(255,255,255,0.15); font-weight: 600; }
 /* Version step: filters as pills, version lists as panels of hairline rows. */
 QCheckBox#filterPill { spacing: 0; padding: 5px 13px; min-height: 24px; border-radius: 13px; background: rgba(255,255,255,0.06); border: none; color: #B4B4BA; font-size: 12px; }
 QCheckBox#filterPill::indicator { width: 0; height: 0; }

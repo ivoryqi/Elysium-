@@ -245,6 +245,10 @@ NewInstanceDialog::NewInstanceDialog(const QString& initialGroup,
         auto* page = visiblePages.at(i);
         auto* button = new QPushButton(page->icon(), page->displayName(), sourcePanel);
         button->setObjectName("srcRow");
+        // Qt promotes a focused push button to the dialog's default button, and the primary fill
+        // follows :default, so a source row went opaque white the moment it was clicked. A row is
+        // never the default action: keep the promotion off and let Enter keep going to Next.
+        button->setAutoDefault(false);
         EdgeFilter::apply(button, 8, QColor(255, 255, 255, 0));
         button->setProperty("first", i == 0);
         button->setProperty("last", i == visiblePages.size() - 1);

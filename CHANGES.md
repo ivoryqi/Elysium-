@@ -1,3 +1,14 @@
+## Source rows are never the dialog's default button
+- The New Instance source rows went opaque white the moment they were clicked. It was not the
+  :focus fill removed last round: Qt promotes a focused QPushButton inside a QDialog to the
+  dialog's default button, and the theme's QPushButton:default rule is the white primary fill,
+  so the row inherited the primary action's look. The source rows (and the segmented buttons in
+  CustomPage, PageDialog and AppearanceWidget) now call setAutoDefault(false), the pattern the
+  rest of the codebase already uses for buttons that are not a dialog's default action. Enter
+  still goes to Next. QSS :default rules for #srcRow and #segBtn stay as a backstop.
+- The selected source row is a neutral translucent fill (0.15 white, label at 600 weight), so
+  selection reads clearly without the old white bar.
+
 ## Keyboard-only focus rings; wizard Page Up/Down fix
 - Focus rings no longer appear after a mouse click. Every painted ring (EdgeFilter edge
   rings on pills, rows and fields; the toggle-switch ring) and the removed QSS :focus

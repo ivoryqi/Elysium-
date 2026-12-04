@@ -122,6 +122,7 @@ void CustomPage::restyleForWizard()
         m_ui->verticalLayout_2->removeWidget(loaders[i]);
         auto* b = new QPushButton(loaders[i]->text().remove('&'), seg);
         b->setObjectName("segBtn");
+        b->setAutoDefault(false);
                 EdgeFilter::apply(b, 6, QColor(255, 255, 255, 0));
         b->setCheckable(true);
         b->setChecked(loaders[i]->isChecked());

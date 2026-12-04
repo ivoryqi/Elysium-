@@ -369,6 +369,7 @@ void PageDialog::useOneScroll()
                     for (int i = 0; i < rbs.size(); ++i) {
                         auto* b = new QPushButton(rbs[i]->text().remove('&'), seg);
                         b->setObjectName("segBtn");
+                        b->setAutoDefault(false);
                 EdgeFilter::apply(b, 6, QColor(255, 255, 255, 0));
                         b->setCheckable(true);
                         b->setChecked(rbs[i]->isChecked());
