@@ -165,9 +165,12 @@ class PopupGlass : public QObject {
                 // A sheet is a rounded translucent panel, which a decorated window cannot be: the
                 // window manager owns those corners. Drop the frame and go translucent, but only
                 // when the compositor is there to blur - otherwise the corners would be holes.
-                if (ElysiumTheme::translucent() && !box->property("elysiumSheet").toBool()) {
+                // Frameless either way: a title strip with minimise and close is the old toolkit's
+                // dialog. Without a compositor the sheet stays opaque and takes a rounded mask instead.
+                if (!box->property("elysiumSheet").toBool()) {
                     box->setProperty("elysiumSheet", true);
-                    box->setAttribute(Qt::WA_TranslucentBackground, true);
+                    if (ElysiumTheme::translucent())
+                        box->setAttribute(Qt::WA_TranslucentBackground, true);
                     box->setWindowFlags(box->windowFlags() | Qt::FramelessWindowHint);
                     QTimer::singleShot(0, box, [box] { box->show(); });
                 }
@@ -200,6 +203,11 @@ class PopupGlass : public QObject {
                     if (auto* layout = box->layout())
                         layout->activate();
                     box->adjustSize();
+                    if (!ElysiumTheme::translucent()) {
+                        QPainterPath path;
+                        path.addRoundedRect(QRectF(box->rect()), 16, 16);
+                        box->setMask(QRegion(path.toFillPolygon().toPolygon()));
+                    }
                 });
             }
         }
@@ -582,7 +590,10 @@ QWidget#sidebar { background: rgba(18,18,20,0.62); }
 QPushButton, QToolButton { background: @frost@; border: 1px solid transparent; }
 QPushButton:hover, QToolButton:hover { background: @frostHi@; border-color: transparent; }
 QPushButton:pressed, QToolButton:pressed { background: @frost@; }
-QPushButton:disabled, QToolButton:disabled { background: transparent; }
+QToolButton:disabled { background: transparent; }
+/* A disabled pill keeps its shape: dim text and a hairline outline, so it still reads as a button and
+   the row does not change shape when it enables. */
+QPushButton:disabled { background: transparent; border: 1px solid @border@; }
 QPushButton:default, QPushButton[primary="true"] { background: @primaryBg@; color: @primaryText@; border: 1px solid transparent; }
 QToolButton:checked { background: @selBg@; color: @text@; }
 QLineEdit, QPlainTextEdit, QTextEdit, QTextBrowser, QSpinBox, QDoubleSpinBox, QComboBox, QDateTimeEdit, QKeySequenceEdit { background: @fieldFill@; border: none; }
@@ -905,7 +916,7 @@ QDialog#sheetCard QAbstractSpinBox::up-button:pressed, QDialog#sheetCard QAbstra
 /* A message box is its own top-level window. A radius there only reads as clean when the window is
    translucent and a compositor is running behind it, so the sheet stays square and takes the same
    hairline edge as the cards. */
-QMessageBox { background: @popup@; border: 1px solid @glassBorder@; border-radius: @rSm@; padding: 6px; }
+QMessageBox { background: @popup@; border: 1px solid @glassBorder@; border-radius: 16px; padding: 14px 16px; }
 QMessageBox QLabel { color: @text@; background: transparent; font-size: 13px; }
 QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px; min-height: 30px; max-height: 30px; font-weight: 500; }
 /* Check and radio marks: an unchecked control has to be visible on the glass. */
