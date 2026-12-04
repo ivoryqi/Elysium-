@@ -280,7 +280,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
                     const QString ringOn = QColor(bg).lightness() > 150 ? QStringLiteral("rgba(96,96,104,0.95)")
                                                                         : QStringLiteral("rgba(255,255,255,0.95)");
                     // the ring is always 2px so a swatch does not change size when it is picked
-                    c->setStyleSheet(QStringLiteral("QPushButton { background: %1; border-radius: 10px; border: 2px solid %2;"
+                    c->setStyleSheet(QStringLiteral("QPushButton { background: %1; border-radius: 11px; border: 2px solid %2;"
                                                     " min-width: 20px; max-width: 20px; min-height: 20px; max-height: 20px; padding: 0; }")
                                          .arg(bg, on ? ringOn : ringOff));
                     c->setProperty("active", on);
@@ -314,7 +314,8 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
                 if (c.isValid())
                     pick(c.name());
             });
-            wl->addWidget(custom);
+            // Nine swatches plus Custom do not fit on one line at this column width, so Custom
+            // sits on its own line under them instead of being clipped by the card's edge.
             wl->addStretch(1);
             // label above, chips below: ten chips plus Custom do not fit beside a label in a half column
             auto* accentBox = new QWidget(parent);
@@ -330,6 +331,12 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             abl->addWidget(al);
             abl->addWidget(as);
             abl->addWidget(wrap);
+            auto* customRow = new QHBoxLayout();
+            customRow->setContentsMargins(0, 0, 0, 0);
+            customRow->addWidget(custom);
+            customRow->addStretch(1);
+            abl->addSpacing(2);
+            abl->addLayout(customRow);
             ap->addWidget(accentBox);
             restyle();
 
