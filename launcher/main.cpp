@@ -37,6 +37,7 @@
 #include <QPixmapCache>
 #include <QTimer>
 #include <QWidget>
+#include <cstdio>
 #include <iostream>
 
 #include "Application.h"
@@ -78,6 +79,7 @@ int main(int argc, char* argv[])
             // ELYSIUM_FOCUS=<class name>|1 gives a widget keyboard focus after start-up, so a keyboard
             // ring can be shot without depending on the window manager activating a window. Debug only.
             if (const QString focusTarget = qEnvironmentVariable("ELYSIUM_FOCUS"); !focusTarget.isEmpty()) {
+                std::fprintf(stderr, "FOCUSHOOK armed for %s\n", focusTarget.toUtf8().constData());
                 auto* timer = new QTimer(&app);
                 timer->setInterval(1200);
                 QObject::connect(timer, &QTimer::timeout, &app, [focusTarget]() {
@@ -89,7 +91,7 @@ int main(int argc, char* argv[])
                                 win = w;
                     }
                     if (!win) {
-                        qWarning("FOCUSHOOK no window");
+                        std::fprintf(stderr, "FOCUSHOOK no window\n");
                         return;
                     }
                     const QByteArray cls = focusTarget == QLatin1String("1") ? QByteArray() : focusTarget.toUtf8();
@@ -100,11 +102,11 @@ int main(int argc, char* argv[])
                             continue;
                         if (!w->hasFocus())
                             w->setFocus(Qt::OtherFocusReason);
-                        qWarning("FOCUSHOOK win=%s target=%s focus=%d", win->metaObject()->className(),
-                                 w->metaObject()->className(), int(w->hasFocus()));
+                        std::fprintf(stderr, "FOCUSHOOK win=%s target=%s focus=%d\n", win->metaObject()->className(),
+                                     w->metaObject()->className(), int(w->hasFocus()));
                         return;
                     }
-                    qWarning("FOCUSHOOK win=%s no target", win->metaObject()->className());
+                    std::fprintf(stderr, "FOCUSHOOK win=%s no target\n", win->metaObject()->className());
                 });
                 timer->start();
             }

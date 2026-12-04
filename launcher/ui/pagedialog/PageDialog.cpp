@@ -315,11 +315,32 @@ void PageDialog::useOneScroll()
         }
         // Group boxes become soft grouped panels: hairline, generous radius, caption above.
         for (auto* gb : w->findChildren<QGroupBox*>()) {
-            gb->setTitle(gb->title().toUpper());
-            gb->setStyleSheet("QGroupBox{background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.09);"
-                              "border-radius:14px;margin-top:26px;padding:12px 14px 10px 14px;}"
-                              "QGroupBox::title{subcontrol-origin:margin;subcontrol-position:top left;left:4px;top:0px;"
-                              "padding:0;color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;}");
+            // The caption becomes a label above the panel instead of the group box's own title. Qt
+            // draws a QGroupBox's QSS border in pieces around the title gap, which left a 1px step
+            // where the top-left arc met the top edge; with no title the border is one clean path.
+            const QString title = gb->title();
+            auto* parentLayout = gb->parentWidget() ? qobject_cast<QBoxLayout*>(gb->parentWidget()->layout()) : nullptr;
+            const bool moved = !title.isEmpty() && parentLayout && parentLayout->indexOf(gb) >= 0;
+            if (moved) {
+                // the group box titles carry mnemonics ("Game &Window"); a plain label shows the mark
+                auto* cap = new QLabel(QString(title).remove('&').toUpper(), gb->parentWidget());
+                cap->setObjectName("groupCaption");
+                cap->setStyleSheet("color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;"
+                                   "background:transparent;padding:0 0 0 4px;");
+                parentLayout->insertWidget(parentLayout->indexOf(gb), cap);
+                gb->setTitle(QString());
+                // The hairline is one path from EdgeFilter rather than a stylesheet border: Qt joins a
+                // QSS border's arcs to its straight runs with a 1px step at each corner.
+                gb->setStyleSheet("QGroupBox{background:rgba(255,255,255,0.055);border:none;"
+                                  "border-radius:14px;margin-top:0;padding:12px 14px 10px 14px;}");
+                EdgeFilter::apply(gb, 14, QColor(255, 255, 255, 23));
+            } else {
+                // no box layout to hold a caption: keep the group box's own title, title gap and all
+                gb->setStyleSheet("QGroupBox{background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.09);"
+                                  "border-radius:14px;margin-top:26px;padding:12px 14px 10px 14px;}"
+                                  "QGroupBox::title{subcontrol-origin:margin;subcontrol-position:top left;left:4px;top:0px;"
+                                  "padding:0;color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;}");
+            }
         }
         // A group box inside another panel is a sub-section: caption stays, the second frame goes.
         for (auto* gb : w->findChildren<QGroupBox*>()) {
