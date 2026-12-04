@@ -188,6 +188,18 @@ void JavaSettingsWidget::loadSettings()
     // Java Settings
     m_ui->javaInstallationGroupBox->setChecked(settings->get("OverrideJavaLocation").toBool());
     m_ui->javaPathTextBox->setText(settings->get("JavaPath").toString());
+    if (m_ui->javaPathTextBox->text().isEmpty()) {
+        const auto detected = JavaUtils().FindJavaPaths();
+        QString detectedPath;
+        if (!detected.isEmpty())
+            detectedPath = FS::ResolveExecutable(detected.first());
+        if (detectedPath.isEmpty() && !detected.isEmpty())
+            detectedPath = detected.first();
+        if (!detectedPath.isEmpty())
+            m_ui->javaPathTextBox->setPlaceholderText(tr("Auto-detected: %1").arg(detectedPath));
+        else
+            m_ui->javaPathTextBox->setPlaceholderText(tr("No Java installation detected"));
+    }
 
     m_ui->skipCompatibilityCheckBox->setChecked(settings->get("IgnoreJavaCompatibility").toBool());
 
