@@ -1,4 +1,5 @@
 #include "ProjectDescriptionPage.h"
+#include "ScrollFade.h"
 
 #include "VariableSizedImageObject.h"
 
@@ -10,6 +11,7 @@ ProjectDescriptionPage::ProjectDescriptionPage(QWidget* parent) : QTextBrowser(p
     setPlaceholderText(tr("Select an item from the list to see its details here."));
     m_image_text_object->setParent(this);
     document()->documentLayout()->registerHandler(QTextFormat::ImageObject, m_image_text_object.get());
+    ScrollFade::style(this);
 }
 
 void ProjectDescriptionPage::setMetaEntry(QString entry)

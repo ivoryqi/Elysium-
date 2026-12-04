@@ -9,7 +9,9 @@
  */
 #include "ScrollFade.h"
 
+#include <QAbstractScrollArea>
 #include <QFontMetrics>
+#include <QScrollBar>
 #include <QGraphicsEffect>
 #include <QImage>
 #include <QLinearGradient>
@@ -19,10 +21,17 @@
 #include <QTextFrame>
 
 namespace {
-/// Fades the bottom edge of a widget to transparent, so the panel behind shows through.
-class BottomFade : public QGraphicsEffect {
+/// Fades the top and bottom edges of a scrolling widget to transparent, so the panel behind shows
+/// through. Each band is up to 16px and only as tall as there is hidden content on that side, so
+/// at rest the first line is not dimmed and at the end the last line is not either.
+class EdgeFade : public QGraphicsEffect {
    public:
-    explicit BottomFade(QObject* parent, int height) : QGraphicsEffect(parent), m_height(height) {}
+    EdgeFade(QAbstractScrollArea* area, int height) : QGraphicsEffect(area), m_area(area), m_height(height)
+    {
+        auto upd = [this] { update(); };
+        connect(area->verticalScrollBar(), &QScrollBar::valueChanged, this, upd);
+        connect(area->verticalScrollBar(), &QScrollBar::rangeChanged, this, upd);
+    }
 
    protected:
     void draw(QPainter* painter) override
@@ -33,25 +42,32 @@ class BottomFade : public QGraphicsEffect {
             return;
         QImage img = src.toImage().convertToFormat(QImage::Format_ARGB32_Premultiplied);
         const qreal dpr = img.devicePixelRatio();
-        const int h = qRound(m_height * dpr);
-        QPainter p(&img);
-        p.setCompositionMode(QPainter::CompositionMode_DestinationIn);
-        QLinearGradient g(0, img.height() - h, 0, img.height());
-        g.setColorAt(0, QColor(0, 0, 0, 255));
-        g.setColorAt(1, QColor(0, 0, 0, 0));
-        p.fillRect(QRect(0, 0, img.width(), img.height()), QColor(0, 0, 0, 255));  // keep everything above the fade
-        p.end();
-        // second pass: only the bottom band gets the ramp
-        QImage ramp(img.size(), QImage::Format_ARGB32_Premultiplied);
-        ramp.fill(Qt::transparent);
-        QPainter rp(&ramp);
-        rp.fillRect(QRect(0, 0, img.width(), img.height() - h), QColor(0, 0, 0, 255));
-        rp.fillRect(QRect(0, img.height() - h, img.width(), h), g);
-        rp.end();
-        QPainter ip(&img);
-        ip.setCompositionMode(QPainter::CompositionMode_DestinationIn);
-        ip.drawImage(0, 0, ramp);
-        ip.end();
+        auto* sb = m_area->verticalScrollBar();
+        const int topH = qRound(qBound(0, sb->value(), m_height) * dpr);
+        const int botH = qRound(qBound(0, sb->maximum() - sb->value(), m_height) * dpr);
+        if (topH > 0 || botH > 0) {
+            QImage ramp(img.size(), QImage::Format_ARGB32_Premultiplied);
+            ramp.fill(QColor(0, 0, 0, 255));
+            QPainter rp(&ramp);
+            rp.setCompositionMode(QPainter::CompositionMode_Source);
+            if (topH > 0) {
+                QLinearGradient g(0, 0, 0, topH);
+                g.setColorAt(0, QColor(0, 0, 0, 0));
+                g.setColorAt(1, QColor(0, 0, 0, 255));
+                rp.fillRect(QRect(0, 0, ramp.width(), topH), g);
+            }
+            if (botH > 0) {
+                QLinearGradient g(0, ramp.height() - botH, 0, ramp.height());
+                g.setColorAt(0, QColor(0, 0, 0, 255));
+                g.setColorAt(1, QColor(0, 0, 0, 0));
+                rp.fillRect(QRect(0, ramp.height() - botH, ramp.width(), botH), g);
+            }
+            rp.end();
+            QPainter ip(&img);
+            ip.setCompositionMode(QPainter::CompositionMode_DestinationIn);
+            ip.drawImage(0, 0, ramp);
+            ip.end();
+        }
         painter->save();
         painter->setWorldTransform(QTransform());
         painter->drawImage(offset, img);
@@ -59,6 +75,7 @@ class BottomFade : public QGraphicsEffect {
     }
 
    private:
+    QAbstractScrollArea* m_area;
     int m_height;
 };
 }  // namespace
@@ -69,11 +86,12 @@ void style(QTextBrowser* text)
     if (!text)
         return;
     if (auto* doc = text->document()) {
+        doc->setDocumentMargin(QFontMetrics(text->font()).lineSpacing());  // survives setHtml: room right and under the last line
         QTextFrameFormat f = doc->rootFrame()->frameFormat();
         f.setBottomMargin(QFontMetrics(text->font()).lineSpacing() * 2);  // the last line scrolls fully clear
         f.setRightMargin(14);                                              // text never touches the scrollbar
         doc->rootFrame()->setFrameFormat(f);
     }
-    text->setGraphicsEffect(new BottomFade(text, 16));
+    text->setGraphicsEffect(new EdgeFade(text, 16));
 }
 }  // namespace ScrollFade
