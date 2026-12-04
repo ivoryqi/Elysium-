@@ -746,9 +746,28 @@ void PageDialog::useOneScroll()
                             v->setAlignment(iw, Qt::AlignTop);
             }
         Q_UNUSED(ph);
-        cl->addWidget(w);
+        // A page built from a .ui carries its own scroll area, and the sheet already scrolls. Nested,
+        // the page reported a height that was neither its content nor the viewport (Services said 1080
+        // for 1161 of content in a 506 viewport), so the sheet's scroll bar and its bottom fade both
+        // described pages that had already ended. The page's content moves up into the column and the
+        // inner scroll area goes: the sheet's scroll is the only one.
+        QWidget* body = w;
+        if (auto* inner = w->findChild<QScrollArea*>(QStringLiteral("scrollArea"), Qt::FindDirectChildrenOnly)) {
+            if (auto* content = inner->takeWidget()) {
+                if (auto* wl2 = w->layout())
+                    wl2->removeWidget(inner);
+                inner->hide();
+                inner->deleteLater();
+                content->setParent(column);
+                content->setAutoFillBackground(false);
+                body = content;
+                w->hide();
+            }
+        }
+        cl->addWidget(body);
         cl->addStretch(1);
-        w->show();
+        if (body == w)
+            w->show();
         page->opened();
         sections.append(head);
         stack->addWidget(column);
@@ -770,6 +789,16 @@ void PageDialog::useOneScroll()
             scroll->verticalScrollBar()->setValue(0);
         });
     }
+    // The stack reports the tallest page's height for all of them, so the scroll bar and the bottom
+    // fade described pages that had already ended: Services had 1061px of range over 1161px of
+    // content. The stack's height follows the page on screen - at most its own content - and
+    // widgetResizable still gives it the viewport when the page is shorter than that.
+    auto syncStackHeight = [stack](int) {
+        QWidget* cw = stack->currentWidget();
+        stack->setMaximumHeight(cw ? qMax(1, cw->sizeHint().height()) : QWIDGETSIZE_MAX);
+    };
+    connect(stack, &QStackedWidget::currentChanged, stack, syncStackHeight);
+    syncStackHeight(0);
     index->addStretch(1);
     auto* idxHost = new QWidget(wrap);
     idxHost->setFixedWidth(170);
