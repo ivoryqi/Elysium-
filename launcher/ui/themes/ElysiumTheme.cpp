@@ -591,7 +591,9 @@ QFrame#hairline { background: @border@; border: none; }
 QLineEdit:disabled, QSpinBox:disabled, QComboBox:disabled { background: transparent; }
 QTabWidget::pane { background: @frost@; border: none; }
 QProgressBar { background: @frost@; border: 1px solid @frostEdge@; }
-QScrollBar::handle:vertical, QScrollBar::handle:horizontal { background: @frostHi@; border: 1px solid @frostEdge@; }
+/* A scroll handle is a plain faint fill with no outline: a 1px rim on a 5px capsule reads as a
+   hollow ring rather than a handle. It brightens on hover. */
+QScrollBar::handle:vertical, QScrollBar::handle:horizontal { background: @scrollHandle@; border: 0px solid transparent; border-radius: 2.5px; }
 QHeaderView::section { background: @tableHead@; border: none; border-bottom: 1px solid @pillEdge@; padding: 6px 10px; font-size: 12px; font-weight: 600; color: @muted@; }
 QGroupBox { background: @frost@; border: 1px solid transparent; border-radius: @rMd@; }
 QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @fieldFill@; border: 1px solid @fieldEdge@; }

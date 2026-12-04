@@ -58,6 +58,8 @@
 #include <QRadioButton>
 #include <QButtonGroup>
 #include <QMap>
+#include <QPointer>
+#include <QEvent>
 namespace {
 // In a long scrolling sheet a wheel turn over a pop-up, spin box or slider must scroll the sheet,
 // not silently change a setting. Only a control that has focus takes the wheel.
@@ -76,6 +78,31 @@ class WheelGuard : public QObject {
         return false;
     }
     QWidget* m_viewport;
+};
+// A caption lifted out of a group box outlives the box unless it follows the box's visibility. A
+// page hides a box when its feature is unsupported (the global data packs box on a vanilla
+// instance), and the label would otherwise sit over nothing.
+class CaptionSync : public QObject {
+  public:
+    CaptionSync(QLabel* cap, QGroupBox* box) : QObject(cap), m_cap(cap), m_box(box) {}
+    void sync()
+    {
+        if (!m_cap || !m_box)
+            return;
+        const auto* lay = m_box->layout();
+        const bool filled = lay && lay->count() > 0;
+        m_cap->setVisible(m_box->isVisible() && filled);
+    }
+    bool eventFilter(QObject*, QEvent* e) override
+    {
+        if (e->type() == QEvent::Show || e->type() == QEvent::Hide)
+            QTimer::singleShot(0, this, [this] { sync(); });
+        return false;
+    }
+
+  private:
+    QPointer<QLabel> m_cap;
+    QPointer<QGroupBox> m_box;
 };
 // Draws a check box as a small switch: translucent track, light knob.
 class SwitchStyle : public QProxyStyle {
@@ -329,6 +356,10 @@ void PageDialog::useOneScroll()
                                    "background:transparent;padding:0 0 0 4px;");
                 parentLayout->insertWidget(parentLayout->indexOf(gb), cap);
                 gb->setTitle(QString());
+                // the caption shows only while its panel does
+                auto* sync = new CaptionSync(cap, gb);
+                gb->installEventFilter(sync);
+                sync->sync();
                 // The hairline is one path from EdgeFilter rather than a stylesheet border: Qt joins a
                 // QSS border's arcs to its straight runs with a 1px step at each corner.
                 gb->setStyleSheet("QGroupBox{background:rgba(255,255,255,0.055);border:none;"
