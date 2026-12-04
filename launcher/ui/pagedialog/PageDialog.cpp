@@ -112,7 +112,7 @@ class SwitchStyle : public QProxyStyle {
         // the ring off at the ends. Drawing the capsule first and the track over it leaves an even ring
         // that follows the track's own silhouette, whatever height the sheet gives it.
         if (ring) {
-            const QRectF ringRect = r.adjusted(-2, -2, 2, 2);
+            const QRectF ringRect = r.adjusted(-1, -1, 1, 1);  // 1px: the weight the inputs and segBtn use
             p->setPen(Qt::NoPen);
             p->setBrush(QColor(255, 255, 255, 200));  // the weight the inputs, segBtn and switches share
             p->drawRoundedRect(ringRect, ringRect.height() / 2.0, ringRect.height() / 2.0);

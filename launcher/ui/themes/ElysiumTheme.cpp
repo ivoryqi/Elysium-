@@ -678,10 +678,6 @@ QLabel#rowValue { font-family: "JetBrains Mono", "Azeret Mono", monospace; font-
 QPushButton#rowButton { background: @pillBg@; color: @text@; border: 1px solid @pillEdge@; border-radius: @pill@; padding: 0 14px; font-size: 12px; min-height: 24px; }
 QPushButton#rowButton:hover { background: @pillHover@; }
 QWidget#settingsPanel QComboBox { min-height: 24px; font-size: 12px; }
-QPushButton#switchBtn { background: rgba(255,255,255,0.16); border: 0; border-radius: 11px; }
-QPushButton#switchBtn:checked { background: rgba(237,237,239,0.92); }
-QPushButton#switchBtn:hover { background: rgba(255,255,255,0.24); }
-QPushButton#switchBtn:checked:hover { background: #FFFFFF; }
 QPushButton#accentChip { border-radius: 10px; border: 1px solid rgba(255,255,255,0.18); }
 QPushButton#accentChip[active="true"] { border: 2px solid rgba(255,255,255,0.85); }
 QWidget#segmented { background: #262626; border-radius: 8px; padding: 2px; }
@@ -897,8 +893,10 @@ QDialog#sheetCard QPushButton { border-radius: @pill@; padding: 0 14px; min-heig
 QDialog#sheetCard QPushButton:default { padding: 0 20px; min-height: 30px; }
 QDialog#sheetCard QComboBox, QDialog#sheetCard QLineEdit, QDialog#sheetCard QSpinBox { min-height: 26px; border-radius: @rSm@; }
 /* Steppers: macOS-style stacked buttons split by a hairline, inset 1px so the field's radius stays clean. */
-QDialog#sheetCard QAbstractSpinBox::up-button { subcontrol-origin: border; subcontrol-position: top right; width: 20px; margin: 1px; background: rgba(255,255,255,0.05); border-left: 1px solid @fieldEdge@; border-bottom: 1px solid @fieldEdge@; }
-QDialog#sheetCard QAbstractSpinBox::down-button { subcontrol-origin: border; subcontrol-position: bottom right; width: 20px; margin: 1px; background: rgba(255,255,255,0.05); border-left: 1px solid @fieldEdge@; }
+/* The step buttons are inset 3px so their corners sit inside the field's 10px arc: at 1px they
+   squared off the field's rounded right end, and the divider between them ran the full height. */
+QDialog#sheetCard QAbstractSpinBox::up-button { subcontrol-origin: border; subcontrol-position: top right; width: 18px; margin: 3px 3px 0 0; background: rgba(255,255,255,0.06); border: none; border-top-left-radius: 6px; border-top-right-radius: 6px; }
+QDialog#sheetCard QAbstractSpinBox::down-button { subcontrol-origin: border; subcontrol-position: bottom right; width: 18px; margin: 0 3px 3px 0; background: rgba(255,255,255,0.06); border: none; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; }
 QDialog#sheetCard QAbstractSpinBox::up-button:hover, QDialog#sheetCard QAbstractSpinBox::down-button:hover { background: rgba(255,255,255,0.12); }
 QDialog#sheetCard QAbstractSpinBox::up-button:pressed, QDialog#sheetCard QAbstractSpinBox::down-button:pressed { background: rgba(255,255,255,0.18); }
 /* A message box is its own top-level window. A radius there only reads as clean when the window is
