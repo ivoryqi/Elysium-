@@ -756,7 +756,9 @@ QWidget#leftPane { background: transparent; border: none; }
 QWidget#sidebar { background: rgba(18,18,20,0.62); }
 /* ---- Frost pass: every control is translucent glass with a light edge ---- */
 QPushButton, QToolButton { background: @frost@; border: 1px solid transparent; }
+QPushButton { background: @btnBg@; border: 1px solid @btnEdge@; }
 QPushButton:hover, QToolButton:hover { background: @frostHi@; border-color: transparent; }
+QPushButton:hover { border-color: @btnEdge@; }
 QPushButton:pressed, QToolButton:pressed { background: @frost@; }
 QToolButton:disabled { background: transparent; }
 /* A disabled pill keeps its shape: dim text and a hairline outline, so it still reads as a button and
@@ -775,7 +777,7 @@ QProgressBar { background: @frost@; border: 1px solid @frostEdge@; }
 QScrollBar::handle:vertical, QScrollBar::handle:horizontal { background: @scrollHandle@; border: 0px solid transparent; border-radius: 2.5px; }
 QHeaderView::section { background: @tableHead@; border: none; border-bottom: 1px solid @pillEdge@; padding: 6px 10px; font-size: 12px; font-weight: 600; color: @muted@; }
 QGroupBox { background: @frost@; border: 1px solid transparent; border-radius: @rMd@; }
-QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @fieldFill@; border: 1px solid @fieldEdge@; }
+QListView, QListWidget, QTreeView, QTreeWidget, QTableView, QTableWidget { background: @fieldFill@; border: 1px solid @listEdge@; }
 /* The instance window's page rail reads as the main window's rail: flat, no card, same pill. */
 QListView#pageSidebar { background: @frost@; border: none; border-radius: @rMd@; padding: 8px 6px; }
 QListView#pageSidebar::item:selected, QListView#pageSidebar::item:selected:active, QListView#pageSidebar::item:selected:!active { background: transparent; border: 1px solid transparent; color: @text@; font-weight: 600; }
@@ -928,7 +930,7 @@ QLabel#elysiumBadge { background: @badgeFill@; color: @badgeInk@; border-radius:
 QFrame#emptyCard { background: @glass@; border: 1px solid @glassBorder@; border-radius: @rLg@; }
 /* The empty state inside a content pane: the same surface the list itself draws, so an empty
    page and a populated one are the same card in the same place. */
-QFrame#emptyListCard { background: @fieldFill@; border: 1px solid @fieldEdge@; border-radius: @rSm@; }
+QFrame#emptyListCard { background: @fieldFill@; border: 1px solid @listEdge@; border-radius: @rSm@; }
 QLabel#emptyStateTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 24px; font-weight: 300; color: @text@; background: transparent; }
 QLabel#emptyStateSub { font-size: 13px; color: @muted@; background: transparent; }
 QLabel#emptyTitle { font-family: "Crimson Pro", "Georgia", serif; font-size: 26px; font-weight: 300; }
@@ -1130,6 +1132,9 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
     // frosted white wash on dark, and a solid dark (light theme) / near-white (dark theme) primary.
     subs("pillBg", p.dark ? "rgba(255,255,255,24)" : "rgba(255,255,255,236)");
     subs("pillHover", p.dark ? "rgba(255,255,255,44)" : "rgba(255,255,255,255)");
+    subs("btnBg", p.dark ? QString("rgba(255,255,255,22)") : QString("rgba(255,255,255,236)"));
+    subs("btnEdge", p.dark ? QString("transparent") : QString("rgba(0,0,0,18)"));
+    subs("listEdge", p.dark ? QString("rgba(255,255,255,54)") : QString("rgba(0,0,0,18)"));
     subs("pillEdge", p.dark ? "rgba(255,255,255,30)" : "rgba(0,0,0,18)");
     subs("primaryBg", p.dark ? "#f2f4f8" : "#111318");
     subs("primaryText", p.dark ? "#111318" : "#ffffff");

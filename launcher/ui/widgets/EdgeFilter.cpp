@@ -243,7 +243,7 @@ void autoAttach(QWidget* w)
             EdgeFilter::apply(w, 16, glass);
             return;
         }
-        EdgeFilter::apply(w, 10, dark ? glass : QColor(0, 0, 0, 34));  // white glass vanishes on a white sheet
+        EdgeFilter::apply(w, 10, dark ? glass : QColor(0, 0, 0, 0));  // light: the QSS listEdge token already draws the hairline
         return;
     }
     if (name == "dropCard") {
