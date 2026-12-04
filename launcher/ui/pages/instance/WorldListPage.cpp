@@ -259,13 +259,14 @@ void WorldListPage::useInspectorLayout()
     ll->setContentsMargins(8, 8, 8, 8);
     {
         auto* top = new QHBoxLayout();
-        top->setSpacing(6);
+        top->setSpacing(0);
         auto* addb = new QPushButton(tr("Add world"), listPane);
-        addb->setObjectName("pillLaunch");
+        addb->setObjectName("quietAction");
         addb->setAutoDefault(false);
         addb->setCursor(Qt::PointingHandCursor);
         connect(addb, &QPushButton::clicked, m_ui->actionAdd, &QAction::trigger);
         auto* more = new QPushButton(tr("More"), listPane);
+        more->setObjectName("quietAction");
         more->setAutoDefault(false);
         more->setCursor(Qt::PointingHandCursor);
         connect(more, &QPushButton::clicked, this, [this, more] {

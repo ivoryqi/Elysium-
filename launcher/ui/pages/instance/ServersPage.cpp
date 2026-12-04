@@ -52,8 +52,13 @@
 
 #include <tasks/ConcurrentTask.h>
 #include <QFileSystemWatcher>
+#include <QLabel>
 #include <QMenu>
+#include <QVBoxLayout>
 #include <QTimer>
+
+#include "ui/themes/ElysiumTokens.h"
+#include "ui/widgets/GlassPane.h"
 
 static const int COLUMN_COUNT = 3;  // 3 , TBD: latency and other nice things.
 
@@ -571,6 +576,22 @@ class ServersModel : public QAbstractListModel {
 ServersPage::ServersPage(MinecraftInstance* inst, QWidget* parent) : QMainWindow(parent), ui(new Ui::ServersPage), m_inst(inst)
 {
     ui->setupUi(this);
+
+    // The detail fields sat bare on the page background while every other section is a card.
+    if (auto* grid = ui->gridLayout_2) {
+        auto* card = new GlassPane(ui->centralwidget, Tokens::radiusLg);
+        auto* cl = new QVBoxLayout(card);
+        cl->setContentsMargins(18, 14, 18, 16);
+        cl->setSpacing(10);
+        auto* cap = new QLabel(tr("Server details"), card);
+        cap->setObjectName("pageSub");
+        cl->addWidget(cap);
+        ui->verticalLayout->removeItem(grid);
+        auto* form = new QWidget(card);
+        form->setLayout(grid);  // installing the layout on a widget reparents its fields properly
+        cl->addWidget(form);
+        ui->verticalLayout->addWidget(card);
+    }
 
     m_model = new ServersModel(inst->gameRoot(), this);
     ui->serversView->setIconSize(QSize(64, 64));

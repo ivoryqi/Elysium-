@@ -2,6 +2,9 @@
 
 #include <QContextMenuEvent>
 #include <QCryptographicHash>
+#include <QPaintEvent>
+#include <QPainter>
+#include <QToolBar>
 #include <QToolButton>
 
 #include <algorithm>
@@ -27,6 +30,39 @@ class ActionButton : public QToolButton {
 
         actionChanged();
     };
+   protected:
+    void paintEvent(QPaintEvent* ev) override
+    {
+        // A vertical action column is a list of commands, not a stack of captions: Qt centres a tool
+        // button's text, so the labels are painted here, left-aligned, with the hover fill still
+        // hugging the whole row the way it does elsewhere in the app.
+        auto* bar = qobject_cast<QToolBar*>(parentWidget());
+        if (!bar || bar->orientation() != Qt::Vertical) {
+            QToolButton::paintEvent(ev);
+            return;
+        }
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing, true);
+        const bool on = isEnabled();
+        if (underMouse() || isDown()) {
+            QColor fill = palette().color(QPalette::Highlight);
+            fill.setAlpha(isDown() ? 64 : 34);
+            p.setPen(Qt::NoPen);
+            p.setBrush(fill);
+            p.drawRoundedRect(rect().adjusted(1, 1, -1, -1), 6, 6);
+        }
+        p.setPen(palette().color(on ? QPalette::Active : QPalette::Disabled, QPalette::ButtonText));
+        p.setFont(font());
+        QRect r = rect().adjusted(12, 0, -10, 0);
+        if (!icon().isNull()) {
+            const QSize is = iconSize();
+            const QPixmap pm = icon().pixmap(is, on ? QIcon::Normal : QIcon::Disabled);
+            p.drawPixmap(QRect(r.left(), r.center().y() - is.height() / 2, is.width(), is.height()), pm);
+            r.setLeft(r.left() + is.width() + 8);
+        }
+        p.drawText(r, Qt::AlignLeft | Qt::AlignVCenter, text());
+    }
+
    public slots:
     void actionChanged()
     {
