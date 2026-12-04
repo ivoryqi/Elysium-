@@ -29,6 +29,8 @@
 #include <QLabel>
 #include <QGridLayout>
 #include <QMessageBox>
+#include <QKeyEvent>
+#include <QShortcut>
 #include <QWindow>
 #include <QDialog>
 #include <QPointer>
@@ -157,7 +159,7 @@ class PopupGlass : public QObject {
             // A message that becomes a card inside the launcher must not be application-modal: the
             // modal flag belongs to the (invisible) native box and would block the card's own clicks.
             // Polish runs before the native window exists, the one moment this is a plain attribute.
-            if (auto* mb = qobject_cast<QMessageBox*>(watched); mb && mb->isWindow() && !mb->checkBox() && !mb->text().isEmpty() && cardHostFor(mb))
+            if (auto* mb = qobject_cast<QMessageBox*>(watched); mb && mb->isWindow() && cardHostFor(mb))
                 mb->setWindowModality(Qt::NonModal);
             if (auto* w = qobject_cast<QWidget*>(watched); w && w->isWindow()) {
                 const bool popup = w->inherits("QMenu") || w->inherits("QComboBoxPrivateContainer") || w->windowFlags().testFlag(Qt::Popup);
@@ -198,7 +200,7 @@ class PopupGlass : public QObject {
                 // errors) there is no window to host it, so the frameless native box below stays.
                 if (!box->property("elysiumSheet").toBool() && !box->property("elysiumCard").toBool()) {
                     QWidget* host = cardHostFor(box);
-                    if (host && host->width() > 300 && !box->checkBox() && !box->text().isEmpty()) {
+                    if (host) {
                         box->setProperty("elysiumCard", true);
                         // The native box keeps running (its exec() loop, its result, its clicked button)
                         // but sits invisible off-screen; a card in the launcher window mirrors its text
@@ -233,6 +235,16 @@ class PopupGlass : public QObject {
                             addText(guard->text(), guard->textFormat(), false);
                             addText(guard->informativeText(), guard->textFormat(), true);
                             addText(guard->detailedText(), Qt::PlainText, true);
+                            if (auto* realCb = guard->checkBox()) {
+                                auto* cb = new QCheckBox(realCb->text(), card);
+                                cb->setChecked(realCb->isChecked());
+                                QPointer<QCheckBox> rg(realCb);
+                                QObject::connect(cb, &QCheckBox::toggled, card, [rg](bool on) {
+                                    if (rg)
+                                        rg->setChecked(on);
+                                });
+                                col->addWidget(cb);
+                            }
                             auto* row = new QHBoxLayout;
                             row->setSpacing(8);
                             row->addStretch(1);
@@ -259,13 +271,44 @@ class PopupGlass : public QObject {
                             // Esc or a click outside on the card's own close: answer the real box as Esc would.
                             QObject::connect(card, &QDialog::rejected, guard, [guard] {
                                 if (guard && guard->isVisible()) {
-                                    if (auto* esc = guard->escapeButton())
+                                    // What the native box does for Esc: the explicit escape button, else the
+                                    // single reject/no button, else the only button, else a plain reject.
+                                    QAbstractButton* esc = guard->escapeButton();
+                                    if (!esc) {
+                                        const auto all = guard->buttons();
+                                        for (auto* b : all) {
+                                            const auto role = guard->buttonRole(b);
+                                            if (role == QMessageBox::RejectRole || role == QMessageBox::NoRole) {
+                                                esc = b;
+                                                break;
+                                            }
+                                        }
+                                        if (!esc && all.size() == 1)
+                                            esc = all.first();
+                                    }
+                                    if (esc)
                                         esc->click();
                                     else
                                         guard->reject();
                                 }
                             });
+                            auto* escKey = new QShortcut(QKeySequence(Qt::Key_Escape), card);
+                            escKey->setContext(Qt::ApplicationShortcut);
+                            QObject::connect(escKey, &QShortcut::activated, card, &QDialog::reject);
                             SheetOverlay::present(card, host);
+                            // The parked native box is the active X window right after it shows, and keys go
+                            // to the active window: hand focus to the launcher so the card gets them.
+                            QPointer<QWidget> hostGuard(host);
+                            for (int ms : { 0, 120, 350 })
+                                QTimer::singleShot(ms, card, [hostGuard, guard, card] {
+                                    if (!hostGuard)
+                                        return;
+                                    if (guard)
+                                        guard->lower();
+                                    hostGuard->activateWindow();
+                                    if (card && card->parentWidget())
+                                        card->setFocus();
+                                });
                         });
                     }
                 }
@@ -1092,7 +1135,7 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
         subs("sheetFill", rgba(p.surface, p.dark ? 247 : 250));
         subs("sideSel", p.dark ? QStringLiteral("rgba(255,255,255,0.12)") : rgba(p.border, 150));
         subs("sideHeader", p.dark ? QStringLiteral("#A0A0A5") : rgba(p.muted, 255));
-        subs("sheetCard", p.dark ? QStringLiteral("#1A1A1B") : rgba(p.surface, 252));
+        subs("sheetCard", p.dark ? QStringLiteral("#2A2A2C") : rgba(p.surface, 252));
         subs("sheetRim", p.dark ? QStringLiteral("rgba(255,255,255,0.16)") : rgba(p.border, 200));
         // A field needs a visible bed and edge on both appearances: white on white is not a field.
         subs("fieldFill", p.dark ? QString("rgba(255,255,255,18)") : elysiumFieldTint(p.bg));

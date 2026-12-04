@@ -372,6 +372,19 @@ void SheetOverlay::paintEvent(QPaintEvent*)
     } else {
         p.fillRect(rect(), QColor(0, 0, 0, int(130 * m_anim)));
     }
+    // A soft shadow under the card: stacked rounded rects fading outward, offset down. It is drawn
+    // under the live card widget too, so a sheet floats over the dim instead of sitting in it.
+    if (auto* sheet = findChild<QScrollArea*>("sheetScroll")) {
+        const QRectF cr = m_cardShot.isNull() ? QRectF(sheet->geometry()) : QRectF(m_cardRect);
+        p.setRenderHint(QPainter::Antialiasing, true);
+        p.setPen(Qt::NoPen);
+        for (int i = 18; i >= 1; --i) {
+            const qreal grow = i * 1.7;
+            QRectF r = cr.adjusted(-grow, -grow, grow, grow).translated(0, 8 + i * 0.4);
+            p.setBrush(QColor(0, 0, 0, int(5.5 * m_anim)));
+            p.drawRoundedRect(r, 18 + grow, 18 + grow);
+        }
+    }
     if (!m_cardShot.isNull()) {
         // the grabbed card fades in and settles from just under full size (or out, on dismiss)
         p.setRenderHint(QPainter::SmoothPixmapTransform, true);
