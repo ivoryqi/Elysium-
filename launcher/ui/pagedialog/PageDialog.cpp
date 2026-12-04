@@ -270,34 +270,6 @@ PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidge
 
     restoreGeometry(QByteArray::fromBase64(APPLICATION->settings()->get("PagedGeometry").toString().toUtf8()));
 
-    if (qEnvironmentVariableIsSet("ELYSIUM_DEBUG_GEO")) {
-        auto* t = new QTimer(this);
-        connect(t, &QTimer::timeout, this, [this] {
-            auto* st = m_container->findChild<QStackedWidget*>();
-            if (!st || !st->currentWidget())
-                return;
-            QWidget* cw = st->currentWidget();
-            qDebug() << "PH column hint" << cw->sizeHint();
-            std::function<void(QWidget*, int)> dump = [&](QWidget* w, int d) {
-                for (auto* c : w->findChildren<QWidget*>(QString(), Qt::FindDirectChildrenOnly)) {
-                    qDebug().noquote() << QString("PH " + QString(d * 2, ' ') + c->metaObject()->className() + " " +
-                                                 c->objectName() + " hint=" + QString::number(c->sizeHint().height()) +
-                                                 " min=" + QString::number(c->minimumSizeHint().height()) +
-                                                 " geo=" + QString::number(c->height()) + " vis=" + (c->isVisible() ? "1" : "0"));
-                    if (auto* sub = qobject_cast<QStackedWidget*>(c)) {
-                        qDebug() << "PH   STACK count" << sub->count() << "cur" << sub->currentIndex();
-                        for (int i = 0; i < sub->count(); ++i)
-                            qDebug() << "PH     stackpage" << i << (sub->widget(i) ? sub->widget(i)->sizeHint() : QSize())
-                                     << (sub->widget(i) ? sub->widget(i)->objectName() : QString());
-                    }
-                    if (d < 2)
-                        dump(c, d + 1);
-                }
-            };
-            dump(cw, 1);
-        });
-        t->start(2500);
-    }
 }
 
 void PageDialog::accept()
