@@ -300,7 +300,7 @@ ScreenshotsPage::ScreenshotsPage(QString path, QWidget* parent)
     connect(ui->listView, &QListView::customContextMenuRequested, this, &ScreenshotsPage::showContextMenu);
     {
         // An empty screenshots folder was a blank card with no explanation.
-        auto* holder = new QWidget(ui->listView);
+        auto* holder = new QWidget(ui->listView->viewport());
         holder->setObjectName("emptyState");
         holder->setAttribute(Qt::WA_TransparentForMouseEvents);
         auto* vl = new QVBoxLayout(holder);
