@@ -1,3 +1,14 @@
+## About dialog rebuilt to the About B layout
+- The .ui tab dialog is gone. The sheet is now two columns: left has the icon, the serif
+  launcher name, the version and a Check for updates ghost pill (disabled with a tooltip
+  on builds without an updater), with the copyright block quiet at the bottom; right has a
+  Credits / Licence / Changes segmented control (sliding pill included) over one panel.
+- Credits is the upstream attribution as rows: Prism Launcher GPLv3, PolyMC GPLv3,
+  MultiMC Apache 2.0 origin, Qt LGPLv3. Licence renders COPYING.md (its indented licence
+  prose is dedented first, so it wraps as paragraphs instead of clipped code blocks).
+  Changes renders the changelog; CHANGES.md now ships as a :/documents resource.
+- Segment switches crossfade through PageFx::animateStackSwitch.
+
 ## Motion step 6: menu fade
 - PageFx::fadeMenus() (installed once from ITheme::apply): every QMenu fades in over
   120ms through windowOpacity (enter easing). The out-fade is a grab ghost: a QMenu's

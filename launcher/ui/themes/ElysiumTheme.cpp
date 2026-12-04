@@ -817,6 +817,14 @@ QLineEdit#bigField, QLineEdit#bigField:focus { min-height: 46px; border-radius: 
 NewInstanceDialog QPushButton#ghostPill { border: none; }
 /* Sources: one panel of hairline rows, the Settings-section shape. */
 QWidget#sourcePanel { background: rgba(255,255,255,0.055); border: none; border-radius: 14px; }
+QStackedWidget#aboutStack { background: transparent; border: none; }
+QWidget#creditRow { background: transparent; border-top: 1px solid @rowDiv@; }
+QWidget#creditRow[first="true"] { border-top: 0; }
+QTextBrowser#sheetText { background: transparent; border: none; color: @text@; font-size: 12px; padding: 12px 16px; selection-background-color: rgba(255,255,255,0.18); }
+QTextBrowser#sheetText QScrollBar:vertical { background: transparent; border: none; width: 8px; margin: 6px 4px 6px 0; }
+QTextBrowser#sheetText QScrollBar::handle:vertical { background: rgba(255,255,255,0.18); border-radius: 4px; min-height: 24px; }
+QTextBrowser#sheetText QScrollBar::add-line:vertical, QTextBrowser#sheetText QScrollBar::sub-line:vertical { height: 0; }
+QTextBrowser#sheetText QScrollBar::add-page:vertical, QTextBrowser#sheetText QScrollBar::sub-page:vertical { background: transparent; }
 QPushButton#srcRow { background: transparent; border: none; border-top: 1px solid @rowDiv@; border-radius: 0; text-align: left; padding: 10px 16px; min-height: 22px; font-size: 13px; color: @text@; }
 QWidget#wizStep:focus { background: rgba(255,255,255,0.05); border-radius: 8px; }
 QPushButton#srcRow[first="true"] { border-top: 0; border-top-left-radius: 13px; border-top-right-radius: 13px; }

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /*
- *  Prism Launcher - Minecraft Launcher
- *  Copyright (C) 2022 Sefa Eyeoglu <contact@scrumplex.net>
+ *  Elysium Launcher - Minecraft Launcher
+ *  Copyright (C) 2026 Elysium Launcher contributors
  *
  *  This program is free software: you can redistribute it and/or modify
  *  it under the terms of the GNU General Public License as published by
@@ -14,6 +14,8 @@
  *
  *  You should have received a copy of the GNU General Public License
  *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ *
+ *  Derived from Prism Launcher (GPL-3.0), see UPSTREAM.md.
  *
  * This file incorporates work covered by the following copyright and
  * permission notice:
@@ -34,115 +36,207 @@
  */
 
 #include "AboutDialog.h"
-#include <QIcon>
+
+#include <QButtonGroup>
+#include <QFile>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QPushButton>
+#include <QStackedWidget>
+#include <QTextBrowser>
+#include <QVBoxLayout>
+
 #include "Application.h"
 #include "BuildConfig.h"
 #include "Markdown.h"
 #include "StringUtils.h"
-#include "ui_AboutDialog.h"
-
-#include <net/NetJob.h>
+#include "ui/themes/ElysiumTokens.h"
+#include "ui/widgets/EdgeFilter.h"
+#include "ui/widgets/PageTransition.h"
+#include "ui/widgets/SlideIndicator.h"
 
 namespace {
-QString getCreditsHtml()
+
+QString readDocument(const char* resource, bool markdown)
 {
-    QFile dataFile(":/documents/credits.html");
+    QFile dataFile(resource);
     if (!dataFile.open(QIODevice::ReadOnly)) {
         qWarning() << "Failed to open file" << dataFile.fileName() << "for reading:" << dataFile.errorString();
         return {};
     }
-    QString fileContent = QString::fromUtf8(dataFile.readAll());
+    const QByteArray content = dataFile.readAll();
     dataFile.close();
-
-    return fileContent.arg(QObject::tr("%1 Developers").arg("Prism Launcher"), QObject::tr("MultiMC Developers"),
-                           QObject::tr("With special thanks to"));
+    return markdown ? markdownToHTML(content) : QString::fromUtf8(content);
 }
 
-QString getLicenseHtml()
+// COPYING.md indents its paragraphs as markdown code blocks, which render as monospaced
+// lines that cannot wrap. Drop the leading indent so the licence reads as paragraphs.
+QString dedentMarkdown(const char* resource)
 {
-    QFile dataFile(":/documents/COPYING.md");
-    if (dataFile.open(QIODevice::ReadOnly)) {
-        QString output = markdownToHTML(dataFile.readAll());
-        dataFile.close();
-        return output;
-    } else {
+    QFile dataFile(resource);
+    if (!dataFile.open(QIODevice::ReadOnly)) {
         qWarning() << "Failed to open file" << dataFile.fileName() << "for reading:" << dataFile.errorString();
-        return QString();
+        return {};
     }
+    QStringList lines = QString::fromUtf8(dataFile.readAll()).split('\n');
+    dataFile.close();
+    for (auto& l : lines) {
+        // Indented 4+ means "code block" to markdown, but here it is always licence
+        // prose: strip the indent fully so every paragraph wraps.
+        if (l.startsWith(QStringLiteral("    ")))
+            l = l.trimmed();
+    }
+    return markdownToHTML(lines.join('\n').toUtf8());
+}
+
+// One Credits row: project name on the left, its licence quiet on the right, a hairline
+// above every row but the first. The rows say where Elysium comes from; they are not links.
+QWidget* creditRow(const QString& name, const QString& license, bool first)
+{
+    auto* row = new QWidget;
+    row->setObjectName("creditRow");
+    row->setProperty("first", first);
+    auto* lay = new QHBoxLayout(row);
+    lay->setContentsMargins(16, 0, 16, 0);
+    auto* n = new QLabel(name, row);
+    n->setObjectName("rowLabel");
+    auto* l = new QLabel(license, row);
+    l->setObjectName("rowSub");
+    lay->addWidget(n);
+    lay->addStretch(1);
+    lay->addWidget(l);
+    row->setMinimumHeight(44);
+    row->setMaximumHeight(44);
+    return row;
+}
+
+// A page of the right column: a translucent panel holding one widget (rows or text).
+QWidget* panelPage(QWidget* inner)
+{
+    auto* page = new QWidget;
+    page->setObjectName("sourcePanel");
+    auto* lay = new QVBoxLayout(page);
+    lay->setContentsMargins(0, 0, 0, 0);
+    lay->setSpacing(0);
+    lay->addWidget(inner);
+    return page;
+}
+
+QTextBrowser* textPage(const QString& html)
+{
+    auto* text = new QTextBrowser;
+    text->setObjectName("sheetText");
+    text->setHtml(StringUtils::htmlListPatch(html));
+    text->setOpenExternalLinks(true);
+    text->setFrameShape(QFrame::NoFrame);
+    text->setFocusPolicy(Qt::ClickFocus);
+    return text;
 }
 
 }  // namespace
 
-AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent), ui(new Ui::AboutDialog)
+AboutDialog::AboutDialog(QWidget* parent) : QDialog(parent)
 {
-    ui->setupUi(this);
+    setWindowTitle(tr("About %1").arg(BuildConfig.LAUNCHER_DISPLAYNAME));
+    setMinimumSize(700, 440);
+    resize(740, 470);
 
-    QString launcherName = BuildConfig.LAUNCHER_DISPLAYNAME;
+    auto* root = new QHBoxLayout(this);
+    root->setContentsMargins(28, 26, 28, 22);
+    root->setSpacing(28);
 
-    setWindowTitle(tr("About %1").arg(launcherName));
-
-    QString chtml = getCreditsHtml();
-    ui->creditsText->setHtml(StringUtils::htmlListPatch(chtml));
-
-    QString lhtml = getLicenseHtml();
-    ui->licenseText->setHtml(StringUtils::htmlListPatch(lhtml));
-
-    ui->urlLabel->setOpenExternalLinks(true);
-
-    ui->icon->setPixmap(APPLICATION->logo().pixmap(64));
-    ui->title->setText(launcherName);
-
-    ui->versionLabel->setText(BuildConfig.printableVersionString());
-
-    if (!BuildConfig.BUILD_PLATFORM.isEmpty())
-        ui->platformLabel->setText(tr("Platform") + ": " + BuildConfig.BUILD_PLATFORM);
-    else
-        ui->platformLabel->setVisible(false);
-
-    if (!BuildConfig.GIT_COMMIT.isEmpty())
-        ui->commitLabel->setText(tr("Commit: %1").arg(BuildConfig.GIT_COMMIT));
-    else
-        ui->commitLabel->setVisible(false);
-
-    if (!BuildConfig.BUILD_DATE.isEmpty())
-        ui->buildDateLabel->setText(tr("Build date: %1").arg(BuildConfig.BUILD_DATE));
-    else
-        ui->buildDateLabel->setVisible(false);
-
-    if (!BuildConfig.VERSION_CHANNEL.isEmpty())
-        ui->channelLabel->setText(tr("Channel") + ": " + BuildConfig.VERSION_CHANNEL);
-    else
-        ui->channelLabel->setVisible(false);
-
-    QString urlText("<html><head/><body><p><a href=\"%1\">%1</a></p></body></html>");
-    ui->urlLabel->setText(urlText.arg(BuildConfig.LAUNCHER_GIT));
-
-    ui->copyLabel->setText(BuildConfig.LAUNCHER_COPYRIGHT);
-
-    // Elysium: one alignment rule for the whole sheet. The header (icon, name, version) stays
-    // centred; every fact under it is left-aligned so labels line up down a single edge.
-    if (auto* aboutLayout = ui->aboutTab->layout()) {
-        for (auto* w : {static_cast<QWidget*>(ui->aboutLabel), static_cast<QWidget*>(ui->urlLabel),
-                        static_cast<QWidget*>(ui->copyLabel), static_cast<QWidget*>(ui->platformLabel),
-                        static_cast<QWidget*>(ui->buildDateLabel), static_cast<QWidget*>(ui->commitLabel),
-                        static_cast<QWidget*>(ui->channelLabel)}) {
-            aboutLayout->setAlignment(w, Qt::AlignLeft | Qt::AlignTop);
-        }
+    // Left column: the app, its version and the update action. Everything else lives in
+    // the segmented panel on the right.
+    auto* left = new QVBoxLayout();
+    left->setSpacing(0);
+    auto* icon = new QLabel(this);
+    icon->setPixmap(APPLICATION->logo().pixmap(72, 72));
+    icon->setFixedSize(72, 72);
+    left->addWidget(icon);
+    left->addSpacing(14);
+    auto* title = new QLabel(BuildConfig.LAUNCHER_DISPLAYNAME, this);
+    title->setObjectName("sheetTitle");
+    left->addWidget(title);
+    auto* version = new QLabel(BuildConfig.printableVersionString(), this);
+    version->setObjectName("rowSub");
+    left->addWidget(version);
+    left->addSpacing(18);
+    auto* update = new QPushButton(tr("Check for updates"), this);
+    update->setObjectName("ghostPill");
+    update->setCursor(Qt::PointingHandCursor);
+    update->setAutoDefault(false);
+    if (APPLICATION->updaterEnabled()) {
+        connect(update, &QPushButton::clicked, APPLICATION, &Application::triggerUpdateCheck);
+    } else {
+        update->setEnabled(false);
+        update->setToolTip(tr("This build has no updater configured."));
     }
-    for (auto* label : {ui->aboutLabel, ui->urlLabel, ui->copyLabel, ui->platformLabel, ui->buildDateLabel, ui->commitLabel, ui->channelLabel})
-        label->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    left->addWidget(update, 0, Qt::AlignLeft);
+    left->addStretch(1);
+    auto* copyright = new QLabel(BuildConfig.LAUNCHER_COPYRIGHT, this);
+    copyright->setObjectName("rowSub");
+    copyright->setWordWrap(true);
+    left->addWidget(copyright);
+    auto* leftCol = new QWidget(this);
+    leftCol->setLayout(left);
+    leftCol->setFixedWidth(190);
+    root->addWidget(leftCol);
 
-    connect(ui->closeButton, &QPushButton::clicked, this, &AboutDialog::close);
+    // Right column: Credits / Licence / Changes over one panel.
+    auto* right = new QVBoxLayout();
+    right->setSpacing(12);
 
-    connect(ui->aboutQt, &QPushButton::clicked, APPLICATION, &QApplication::aboutQt);
-    ui->aboutQt->setAutoDefault(false);
-    ui->aboutQt->setMinimumWidth(96);
-    // Elysium: the sheet card sizes itself from this dialog's size hint, so the .ui file no longer
-    // carries a tall spacer that stretched the About tab and pushed the buttons off the card.
-    resize(width(), qMin(height(), 500));
+    auto* segWrap = new QWidget(this);
+    segWrap->setObjectName("segmented");
+    auto* segLay = new QHBoxLayout(segWrap);
+    segLay->setContentsMargins(0, 0, 0, 0);
+    segLay->setSpacing(2);
+    auto* segGroup = new QButtonGroup(segWrap);
+    segGroup->setExclusive(true);
+    const QStringList names = { tr("Credits"), tr("Licence"), tr("Changes") };
+    for (int i = 0; i < names.size(); ++i) {
+        auto* b = new QPushButton(names.at(i), segWrap);
+        b->setObjectName("segBtn");
+        EdgeFilter::apply(b, 6, QColor(255, 255, 255, 0));
+        b->setMinimumWidth(70);
+        b->setCheckable(true);
+        b->setAutoDefault(false);
+        b->setCursor(Qt::PointingHandCursor);
+        segGroup->addButton(b, i);
+        segLay->addWidget(b);
+    }
+    SlideIndicator::attach(segWrap, "segBtn", "segIndicator", Tokens::motionBase);
+    right->addWidget(segWrap, 0, Qt::AlignLeft);
+
+    auto* stack = new QStackedWidget(this);
+    stack->setObjectName("aboutStack");
+
+    auto* credits = new QWidget;
+    auto* creditsLay = new QVBoxLayout(credits);
+    creditsLay->setContentsMargins(0, 0, 0, 0);
+    creditsLay->setSpacing(0);
+    const QList<QPair<QString, QString>> rows = {
+        { QStringLiteral("Prism Launcher"), QStringLiteral("GPLv3") },
+        { QStringLiteral("PolyMC"), QStringLiteral("GPLv3") },
+        { QStringLiteral("MultiMC"), QStringLiteral("Apache 2.0 origin") },
+        { QStringLiteral("Qt"), QStringLiteral("LGPLv3") },
+    };
+    for (int i = 0; i < rows.size(); ++i)
+        creditsLay->addWidget(creditRow(rows.at(i).first, rows.at(i).second, i == 0));
+    creditsLay->addStretch(1);
+    stack->addWidget(panelPage(credits));
+
+    stack->addWidget(panelPage(textPage(dedentMarkdown(":/documents/COPYING.md"))));
+    stack->addWidget(panelPage(textPage(readDocument(":/documents/CHANGES.md", true))));
+
+    right->addWidget(stack, 1);
+    root->addLayout(right, 1);
+
+    segGroup->button(0)->setChecked(true);
+    connect(segGroup, &QButtonGroup::idToggled, stack, [stack](int id, bool checked) {
+        if (checked)
+            PageFx::animateStackSwitch(stack, stack->widget(id));
+    });
 }
 
-AboutDialog::~AboutDialog()
-{
-    delete ui;
-}
+AboutDialog::~AboutDialog() = default;
