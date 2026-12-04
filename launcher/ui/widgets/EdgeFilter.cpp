@@ -271,8 +271,12 @@ void autoAttach(QWidget* w)
         }
         // quiet actions, and any plain button in the instance window, get the pill edge wherever
         // they sit: the window has no pageCard ancestor, so the ancestor test alone missed it.
+        // One treatment for a secondary action: an outlined pill. A plain unnamed push button gets it
+        // anywhere (settings sheet, templates sheet, accounts toolbar), enabled or not, so a disabled
+        // action reads as a dimmed pill and not as loose text. Flat buttons are links and stay bare.
+        auto* pb = qobject_cast<QPushButton*>(w);
         if (name == "quietAction" || hasAncestorNamed(w, "pageCard") || hasAncestorNamed(w, "inspectorDetail") ||
-            (w->window() && w->window()->inherits("InstanceWindow") && name.isEmpty()))
+            (name.isEmpty() && !pb->isFlat()))
             EdgeFilter::apply(w, 14, pill);
         return;
     }
