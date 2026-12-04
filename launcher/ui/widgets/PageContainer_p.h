@@ -384,6 +384,10 @@ class PageView : public QListView {
         return QSize(width, 100);
     }
 
+    // The list scrolls; it must not set the window's minimum height (11 rows pushed the instance
+    // window past a 720p screen and cut off Kill/Close).
+    QSize minimumSizeHint() const override { return QSize(sizeHint().width(), 80); }
+
     virtual bool eventFilter(QObject* obj, QEvent* event)
     {
         if (obj == verticalScrollBar() && (event->type() == QEvent::Show || event->type() == QEvent::Hide))

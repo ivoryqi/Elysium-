@@ -92,6 +92,8 @@ PageContainer::PageContainer(BasePageProvider* pageProvider, QString defaultId, 
         auto* widget = dynamic_cast<QWidget*>(page);
         widget->setParent(this);
         page->stackIndex = m_pageStack->addWidget(widget);
+        // A page must not set the window minimum height (Settings alone forced 842px, cutting Kill/Close off on 720p).
+        widget->setSizePolicy(widget->sizePolicy().horizontalPolicy(), QSizePolicy::Ignored);
         page->listIndex = counter;
         page->setParentContainer(this);
         counter++;
@@ -104,7 +106,7 @@ PageContainer::PageContainer(BasePageProvider* pageProvider, QString defaultId, 
     m_pageList->setIconSize(QSize(pageIconSize, pageIconSize));
     m_pageList->setSelectionMode(QAbstractItemView::SingleSelection);
     m_pageList->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
-    m_pageList->setSizeAdjustPolicy(QAbstractScrollArea::AdjustToContents);
+    m_pageList->setSizeAdjustPolicy(QAbstractScrollArea::AdjustIgnored);
     m_pageList->setModel(m_proxyModel);
     connect(m_pageList->selectionModel(), &QItemSelectionModel::currentRowChanged, this, &PageContainer::currentChanged);
     m_pageStack->setStackingMode(QStackedLayout::StackOne);
