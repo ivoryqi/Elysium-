@@ -142,10 +142,17 @@ class CaptionSync : public QObject {
         const auto* lay = m_box->layout();
         const bool filled = lay && lay->count() > 0;
         m_cap->setVisible(m_box->isVisible() && filled);
+        // A disabled panel (Proxy under TYPE None) has to read as one: the caption is a sibling of the
+        // box, so the box's disabled palette never reaches it.
+        const bool on = m_box->isEnabled();
+        m_cap->setStyleSheet(on ? "color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;"
+                                  "background:transparent;padding:0 0 0 4px;"
+                                : "color:rgba(255,255,255,0.28);font-size:11px;font-weight:600;letter-spacing:1px;"
+                                  "background:transparent;padding:0 0 0 4px;");
     }
     bool eventFilter(QObject*, QEvent* e) override
     {
-        if (e->type() == QEvent::Show || e->type() == QEvent::Hide)
+        if (e->type() == QEvent::Show || e->type() == QEvent::Hide || e->type() == QEvent::EnabledChange)
             QTimer::singleShot(0, this, [this] { sync(); });
         return false;
     }
@@ -254,6 +261,35 @@ PageDialog::PageDialog(BasePageProvider* pageProvider, QString defaultId, QWidge
     connect(buttons->button(QDialogButtonBox::Cancel), &QPushButton::clicked, this, &PageDialog::reject);
 
     restoreGeometry(QByteArray::fromBase64(APPLICATION->settings()->get("PagedGeometry").toString().toUtf8()));
+
+    if (qEnvironmentVariableIsSet("ELYSIUM_DEBUG_GEO")) {
+        auto* t = new QTimer(this);
+        connect(t, &QTimer::timeout, this, [this] {
+            auto* st = m_container->findChild<QStackedWidget*>();
+            if (!st || !st->currentWidget())
+                return;
+            QWidget* cw = st->currentWidget();
+            qDebug() << "PH column hint" << cw->sizeHint();
+            std::function<void(QWidget*, int)> dump = [&](QWidget* w, int d) {
+                for (auto* c : w->findChildren<QWidget*>(QString(), Qt::FindDirectChildrenOnly)) {
+                    qDebug().noquote() << QString("PH " + QString(d * 2, ' ') + c->metaObject()->className() + " " +
+                                                 c->objectName() + " hint=" + QString::number(c->sizeHint().height()) +
+                                                 " min=" + QString::number(c->minimumSizeHint().height()) +
+                                                 " geo=" + QString::number(c->height()) + " vis=" + (c->isVisible() ? "1" : "0"));
+                    if (auto* sub = qobject_cast<QStackedWidget*>(c)) {
+                        qDebug() << "PH   STACK count" << sub->count() << "cur" << sub->currentIndex();
+                        for (int i = 0; i < sub->count(); ++i)
+                            qDebug() << "PH     stackpage" << i << (sub->widget(i) ? sub->widget(i)->sizeHint() : QSize())
+                                     << (sub->widget(i) ? sub->widget(i)->objectName() : QString());
+                    }
+                    if (d < 2)
+                        dump(c, d + 1);
+                }
+            };
+            dump(cw, 1);
+        });
+        t->start(2500);
+    }
 }
 
 void PageDialog::accept()
@@ -438,7 +474,8 @@ void PageDialog::useOneScroll()
                 // The hairline is one path from EdgeFilter rather than a stylesheet border: Qt joins a
                 // QSS border's arcs to its straight runs with a 1px step at each corner.
                 gb->setStyleSheet("QGroupBox{background:rgba(255,255,255,0.055);border:none;"
-                                  "border-radius:14px;margin-top:0;padding:12px 14px 10px 14px;}");
+                                  "border-radius:14px;margin-top:0;padding:12px 14px 10px 14px;}"
+                                  "QGroupBox:disabled{background:rgba(255,255,255,0.024);}");
                 EdgeFilter::apply(gb, 14, QColor(255, 255, 255, 23));
             } else {
                 // no box layout to hold a caption: keep the group box's own title, title gap and all
@@ -737,6 +774,12 @@ void PageDialog::useOneScroll()
             qDebug() << "=== page tree for" << w->metaObject()->className();
             dump(w, 0);
         }
+        // A field in a disabled panel keeps the sheet's field fill unless the sheet says otherwise,
+        // because the per-page rules for inputs are more specific than the theme's :disabled one.
+        w->setStyleSheet("QLineEdit:disabled, QPlainTextEdit:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled,"
+                         "QComboBox:disabled, QAbstractSpinBox:disabled { background: transparent;"
+                         " color: rgba(255,255,255,0.30); }"
+                         "QRadioButton:disabled, QCheckBox:disabled { color: rgba(255,255,255,0.30); }");
         w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Minimum);
         if (w->layout())
             w->layout()->activate();
