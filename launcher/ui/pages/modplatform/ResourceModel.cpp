@@ -6,6 +6,7 @@
 
 #include <QCryptographicHash>
 #include <QIcon>
+#include "ui/widgets/WebpFallback.h"
 #include <QList>
 #include <QMessageBox>
 #include <QPixmapCache>
@@ -408,8 +409,13 @@ std::optional<QIcon> ResourceModel::getIcon(const QModelIndex& index, const QUrl
 
     auto fullFilePath = cacheEntry->getFullPath();
     connect(iconFetchAction.get(), &Task::succeeded, this, [this, url, fullFilePath, index] {
-        auto icon = QIcon(fullFilePath);
-        QPixmapCache::insert(url.toString(), icon.pixmap(icon.actualSize({ 64, 64 })));
+        const QImage image = WebpFallback::load(fullFilePath);
+        if (image.isNull()) {
+            m_failedIconActions.insert(url);
+        } else {
+            auto icon = QIcon(QPixmap::fromImage(image));
+            QPixmapCache::insert(url.toString(), icon.pixmap(icon.actualSize({ 64, 64 })));
+        }
 
         m_currentlyRunningIconActions.remove(url);
 

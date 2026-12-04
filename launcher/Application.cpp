@@ -48,6 +48,7 @@
 #include "Application.h"
 
 #include "ui/widgets/EdgeFilter.h"
+#include "ui/widgets/WebpFallback.h"
 #include <QDialogButtonBox>
 #include <QMenu>
 #include <QFontDatabase>
@@ -1088,6 +1089,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         connect(setting.get(), &Setting::SettingChanged, this,
                 [this](const Setting&, const QVariant& value) { m_icons->directoryChanged(value.toString()); });
         qInfo() << "<> Instance icons initialized.";
+        WebpFallback::reportStartup();
     }
 
     // Themes

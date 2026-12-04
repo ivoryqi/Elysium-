@@ -1176,6 +1176,8 @@ SET(LAUNCHER_SOURCES
     ui/widgets/ToggleSwitch.cpp
     ui/widgets/SlideIndicator.cpp
     ui/widgets/ScrollFade.cpp
+    ui/widgets/WebpFallback.cpp
+    ui/widgets/WebpFallback.h
     ui/widgets/ScrollFade.h
     ui/widgets/PageTransition.cpp
     ui/widgets/GlassPane.cpp
