@@ -23,6 +23,7 @@
 #include "ui/widgets/EdgeFilter.h"
 #include "ui/widgets/SlideIndicator.h"
 #include "ui/widgets/Sidebar.h"
+#include "ui/widgets/InkQss.h"
 
 #include <QDialogButtonBox>
 #include <QKeyEvent>
@@ -229,7 +230,7 @@ class CaptionSync : public QObject {
         // A disabled panel (Proxy under TYPE None) has to read as one: the caption is a sibling of the
         // box, so the box's disabled palette never reaches it.
         const bool on = m_box->isEnabled();
-        m_cap->setStyleSheet(on ? "color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;"
+        setInkStyle(m_cap, on ? "color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;"
                                   "background:transparent;padding:0;"
                                 : "color:rgba(255,255,255,0.28);font-size:11px;font-weight:600;letter-spacing:1px;"
                                   "background:transparent;padding:0;");
@@ -459,7 +460,7 @@ void PageDialog::useOneScroll()
     scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     scroll->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
     new FadingBar(scroll->verticalScrollBar());
-    scroll->verticalScrollBar()->setStyleSheet(
+    setInkStyle(scroll->verticalScrollBar(), 
         "QScrollBar:vertical{background:transparent;width:8px;margin:8px 0 8px 0;border:none;}"
         "QScrollBar::handle:vertical{background:rgba(255,255,255,0.34);border-radius:3px;min-height:40px;margin:0 1px 0 1px;}"
         "QScrollBar::handle:vertical:hover{background:rgba(255,255,255,0.5);}"
@@ -586,7 +587,7 @@ void PageDialog::useOneScroll()
                 // the group box titles carry mnemonics ("Game &Window"); a plain label shows the mark
                 auto* cap = new QLabel(QString(title).remove('&').toUpper(), gb->parentWidget());
                 cap->setObjectName("groupCaption");
-                cap->setStyleSheet("color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;"
+                setInkStyle(cap, "color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;"
                                    "background:transparent;padding:0;");
                 parentLayout->insertWidget(parentLayout->indexOf(gb), cap);
                 gb->setTitle(QString());
@@ -596,13 +597,13 @@ void PageDialog::useOneScroll()
                 sync->sync();
                 // The hairline is one path from EdgeFilter rather than a stylesheet border: Qt joins a
                 // QSS border's arcs to its straight runs with a 1px step at each corner.
-                gb->setStyleSheet("QGroupBox{background:rgba(255,255,255,0.055);border:none;"
+                setInkStyle(gb, "QGroupBox{background:rgba(255,255,255,0.055);border:none;"
                                   "border-radius:14px;margin-top:0;padding:12px 14px 10px 14px;}"
                                   "QGroupBox:disabled{background:rgba(255,255,255,0.024);}");
-                EdgeFilter::apply(gb, 14, QColor(255, 255, 255, 23));
+                EdgeFilter::apply(gb, 14, uiIsDark(gb) ? QColor(255, 255, 255, 23) : QColor(0, 0, 0, 26));
             } else {
                 // no box layout to hold a caption: keep the group box's own title, title gap and all
-                gb->setStyleSheet("QGroupBox{background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.09);"
+                setInkStyle(gb, "QGroupBox{background:rgba(255,255,255,0.055);border:1px solid rgba(255,255,255,0.09);"
                                   "border-radius:14px;margin-top:26px;padding:12px 14px 10px 14px;}"
                                   "QGroupBox::title{subcontrol-origin:margin;subcontrol-position:top left;left:0px;top:0px;"
                                   "padding:0;color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;}");
@@ -617,7 +618,7 @@ void PageDialog::useOneScroll()
                     break;
                 }
             if (nested)
-                gb->setStyleSheet("QGroupBox{background:transparent;border:none;margin-top:26px;padding:0;}"
+                setInkStyle(gb, "QGroupBox{background:transparent;border:none;margin-top:26px;padding:0;}"
                                   "QGroupBox::title{subcontrol-origin:margin;subcontrol-position:top left;left:0px;top:0px;"
                                   "padding:0;color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;}");
         }
@@ -963,7 +964,7 @@ void PageDialog::useOneScroll()
         }
         // A field in a disabled panel keeps the sheet's field fill unless the sheet says otherwise,
         // because the per-page rules for inputs are more specific than the theme's :disabled one.
-        w->setStyleSheet(w->styleSheet() + "QLineEdit:disabled, QPlainTextEdit:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled,"
+        setInkStyle(w, w->styleSheet() + "QLineEdit:disabled, QPlainTextEdit:disabled, QSpinBox:disabled, QDoubleSpinBox:disabled,"
                          "QComboBox:disabled, QAbstractSpinBox:disabled { background: transparent;"
                          " color: rgba(255,255,255,0.30); }"
                          "QRadioButton:disabled, QCheckBox:disabled { color: rgba(255,255,255,0.30); }"

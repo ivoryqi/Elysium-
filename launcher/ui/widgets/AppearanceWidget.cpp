@@ -34,6 +34,7 @@
  *      limitations under the License.
  */
 
+#include "ui/widgets/InkQss.h"
 #include "AppearanceWidget.h"
 #include "ui/widgets/EdgeFilter.h"
 #include <QCheckBox>
@@ -160,7 +161,7 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
             bl->setSpacing(6);
             auto* head = new QLabel(title.toUpper(), block);
             head->setObjectName("groupCaption");
-            head->setStyleSheet("color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;"
+            setInkStyle(head, "color:rgba(255,255,255,0.58);font-size:11px;font-weight:600;letter-spacing:1px;"
                                 "background:transparent;padding:0 0 0 4px;");
             bl->addWidget(head);
             auto* p = new QWidget(block);
