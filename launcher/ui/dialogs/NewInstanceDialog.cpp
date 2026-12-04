@@ -122,30 +122,17 @@ class SourceRowButton : public QPushButton {
         const bool dark = QApplication::palette().color(QPalette::Window).lightnessF() < 0.5;
         const bool checked = isChecked();
         const bool hot = underMouse() && !checked && isEnabled();
-        // The rows are flush inside one panel, so only the panel's own top and bottom rows round.
-        const qreal outer = 13.0;
-        const qreal tl = property("first").toBool() ? outer : 0.0;
-        const qreal bl = property("last").toBool() ? outer : 0.0;
+        // The wash floats inside the panel: inset from the panel's edge and rounded on all four
+        // corners, so a selected row is never an edge-to-edge square slab.
+        const qreal rad = 8.0;
 
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing, true);
 
         if (checked || hot) {
-            const QRectF r = QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5);
+            const QRectF r = QRectF(rect()).adjusted(4.5, 2.5, -4.5, -2.5);
             QPainterPath path;
-            path.moveTo(r.left() + tl, r.top());
-            path.lineTo(r.right() - tl, r.top());
-            if (tl > 0)
-                path.quadTo(QPointF(r.right(), r.top()), QPointF(r.right(), r.top() + tl));
-            path.lineTo(r.right(), r.bottom() - bl);
-            if (bl > 0)
-                path.quadTo(QPointF(r.right(), r.bottom()), QPointF(r.right() - bl, r.bottom()));
-            path.lineTo(r.left() + bl, r.bottom());
-            if (bl > 0)
-                path.quadTo(QPointF(r.left(), r.bottom()), QPointF(r.left(), r.bottom() - bl));
-            path.lineTo(r.left(), r.top() + tl);
-            if (tl > 0)
-                path.quadTo(QPointF(r.left(), r.top()), QPointF(r.left() + tl, r.top()));
+            path.addRoundedRect(r, rad, rad);
 
             if (checked) {
                 p.setPen(QPen(dark ? QColor(255, 255, 255, 78) : QColor(0, 0, 0, 56), 1));
