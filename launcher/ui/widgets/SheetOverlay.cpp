@@ -123,6 +123,13 @@ class FooterPin : public QObject {
         const QSize hint = m_pin->sizeHint().expandedTo(QSize(0, 34));
         const int w = qMax(hint.width(), 0);
         const int vh = m_scroll->viewport()->height();
+        if (m_dialog->property("footerBar").toBool()) {
+            // A footer surface across the card's width; the content stops above it.
+            const int bh = hint.height() + 16;
+            m_pin->setGeometry(1, m_scroll->verticalScrollBar()->value() + vh - bh - 1, m_dialog->width() - 2, bh);
+            m_pin->raise();
+            return;
+        }
         const int y = m_scroll->verticalScrollBar()->value() + vh - hint.height();
         m_pin->setGeometry(m_dialog->width() - w - 14, y, w, hint.height());
         m_pin->raise();
@@ -219,9 +226,19 @@ void SheetOverlay::present(QDialog* dialog, QWidget* host)
             pin->parentWidget()->layout()->removeWidget(pin);
             pin->setParent(dialog);
             pin->setAutoFillBackground(!floatSheet);
+            const bool footerBar = dialog->property("footerBar").toBool();
+            if (footerBar) {
+                pin->setObjectName("footerBar");
+                pin->setAttribute(Qt::WA_StyledBackground, true);
+                pin->setStyleSheet("#footerBar{background:rgba(255,255,255,0.045);border-top:1px solid rgba(255,255,255,0.09);"
+                                   "border-bottom-left-radius:17px;border-bottom-right-radius:17px;}");
+                if (pin->layout())
+                    pin->layout()->setContentsMargins(16, 8, 16, 8);
+            }
             pin->show();
             QMargins m = dialog->layout()->contentsMargins();
-            dialog->layout()->setContentsMargins(m.left(), m.top(), m.right(), m.bottom() + ph + 6);
+            dialog->layout()->setContentsMargins(m.left() + (footerBar ? 18 : 0), m.top() + (footerBar ? 14 : 0), m.right() + (footerBar ? 18 : 0),
+                                                 m.bottom() + ph + (footerBar ? 24 : 6));
             new FooterPin(scroll, dialog, pin);
         }
     }

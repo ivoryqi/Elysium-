@@ -1858,8 +1858,7 @@ void Application::ShowGlobalSettings(class QWidget* parent, QString openPage)
     // rail down the side: nine pages do not need a whole column of the card.
     if (auto* container = dlg->container())
         dlg->useOneScroll();
-    // Mockup A: no card behind the sheet. The sections float on the dimmed, blurred window.
-    dlg->setProperty("floatSheet", true);
+    // The sheet is a card floating over the dimmed launcher, with its own rim, not the whole window.
     // The tab strip is narrow, so without a floor the sheet shrinks to the tabs and the two panel
     // columns get squeezed. Keep the card the width the settings mockup gives it.
     dlg->setMinimumWidth(qMin(host->width() - 240, 1000));

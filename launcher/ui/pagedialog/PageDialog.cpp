@@ -422,7 +422,8 @@ void PageDialog::useOneScroll()
     m_container->hidePageList();
     // A settings sheet covers the window: the page behind it is dimmed hard so its headings do not
     // ghost through behind the sheet's own title.
-    setProperty("sheetDim", 250);
+    setProperty("sheetDim", 150);
+    setProperty("footerBar", true);
     // The grid gave the content row and the button row the same stretch, so the sheet carried about
     // 60px of dead space under the footer and the content viewport stopped short. The content takes
     // the slack; the footer keeps its natural height at the bottom edge.
@@ -448,7 +449,7 @@ void PageDialog::useOneScroll()
 
     auto* wrap = new QWidget(m_container);
     auto* wl = new QHBoxLayout(wrap);
-    wl->setContentsMargins(0, 0, 0, 0);
+    wl->setContentsMargins(0, 0, 0, 10);  // the sidebar and the column stop short of the footer bar
     wl->setSpacing(18);
 
     auto* scroll = new QScrollArea(wrap);
@@ -1070,8 +1071,13 @@ void PageDialog::useOneScroll()
     sv->addStretch(1);
     index->addStretch(1);
     auto* idxHost = new QWidget(wrap);
-    idxHost->setFixedWidth(170);
+    idxHost->setFixedWidth(184);
+    idxHost->setObjectName("settingsSidebar");
+    idxHost->setAttribute(Qt::WA_StyledBackground, true);
+    idxHost->setStyleSheet("QWidget#settingsSidebar{background:rgba(255,255,255,0.05);border-radius:14px;}");
+    index->setContentsMargins(8, 10, 8, 10);
     idxHost->setLayout(index);
+    EdgeFilter::apply(idxHost, 14, QColor(255, 255, 255, 23));
     wl->addWidget(idxHost);
     wl->addWidget(scroll, 1);
 
@@ -1105,7 +1111,10 @@ void PageDialog::useOneScroll()
     connect(m_container, &PageContainer::selectedPageChanged, this, [scrollTo](BasePage*, BasePage* sel) { scrollTo(sel); });
     scrollTo(m_container->selectedPage());
 
-    grid->addWidget(wrap, 1, 1, 1, 1);
+    // The hidden page list left column 0 holding width; the sidebar and column span the whole card.
+    grid->setHorizontalSpacing(0);
+    grid->setColumnMinimumWidth(0, 0);
+    grid->addWidget(wrap, 1, 0, 1, 2);
     grid->setColumnStretch(0, 0);
     grid->setColumnStretch(1, 1);
 }
