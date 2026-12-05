@@ -543,7 +543,7 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
                 const double isz = sz * 0.62;
                 drawIcon(tile.center() + QPointF(0, -2 - 3 * t), isz);
             }
-            text(QRectF(card.left() + 124, card.top() + 26, card.width() - 160, 34), name, font("Instrument Serif", 22, QFont::Normal), fg, Qt::AlignLeft);
+            text(QRectF(card.left() + 124, card.top() + 26, card.width() - 160, 34), name, font(qPrintable(ElysiumTheme::displayFont()), 22, QFont::Normal), fg, Qt::AlignLeft);
             text(QRectF(card.left() + 124, card.top() + 64, card.width() - 160, 22), meta, font("Manrope", 8.5, QFont::Medium), muted, Qt::AlignLeft);
             if (running || crashed)
                 dot(QPointF(card.right() - 26, card.center().y()));
@@ -571,7 +571,7 @@ void ListViewDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
             painter->setPen(QPen(rc, 1.5));
             painter->drawEllipse(c, d / 2 + 7 + 3 * t, d / 2 + 7 + 3 * t);
             drawIcon(c, d * 0.56);
-            text(QRectF(card.left() + 8, card.top() + 176, card.width() - 16, 32), name, font("Instrument Serif", 17, QFont::Normal), fg, Qt::AlignHCenter);
+            text(QRectF(card.left() + 8, card.top() + 176, card.width() - 16, 32), name, font(qPrintable(ElysiumTheme::displayFont()), 17, QFont::Normal), fg, Qt::AlignHCenter);
             text(QRectF(card.left() + 8, card.top() + 206, card.width() - 16, 20), meta, font("Manrope", 8.5, QFont::Medium), muted, Qt::AlignHCenter);
             if (running)
                 dot(QPointF(c.x() + d * 0.36, c.y() - d * 0.36));

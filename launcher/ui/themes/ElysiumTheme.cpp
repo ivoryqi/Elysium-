@@ -1223,7 +1223,13 @@ QMessageBox QPushButton { border-radius: @rSm@; padding: 0 20px; min-width: 88px
                         .arg(p.dark ? 110 : 70));
     subs("frostEdge", p.dark ? QString("rgba(255,255,255,46)") : QString("rgba(255,255,255,235)"));
     subs("glassBorder", p.dark ? QString("rgba(255,255,255,40)") : QString("rgba(255,255,255,230)"));
-    s.replace("\"Crimson Pro\"", "\"" + displayFont() + "\"");
+    // The display face is the user's choice, so every serif stack has to resolve to it: a rule that
+    // names Instrument Serif first would otherwise keep it when the choice is Crimson Pro or DM
+    // Serif Display, and the hero would wear one face while the page titles wore another.
+    const QString faceToken = QStringLiteral("\u0001display\u0001");
+    s.replace("\"Instrument Serif\", \"Crimson Pro\"", faceToken);
+    s.replace("\"Crimson Pro\"", faceToken);
+    s.replace(faceToken, "\"" + displayFont() + "\"");
     s.replace("\"Azeret Mono\"", "\"" + monoFont() + "\"");
     sub("bg", p.bg);
     sub("rail", p.rail);
